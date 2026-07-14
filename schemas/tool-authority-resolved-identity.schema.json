@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/tool-authority-resolved-identity.schema.json",
+  "title": "Hapa Tool Authority Resolved Identity",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "actorId", "actorType", "registryAgentId", "registryRecordDigest", "role", "resolutionState"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.tool-authority-resolved-identity.v1"},
+    "actorId": {"$ref": "#/$defs/id"},
+    "actorType": {"enum": ["human", "registry-agent", "local-system", "role-template", "unresolved"]},
+    "registryAgentId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "registryRecordDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "role": {"type": "string", "minLength": 1, "maxLength": 80},
+    "resolutionState": {"enum": ["authenticated", "resolved", "local", "unresolved"]}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,299}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

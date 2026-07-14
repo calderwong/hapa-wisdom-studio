@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/desktop-backup.schema.json",
+  "title": "Hapa Wisdom Studio lifecycle database backup",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "file", "databaseDigest", "byteCount", "reason", "releaseId", "createdAt", "automaticRestoreAllowed"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.wisdom-studio.desktop-backup.v1"},
+    "file": {"type": "string", "pattern": "^[A-Za-z0-9._-]+\\.sqlite3$"},
+    "databaseDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "byteCount": {"type": "integer", "minimum": 1},
+    "reason": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+    "releaseId": {"type": "string", "minLength": 1},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "automaticRestoreAllowed": {"const": false}
+  }
+}

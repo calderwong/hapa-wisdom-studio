@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/continuity-dependent-state-update.schema.json",
+  "title": "Hapa Continuity Dependent State Update",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "updateId", "ticketId", "ticketDigest", "reviewId", "reviewSequence", "modelId", "modelRevisionId", "projectId", "manuscriptVersionId", "resolutionKind", "targetStateKey", "dependentStateKeys", "value", "effectiveAt", "sourceAssertionIds", "evidenceSpanIds", "actorId", "createdAt", "authority", "updateDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.continuity-dependent-state-update.v1"}, "updateId": {"type": "string"}, "ticketId": {"type": "string"}, "ticketDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "reviewId": {"type": "string"}, "reviewSequence": {"type": "integer", "minimum": 1},
+    "modelId": {"type": "string"}, "modelRevisionId": {"type": "string"}, "projectId": {"type": "string"}, "manuscriptVersionId": {"type": "string"},
+    "resolutionKind": {"enum": ["intentional-change", "retain-earlier", "retain-later", "replacement", "mark-uncertain"]}, "targetStateKey": {"type": "string"}, "dependentStateKeys": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "value": {"$ref": "continuity-engine-common.schema.json#/$defs/stateValue"}, "effectiveAt": {"$ref": "continuity-engine-common.schema.json#/$defs/temporalPoint"}, "sourceAssertionIds": {"type": "array", "minItems": 2, "items": {"type": "string"}}, "evidenceSpanIds": {"type": "array", "minItems": 2, "items": {"type": "string"}},
+    "actorId": {"type": "string", "pattern": "^human:"}, "createdAt": {"type": "string", "format": "date-time"}, "authority": {"$ref": "continuity-engine-common.schema.json#/$defs/reviewAuthority"}, "updateDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

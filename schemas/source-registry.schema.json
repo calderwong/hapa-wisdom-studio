@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.source-registry.v1.json",
+  "title": "Hapa Wisdom Research Source Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "registryId", "registryVersion", "reviewedAt",
+    "sourceClassCount", "sourceIds", "catalog", "entries", "citationPolicy",
+    "immutability", "integrity", "registrySha256"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.source-registry.v1"},
+    "registryId": {"const": "hapa-wisdom-research-sources"},
+    "registryVersion": {"const": "1.0.0"},
+    "reviewedAt": {"const": "2026-07-13T08:00:00Z"},
+    "sourceClassCount": {"const": 6},
+    "sourceIds": {"const": ["S1", "S2", "S3", "S4", "S5", "S6"]},
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceUri", "custodyFileName", "sha256", "byteCount", "version", "truthStatus"],
+      "properties": {
+        "sourceUri": {"type": "string", "pattern": "^hapa-source://"},
+        "custodyFileName": {"const": "hapa_card_catalog.csv"},
+        "sha256": {"const": "ee629749684d290889165e2fcda94b96ac0a904b8b7882a8cc4a0147c445dd08"},
+        "byteCount": {"const": 226939},
+        "version": {"const": "0.1"},
+        "truthStatus": {"const": "verified-pinned-source"}
+      }
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {"$ref": "#/$defs/entry"}
+    },
+    "citationPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "publicLocatorForm", "absoluteCustodyPaths", "reportTokens",
+        "sourceSectionLabels", "reportSectionPairing", "opaqueExternalTargets"
+      ],
+      "properties": {
+        "publicLocatorForm": {"const": "opaque-hapa-uri-plus-pinned-digest-and-bounded-line-range"},
+        "absoluteCustodyPaths": {"const": "forbidden-in-public-or-model-facing-payloads"},
+        "reportTokens": {"const": "S1-S6-resolved-to-pinned-registry-entries"},
+        "sourceSectionLabels": {"const": "anchored-to-exact-Card-catalog-row-and-field"},
+        "reportSectionPairing": {"const": "unresolved-source-metadata-is-many-to-many"},
+        "opaqueExternalTargets": {"const": "unresolved-not-recoverable-from-pinned-corpus"}
+      }
+    },
+    "immutability": {"$ref": "#/$defs/immutability"},
+    "integrity": {"const": "verified"},
+    "registrySha256": {"const": "599334f34c011b1221e82734c6afa138b03f9ff1ddaf3967e592c8af6816032d"}
+  },
+  "$defs": {
+    "immutability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "correctionPolicy"],
+      "properties": {
+        "status": {"enum": ["frozen-v1", "frozen-registry-entry"]},
+        "correctionPolicy": {"type": "string", "minLength": 1}
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "sourceId", "sourceClass", "title", "author",
+        "authoredDate", "version", "sourceUri", "custodyFileName",
+        "custodyAliases", "mediaType", "encoding", "role", "sha256",
+        "byteCount", "lineCount", "metadataTruth", "documentLocator",
+        "sectionLocators", "opaqueCitationAudit", "truthBoundary",
+        "immutability", "entrySha256"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.source-registry-entry.v1"},
+        "sourceId": {"pattern": "^S[1-6]$"},
+        "sourceClass": {"const": "research-report"},
+        "title": {"type": "string", "minLength": 1},
+        "author": {"type": "null"},
+        "authoredDate": {"type": "null"},
+        "version": {"type": "string", "pattern": "^unversioned-sha256-[a-f0-9]{16}$"},
+        "sourceUri": {"type": "string", "pattern": "^hapa-source://wisdom-research/"},
+        "custodyFileName": {"type": "string", "pattern": "^[^/]+$"},
+        "custodyAliases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["fileName", "relationship", "sha256", "byteCount", "truthStatus"],
+            "properties": {
+              "fileName": {"type": "string", "pattern": "^[^/]+$"},
+              "relationship": {"const": "byte-identical-duplicate"},
+              "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "byteCount": {"type": "integer", "minimum": 1},
+              "truthStatus": {"const": "verified-byte-identical-alias"}
+            }
+          }
+        },
+        "mediaType": {"const": "text/markdown"},
+        "encoding": {"const": "utf-8"},
+        "role": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "byteCount": {"type": "integer", "minimum": 1},
+        "lineCount": {"type": "integer", "minimum": 1},
+        "metadataTruth": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "author", "authoredDate", "version", "role"],
+          "properties": {
+            "title": {"const": "exact-source-heading"},
+            "author": {"const": "not-stated-in-source"},
+            "authoredDate": {"const": "not-stated-in-source"},
+            "version": {"const": "custody-derived-unversioned-snapshot"},
+            "role": {"const": "curator-description-not-source-claim"}
+          }
+        },
+        "documentLocator": {"$ref": "https://hapa.ai/schemas/hapa.opaque-source-citation.v1.json"},
+        "sectionLocators": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "https://hapa.ai/schemas/hapa.opaque-source-citation.v1.json"}
+        },
+        "opaqueCitationAudit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status", "markerCount", "tokenOccurrenceCount", "uniqueTokenCount",
+            "markerSetSha256", "truthStatus", "externalBibliographyStatus", "markers"
+          ],
+          "properties": {
+            "status": {"const": "report-local-markers-indexed-external-targets-unresolved"},
+            "markerCount": {"type": "integer", "minimum": 1},
+            "tokenOccurrenceCount": {"type": "integer", "minimum": 1},
+            "uniqueTokenCount": {"type": "integer", "minimum": 1},
+            "markerSetSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            "truthStatus": {"const": "verified-corpus-fact"},
+            "externalBibliographyStatus": {"const": "unresolved-not-recoverable-from-pinned-corpus"},
+            "markers": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"$ref": "https://hapa.ai/schemas/hapa.opaque-source-citation.v1.json"}
+            }
+          }
+        },
+        "truthBoundary": {"type": "string", "minLength": 1},
+        "immutability": {"$ref": "#/$defs/immutability"},
+        "entrySha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    }
+  }
+}

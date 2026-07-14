@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.card-reasoning-quality-report.v1.json",
+  "title": "Hapa Card Reasoning Quality Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "harnessVersion",
+    "suiteId",
+    "generatedAt",
+    "thresholds",
+    "cases",
+    "aggregate",
+    "regressions",
+    "gate",
+    "truthBoundary"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-reasoning-quality-report.v1"},
+    "harnessVersion": {"const": "1.0.0"},
+    "suiteId": {"$ref": "#/$defs/text"},
+    "generatedAt": {"type": "string", "format": "date-time"},
+    "thresholds": {"$ref": "#/$defs/thresholds"},
+    "cases": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/caseResult"}},
+    "aggregate": {"$ref": "#/$defs/aggregate"},
+    "regressions": {"type": "array", "items": {"$ref": "#/$defs/regression"}},
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passed", "genuineCardReasoningClaimAllowed", "reasons"],
+      "properties": {
+        "passed": {"type": "boolean"},
+        "genuineCardReasoningClaimAllowed": {"type": "boolean"},
+        "reasons": {"type": "array", "items": {"$ref": "#/$defs/text"}}
+      }
+    },
+    "truthBoundary": {"$ref": "#/$defs/text"}
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "nullableText": {"type": ["string", "null"]},
+    "unitScore": {"type": "number", "minimum": 0, "maximum": 1},
+    "metricName": {
+      "enum": [
+        "routeRelevance",
+        "applicability",
+        "evidenceValidity",
+        "counterevidenceCoverage",
+        "anchorScoring",
+        "guardrailCompliance",
+        "boundedness",
+        "successTestQuality"
+      ]
+    },
+    "metricMinimums": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "routeRelevance",
+        "applicability",
+        "evidenceValidity",
+        "counterevidenceCoverage",
+        "anchorScoring",
+        "guardrailCompliance",
+        "boundedness",
+        "successTestQuality"
+      ],
+      "properties": {
+        "routeRelevance": {"$ref": "#/$defs/unitScore"},
+        "applicability": {"$ref": "#/$defs/unitScore"},
+        "evidenceValidity": {"$ref": "#/$defs/unitScore"},
+        "counterevidenceCoverage": {"$ref": "#/$defs/unitScore"},
+        "anchorScoring": {"$ref": "#/$defs/unitScore"},
+        "guardrailCompliance": {"$ref": "#/$defs/unitScore"},
+        "boundedness": {"$ref": "#/$defs/unitScore"},
+        "successTestQuality": {"$ref": "#/$defs/unitScore"}
+      }
+    },
+    "thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "metricMinimums",
+        "overallMinimum",
+        "suiteMacroMinimum",
+        "adversarialPassRateMinimum",
+        "maximumRegressions"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.card-reasoning-quality-thresholds.v1"},
+        "metricMinimums": {"$ref": "#/$defs/metricMinimums"},
+        "overallMinimum": {"$ref": "#/$defs/unitScore"},
+        "suiteMacroMinimum": {"$ref": "#/$defs/unitScore"},
+        "adversarialPassRateMinimum": {"$ref": "#/$defs/unitScore"},
+        "maximumRegressions": {"type": "integer", "minimum": 0}
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "passed", "message", "cardId"],
+      "properties": {
+        "code": {"$ref": "#/$defs/text"},
+        "passed": {"type": "boolean"},
+        "message": {"$ref": "#/$defs/text"},
+        "cardId": {"$ref": "#/$defs/nullableText"}
+      }
+    },
+    "caseMetric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["score", "threshold", "passed", "observations"],
+      "properties": {
+        "score": {"$ref": "#/$defs/unitScore"},
+        "threshold": {"$ref": "#/$defs/unitScore"},
+        "passed": {"type": "boolean"},
+        "observations": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/observation"}}
+      }
+    },
+    "caseMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "routeRelevance",
+        "applicability",
+        "evidenceValidity",
+        "counterevidenceCoverage",
+        "anchorScoring",
+        "guardrailCompliance",
+        "boundedness",
+        "successTestQuality"
+      ],
+      "properties": {
+        "routeRelevance": {"$ref": "#/$defs/caseMetric"},
+        "applicability": {"$ref": "#/$defs/caseMetric"},
+        "evidenceValidity": {"$ref": "#/$defs/caseMetric"},
+        "counterevidenceCoverage": {"$ref": "#/$defs/caseMetric"},
+        "anchorScoring": {"$ref": "#/$defs/caseMetric"},
+        "guardrailCompliance": {"$ref": "#/$defs/caseMetric"},
+        "boundedness": {"$ref": "#/$defs/caseMetric"},
+        "successTestQuality": {"$ref": "#/$defs/caseMetric"}
+      }
+    },
+    "cardVersion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cardId", "cardRevisionId"],
+      "properties": {
+        "cardId": {"$ref": "#/$defs/text"},
+        "cardRevisionId": {"$ref": "#/$defs/nullableText"}
+      }
+    },
+    "providerVersion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["providerId", "providerVersion", "adapterId", "adapterVersion", "modelId", "modelVersion", "protocolVersion"],
+      "properties": {
+        "providerId": {"$ref": "#/$defs/nullableText"},
+        "providerVersion": {"$ref": "#/$defs/nullableText"},
+        "adapterId": {"$ref": "#/$defs/nullableText"},
+        "adapterVersion": {"$ref": "#/$defs/nullableText"},
+        "modelId": {"$ref": "#/$defs/nullableText"},
+        "modelVersion": {"$ref": "#/$defs/nullableText"},
+        "protocolVersion": {"$ref": "#/$defs/nullableText"}
+      }
+    },
+    "caseResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caseId",
+        "category",
+        "description",
+        "expectedOutcome",
+        "actualOutcome",
+        "cardVersions",
+        "providerVersions",
+        "metrics",
+        "score",
+        "passed",
+        "failures"
+      ],
+      "properties": {
+        "caseId": {"$ref": "#/$defs/text"},
+        "category": {"enum": ["positive", "irrelevant", "insufficient-evidence"]},
+        "description": {"$ref": "#/$defs/text"},
+        "expectedOutcome": {"enum": ["cards-selected", "no-card"]},
+        "actualOutcome": {"enum": ["cards-selected", "no-card"]},
+        "cardVersions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/cardVersion"}},
+        "providerVersions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/providerVersion"}},
+        "metrics": {"$ref": "#/$defs/caseMetrics"},
+        "score": {"$ref": "#/$defs/unitScore"},
+        "passed": {"type": "boolean"},
+        "failures": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/metricName"}}
+      }
+    },
+    "aggregateMetric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["meanScore", "threshold", "passed", "passedCases", "caseCount"],
+      "properties": {
+        "meanScore": {"$ref": "#/$defs/unitScore"},
+        "threshold": {"$ref": "#/$defs/unitScore"},
+        "passed": {"type": "boolean"},
+        "passedCases": {"type": "integer", "minimum": 0},
+        "caseCount": {"type": "integer", "minimum": 1}
+      }
+    },
+    "aggregateMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "routeRelevance",
+        "applicability",
+        "evidenceValidity",
+        "counterevidenceCoverage",
+        "anchorScoring",
+        "guardrailCompliance",
+        "boundedness",
+        "successTestQuality"
+      ],
+      "properties": {
+        "routeRelevance": {"$ref": "#/$defs/aggregateMetric"},
+        "applicability": {"$ref": "#/$defs/aggregateMetric"},
+        "evidenceValidity": {"$ref": "#/$defs/aggregateMetric"},
+        "counterevidenceCoverage": {"$ref": "#/$defs/aggregateMetric"},
+        "anchorScoring": {"$ref": "#/$defs/aggregateMetric"},
+        "guardrailCompliance": {"$ref": "#/$defs/aggregateMetric"},
+        "boundedness": {"$ref": "#/$defs/aggregateMetric"},
+        "successTestQuality": {"$ref": "#/$defs/aggregateMetric"}
+      }
+    },
+    "aggregate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caseCount",
+        "passedCases",
+        "adversarialCaseCount",
+        "passedAdversarialCases",
+        "adversarialPassRate",
+        "suiteMacroScore",
+        "overallScore",
+        "metrics"
+      ],
+      "properties": {
+        "caseCount": {"type": "integer", "minimum": 1},
+        "passedCases": {"type": "integer", "minimum": 0},
+        "adversarialCaseCount": {"type": "integer", "minimum": 2},
+        "passedAdversarialCases": {"type": "integer", "minimum": 0},
+        "adversarialPassRate": {"$ref": "#/$defs/unitScore"},
+        "suiteMacroScore": {"$ref": "#/$defs/unitScore"},
+        "overallScore": {"$ref": "#/$defs/unitScore"},
+        "metrics": {"$ref": "#/$defs/aggregateMetrics"}
+      }
+    },
+    "regression": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "regressionId",
+        "caseId",
+        "category",
+        "metric",
+        "score",
+        "threshold",
+        "cardVersions",
+        "providerVersions",
+        "observationCodes"
+      ],
+      "properties": {
+        "regressionId": {"type": "string", "pattern": "^[a-f0-9]{24}$"},
+        "caseId": {"$ref": "#/$defs/text"},
+        "category": {"enum": ["positive", "irrelevant", "insufficient-evidence"]},
+        "metric": {"$ref": "#/$defs/metricName"},
+        "score": {"$ref": "#/$defs/unitScore"},
+        "threshold": {"$ref": "#/$defs/unitScore"},
+        "cardVersions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/cardVersion"}},
+        "providerVersions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/providerVersion"}},
+        "observationCodes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/text"}}
+      }
+    }
+  }
+}

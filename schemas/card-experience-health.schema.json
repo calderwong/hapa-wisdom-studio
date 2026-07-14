@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/card-experience-health.schema.json",
+  "title": "Deterministic Card health derived from Experience",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "historicalEventCount", "currentEventCount", "sealedV2EventCount", "legacyUnsealedEventCount", "eventTypeCounts", "applicableCount", "applicabilityAssessedCount", "diagnosisConfirmedCount", "diagnosisRefutedCount", "adoptedCount", "interventionSuccessCount", "interventionAssessedCount", "regressionCount", "regressionAssessedCount", "meanConfidence", "meanRealizedGain", "meanCost", "meanLatencyMs", "triggerPrecision", "interventionSuccessRate", "regressionRate", "comparableCaseStatus", "healthDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-health.v1"},
+    "historicalEventCount": {"type": "integer", "minimum": 0}, "currentEventCount": {"type": "integer", "minimum": 0},
+    "sealedV2EventCount": {"type": "integer", "minimum": 0}, "legacyUnsealedEventCount": {"type": "integer", "minimum": 0},
+    "eventTypeCounts": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["eventType", "count"], "properties": {"eventType": {"type": "string"}, "count": {"type": "integer", "minimum": 0}}}},
+    "applicableCount": {"type": "integer", "minimum": 0}, "applicabilityAssessedCount": {"type": "integer", "minimum": 0},
+    "diagnosisConfirmedCount": {"type": "integer", "minimum": 0}, "diagnosisRefutedCount": {"type": "integer", "minimum": 0},
+    "adoptedCount": {"type": "integer", "minimum": 0}, "interventionSuccessCount": {"type": "integer", "minimum": 0},
+    "interventionAssessedCount": {"type": "integer", "minimum": 0}, "regressionCount": {"type": "integer", "minimum": 0},
+    "regressionAssessedCount": {"type": "integer", "minimum": 0},
+    "meanConfidence": {"type": ["number", "null"]}, "meanRealizedGain": {"type": ["number", "null"]},
+    "meanCost": {"type": ["number", "null"]}, "meanLatencyMs": {"type": ["number", "null"]},
+    "triggerPrecision": {"type": ["number", "null"]}, "interventionSuccessRate": {"type": ["number", "null"]},
+    "regressionRate": {"type": ["number", "null"]}, "comparableCaseStatus": {"type": "string"},
+    "healthDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

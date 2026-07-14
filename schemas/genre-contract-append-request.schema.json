@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/genre-contract-append-request.schema.json",
+  "title": "Hapa Genre Contract Append Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "requestId",
+    "idempotencyKey",
+    "contractId",
+    "revisionId",
+    "projectId",
+    "manuscriptVersionId",
+    "manuscriptDigest",
+    "expectedParentRevisionId",
+    "expectedParentRecordDigest",
+    "label",
+    "genres",
+    "readerExpectations",
+    "dangers",
+    "intentionalSubversions",
+    "evidence",
+    "authority",
+    "actorId",
+    "createdAt",
+    "requestDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.genre-contract-append-request.v1"},
+    "requestId": {"$ref": "#/$defs/identifier"},
+    "idempotencyKey": {"$ref": "#/$defs/identifier"},
+    "contractId": {"$ref": "#/$defs/identifier"},
+    "revisionId": {"$ref": "#/$defs/identifier"},
+    "projectId": {"$ref": "#/$defs/identifier"},
+    "manuscriptVersionId": {"$ref": "#/$defs/identifier"},
+    "manuscriptDigest": {"$ref": "#/$defs/digest"},
+    "expectedParentRevisionId": {"oneOf": [{"$ref": "#/$defs/identifier"}, {"type": "null"}]},
+    "expectedParentRecordDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "label": {"type": "string", "minLength": 1, "maxLength": 300},
+    "genres": {"$ref": "#/$defs/genres"},
+    "readerExpectations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {"$ref": "#/$defs/expectation"}
+    },
+    "dangers": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {"$ref": "#/$defs/danger"}
+    },
+    "intentionalSubversions": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {"$ref": "#/$defs/subversion"}
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {"$ref": "#/$defs/evidence"}
+    },
+    "authority": {"$ref": "#/$defs/authority"},
+    "actorId": {"$ref": "#/$defs/identifier"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "requestDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"
+    },
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "text": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "identifierList": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/identifier"}
+    },
+    "genre": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "genreId", "label"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.genre-descriptor.v1"},
+        "genreId": {"$ref": "#/$defs/identifier"},
+        "label": {"type": "string", "minLength": 1, "maxLength": 200}
+      }
+    },
+    "genres": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "secondary", "blendRationale"],
+      "properties": {
+        "primary": {"$ref": "#/$defs/genre"},
+        "secondary": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {"$ref": "#/$defs/genre"}
+        },
+        "blendRationale": {"oneOf": [{"$ref": "#/$defs/text"}, {"type": "null"}]}
+      }
+    },
+    "expectation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "expectationId",
+        "category",
+        "statement",
+        "importance",
+        "treatment",
+        "rationale",
+        "evidenceState",
+        "evidenceIds",
+        "evidenceGap"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.genre-reader-expectation.v1"},
+        "expectationId": {"$ref": "#/$defs/identifier"},
+        "category": {
+          "enum": ["structural", "emotional", "tonal", "thematic", "pacing", "closure", "content", "relationship", "world-logic", "other"]
+        },
+        "statement": {"$ref": "#/$defs/text"},
+        "importance": {"enum": ["core", "supporting", "optional"]},
+        "treatment": {"enum": ["fulfill", "transform", "subvert", "defer", "unknown"]},
+        "rationale": {"$ref": "#/$defs/text"},
+        "evidenceState": {"enum": ["supported", "conflicting", "insufficient-evidence"]},
+        "evidenceIds": {"$ref": "#/$defs/identifierList"},
+        "evidenceGap": {"oneOf": [{"$ref": "#/$defs/text"}, {"type": "null"}]}
+      }
+    },
+    "danger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "dangerId",
+        "statement",
+        "severity",
+        "trigger",
+        "mitigation",
+        "evidenceState",
+        "evidenceIds",
+        "evidenceGap"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.genre-contract-danger.v1"},
+        "dangerId": {"$ref": "#/$defs/identifier"},
+        "statement": {"$ref": "#/$defs/text"},
+        "severity": {"enum": ["low", "medium", "high"]},
+        "trigger": {"$ref": "#/$defs/text"},
+        "mitigation": {"$ref": "#/$defs/text"},
+        "evidenceState": {"enum": ["supported", "conflicting", "insufficient-evidence"]},
+        "evidenceIds": {"$ref": "#/$defs/identifierList"},
+        "evidenceGap": {"oneOf": [{"$ref": "#/$defs/text"}, {"type": "null"}]}
+      }
+    },
+    "subversion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "subversionId",
+        "expectationId",
+        "intentStatement",
+        "alternativePromise",
+        "successSignals",
+        "dangerIds",
+        "evidenceIds"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.genre-intentional-subversion.v1"},
+        "subversionId": {"$ref": "#/$defs/identifier"},
+        "expectationId": {"$ref": "#/$defs/identifier"},
+        "intentStatement": {"$ref": "#/$defs/text"},
+        "alternativePromise": {"$ref": "#/$defs/text"},
+        "successSignals": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1, "maxLength": 500}
+        },
+        "dangerIds": {"$ref": "#/$defs/identifierList"},
+        "evidenceIds": {"$ref": "#/$defs/identifierList"}
+      }
+    },
+    "sourceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "sourceType",
+        "projectId",
+        "manuscriptVersionId",
+        "manuscriptDigest",
+        "startOffset",
+        "endOffset",
+        "quote",
+        "quoteDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.genre-expectation-source-binding.v1"},
+        "sourceType": {"const": "manuscript-version"},
+        "projectId": {"$ref": "#/$defs/identifier"},
+        "manuscriptVersionId": {"$ref": "#/$defs/identifier"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"},
+        "startOffset": {"type": "integer", "minimum": 0},
+        "endOffset": {"type": "integer", "minimum": 1},
+        "quote": {"type": "string", "minLength": 1, "maxLength": 12000},
+        "quoteDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "executionProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["providerId", "providerVersion", "modelId", "modelVersion", "invocationId", "verificationStatus"],
+      "properties": {
+        "providerId": {"$ref": "#/$defs/identifier"},
+        "providerVersion": {"$ref": "#/$defs/identifier"},
+        "modelId": {"$ref": "#/$defs/identifier"},
+        "modelVersion": {"$ref": "#/$defs/identifier"},
+        "invocationId": {"$ref": "#/$defs/identifier"},
+        "verificationStatus": {"const": "verified"}
+      }
+    },
+    "provenanceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "observationId", "participantType", "actorId", "method", "observedAt", "executionProvenance"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.genre-expectation-provenance-binding.v1"},
+        "observationId": {"$ref": "#/$defs/identifier"},
+        "participantType": {"enum": ["human", "provider-model"]},
+        "actorId": {"$ref": "#/$defs/identifier"},
+        "method": {"type": "string", "minLength": 1, "maxLength": 200},
+        "observedAt": {"type": "string", "format": "date-time"},
+        "executionProvenance": {"oneOf": [{"$ref": "#/$defs/executionProvenance"}, {"type": "null"}]}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "evidenceId", "expectationIds", "dangerIds", "subversionIds", "sourceBinding", "provenanceBinding", "evidenceDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.genre-expectation-evidence.v1"},
+        "evidenceId": {"$ref": "#/$defs/identifier"},
+        "expectationIds": {"$ref": "#/$defs/identifierList"},
+        "dangerIds": {"$ref": "#/$defs/identifierList"},
+        "subversionIds": {"$ref": "#/$defs/identifierList"},
+        "sourceBinding": {"$ref": "#/$defs/sourceBinding"},
+        "provenanceBinding": {"$ref": "#/$defs/provenanceBinding"},
+        "evidenceDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layer", "decisionState", "canonStatus", "canonMutationRequested", "canonMutationPerformed", "manuscriptMutationRequested", "manuscriptMutationPerformed", "acceptedHeadMutationRequested", "acceptedHeadMutationPerformed", "promotionAllowed", "humanReviewRequired"],
+      "properties": {
+        "layer": {"const": "genre-contract-proposal"},
+        "decisionState": {"const": "proposed"},
+        "canonStatus": {"const": "not-canon"},
+        "canonMutationRequested": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "manuscriptMutationRequested": {"const": false},
+        "manuscriptMutationPerformed": {"const": false},
+        "acceptedHeadMutationRequested": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "promotionAllowed": {"const": false},
+        "humanReviewRequired": {"const": true}
+      }
+    }
+  }
+}

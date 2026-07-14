@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/net-revision-value-recovery.schema.json",
+  "title": "Read-only Net Revision Value recovery audit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "projectId", "evaluationCount", "evaluationReplayDigests", "decisionCount", "policyMemoryCandidateCount", "policyMemoryHeadId", "policyMemoryHeadRecordDigest", "deterministic", "repairRequired", "ledgerRowsChanged", "manuscriptMutationPerformed", "acceptedHeadMutationPerformed", "canonMutationPerformed", "policyMutationPerformed", "recoveryDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.net-revision-value-recovery.v1"}, "storeVersion": {"const": "hapa-revision-acceptance-gate-store/2.0.0"},
+    "projectId": {"$ref": "net-revision-value-common.schema.json#/$defs/identifier"}, "evaluationCount": {"type": "integer", "minimum": 0},
+    "evaluationReplayDigests": {"type": "array", "items": {"$ref": "net-revision-value-common.schema.json#/$defs/digest"}}, "decisionCount": {"type": "integer", "minimum": 0},
+    "policyMemoryCandidateCount": {"type": "integer", "minimum": 0}, "policyMemoryHeadId": {"$ref": "net-revision-value-common.schema.json#/$defs/nullableIdentifier"},
+    "policyMemoryHeadRecordDigest": {"$ref": "net-revision-value-common.schema.json#/$defs/nullableDigest"}, "deterministic": {"const": true}, "repairRequired": {"const": false},
+    "ledgerRowsChanged": {"const": 0}, "manuscriptMutationPerformed": {"const": false}, "acceptedHeadMutationPerformed": {"const": false}, "canonMutationPerformed": {"const": false}, "policyMutationPerformed": {"const": false},
+    "recoveryDigest": {"$ref": "net-revision-value-common.schema.json#/$defs/digest"}
+  }
+}

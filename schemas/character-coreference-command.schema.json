@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/character-coreference-command.schema.json",
+  "title": "Hapa Character Coreference Command v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "resolutionId", "expectedParentResolutionId",
+    "expectedParentRecordDigest", "operation", "aliases", "canonicalAliasId",
+    "certainty", "confidence", "collisionKey", "supersedesResolutionIds",
+    "reversesResolutionId", "evidence", "rationale", "provenance"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.character-coreference-command.v1"},
+    "resolutionId": {"$ref": "#/$defs/id"},
+    "expectedParentResolutionId": {"$ref": "#/$defs/nullableId"},
+    "expectedParentRecordDigest": {"$ref": "#/$defs/nullableDigest"},
+    "operation": {"enum": ["merge", "keep-separate", "defer", "reverse"]},
+    "aliases": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/alias"}
+    },
+    "canonicalAliasId": {"$ref": "#/$defs/nullableId"},
+    "certainty": {"enum": ["confirmed", "uncertain"]},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "collisionKey": {"$ref": "#/$defs/nullableId"},
+    "supersedesResolutionIds": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/id"}
+    },
+    "reversesResolutionId": {"$ref": "#/$defs/nullableId"},
+    "evidence": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 64,
+      "items": {"$ref": "#/$defs/evidence"}
+    },
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "provenance": {"$ref": "#/$defs/provenance"}
+  },
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "expectedParentResolutionId": {"type": "null"},
+            "expectedParentRecordDigest": {"type": "null"}
+          }
+        },
+        {
+          "properties": {
+            "expectedParentResolutionId": {"$ref": "#/$defs/id"},
+            "expectedParentRecordDigest": {"$ref": "#/$defs/digest"}
+          }
+        }
+      ]
+    },
+    {
+      "if": {"properties": {"operation": {"const": "merge"}}, "required": ["operation"]},
+      "then": {
+        "properties": {
+          "canonicalAliasId": {"$ref": "#/$defs/id"},
+          "certainty": {"const": "confirmed"},
+          "confidence": {"minimum": 0.8},
+          "collisionKey": {"type": "null"},
+          "reversesResolutionId": {"type": "null"},
+          "evidence": {"items": {"$ref": "#/$defs/sameCharacterEvidence"}},
+          "provenance": {"$ref": "#/$defs/humanProvenance"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"operation": {"const": "keep-separate"}}, "required": ["operation"]},
+      "then": {
+        "properties": {
+          "canonicalAliasId": {"type": "null"},
+          "certainty": {"const": "confirmed"},
+          "collisionKey": {"$ref": "#/$defs/id"},
+          "reversesResolutionId": {"type": "null"},
+          "evidence": {"items": {"$ref": "#/$defs/distinctCharacterEvidence"}},
+          "provenance": {"$ref": "#/$defs/humanProvenance"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"operation": {"const": "defer"}}, "required": ["operation"]},
+      "then": {
+        "properties": {
+          "canonicalAliasId": {"type": "null"},
+          "certainty": {"const": "uncertain"},
+          "confidence": {"exclusiveMaximum": 0.8},
+          "collisionKey": {"$ref": "#/$defs/id"},
+          "supersedesResolutionIds": {"maxItems": 0},
+          "reversesResolutionId": {"type": "null"},
+          "evidence": {
+            "items": {"$ref": "#/$defs/uncertainEvidence"},
+            "contains": {
+              "type": "object",
+              "properties": {"evidenceRole": {"const": "ambiguous"}},
+              "required": ["evidenceRole"]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"operation": {"const": "reverse"}}, "required": ["operation"]},
+      "then": {
+        "properties": {
+          "canonicalAliasId": {"type": "null"},
+          "certainty": {"const": "confirmed"},
+          "collisionKey": {"type": "null"},
+          "supersedesResolutionIds": {"maxItems": 0},
+          "reversesResolutionId": {"$ref": "#/$defs/id"},
+          "evidence": {
+            "items": {"$ref": "#/$defs/reversalEvidence"},
+            "contains": {
+              "type": "object",
+              "properties": {"evidenceRole": {"const": "reversal"}},
+              "required": ["evidenceRole"]
+            }
+          },
+          "provenance": {"$ref": "#/$defs/humanProvenance"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"
+    },
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "nullableId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "nullableDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "alias": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["aliasId", "surfaceForm", "characterObjectId"],
+      "properties": {
+        "aliasId": {"$ref": "#/$defs/id"},
+        "surfaceForm": {"type": "string", "minLength": 1, "maxLength": 240},
+        "characterObjectId": {"$ref": "#/$defs/nullableId"}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidenceId", "aliasId", "sourceType", "projectId", "sourceDocumentId",
+        "sourceDocumentDigest", "manuscriptVersionId", "manuscriptDigest", "chunkId",
+        "chunkDigest", "spanStartOffset", "spanEndOffset", "quote", "quoteDigest",
+        "mentionStartOffset", "mentionEndOffset", "mentionText", "mentionDigest",
+        "evidenceRole", "truthStatus", "recordDigest"
+      ],
+      "properties": {
+        "evidenceId": {"$ref": "#/$defs/id"},
+        "aliasId": {"$ref": "#/$defs/id"},
+        "sourceType": {"const": "manuscript-span"},
+        "projectId": {"$ref": "#/$defs/id"},
+        "sourceDocumentId": {"$ref": "#/$defs/id"},
+        "sourceDocumentDigest": {"$ref": "#/$defs/digest"},
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"},
+        "chunkId": {"$ref": "#/$defs/id"},
+        "chunkDigest": {"$ref": "#/$defs/digest"},
+        "spanStartOffset": {"type": "integer", "minimum": 0},
+        "spanEndOffset": {"type": "integer", "minimum": 1},
+        "quote": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "quoteDigest": {"$ref": "#/$defs/digest"},
+        "mentionStartOffset": {"type": "integer", "minimum": 0},
+        "mentionEndOffset": {"type": "integer", "minimum": 1},
+        "mentionText": {"type": "string", "minLength": 1, "maxLength": 240},
+        "mentionDigest": {"$ref": "#/$defs/digest"},
+        "evidenceRole": {
+          "enum": ["supports-same-character", "supports-distinct-character", "ambiguous", "reversal"]
+        },
+        "truthStatus": {"const": "source-text"},
+        "recordDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "sameCharacterEvidence": {
+      "allOf": [
+        {"$ref": "#/$defs/evidence"},
+        {"properties": {"evidenceRole": {"const": "supports-same-character"}}}
+      ]
+    },
+    "distinctCharacterEvidence": {
+      "allOf": [
+        {"$ref": "#/$defs/evidence"},
+        {"properties": {"evidenceRole": {"const": "supports-distinct-character"}}}
+      ]
+    },
+    "uncertainEvidence": {
+      "allOf": [
+        {"$ref": "#/$defs/evidence"},
+        {
+          "properties": {
+            "evidenceRole": {
+              "enum": ["supports-same-character", "supports-distinct-character", "ambiguous"]
+            }
+          }
+        }
+      ]
+    },
+    "reversalEvidence": {
+      "allOf": [
+        {"$ref": "#/$defs/evidence"},
+        {
+          "properties": {
+            "evidenceRole": {"enum": ["supports-distinct-character", "reversal"]}
+          }
+        }
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actorId", "actorType", "executionId", "runId", "providerId", "modelId",
+        "invocationId", "method", "methodVersion", "truthStatus"
+      ],
+      "properties": {
+        "actorId": {"$ref": "#/$defs/id"},
+        "actorType": {"enum": ["human", "provider-model", "deterministic-extractor"]},
+        "executionId": {"$ref": "#/$defs/nullableId"},
+        "runId": {"$ref": "#/$defs/nullableId"},
+        "providerId": {"$ref": "#/$defs/nullableId"},
+        "modelId": {"$ref": "#/$defs/nullableId"},
+        "invocationId": {"$ref": "#/$defs/nullableId"},
+        "method": {"$ref": "#/$defs/id"},
+        "methodVersion": {"$ref": "#/$defs/id"},
+        "truthStatus": {"enum": ["human-decision", "provider-hypothesis", "deterministic-candidate"]}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"actorType": {"const": "human"}}, "required": ["actorType"]},
+          "then": {"$ref": "#/$defs/humanProvenance"}
+        },
+        {
+          "if": {"properties": {"actorType": {"const": "provider-model"}}, "required": ["actorType"]},
+          "then": {"$ref": "#/$defs/providerProvenance"}
+        },
+        {
+          "if": {"properties": {"actorType": {"const": "deterministic-extractor"}}, "required": ["actorType"]},
+          "then": {"$ref": "#/$defs/deterministicProvenance"}
+        }
+      ]
+    },
+    "humanProvenance": {
+      "type": "object",
+      "properties": {
+        "actorId": {"type": "string", "pattern": "^human:[A-Za-z0-9._:/-]+$"},
+        "actorType": {"const": "human"},
+        "providerId": {"type": "null"},
+        "modelId": {"type": "null"},
+        "invocationId": {"type": "null"},
+        "truthStatus": {"const": "human-decision"}
+      }
+    },
+    "providerProvenance": {
+      "type": "object",
+      "properties": {
+        "actorType": {"const": "provider-model"},
+        "executionId": {"$ref": "#/$defs/id"},
+        "runId": {"$ref": "#/$defs/id"},
+        "providerId": {"$ref": "#/$defs/id"},
+        "modelId": {"$ref": "#/$defs/id"},
+        "invocationId": {"$ref": "#/$defs/id"},
+        "truthStatus": {"const": "provider-hypothesis"}
+      }
+    },
+    "deterministicProvenance": {
+      "type": "object",
+      "properties": {
+        "actorId": {"type": "string", "pattern": "^system:[A-Za-z0-9._:/-]+$"},
+        "actorType": {"const": "deterministic-extractor"},
+        "executionId": {"$ref": "#/$defs/id"},
+        "providerId": {"type": "null"},
+        "modelId": {"type": "null"},
+        "invocationId": {"type": "null"},
+        "truthStatus": {"const": "deterministic-candidate"}
+      }
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.partial-merge-derived-sentinel-command.v1.json",
+  "title": "Hapa partial-derived Continuity Sentinel command",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "acceptanceId", "revisionId", "requestId", "idempotencyKey",
+    "expectedMaterializationRecordDigest", "expectedDerivedDiffId",
+    "expectedDerivedDiffRecordDigest", "expectedDerivedTargetDigest",
+    "expectedSourceSentinelRevisionId", "expectedSourceSentinelRecordDigest",
+    "expectedConstitutionDigest", "expectedParentRevisionId",
+    "expectedParentRevisionDigest", "analysis"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-derived-sentinel-command.v1"},
+    "acceptanceId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "revisionId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "requestId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "idempotencyKey": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "expectedMaterializationRecordDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+    "expectedDerivedDiffId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "expectedDerivedDiffRecordDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+    "expectedDerivedTargetDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+    "expectedSourceSentinelRevisionId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "expectedSourceSentinelRecordDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+    "expectedConstitutionDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+    "expectedParentRevisionId": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"}
+      ]
+    },
+    "expectedParentRevisionDigest": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"}
+      ]
+    },
+    "analysis": {"$ref": "#/$defs/analysis"}
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "expectedParentRevisionId": {"type": "null"},
+        "expectedParentRevisionDigest": {"type": "null"}
+      }
+    },
+    {
+      "properties": {
+        "expectedParentRevisionId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+        "expectedParentRevisionDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"}
+      }
+    }
+  ],
+  "$defs": {
+    "evidenceAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidenceId", "sourceKind", "startOffset", "endOffset", "exactText", "textDigest", "role"],
+      "properties": {
+        "evidenceId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+        "sourceKind": {"enum": ["accepted-base", "derived-candidate"]},
+        "startOffset": {"type": "integer", "minimum": 0},
+        "endOffset": {"type": "integer", "minimum": 1},
+        "exactText": {"type": "string", "minLength": 1, "maxLength": 200000},
+        "textDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+        "role": {
+          "enum": [
+            "before-state", "after-state", "conflict", "unknown", "constraint",
+            "causal-prerequisite", "causal-result", "loop-origin", "loop-resolution"
+          ]
+        }
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "summary", "evidenceAnchors", "candidateChanges", "unknowns", "conflicts",
+        "canonConstraints", "propagationEdges", "domainAssessments"
+      ],
+      "properties": {
+        "summary": {"type": "string", "minLength": 1, "maxLength": 8000},
+        "evidenceAnchors": {
+          "type": "array", "minItems": 1, "maxItems": 2000,
+          "items": {"$ref": "#/$defs/evidenceAnchor"}
+        },
+        "candidateChanges": {
+          "type": "array", "maxItems": 2000,
+          "items": {"$ref": "continuity-sentinel-common.schema.json#/$defs/candidateChange"}
+        },
+        "unknowns": {
+          "type": "array", "maxItems": 2000,
+          "items": {"$ref": "continuity-sentinel-common.schema.json#/$defs/unknown"}
+        },
+        "conflicts": {
+          "type": "array", "maxItems": 2000,
+          "items": {"$ref": "continuity-sentinel-common.schema.json#/$defs/conflict"}
+        },
+        "canonConstraints": {
+          "type": "array", "maxItems": 2000,
+          "items": {"$ref": "continuity-sentinel-common.schema.json#/$defs/canonConstraint"}
+        },
+        "propagationEdges": {
+          "type": "array", "maxItems": 2000,
+          "items": {"$ref": "continuity-sentinel-common.schema.json#/$defs/propagationEdge"}
+        },
+        "domainAssessments": {
+          "type": "array", "minItems": 11, "maxItems": 11,
+          "items": {"$ref": "continuity-sentinel-common.schema.json#/$defs/domainAssessment"}
+        }
+      }
+    }
+  }
+}

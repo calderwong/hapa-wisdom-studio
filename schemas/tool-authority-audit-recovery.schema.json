@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/tool-authority-audit-recovery.schema.json",
+  "title": "Hapa Tool Authority Audit Recovery",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "policyVersion", "policyDigest", "scope", "checkedCount", "validCount", "invalidCount", "valid", "invalidRecordIds", "latestRecordDigest", "repairPerformed", "mutationPerformed"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.tool-authority-audit-recovery.v1"},
+    "policyVersion": {"const": "hapa.tool-authority-policy.v1"},
+    "policyDigest": {"$ref": "tool-authority-target.schema.json#/$defs/digest"},
+    "scope": {
+      "type": "object", "additionalProperties": false, "required": ["projectId"],
+      "properties": {"projectId": {"type": ["string", "null"]}}
+    },
+    "checkedCount": {"type": "integer", "minimum": 0},
+    "validCount": {"type": "integer", "minimum": 0},
+    "invalidCount": {"type": "integer", "minimum": 0},
+    "valid": {"type": "boolean"},
+    "invalidRecordIds": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "latestRecordDigest": {"oneOf": [{"$ref": "tool-authority-target.schema.json#/$defs/digest"}, {"type": "null"}]},
+    "repairPerformed": {"const": false},
+    "mutationPerformed": {"const": false}
+  }
+}

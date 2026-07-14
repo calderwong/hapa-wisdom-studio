@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.temporal-model-replay.v1.json",
+  "title": "Hapa Temporal Model Replay Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "projectId", "modelId",
+    "revisionCount", "revisionDigests", "headRevisionId", "headRecordDigest",
+    "ledgerRowsChanged", "deterministic",
+    "currentSourceProjectionRevalidationPerformed", "canonMutationPerformed",
+    "acceptedHeadMutationPerformed", "replayDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.temporal-model-replay.v1"},
+    "storeVersion": {"const": "hapa-temporal-model-store/1.0.0"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "modelId": {"$ref": "#/$defs/id"},
+    "revisionCount": {"type": "integer", "minimum": 1},
+    "revisionDigests": {
+      "type": "array", "minItems": 1,
+      "items": {"$ref": "#/$defs/revisionDigest"}
+    },
+    "headRevisionId": {"$ref": "#/$defs/id"},
+    "headRecordDigest": {"$ref": "#/$defs/sha256"},
+    "ledgerRowsChanged": {"const": 0},
+    "deterministic": {"type": "boolean"},
+    "currentSourceProjectionRevalidationPerformed": {"const": false},
+    "canonMutationPerformed": {"const": false},
+    "acceptedHeadMutationPerformed": {"const": false},
+    "replayDigest": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "id": {
+      "type": "string", "minLength": 1, "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"
+    },
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "revisionDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revisionId", "recordDigest"],
+      "properties": {
+        "revisionId": {"$ref": "#/$defs/id"},
+        "recordDigest": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

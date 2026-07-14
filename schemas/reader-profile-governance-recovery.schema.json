@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/reader-profile-governance-recovery.schema.json",
+  "title": "Reader-profile governance recovery report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "projectId", "profileCount", "profileRevisionCount", "useDecisionCount", "activeGrantCount", "calibrationCaseCount", "profileIds", "healthy", "readOnly", "authority"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.reader-profile-governance-recovery.v1"},
+    "storeVersion": {"const": "hapa-reader-profile-governance-store/1.0.0"},
+    "projectId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "profileCount": {"type": "integer", "minimum": 0},
+    "profileRevisionCount": {"type": "integer", "minimum": 0},
+    "useDecisionCount": {"type": "integer", "minimum": 0},
+    "activeGrantCount": {"type": "integer", "minimum": 0},
+    "calibrationCaseCount": {"type": "integer", "minimum": 0},
+    "profileIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"}},
+    "healthy": {"const": true},
+    "readOnly": {"const": true},
+    "authority": {"$ref": "reader-profile-governance-replay.schema.json#/$defs/aggregateAuthority"}
+  }
+}

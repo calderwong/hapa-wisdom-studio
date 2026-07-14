@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.wisdom-tag-registry.v1.json",
+  "title": "Hapa Wisdom Tag Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "registryId", "registryVersion", "reviewedAt", "source",
+    "countAudit", "normalizationPolicy", "categories", "families", "tags",
+    "aliases", "collisionAudit", "truthBoundary", "privacy", "immutability",
+    "integrity", "registrySha256"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.wisdom-tag-registry.v1"},
+    "registryId": {"const": "hapa-wisdom-tags"},
+    "registryVersion": {"const": "1.0.0"},
+    "reviewedAt": {"const": "2026-07-13T12:00:00Z"},
+    "source": {"$ref": "#/$defs/source"},
+    "countAudit": {"$ref": "#/$defs/countAudit"},
+    "normalizationPolicy": {"$ref": "#/$defs/normalizationPolicy"},
+    "categories": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {"$ref": "#/$defs/category"}
+    },
+    "families": {
+      "type": "array",
+      "minItems": 140,
+      "maxItems": 140,
+      "items": {"$ref": "#/$defs/family"}
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 383,
+      "maxItems": 383,
+      "items": {"$ref": "#/$defs/tag"}
+    },
+    "aliases": {
+      "type": "array",
+      "minItems": 16,
+      "maxItems": 16,
+      "items": {"$ref": "#/$defs/alias"}
+    },
+    "collisionAudit": {"$ref": "#/$defs/collisionAudit"},
+    "truthBoundary": {"type": "string", "minLength": 1},
+    "privacy": {"$ref": "#/$defs/privacy"},
+    "immutability": {"$ref": "#/$defs/immutability"},
+    "integrity": {"enum": ["verified", "ambiguities-reported"]},
+    "registrySha256": {
+      "const": "3b29889b86c7cd76701144083ffdbe4b542ae1754c9f7cd419f17f0cd29d700c"
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "tagId": {"type": "string", "pattern": "^wtag-[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "categoryId": {"type": "string", "pattern": "^wtagcat-[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "familyId": {"type": "string", "pattern": "^wtagfam-[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "pathSegment": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceUri", "custodyFileName", "sha256", "byteCount", "catalogVersion",
+        "sourceField", "truthStatus"
+      ],
+      "properties": {
+        "sourceUri": {"type": "string", "pattern": "^hapa-source://wisdom-card-catalog/sha256-[a-f0-9]{64}$"},
+        "custodyFileName": {"const": "hapa_card_catalog.csv"},
+        "sha256": {"const": "ee629749684d290889165e2fcda94b96ac0a904b8b7882a8cc4a0147c445dd08"},
+        "byteCount": {"const": 226939},
+        "catalogVersion": {"const": "0.1"},
+        "sourceField": {"const": "Group Tags"},
+        "truthStatus": {"const": "verified-pinned-source"}
+      }
+    },
+    "countAudit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cardCount", "sourceMentionCount", "sourceUniqueLabelCount",
+        "sourceSingletonLabelCount", "canonicalTagCount", "canonicalSingletonTagCount",
+        "sourceInflectionRedirectCount", "curatorLongFormAliasCount", "aliasRecordCount",
+        "categoryCount", "sourceSubdeckLabelCount", "familyProjectionCount", "claimed387Status"
+      ],
+      "properties": {
+        "cardCount": {"const": 160},
+        "sourceMentionCount": {"const": 906},
+        "sourceUniqueLabelCount": {"const": 387},
+        "sourceSingletonLabelCount": {"const": 247},
+        "canonicalTagCount": {"const": 383},
+        "canonicalSingletonTagCount": {"const": 242},
+        "sourceInflectionRedirectCount": {"const": 4},
+        "curatorLongFormAliasCount": {"const": 12},
+        "aliasRecordCount": {"const": 16},
+        "categoryCount": {"const": 5},
+        "sourceSubdeckLabelCount": {"const": 140},
+        "familyProjectionCount": {"const": 140},
+        "claimed387Status": {"const": "verified-as-exact-source-label-count-not-canonical-concept-count"}
+      }
+    },
+    "normalizationPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unicode", "case", "separators", "ids", "stemming", "sourceInflections",
+        "acronyms", "unknownInputs", "ambiguousInputs"
+      ],
+      "properties": {
+        "unicode": {"const": "NFKC"},
+        "case": {"const": "Unicode casefold"},
+        "separators": {"const": "non-alphanumeric-runs-collapse-to-single-hyphen"},
+        "ids": {"const": "lowercase-path-safe-stable-prefix-plus-normalized-key"},
+        "stemming": {"const": "forbidden"},
+        "sourceInflections": {"const": "four-frozen-curator-reviewed-redirects-only"},
+        "acronyms": {"const": "twelve-curator-long-form-query-aliases"},
+        "unknownInputs": {"const": "remain-unknown-no-fuzzy-fallback"},
+        "ambiguousInputs": {"const": "return-all-candidates-no-silent-winner"}
+      }
+    },
+    "category": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "categoryId", "label", "pathSegment", "cardCount", "cardIds",
+        "tagCount", "tagIds", "familyIds", "truthStatus"
+      ],
+      "properties": {
+        "categoryId": {"$ref": "#/$defs/categoryId"},
+        "label": {"type": "string", "minLength": 1},
+        "pathSegment": {"$ref": "#/$defs/pathSegment"},
+        "cardCount": {"type": "integer", "minimum": 1},
+        "cardIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^(?:NAR|CHR|WLD|GEN|REV)-[0-9]{3}$"}},
+        "tagCount": {"type": "integer", "minimum": 1},
+        "tagIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/tagId"}},
+        "familyIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/familyId"}},
+        "truthStatus": {"const": "exact-catalog-deck-projection"}
+      }
+    },
+    "family": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "familyId", "label", "pathSegment", "categoryIds", "cardCount", "cardIds",
+        "tagCount", "tagIds", "truthStatus"
+      ],
+      "properties": {
+        "familyId": {"$ref": "#/$defs/familyId"},
+        "label": {"type": "string", "minLength": 1},
+        "pathSegment": {"$ref": "#/$defs/pathSegment"},
+        "categoryIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/categoryId"}},
+        "cardCount": {"type": "integer", "minimum": 1},
+        "cardIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^(?:NAR|CHR|WLD|GEN|REV)-[0-9]{3}$"}},
+        "tagCount": {"type": "integer", "minimum": 1},
+        "tagIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/tagId"}},
+        "truthStatus": {"const": "exact-catalog-subdeck-projection-not-curated-family-taxonomy"}
+      }
+    },
+    "tag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "tagId", "canonicalLabel", "normalizedKey", "pathSegment",
+        "publicUri", "sourceForms", "mentionCount", "cardCount", "cardIds",
+        "categoryIds", "familyIds", "truthStatus", "authority", "immutability", "entrySha256"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.wisdom-tag-registry-entry.v1"},
+        "tagId": {"$ref": "#/$defs/tagId"},
+        "canonicalLabel": {"type": "string", "minLength": 1},
+        "normalizedKey": {"$ref": "#/$defs/pathSegment"},
+        "pathSegment": {"$ref": "#/$defs/pathSegment"},
+        "publicUri": {"type": "string", "pattern": "^hapa-tag://wisdom/wtag-[a-z0-9-]+$"},
+        "sourceForms": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/sourceForm"}},
+        "mentionCount": {"type": "integer", "minimum": 1},
+        "cardCount": {"type": "integer", "minimum": 1},
+        "cardIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+        "categoryIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/categoryId"}},
+        "familyIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/familyId"}},
+        "truthStatus": {"const": "catalog-source-label-with-curator-normalization"},
+        "authority": {"$ref": "#/$defs/authority"},
+        "immutability": {"$ref": "#/$defs/immutability"},
+        "entrySha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "sourceForm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceText", "normalizedKey", "sourceTextSha256", "relationship",
+        "mentionCount", "cardIds", "locators"
+      ],
+      "properties": {
+        "sourceText": {"type": "string", "minLength": 1},
+        "normalizedKey": {"$ref": "#/$defs/pathSegment"},
+        "sourceTextSha256": {"$ref": "#/$defs/sha256"},
+        "relationship": {"enum": ["canonical-source-form", "curator-approved-inflection-alias"]},
+        "mentionCount": {"type": "integer", "minimum": 1},
+        "cardIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+        "locators": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/locator"}}
+      }
+    },
+    "locator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "locatorId", "citationUri", "sourceUri", "cardId", "catalogRowNumber",
+        "catalogField", "sourceTagOrdinal", "sourceTagText", "sourceTagSha256",
+        "catalogRowSha256", "catalogSha256", "truthStatus"
+      ],
+      "properties": {
+        "locatorId": {"type": "string", "pattern": "^wtagloc-[a-z0-9-]+$"},
+        "citationUri": {"type": "string", "pattern": "^hapa-cite://wisdom-card-catalog/[a-z0-9-]+/group-tags/wtagloc-[a-z0-9-]+$"},
+        "sourceUri": {"type": "string", "pattern": "^hapa-source://wisdom-card-catalog/sha256-[a-f0-9]{64}$"},
+        "cardId": {"type": "string", "pattern": "^(?:NAR|CHR|WLD|GEN|REV)-[0-9]{3}$"},
+        "catalogRowNumber": {"type": "integer", "minimum": 2, "maximum": 161},
+        "catalogField": {"const": "Group Tags"},
+        "sourceTagOrdinal": {"type": "integer", "minimum": 1, "maximum": 6},
+        "sourceTagText": {"type": "string", "minLength": 1},
+        "sourceTagSha256": {"$ref": "#/$defs/sha256"},
+        "catalogRowSha256": {"$ref": "#/$defs/sha256"},
+        "catalogSha256": {"const": "ee629749684d290889165e2fcda94b96ac0a904b8b7882a8cc4a0147c445dd08"},
+        "truthStatus": {"const": "exact-catalog-field-item"}
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceLabels", "canonicalization", "semanticInference"],
+      "properties": {
+        "sourceLabels": {"const": "exact-pinned-catalog-field-items"},
+        "canonicalization": {"const": "origin-custody-curation-v1"},
+        "semanticInference": {"const": "none-beyond-explicit-inflection-redirects"}
+      }
+    },
+    "alias": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "aliasId", "aliasText", "normalizedKey", "targetTagId",
+        "relationship", "truthStatus", "sourceTagSha256", "curatorBasis", "aliasSha256"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.wisdom-tag-alias.v1"},
+        "aliasId": {"type": "string", "pattern": "^wtagalias-[a-z0-9]+(?:-[a-z0-9]+)*$"},
+        "aliasText": {"type": "string", "minLength": 1},
+        "normalizedKey": {"$ref": "#/$defs/pathSegment"},
+        "targetTagId": {"$ref": "#/$defs/tagId"},
+        "relationship": {"enum": ["source-inflection-redirect", "curator-long-form-alias"]},
+        "truthStatus": {"enum": [
+          "exact-source-label-with-curator-approved-redirect",
+          "curator-supplied-query-alias-not-catalog-source-text"
+        ]},
+        "sourceTagSha256": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "curatorBasis": {"type": "string", "minLength": 1},
+        "aliasSha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "collisionAudit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "normalizedSourceKeyCollisionCount", "normalizedSourceKeyCollisions",
+        "canonicalIdCollisionCount", "canonicalIdCollisions", "aliasKeyCollisionCount",
+        "aliasKeyCollisions", "ambiguousLookupKeyCount", "intentionalInflectionMergeCount",
+        "intentionalInflectionMerges"
+      ],
+      "properties": {
+        "normalizedSourceKeyCollisionCount": {"const": 0},
+        "normalizedSourceKeyCollisions": {"type": "array", "maxItems": 0},
+        "canonicalIdCollisionCount": {"const": 0},
+        "canonicalIdCollisions": {"type": "array", "maxItems": 0},
+        "aliasKeyCollisionCount": {"const": 0},
+        "aliasKeyCollisions": {"type": "array", "maxItems": 0},
+        "ambiguousLookupKeyCount": {"const": 0},
+        "intentionalInflectionMergeCount": {"const": 4},
+        "intentionalInflectionMerges": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["sourceAlias", "canonicalSourceForm", "targetTagId", "truthStatus"],
+            "properties": {
+              "sourceAlias": {"type": "string", "minLength": 1},
+              "canonicalSourceForm": {"type": "string", "minLength": 1},
+              "targetTagId": {"$ref": "#/$defs/tagId"},
+              "truthStatus": {"const": "curator-approved-audited-inflection-pair"}
+            }
+          }
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["absoluteCustodyPaths", "publicReferences"],
+      "properties": {
+        "absoluteCustodyPaths": {"const": "forbidden-in-public-or-model-facing-payloads"},
+        "publicReferences": {"const": "opaque-hapa-uris-plus-pinned-digests-and-csv-field-locators"}
+      }
+    },
+    "immutability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "correctionPolicy"],
+      "properties": {
+        "status": {"enum": ["frozen-v1", "frozen-registry-entry"]},
+        "correctionPolicy": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

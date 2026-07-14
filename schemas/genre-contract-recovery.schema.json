@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/genre-contract-recovery.schema.json",
+  "title": "Hapa Genre Contract Recovery",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "storeVersion",
+    "projectId",
+    "contractCount",
+    "revisionCount",
+    "contractIds",
+    "healthy",
+    "readOnly",
+    "authority"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.genre-contract-recovery.v1"},
+    "storeVersion": {"const": "hapa-genre-contract-store/1.0.0"},
+    "projectId": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+    "contractCount": {"type": "integer", "minimum": 0},
+    "revisionCount": {"type": "integer", "minimum": 0},
+    "contractIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"}
+    },
+    "healthy": {"const": true},
+    "readOnly": {"const": true},
+    "authority": {"$ref": "genre-contract-append-request.schema.json#/$defs/authority"}
+  }
+}

@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.semantic-quality-report.v1.json",
+  "title": "Hapa Semantic Quality Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "harness", "suite", "thresholds", "cases", "aggregate", "heuristicBaseline", "gates", "passed", "reportDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.semantic-quality-report.v1"},
+    "harness": {"$ref": "#/$defs/harness"},
+    "suite": {"$ref": "#/$defs/suite"},
+    "thresholds": {"$ref": "#/$defs/thresholds"},
+    "cases": {"type": "array", "minItems": 1, "maxItems": 1000, "items": {"$ref": "#/$defs/case"}},
+    "aggregate": {"$ref": "#/$defs/aggregate"},
+    "heuristicBaseline": {"$ref": "#/$defs/baseline"},
+    "gates": {"type": "array", "minItems": 18, "maxItems": 18, "items": {"$ref": "#/$defs/gate"}},
+    "passed": {"type": "boolean"},
+    "reportDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "ratio": {"type": "number", "minimum": 0, "maximum": 1},
+    "count": {"type": "integer", "minimum": 0},
+    "inputContract": {"enum": ["hapa.semantic-quality-observation.v1", "hapa.semantic-distillation-candidate-batch.v1", "hapa.semantic-output-batch.v1"]},
+    "harness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "normalizerVersion", "deterministic", "failClosed", "offsetBasis", "manuscriptBodiesIncluded"],
+      "properties": {
+        "id": {"const": "hapa-semantic-quality-harness"},
+        "version": {"const": "1.0.0"},
+        "normalizerVersion": {"const": "1.0.0"},
+        "deterministic": {"const": true},
+        "failClosed": {"const": true},
+        "offsetBasis": {"const": "unicode-code-point"},
+        "manuscriptBodiesIncluded": {"const": false}
+      }
+    },
+    "suite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["suiteId", "suiteDigest", "caseCount", "inputContracts"],
+      "properties": {
+        "suiteId": {"$ref": "#/$defs/id"},
+        "suiteDigest": {"$ref": "#/$defs/digest"},
+        "caseCount": {"type": "integer", "minimum": 1},
+        "inputContracts": {"type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": {"$ref": "#/$defs/inputContract"}}
+      }
+    },
+    "thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profileId", "thresholdsDigest"],
+      "properties": {
+        "profileId": {"$ref": "#/$defs/id"},
+        "thresholdsDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "prf": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["truePositive", "falsePositive", "falseNegative", "precision", "recall", "f1"],
+      "properties": {
+        "truePositive": {"$ref": "#/$defs/count"},
+        "falsePositive": {"$ref": "#/$defs/count"},
+        "falseNegative": {"$ref": "#/$defs/count"},
+        "precision": {"$ref": "#/$defs/ratio"},
+        "recall": {"$ref": "#/$defs/ratio"},
+        "f1": {"$ref": "#/$defs/ratio"}
+      }
+    },
+    "aliasPrf": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["truePositive", "falsePositive", "falseNegative", "precision", "recall", "f1", "accuracy"],
+      "properties": {
+        "truePositive": {"$ref": "#/$defs/count"},
+        "falsePositive": {"$ref": "#/$defs/count"},
+        "falseNegative": {"$ref": "#/$defs/count"},
+        "precision": {"$ref": "#/$defs/ratio"},
+        "recall": {"$ref": "#/$defs/ratio"},
+        "f1": {"$ref": "#/$defs/ratio"},
+        "accuracy": {"$ref": "#/$defs/ratio"}
+      }
+    },
+    "anchors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["valid", "invalid", "total", "validity"],
+      "properties": {
+        "valid": {"$ref": "#/$defs/count"},
+        "invalid": {"$ref": "#/$defs/count"},
+        "total": {"$ref": "#/$defs/count"},
+        "validity": {"$ref": "#/$defs/ratio"}
+      }
+    },
+    "claims": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["supported", "unsupported", "missed", "abstained", "totalAsserted", "recall", "unsupportedRate"],
+      "properties": {
+        "supported": {"$ref": "#/$defs/count"},
+        "unsupported": {"$ref": "#/$defs/count"},
+        "missed": {"$ref": "#/$defs/count"},
+        "abstained": {"$ref": "#/$defs/count"},
+        "totalAsserted": {"$ref": "#/$defs/count"},
+        "recall": {"$ref": "#/$defs/ratio"},
+        "unsupportedRate": {"$ref": "#/$defs/ratio"}
+      }
+    },
+    "bin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bin", "lowerInclusive", "upperInclusive", "count", "meanConfidence", "accuracy", "absoluteGap"],
+      "properties": {
+        "bin": {"type": "integer", "minimum": 0, "maximum": 9},
+        "lowerInclusive": {"$ref": "#/$defs/ratio"},
+        "upperInclusive": {"$ref": "#/$defs/ratio"},
+        "count": {"$ref": "#/$defs/count"},
+        "meanConfidence": {"$ref": "#/$defs/ratio"},
+        "accuracy": {"$ref": "#/$defs/ratio"},
+        "absoluteGap": {"$ref": "#/$defs/ratio"}
+      }
+    },
+    "confidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sampleCount", "brierScore", "expectedCalibrationError", "calibrationScore", "bins"],
+      "properties": {
+        "sampleCount": {"$ref": "#/$defs/count"},
+        "brierScore": {"$ref": "#/$defs/ratio"},
+        "expectedCalibrationError": {"$ref": "#/$defs/ratio"},
+        "calibrationScore": {"$ref": "#/$defs/ratio"},
+        "bins": {"type": "array", "minItems": 10, "maxItems": 10, "items": {"$ref": "#/$defs/bin"}}
+      }
+    },
+    "incremental": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stable", "unstable", "total", "stability"],
+      "properties": {
+        "stable": {"$ref": "#/$defs/count"},
+        "unstable": {"$ref": "#/$defs/count"},
+        "total": {"$ref": "#/$defs/count"},
+        "stability": {"$ref": "#/$defs/ratio"}
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objects", "relationships", "aliases", "anchors", "claims", "confidence", "incremental"],
+      "properties": {
+        "objects": {"$ref": "#/$defs/prf"},
+        "relationships": {"$ref": "#/$defs/prf"},
+        "aliases": {"$ref": "#/$defs/aliasPrf"},
+        "anchors": {"$ref": "#/$defs/anchors"},
+        "claims": {"$ref": "#/$defs/claims"},
+        "confidence": {"$ref": "#/$defs/confidence"},
+        "incremental": {"$ref": "#/$defs/incremental"}
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "itemType", "itemId", "severity"],
+      "properties": {
+        "code": {"$ref": "#/$defs/id"},
+        "itemType": {"$ref": "#/$defs/id"},
+        "itemId": {"$ref": "#/$defs/id"},
+        "severity": {"enum": ["error", "warning"]}
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["caseId", "category", "caseDigest", "sourceDigest", "observationDigest", "inputContract", "metrics", "issues"],
+      "properties": {
+        "caseId": {"$ref": "#/$defs/id"},
+        "category": {"enum": ["golden", "incremental", "adversarial"]},
+        "caseDigest": {"$ref": "#/$defs/digest"},
+        "sourceDigest": {"$ref": "#/$defs/digest"},
+        "observationDigest": {"$ref": "#/$defs/digest"},
+        "inputContract": {"$ref": "#/$defs/inputContract"},
+        "metrics": {"$ref": "#/$defs/metrics"},
+        "issues": {"type": "array", "maxItems": 100000, "items": {"$ref": "#/$defs/issue"}}
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["caseCount", "oracleObjectCount", "oracleRelationshipCount", "oracleAliasCount", "oracleAnchorCount", "oracleClaimCount", "confidenceSampleCount", "incrementalItemCount"],
+      "properties": {
+        "caseCount": {"$ref": "#/$defs/count"},
+        "oracleObjectCount": {"$ref": "#/$defs/count"},
+        "oracleRelationshipCount": {"$ref": "#/$defs/count"},
+        "oracleAliasCount": {"$ref": "#/$defs/count"},
+        "oracleAnchorCount": {"$ref": "#/$defs/count"},
+        "oracleClaimCount": {"$ref": "#/$defs/count"},
+        "confidenceSampleCount": {"$ref": "#/$defs/count"},
+        "incrementalItemCount": {"$ref": "#/$defs/count"}
+      }
+    },
+    "aggregate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["metrics", "coverage"],
+      "properties": {
+        "metrics": {"$ref": "#/$defs/metrics"},
+        "coverage": {"$ref": "#/$defs/coverage"}
+      }
+    },
+    "deltas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objectPrecision", "objectRecall", "relationshipPrecision", "relationshipRecall", "aliasAccuracy", "anchorValidity", "confidenceCalibration", "claimRecall", "incrementalStability", "unsupportedClaimRate"],
+      "properties": {
+        "objectPrecision": {"type": "number", "minimum": -1, "maximum": 1},
+        "objectRecall": {"type": "number", "minimum": -1, "maximum": 1},
+        "relationshipPrecision": {"type": "number", "minimum": -1, "maximum": 1},
+        "relationshipRecall": {"type": "number", "minimum": -1, "maximum": 1},
+        "aliasAccuracy": {"type": "number", "minimum": -1, "maximum": 1},
+        "anchorValidity": {"type": "number", "minimum": -1, "maximum": 1},
+        "confidenceCalibration": {"type": "number", "minimum": -1, "maximum": 1},
+        "claimRecall": {"type": "number", "minimum": -1, "maximum": 1},
+        "incrementalStability": {"type": "number", "minimum": -1, "maximum": 1},
+        "unsupportedClaimRate": {"type": "number", "minimum": -1, "maximum": 1}
+      }
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "label", "version", "limitations", "metrics", "deltas"],
+      "properties": {
+        "classification": {"const": "HEURISTIC_NON_SEMANTIC_BASELINE"},
+        "label": {"type": "string", "minLength": 1, "maxLength": 200},
+        "version": {"const": "1.0.0"},
+        "limitations": {"type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "metrics": {"$ref": "#/$defs/metrics"},
+        "deltas": {"$ref": "#/$defs/deltas"}
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "metric", "comparator", "threshold", "actual", "passed"],
+      "properties": {
+        "name": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["quality", "coverage"]},
+        "metric": {"$ref": "#/$defs/id"},
+        "comparator": {"enum": ["greater-than-or-equal", "less-than-or-equal"]},
+        "threshold": {"type": "number"},
+        "actual": {"type": "number"},
+        "passed": {"type": "boolean"}
+      }
+    }
+  }
+}

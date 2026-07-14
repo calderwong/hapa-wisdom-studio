@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.card-governance-routing.v1.json",
+  "title": "Hapa Card Governance Routing Projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "request", "items", "excluded", "counts", "policy", "routingDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-governance-routing.v1"},
+    "request": {"$ref": "#/$defs/request"},
+    "items": {"type": "array", "items": {"$ref": "#/$defs/item"}},
+    "excluded": {"type": "array", "items": {"$ref": "#/$defs/excluded"}},
+    "counts": {"$ref": "#/$defs/counts"},
+    "policy": {"$ref": "#/$defs/policy"},
+    "routingDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "semver": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["explicit", "cardIds"],
+      "properties": {
+        "explicit": {"type": "boolean"},
+        "cardIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cardId", "cardRevisionId", "semanticVersion", "status", "governanceMode", "superseded"],
+      "properties": {
+        "cardId": {"$ref": "#/$defs/id"},
+        "cardRevisionId": {"$ref": "#/$defs/id"},
+        "semanticVersion": {"$ref": "#/$defs/semver"},
+        "status": {"enum": ["draft", "active", "deprecated", "retired"]},
+        "governanceMode": {"enum": ["legacy-source-default", "governed"]},
+        "superseded": {"type": "boolean"}
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cardId", "cardRevisionId", "semanticVersion", "status", "governanceMode", "superseded", "routingDisposition"],
+      "properties": {
+        "cardId": {"$ref": "#/$defs/id"},
+        "cardRevisionId": {"$ref": "#/$defs/id"},
+        "semanticVersion": {"$ref": "#/$defs/semver"},
+        "status": {"enum": ["draft", "active", "deprecated", "retired"]},
+        "governanceMode": {"enum": ["legacy-source-default", "governed"]},
+        "superseded": {"type": "boolean"},
+        "routingDisposition": {"enum": ["current", "explicit-noncurrent"]}
+      }
+    },
+    "excluded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cardId", "cardRevisionId", "semanticVersion", "status", "governanceMode", "superseded", "reason"],
+      "properties": {
+        "cardId": {"$ref": "#/$defs/id"},
+        "cardRevisionId": {"$ref": "#/$defs/id"},
+        "semanticVersion": {"$ref": "#/$defs/semver"},
+        "status": {"enum": ["draft", "active", "deprecated", "retired"]},
+        "governanceMode": {"enum": ["legacy-source-default", "governed"]},
+        "superseded": {"type": "boolean"},
+        "reason": {"enum": ["draft", "retired", "superseded"]}
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["considered", "returned", "excluded", "explicitNoncurrent"],
+      "properties": {
+        "considered": {"type": "integer", "minimum": 0},
+        "returned": {"type": "integer", "minimum": 0},
+        "excluded": {"type": "integer", "minimum": 0},
+        "explicitNoncurrent": {"type": "integer", "minimum": 0}
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["defaultStatuses", "draftExcluded", "retiredExcluded", "supersededExcluded", "explicitNoncurrentRetrievalAllowed", "deprecatedStillRoutable"],
+      "properties": {
+        "defaultStatuses": {"const": ["active", "deprecated"]},
+        "draftExcluded": {"const": true},
+        "retiredExcluded": {"const": true},
+        "supersededExcluded": {"const": true},
+        "explicitNoncurrentRetrievalAllowed": {"const": true},
+        "deprecatedStillRoutable": {"const": true}
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/net-revision-value-evaluation-request.schema.json",
+  "title": "Append-only Net Revision Value evaluation request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "requestId", "idempotencyKey", "evaluationId", "projectId", "changeScale", "revisionProposalBinding", "blindBinding", "readerUseBinding", "versions", "continuityReview", "constitutionSnapshot", "constitutionChecks", "pairedCardMeasurement", "cardEvidence", "authority", "actorId", "createdAt", "requestDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.net-revision-value-evaluation-request.v2"},
+    "requestId": {"$ref": "net-revision-value-common.schema.json#/$defs/identifier"},
+    "idempotencyKey": {"$ref": "net-revision-value-common.schema.json#/$defs/identifier"},
+    "evaluationId": {"$ref": "net-revision-value-common.schema.json#/$defs/identifier"},
+    "projectId": {"$ref": "net-revision-value-common.schema.json#/$defs/identifier"},
+    "changeScale": {"enum": ["micro", "local", "meso", "macro"]},
+    "revisionProposalBinding": {"$ref": "net-revision-value-common.schema.json#/$defs/revisionProposalBinding"},
+    "blindBinding": {"$ref": "net-revision-value-common.schema.json#/$defs/blindBinding"},
+    "readerUseBinding": {"$ref": "net-revision-value-common.schema.json#/$defs/readerUseBinding"},
+    "versions": {"$ref": "net-revision-value-common.schema.json#/$defs/versions"},
+    "continuityReview": {"$ref": "net-revision-value-common.schema.json#/$defs/continuityReview"},
+    "constitutionSnapshot": {"$ref": "net-revision-value-common.schema.json#/$defs/constitutionSnapshot"},
+    "constitutionChecks": {"type": "array", "maxItems": 2000, "items": {"$ref": "net-revision-value-common.schema.json#/$defs/constitutionCheck"}},
+    "pairedCardMeasurement": {"$ref": "paired-card-measurement.schema.json"},
+    "cardEvidence": {"type": "array", "maxItems": 24, "items": {"$ref": "net-revision-value-common.schema.json#/$defs/cardEvidence"}},
+    "authority": {"$ref": "net-revision-value-common.schema.json#/$defs/evaluationAuthority"},
+    "actorId": {"$ref": "net-revision-value-common.schema.json#/$defs/identifier"},
+    "createdAt": {"$ref": "net-revision-value-common.schema.json#/$defs/timestamp"},
+    "requestDigest": {"$ref": "net-revision-value-common.schema.json#/$defs/digest"}
+  }
+}

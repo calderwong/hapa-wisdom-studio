@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/evidence-anchor-projection.schema.json",
+  "title": "Hapa Evidence Anchor Projection v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "projectionId", "sourceAnchorId", "supersedesAnchorDigest",
+    "producedBy", "projectId", "owner", "manuscript", "hierarchy", "offsetUnit",
+    "offsets", "quote", "sourceChunkRefs", "truthStatus", "projectionDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.evidence-anchor-projection.v1"},
+    "projectionId": {"$ref": "#/$defs/id"},
+    "sourceAnchorId": {"$ref": "#/$defs/id"},
+    "supersedesAnchorDigest": {"$ref": "#/$defs/digest"},
+    "producedBy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rebaseId", "reviewId"],
+      "properties": {
+        "rebaseId": {"$ref": "#/$defs/id"},
+        "reviewId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]}
+      }
+    },
+    "projectId": {"$ref": "#/$defs/id"},
+    "owner": {"$ref": "evidence-anchor.schema.json#/$defs/owner"},
+    "manuscript": {"$ref": "evidence-anchor.schema.json#/$defs/manuscript"},
+    "hierarchy": {"$ref": "evidence-anchor.schema.json#/$defs/hierarchy"},
+    "offsetUnit": {"const": "unicode-code-point"},
+    "offsets": {"$ref": "evidence-anchor.schema.json#/$defs/offsets"},
+    "quote": {"$ref": "evidence-anchor.schema.json#/$defs/quote"},
+    "sourceChunkRefs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "evidence-anchor.schema.json#/$defs/chunkRef"}
+    },
+    "truthStatus": {"const": "source-text"},
+    "projectionDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

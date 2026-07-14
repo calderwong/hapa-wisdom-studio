@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.partial-merge-acceptance-recovery.v2.json",
+  "title": "Hapa Sentinel-gated partial-derived acceptance recovery audit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "projectId", "items", "count", "valid",
+    "incompleteAcceptanceIds", "orphanDiscovery", "undisposedOrphanKeys",
+    "repairPerformed", "writePerformed"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-acceptance-recovery.v2"},
+    "storeVersion": {"const": "hapa-partial-merge-acceptance/1.0.0"},
+    "projectId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "items": {"type": "array", "items": {"$ref": "#/$defs/item"}},
+    "count": {"type": "integer", "minimum": 0},
+    "valid": {"type": "boolean"},
+    "incompleteAcceptanceIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"}},
+    "orphanDiscovery": {"$ref": "partial-merge-acceptance-orphan-scan.schema.json"},
+    "undisposedOrphanKeys": {"type": "array", "uniqueItems": true, "items": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"}},
+    "repairPerformed": {"const": false},
+    "writePerformed": {"const": false}
+  },
+  "$defs": {
+    "nullableId": {"oneOf": [{"type": "null"}, {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"}]},
+    "nullableDigest": {"oneOf": [{"type": "null"}, {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"}]},
+    "item": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "acceptanceId", "state", "valid", "materializationRecordDigest",
+        "derivedSentinelRevisionId", "derivedSentinelMergeEligible", "decisionId"
+      ],
+      "properties": {
+        "acceptanceId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+        "state": {"enum": [
+          "materialized-awaiting-derived-sentinel", "derived-sentinel-blocked",
+          "derived-sentinel-recorded-awaiting-decision",
+          "accepted-head-recorded-awaiting-result", "accepted", "invalid"
+        ]},
+        "valid": {"type": "boolean"},
+        "materializationRecordDigest": {"$ref": "#/$defs/nullableDigest"},
+        "derivedSentinelRevisionId": {"$ref": "#/$defs/nullableId"},
+        "derivedSentinelMergeEligible": {"oneOf": [{"type": "null"}, {"type": "boolean"}]},
+        "decisionId": {"$ref": "#/$defs/nullableId"},
+        "reasonCode": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

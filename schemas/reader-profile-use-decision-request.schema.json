@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/reader-profile-use-decision-request.schema.json",
+  "title": "Reader-profile project-use decision request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "requestId", "idempotencyKey", "decisionId", "projectId", "profileId", "profileRevisionId", "profileRecordDigest", "purpose", "decisionType", "expectedParentDecisionId", "expectedParentDecisionRecordDigest", "decisionStatement", "decisionStatementDigest", "revokesGrantDecisionId", "revokesGrantDecisionRecordDigest", "authority", "actorId", "createdAt", "requestDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.reader-profile-use-decision-request.v1"},
+    "requestId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "idempotencyKey": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "decisionId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "projectId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "profileId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "profileRevisionId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "profileRecordDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"},
+    "purpose": {"enum": ["reader-effect-analysis", "blind-evaluation", "storyboard-review", "rewrite-review"]},
+    "decisionType": {"enum": ["grant", "revoke"]},
+    "expectedParentDecisionId": {"oneOf": [{"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"}, {"type": "null"}]},
+    "expectedParentDecisionRecordDigest": {"oneOf": [{"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"}, {"type": "null"}]},
+    "decisionStatement": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/text"},
+    "decisionStatementDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"},
+    "revokesGrantDecisionId": {"oneOf": [{"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"}, {"type": "null"}]},
+    "revokesGrantDecisionRecordDigest": {"oneOf": [{"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"}, {"type": "null"}]},
+    "authority": {"$ref": "#/$defs/useAuthority"},
+    "actorId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/humanActor"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "requestDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"}
+  },
+  "$defs": {
+    "useAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layer", "decisionSource", "automaticApprovalAllowed", "providerDecisionAllowed", "avatarDecisionAllowed", "representativeAudienceClaimAllowed", "canonMutationPerformed", "manuscriptMutationPerformed", "acceptedHeadMutationPerformed", "humanDecisionRequired"],
+      "properties": {
+        "layer": {"const": "reader-profile-project-use-governance"},
+        "decisionSource": {"const": "explicit-human-action"},
+        "automaticApprovalAllowed": {"const": false},
+        "providerDecisionAllowed": {"const": false},
+        "avatarDecisionAllowed": {"const": false},
+        "representativeAudienceClaimAllowed": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "manuscriptMutationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "humanDecisionRequired": {"const": true}
+      }
+    }
+  }
+}

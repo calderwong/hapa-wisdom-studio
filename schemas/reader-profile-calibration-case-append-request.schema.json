@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/reader-profile-calibration-case-append-request.schema.json",
+  "title": "Reader-profile calibration-case append request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "requestId", "idempotencyKey", "caseId", "projectId", "profileId", "profileRevisionId", "profileRecordDigest", "expectedPreviousCaseId", "expectedPreviousCaseRecordDigest", "supersedesCaseId", "supersedesCaseRecordDigest", "caseKind", "preferenceIds", "prompt", "evidence", "expectedOutcome", "observedOutcome", "provenance", "authority", "actorId", "createdAt", "requestDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.reader-profile-calibration-case-append-request.v1"},
+    "requestId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "idempotencyKey": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "caseId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "projectId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "profileId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "profileRevisionId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "profileRecordDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"},
+    "expectedPreviousCaseId": {"oneOf": [{"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"}, {"type": "null"}]},
+    "expectedPreviousCaseRecordDigest": {"oneOf": [{"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"}, {"type": "null"}]},
+    "supersedesCaseId": {"oneOf": [{"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"}, {"type": "null"}]},
+    "supersedesCaseRecordDigest": {"oneOf": [{"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"}, {"type": "null"}]},
+    "caseKind": {"enum": ["genre-recognition", "cadence-response", "preference-match", "boundary-counterexample"]},
+    "preferenceIds": {"type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"}},
+    "prompt": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/text"},
+    "evidence": {"type": "array", "minItems": 1, "maxItems": 16, "items": {"$ref": "#/$defs/calibrationEvidence"}},
+    "expectedOutcome": {"$ref": "#/$defs/expectedOutcome"},
+    "observedOutcome": {"$ref": "#/$defs/observedOutcome"},
+    "provenance": {"$ref": "#/$defs/provenance"},
+    "authority": {"$ref": "#/$defs/calibrationAuthority"},
+    "actorId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/humanActor"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "requestDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"}
+  },
+  "$defs": {
+    "calibrationEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "evidenceId", "sourceBinding", "evidenceDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reader-profile-calibration-evidence.v1"},
+        "evidenceId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+        "sourceBinding": {"$ref": "genre-contract-append-request.schema.json#/$defs/sourceBinding"},
+        "evidenceDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"}
+      }
+    },
+    "expectedOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "statement", "truthStatus", "actorId"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reader-profile-calibration-expected-outcome.v1"},
+        "statement": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/text"},
+        "truthStatus": {"const": "human-authored-calibration-expectation-not-reader-fact"},
+        "actorId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/humanActor"}
+      }
+    },
+    "observedOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "statement", "statementDigest", "relationToExpectation", "confidence", "uncertaintyReasons", "limitations", "truthStatus"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reader-profile-calibration-observed-outcome.v1"},
+        "statement": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/text"},
+        "statementDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"},
+        "relationToExpectation": {"enum": ["matched", "diverged", "mixed", "not-assessed"]},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "uncertaintyReasons": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/nonEmptyTextList"},
+        "limitations": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/nonEmptyTextList"},
+        "truthStatus": {"enum": ["human-attributed-calibration-self-report-not-representative-audience-truth", "human-attributed-calibration-task-response-not-internal-state-proof", "human-attributed-calibration-reading-not-representative-audience-truth"]}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "participantType", "actorId", "basis", "method", "observedAt", "responseRecordId"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reader-profile-calibration-provenance.v1"},
+        "participantType": {"const": "human"},
+        "actorId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/humanActor"},
+        "basis": {"enum": ["human-self-report", "human-task-response", "human-close-reading"]},
+        "method": {"type": "string", "minLength": 1, "maxLength": 500},
+        "observedAt": {"type": "string", "format": "date-time"},
+        "responseRecordId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"}
+      }
+    },
+    "calibrationAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layer", "evidenceOnly", "representativeAudienceClaimAllowed", "internalStateInferenceAllowed", "protectedTraitInferenceAllowed", "providerParticipationAllowed", "avatarParticipation", "canonMutationPerformed", "manuscriptMutationPerformed", "acceptedHeadMutationPerformed", "humanReviewRequired"],
+      "properties": {
+        "layer": {"const": "reader-profile-calibration-evidence"},
+        "evidenceOnly": {"const": true},
+        "representativeAudienceClaimAllowed": {"const": false},
+        "internalStateInferenceAllowed": {"const": false},
+        "protectedTraitInferenceAllowed": {"const": false},
+        "providerParticipationAllowed": {"const": false},
+        "avatarParticipation": {"const": "not-established"},
+        "canonMutationPerformed": {"const": false},
+        "manuscriptMutationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "humanReviewRequired": {"const": true}
+      }
+    }
+  }
+}

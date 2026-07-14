@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/reader-effect-analysis.schema.json",
+  "title": "Versioned reader-effect analysis",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "analysisId", "revisionId", "sequence", "parentRevisionId", "parentRecordDigest", "projectId", "manuscriptVersionId", "manuscriptDigest", "audienceProfileId", "audienceProfileRevisionId", "audienceProfileRecordDigest", "genreContractId", "genreContractRevisionId", "genreContractRecordDigest", "scope", "authorIntentTargets", "attributedReaderObservations", "evidence", "observationAttestations", "observedVsIntendedComparisons", "comparisonPolicy", "diagnostics", "decisionState", "authority", "request", "actorId", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.reader-effect-analysis.v1"},
+    "storeVersion": {"const": "hapa-reader-effect-store/1.0.0"},
+    "analysisId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "revisionId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "parentRevisionId": {"oneOf": [{"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"}, {"type": "null"}]},
+    "parentRecordDigest": {"oneOf": [{"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/digest"}, {"type": "null"}]},
+    "projectId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "manuscriptVersionId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "manuscriptDigest": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/digest"},
+    "audienceProfileId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "audienceProfileRevisionId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "audienceProfileRecordDigest": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/digest"},
+    "genreContractId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "genreContractRevisionId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "genreContractRecordDigest": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/digest"},
+    "scope": {"$ref": "reader-effect-analysis-append-request.schema.json#/$defs/scope"},
+    "authorIntentTargets": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "reader-effect-analysis-append-request.schema.json#/$defs/target"}},
+    "attributedReaderObservations": {"type": "array", "maxItems": 256, "items": {"$ref": "reader-effect-analysis-append-request.schema.json#/$defs/observation"}},
+    "evidence": {"type": "array", "maxItems": 256, "items": {"$ref": "reader-effect-analysis-append-request.schema.json#/$defs/evidence"}},
+    "observationAttestations": {"type": "array", "maxItems": 256, "items": {"$ref": "#/$defs/observationAttestation"}},
+    "observedVsIntendedComparisons": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/comparison"}},
+    "comparisonPolicy": {"const": "author-intent-and-attributed-reader-response-remain-separate-provider-predictions-never-count-as-observed-response"},
+    "diagnostics": {"$ref": "#/$defs/diagnostics"},
+    "decisionState": {"const": "proposed"},
+    "authority": {"$ref": "reader-effect-analysis-append-request.schema.json#/$defs/analysisAuthority"},
+    "request": {"$ref": "#/$defs/requestBinding"},
+    "actorId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/digest"}
+  },
+  "$defs": {
+    "nullableDigest": {
+      "oneOf": [
+        {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/digest"},
+        {"type": "null"}
+      ]
+    },
+    "providerAttestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "verified", "sealed", "purpose", "projectId", "manuscriptVersionId", "analysisId", "observationId", "responseRecordId", "responseDigest", "actorId", "audienceProfileRevisionId", "genreContractRevisionId", "providerId", "providerVersion", "modelId", "modelVersion", "invocationId", "evidenceSetDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reader-effect-provider-attestation.v1"},
+        "verified": {"const": true},
+        "sealed": {"const": true},
+        "purpose": {"const": "reader-effect-provider-prediction"},
+        "projectId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "manuscriptVersionId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "analysisId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "observationId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "responseRecordId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "responseDigest": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/digest"},
+        "actorId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "audienceProfileRevisionId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "genreContractRevisionId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "providerId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "providerVersion": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "modelId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "modelVersion": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "invocationId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "evidenceSetDigest": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/digest"}
+      }
+    },
+    "observationAttestation": {
+      "oneOf": [
+        {"$ref": "#/$defs/humanObservationAttestation"},
+        {"$ref": "#/$defs/providerObservationAttestation"}
+      ]
+    },
+    "humanObservationAttestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observationId", "participantType", "status", "attestation", "attestationDigest"],
+      "properties": {
+        "observationId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "participantType": {"const": "human"},
+        "status": {"enum": ["human-attributed-self-report-not-independently-verified", "human-attributed-task-response-not-internal-state-proof", "human-attributed-behavior-not-internal-state-proof"]},
+        "attestation": {"type": "null"},
+        "attestationDigest": {"type": "null"}
+      }
+    },
+    "providerObservationAttestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observationId", "participantType", "status", "attestation", "attestationDigest"],
+      "properties": {
+        "observationId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "participantType": {"const": "provider-model"},
+        "status": {"const": "trusted-sealed-provider-prediction-not-reader-observation"},
+        "attestation": {"$ref": "#/$defs/providerAttestation"},
+        "attestationDigest": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/digest"}
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targetId", "effectKind", "humanObservationIds", "providerPredictionIds", "conflictObservationIds", "assessment", "uncertaintyLevel", "truthBoundary"],
+      "properties": {
+        "targetId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "effectKind": {"enum": ["inference", "curiosity", "emotion", "orientation", "moral-judgment"]},
+        "humanObservationIds": {"$ref": "reader-effect-analysis-append-request.schema.json#/$defs/identifierList"},
+        "providerPredictionIds": {"$ref": "reader-effect-analysis-append-request.schema.json#/$defs/identifierList"},
+        "conflictObservationIds": {"$ref": "reader-effect-analysis-append-request.schema.json#/$defs/identifierList"},
+        "assessment": {"enum": ["aligned", "divergent", "mixed-conflicting", "uncertain", "unobserved"]},
+        "uncertaintyLevel": {"enum": ["low", "medium", "high"]},
+        "truthBoundary": {"const": "comparison-of-author-intent-with-attributed-human-response-not-internal-state-detection"}
+      }
+    },
+    "effectKindCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inference", "curiosity", "emotion", "orientation", "moral-judgment"],
+      "properties": {
+        "inference": {"type": "integer", "minimum": 0},
+        "curiosity": {"type": "integer", "minimum": 0},
+        "emotion": {"type": "integer", "minimum": 0},
+        "orientation": {"type": "integer", "minimum": 0},
+        "moral-judgment": {"type": "integer", "minimum": 0}
+      }
+    },
+    "uncertaintyCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["low", "medium", "high"],
+      "properties": {
+        "low": {"type": "integer", "minimum": 0},
+        "medium": {"type": "integer", "minimum": 0},
+        "high": {"type": "integer", "minimum": 0}
+      }
+    },
+    "comparisonCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["aligned", "divergent", "mixed-conflicting", "uncertain", "unobserved"],
+      "properties": {
+        "aligned": {"type": "integer", "minimum": 0},
+        "divergent": {"type": "integer", "minimum": 0},
+        "mixed-conflicting": {"type": "integer", "minimum": 0},
+        "uncertain": {"type": "integer", "minimum": 0},
+        "unobserved": {"type": "integer", "minimum": 0}
+      }
+    },
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targetCount", "humanObservationCount", "providerPredictionCount", "evidenceCount", "effectKindCounts", "uncertaintyCounts", "comparisonCounts", "reciprocalConflictLinkCount", "comparisonPolicy"],
+      "properties": {
+        "targetCount": {"type": "integer", "minimum": 1, "maximum": 64},
+        "humanObservationCount": {"type": "integer", "minimum": 0, "maximum": 256},
+        "providerPredictionCount": {"type": "integer", "minimum": 0, "maximum": 256},
+        "evidenceCount": {"type": "integer", "minimum": 0, "maximum": 256},
+        "effectKindCounts": {"$ref": "#/$defs/effectKindCounts"},
+        "uncertaintyCounts": {"$ref": "#/$defs/uncertaintyCounts"},
+        "comparisonCounts": {"$ref": "#/$defs/comparisonCounts"},
+        "reciprocalConflictLinkCount": {"type": "integer", "minimum": 0},
+        "comparisonPolicy": {"const": "author-intent-and-attributed-reader-response-remain-separate-provider-predictions-never-count-as-observed-response"}
+      }
+    },
+    "requestBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "requestId", "idempotencyKey", "requestDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reader-effect-analysis-append-request.v1"},
+        "requestId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "idempotencyKey": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "requestDigest": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/digest"}
+      }
+    }
+  }
+}

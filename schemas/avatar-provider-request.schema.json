@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.avatar-provider-request.v1.json",
+  "title": "Hapa Avatar Provider Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "invocationId", "mode", "identity", "baseState", "contextPacket", "card", "authority", "provenance"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.avatar-provider-request.v1"},
+    "invocationId": {"type": "string", "minLength": 1},
+    "mode": {"enum": ["evaluate", "enhance", "recommend", "storyboard", "generate", "update", "comparative", "retrospective"]},
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["registryAgentId", "registryBinding", "role", "executorProfileId"],
+      "properties": {
+        "registryAgentId": {"type": "string", "minLength": 1, "not": {"pattern": "^role-template:"}},
+        "registryBinding": {"$ref": "#/$defs/registryBinding"},
+        "role": {"type": "string", "minLength": 1},
+        "executorProfileId": {"type": "string", "minLength": 1},
+        "displayName": {"type": "string", "minLength": 1}
+      }
+    },
+    "baseState": {"$ref": "#/$defs/baseState"},
+    "contextPacket": {"$ref": "context-packet.schema.json"},
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cardId", "cardRevisionId", "role", "claim", "activationWhen", "evaluationProtocol", "evidenceToExtract", "scoreAnchors", "compareAgainst", "boundedAdvice", "successTest", "guardrails"],
+      "properties": {
+        "cardId": {"type": "string", "minLength": 1},
+        "cardRevisionId": {"type": "string", "minLength": 1},
+        "role": {"enum": ["primary", "companion", "sentinel"]},
+        "claim": {"type": "string", "minLength": 1},
+        "activationWhen": {"type": "string", "minLength": 1},
+        "evaluationProtocol": {"type": "string", "minLength": 1},
+        "evidenceToExtract": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "scoreAnchors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["0", "2", "4"],
+          "properties": {
+            "0": {"type": "string", "minLength": 1},
+            "2": {"type": "string", "minLength": 1},
+            "4": {"type": "string", "minLength": 1}
+          }
+        },
+        "compareAgainst": {"type": "string", "minLength": 1},
+        "boundedAdvice": {"type": "string", "minLength": 1},
+        "successTest": {"type": "string", "minLength": 1},
+        "guardrails": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outputDisposition", "acceptedHeadWrite", "externalMutation", "allowedTools", "forbiddenOperations"],
+      "properties": {
+        "outputDisposition": {"const": "proposal-only"},
+        "acceptedHeadWrite": {"const": false},
+        "externalMutation": {"const": false},
+        "allowedTools": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "version", "sideEffects"],
+            "properties": {
+              "id": {"type": "string", "minLength": 1},
+              "version": {"$ref": "#/$defs/concreteVersion"},
+              "sideEffects": {"const": "none"}
+            }
+          }
+        },
+        "forbiddenOperations": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "allOf": [
+            {"contains": {"const": "accepted-head-write"}},
+            {"contains": {"const": "canon-promotion"}},
+            {"contains": {"const": "external-mutation"}}
+          ]
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractVersion", "requesterActorId", "promptTemplate", "toolPolicy", "createdAt"],
+      "properties": {
+        "contractVersion": {"const": "hapa.avatar-provider-contract.v1"},
+        "requesterActorId": {"type": "string", "minLength": 1},
+        "promptTemplate": {"$ref": "#/$defs/versionedDigest"},
+        "toolPolicy": {"$ref": "#/$defs/versionedDigest"},
+        "createdAt": {"type": "string", "format": "date-time"}
+      }
+    }
+  },
+  "$defs": {
+    "baseState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["projectId", "baseVersionId", "acceptedHeadDigest", "evaluationUnitDigest"],
+      "properties": {
+        "projectId": {"type": ["string", "null"]},
+        "baseVersionId": {"type": ["string", "null"]},
+        "acceptedHeadDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "evaluationUnitDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "registryBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nodeId", "eventSequence", "recordDigest", "capability"],
+      "properties": {
+        "nodeId": {"type": "string", "minLength": 1},
+        "eventSequence": {"type": "integer", "minimum": 0},
+        "recordDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "capability": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "version"],
+          "properties": {
+            "id": {"type": "string", "minLength": 1},
+            "version": {"$ref": "#/$defs/concreteVersion"}
+          }
+        }
+      }
+    },
+    "versionedDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "digest"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "version": {"$ref": "#/$defs/concreteVersion"},
+        "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "concreteVersion": {
+      "type": "string",
+      "minLength": 1,
+      "not": {"enum": ["unknown", "latest", "unversioned", "n/a", "none"]}
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/continuity-ticket-review.schema.json",
+  "title": "Hapa Continuity Ticket Review",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "reviewId", "ticketId", "ticketDigest", "modelId", "modelRevisionId", "sequence", "parentReviewId", "parentReviewDigest", "decision", "resultingStatus", "resolution", "dependentUpdateId", "dependentUpdateDigest", "rationale", "request", "actorId", "createdAt", "authority", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.continuity-ticket-review.v1"}, "reviewId": {"type": "string"}, "ticketId": {"type": "string"}, "ticketDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "modelId": {"type": "string"}, "modelRevisionId": {"type": "string"}, "sequence": {"type": "integer", "minimum": 1}, "parentReviewId": {"type": ["string", "null"]}, "parentReviewDigest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "decision": {"enum": ["confirm-defect", "accept-intentional-change", "accept-fix", "mark-uncertain", "dismiss", "defer", "reopen"]}, "resultingStatus": {"enum": ["open", "acknowledged", "resolved", "uncertain", "dismissed", "deferred"]},
+    "resolution": {"oneOf": [{"$ref": "continuity-engine-common.schema.json#/$defs/resolution"}, {"type": "null"}]}, "dependentUpdateId": {"type": ["string", "null"]}, "dependentUpdateDigest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"}, "rationale": {"type": "string"},
+    "request": {"type": "object", "additionalProperties": false, "required": ["schemaVersion", "requestId", "idempotencyKey", "requestDigest"], "properties": {"schemaVersion": {"const": "hapa.continuity-ticket-review-request.v1"}, "requestId": {"type": "string"}, "idempotencyKey": {"type": "string"}, "requestDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}},
+    "actorId": {"type": "string", "pattern": "^human:"}, "createdAt": {"type": "string", "format": "date-time"}, "authority": {"$ref": "continuity-engine-common.schema.json#/$defs/reviewAuthority"}, "recordDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

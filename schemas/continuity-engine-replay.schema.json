@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/continuity-engine-replay.schema.json",
+  "title": "Hapa Continuity Engine Replay",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "projectId", "modelId", "revisionCount", "revisionDigests", "headRevisionId", "headRecordDigest", "ledgerRowsChanged", "deterministic", "upstreamRevalidationPerformed", "canonMutationPerformed", "manuscriptMutationPerformed", "acceptedHeadMutationPerformed", "replayDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.continuity-engine-replay.v1"}, "storeVersion": {"const": "hapa-continuity-engine-store/1.0.0"}, "projectId": {"type": "string"}, "modelId": {"type": "string"}, "revisionCount": {"type": "integer", "minimum": 1},
+    "revisionDigests": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": false, "required": ["revisionId", "recordDigest"], "properties": {"revisionId": {"type": "string"}, "recordDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}}},
+    "headRevisionId": {"type": "string"}, "headRecordDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "ledgerRowsChanged": {"const": 0}, "deterministic": {"type": "boolean"}, "upstreamRevalidationPerformed": {"const": false}, "canonMutationPerformed": {"const": false}, "manuscriptMutationPerformed": {"const": false}, "acceptedHeadMutationPerformed": {"const": false}, "replayDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

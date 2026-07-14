@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/net-revision-value-replay.schema.json",
+  "title": "Read-only Net Revision Value replay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "projectId", "evaluationId", "evaluationRecordDigest", "computedRecommendation", "decisionCount", "decisionRecordDigests", "effectiveDecisionId", "effectiveOutcome", "policyMemoryCandidateIds", "deterministic", "ledgerRowsChanged", "manuscriptMutationPerformed", "acceptedHeadMutationPerformed", "canonMutationPerformed", "policyMutationPerformed", "replayDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.net-revision-value-replay.v1"}, "storeVersion": {"const": "hapa-revision-acceptance-gate-store/2.0.0"},
+    "projectId": {"$ref": "net-revision-value-common.schema.json#/$defs/identifier"}, "evaluationId": {"$ref": "net-revision-value-common.schema.json#/$defs/identifier"},
+    "evaluationRecordDigest": {"$ref": "net-revision-value-common.schema.json#/$defs/digest"}, "computedRecommendation": {"$ref": "net-revision-value-common.schema.json#/$defs/recommendation"},
+    "decisionCount": {"type": "integer", "minimum": 0}, "decisionRecordDigests": {"type": "array", "items": {"$ref": "net-revision-value-common.schema.json#/$defs/digest"}},
+    "effectiveDecisionId": {"$ref": "net-revision-value-common.schema.json#/$defs/nullableIdentifier"}, "effectiveOutcome": {"oneOf": [{"$ref": "net-revision-value-common.schema.json#/$defs/outcome"}, {"type": "null"}]},
+    "policyMemoryCandidateIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "net-revision-value-common.schema.json#/$defs/identifier"}},
+    "deterministic": {"const": true}, "ledgerRowsChanged": {"const": 0}, "manuscriptMutationPerformed": {"const": false}, "acceptedHeadMutationPerformed": {"const": false}, "canonMutationPerformed": {"const": false}, "policyMutationPerformed": {"const": false},
+    "replayDigest": {"$ref": "net-revision-value-common.schema.json#/$defs/digest"}
+  }
+}

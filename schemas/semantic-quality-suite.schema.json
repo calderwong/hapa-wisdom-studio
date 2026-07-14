@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.semantic-quality-suite.v1.json",
+  "title": "Hapa Semantic Quality Suite",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "suiteId", "provenance", "cases"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.semantic-quality-suite.v1"},
+    "suiteId": {"$ref": "#/$defs/id"},
+    "provenance": {"$ref": "#/$defs/provenance"},
+    "cases": {"type": "array", "minItems": 1, "maxItems": 1000, "items": {"$ref": "#/$defs/case"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"},
+    "text": {"type": "string", "minLength": 1, "maxLength": 20000},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "idArray": {"type": "array", "maxItems": 10000, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "origin", "license", "dependsOnNonpublicMaterial"],
+      "properties": {
+        "classification": {"const": "SYNTHETIC_PUBLIC"},
+        "origin": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "license": {"type": "string", "minLength": 1, "maxLength": 200},
+        "dependsOnNonpublicMaterial": {"const": false}
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["digest", "text", "offsetBasis"],
+      "properties": {
+        "digest": {"$ref": "#/$defs/digest"},
+        "text": {"type": "string", "minLength": 1, "maxLength": 2000000},
+        "offsetBasis": {"const": "unicode-code-point"}
+      }
+    },
+    "oracleAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["anchorId", "startOffset", "endOffset", "quote", "quoteDigest", "expectedOccurrences"],
+      "properties": {
+        "anchorId": {"$ref": "#/$defs/id"},
+        "startOffset": {"type": "integer", "minimum": 0},
+        "endOffset": {"type": "integer", "minimum": 1},
+        "quote": {"type": "string", "minLength": 1, "maxLength": 100000},
+        "quoteDigest": {"$ref": "#/$defs/digest"},
+        "expectedOccurrences": {"type": "integer", "minimum": 1}
+      }
+    },
+    "oracleObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objectId", "kind", "canonicalName", "aliases", "anchorIds"],
+      "properties": {
+        "objectId": {"$ref": "#/$defs/id"},
+        "kind": {"$ref": "#/$defs/id"},
+        "canonicalName": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "aliases": {"type": "array", "maxItems": 256, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 100000}},
+        "anchorIds": {"$ref": "#/$defs/idArray"}
+      }
+    },
+    "oracleRelationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relationshipId", "sourceObjectId", "targetObjectId", "type", "direction", "anchorIds"],
+      "properties": {
+        "relationshipId": {"$ref": "#/$defs/id"},
+        "sourceObjectId": {"$ref": "#/$defs/id"},
+        "targetObjectId": {"$ref": "#/$defs/id"},
+        "type": {"$ref": "#/$defs/id"},
+        "direction": {"enum": ["directed", "undirected"]},
+        "anchorIds": {"$ref": "#/$defs/idArray"}
+      }
+    },
+    "oracleClaim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claimId", "kind", "subject", "predicate", "object", "status", "anchorIds"],
+      "properties": {
+        "claimId": {"$ref": "#/$defs/id"},
+        "kind": {"$ref": "#/$defs/id"},
+        "subject": {"$ref": "#/$defs/text"},
+        "predicate": {"$ref": "#/$defs/text"},
+        "object": {"$ref": "#/$defs/text"},
+        "status": {"enum": ["supported", "ambiguous", "conflicting"]},
+        "anchorIds": {"$ref": "#/$defs/idArray"}
+      }
+    },
+    "oracle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["anchors", "objects", "relationships", "claims"],
+      "properties": {
+        "anchors": {"type": "array", "minItems": 1, "maxItems": 10000, "items": {"$ref": "#/$defs/oracleAnchor"}},
+        "objects": {"type": "array", "minItems": 1, "maxItems": 10000, "items": {"$ref": "#/$defs/oracleObject"}},
+        "relationships": {"type": "array", "minItems": 1, "maxItems": 10000, "items": {"$ref": "#/$defs/oracleRelationship"}},
+        "claims": {"type": "array", "minItems": 1, "maxItems": 10000, "items": {"$ref": "#/$defs/oracleClaim"}}
+      }
+    },
+    "previous": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "observation"],
+      "properties": {
+        "source": {"$ref": "#/$defs/source"},
+        "observation": {"$ref": "https://hapa.ai/schemas/hapa.semantic-quality-observation.v1.json"}
+      }
+    },
+    "stability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objectIds", "relationshipIds", "claimIds"],
+      "properties": {
+        "objectIds": {"$ref": "#/$defs/idArray"},
+        "relationshipIds": {"$ref": "#/$defs/idArray"},
+        "claimIds": {"$ref": "#/$defs/idArray"}
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["caseId", "category", "source", "oracle", "observation", "previous", "stability"],
+      "properties": {
+        "caseId": {"$ref": "#/$defs/id"},
+        "category": {"enum": ["golden", "incremental", "adversarial"]},
+        "source": {"$ref": "#/$defs/source"},
+        "oracle": {"$ref": "#/$defs/oracle"},
+        "observation": {"$ref": "https://hapa.ai/schemas/hapa.semantic-quality-observation.v1.json"},
+        "previous": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/previous"}]},
+        "stability": {"$ref": "#/$defs/stability"}
+      }
+    }
+  }
+}

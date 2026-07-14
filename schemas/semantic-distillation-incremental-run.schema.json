@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.semantic-distillation-incremental-run.v1.json",
+  "title": "Hapa Incremental Semantic Distillation Run",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "plannerVersion", "serviceVersion", "projectId", "baseManuscriptVersionId", "targetManuscriptVersionId", "planId", "planDigest", "requestedUnitType", "hierarchy", "units", "summary", "authority", "runId", "runDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.semantic-distillation-incremental-run.v1"},
+    "plannerVersion": {"const": "hapa-incremental-semantic-distiller/1.0.0"},
+    "serviceVersion": {"type": "string", "minLength": 1},
+    "projectId": {"type": "string", "minLength": 1},
+    "baseManuscriptVersionId": {"type": ["string", "null"]},
+    "targetManuscriptVersionId": {"type": "string", "minLength": 1},
+    "planId": {"type": "string", "minLength": 1}, "planDigest": {"$ref": "#/$defs/digest"},
+    "requestedUnitType": {"enum": ["book", "part", "chapter", "scene", "beat", "span"]},
+    "hierarchy": {"$ref": "semantic-distillation-incremental-plan.schema.json#/properties/hierarchy"},
+    "units": {"type": "array", "items": {"$ref": "#/$defs/outcome"}},
+    "summary": {"$ref": "#/$defs/runSummary"},
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["candidateLayer", "canonLayer", "acceptedHeadMutation", "externalMutation", "avatarParticipation"],
+      "properties": {"candidateLayer": {"const": "append-only-current-version-revisions"}, "canonLayer": {"const": "unchanged"}, "acceptedHeadMutation": {"const": false}, "externalMutation": {"const": false}, "avatarParticipation": {"const": "not-invoked"}}
+    },
+    "runId": {"type": "string", "minLength": 1}, "runDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "targetUnit": {"$ref": "semantic-distillation-incremental-plan.schema.json#/$defs/targetUnit"},
+    "mapping": {
+      "type": "object", "additionalProperties": false,
+      "required": ["candidateKey", "sourceCandidateId", "sourceRevisionId", "sourceEnvelopeDigest", "targetCandidateId", "targetRevisionId", "targetEnvelopeDigest"],
+      "properties": {"candidateKey": {"type": "string", "minLength": 1}, "sourceCandidateId": {"type": "string", "minLength": 1}, "sourceRevisionId": {"type": "string", "minLength": 1}, "sourceEnvelopeDigest": {"$ref": "#/$defs/digest"}, "targetCandidateId": {"type": "string", "minLength": 1}, "targetRevisionId": {"type": "string", "minLength": 1}, "targetEnvelopeDigest": {"$ref": "#/$defs/digest"}}
+    },
+    "reuseLineage": {
+      "type": "object", "additionalProperties": false, "required": ["schemaVersion", "sourceBatchId", "sourceManuscriptVersionId", "sourceHierarchyUnitId", "sourceUnitDigest", "sourceNeighborhoodDigest", "sourceReplayDigest", "sourceProviderResultDigest", "targetBatchId", "targetManuscriptVersionId", "targetHierarchyUnitId", "targetUnitDigest", "targetNeighborhoodDigest", "exactUnitDigestMatch", "exactNeighborhoodDigestMatch", "priorBatchReplayVerified", "providerInvocationPerformed", "semanticRecomputePerformed", "candidateMappings", "quarantinedCandidateKeys", "lineageDigest"], "properties": {
+          "schemaVersion": {"const": "hapa.semantic-distillation-reuse-lineage.v1"}, "sourceBatchId": {"type": "string", "minLength": 1}, "sourceManuscriptVersionId": {"type": "string", "minLength": 1}, "sourceHierarchyUnitId": {"type": "string", "minLength": 1}, "sourceUnitDigest": {"$ref": "#/$defs/digest"}, "sourceNeighborhoodDigest": {"$ref": "#/$defs/digest"}, "sourceReplayDigest": {"$ref": "#/$defs/digest"}, "sourceProviderResultDigest": {"$ref": "#/$defs/digest"}, "targetBatchId": {"type": "string", "minLength": 1}, "targetManuscriptVersionId": {"type": "string", "minLength": 1}, "targetHierarchyUnitId": {"type": "string", "minLength": 1}, "targetUnitDigest": {"$ref": "#/$defs/digest"}, "targetNeighborhoodDigest": {"$ref": "#/$defs/digest"}, "exactUnitDigestMatch": {"const": true}, "exactNeighborhoodDigestMatch": {"const": true}, "priorBatchReplayVerified": {"const": true}, "providerInvocationPerformed": {"const": false}, "semanticRecomputePerformed": {"const": false}, "candidateMappings": {"type": "array", "items": {"$ref": "#/$defs/mapping"}}, "quarantinedCandidateKeys": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}, "lineageDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "lineage": {
+      "oneOf": [{"type": "null"}, {"$ref": "#/$defs/reuseLineage"}]
+    },
+    "outcome": {
+      "type": "object", "additionalProperties": false,
+      "required": ["targetUnit", "action", "reasonCode", "batchId", "candidateCount", "quarantinedCandidateCount", "providerInvocationPerformed", "semanticRecomputePerformed", "reuseLineage"],
+      "properties": {"targetUnit": {"$ref": "#/$defs/targetUnit"}, "action": {"enum": ["reuse", "recompute"]}, "reasonCode": {"type": "string", "minLength": 1}, "batchId": {"type": "string", "minLength": 1}, "candidateCount": {"type": "integer", "minimum": 0}, "quarantinedCandidateCount": {"type": "integer", "minimum": 0}, "providerInvocationPerformed": {"type": "boolean"}, "semanticRecomputePerformed": {"type": "boolean"}, "reuseLineage": {"$ref": "#/$defs/lineage"}},
+      "allOf": [
+        {"if": {"properties": {"action": {"const": "reuse"}}, "required": ["action"]}, "then": {"properties": {"providerInvocationPerformed": {"const": false}, "semanticRecomputePerformed": {"const": false}, "reuseLineage": {"$ref": "#/$defs/reuseLineage"}}}},
+        {"if": {"properties": {"action": {"const": "recompute"}}, "required": ["action"]}, "then": {"properties": {"providerInvocationPerformed": {"const": true}, "semanticRecomputePerformed": {"const": true}, "reuseLineage": {"type": "null"}}}}
+      ]
+    },
+    "runSummary": {
+      "type": "object", "additionalProperties": false,
+      "required": ["eligibleUnitCount", "reusedUnitCount", "recomputedUnitCount", "providerInvocationUpperBound", "totalCharacterCount", "recomputedCharacterCount", "boundedWorkFraction", "dependencyRadius", "providerInvocationCount", "candidateCount", "quarantinedCandidateCount"],
+      "properties": {
+        "eligibleUnitCount": {"type": "integer", "minimum": 0},
+        "reusedUnitCount": {"type": "integer", "minimum": 0},
+        "recomputedUnitCount": {"type": "integer", "minimum": 0},
+        "providerInvocationUpperBound": {"type": "integer", "minimum": 0},
+        "totalCharacterCount": {"type": "integer", "minimum": 0},
+        "recomputedCharacterCount": {"type": "integer", "minimum": 0},
+        "boundedWorkFraction": {"type": "number", "minimum": 0, "maximum": 1},
+        "dependencyRadius": {"const": 1},
+        "providerInvocationCount": {"type": "integer", "minimum": 0},
+        "candidateCount": {"type": "integer", "minimum": 0},
+        "quarantinedCandidateCount": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

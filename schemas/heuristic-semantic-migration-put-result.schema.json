@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.heuristic-semantic-migration-put-result.v1.json",
+  "title": "Hapa heuristic-to-semantic migration append result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "revision", "idempotentReplay", "migrationLedgerMutationPerformed", "outputDisposition",
+    "legacyRecordMutationPerformed", "semanticRecordMutationPerformed", "acceptedHeadMutationPerformed",
+    "cardRevisionMutationPerformed", "canonMutationPerformed", "storyStateMutationPerformed",
+    "externalMutationPerformed", "avatarParticipation", "humanMappingRequired"
+  ],
+  "properties": {
+    "revision": {"$ref": "heuristic-semantic-migration-revision.schema.json"},
+    "idempotentReplay": {"type": "boolean"},
+    "migrationLedgerMutationPerformed": {"type": "boolean"},
+    "outputDisposition": {"const": "migration-ledger-and-read-projection-only"},
+    "legacyRecordMutationPerformed": {"const": false},
+    "semanticRecordMutationPerformed": {"const": false},
+    "acceptedHeadMutationPerformed": {"const": false},
+    "cardRevisionMutationPerformed": {"const": false},
+    "canonMutationPerformed": {"const": false},
+    "storyStateMutationPerformed": {"const": false},
+    "externalMutationPerformed": {"const": false},
+    "avatarParticipation": {"const": "not-invoked"},
+    "humanMappingRequired": {"const": true}
+  }
+}

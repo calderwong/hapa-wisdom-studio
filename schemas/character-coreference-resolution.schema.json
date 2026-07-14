@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/character-coreference-resolution.schema.json",
+  "title": "Hapa Character Coreference Resolution v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "resolutionId", "projectId", "resolutionNumber",
+    "parentResolutionId", "parentRecordDigest", "commandDigest", "operation",
+    "aliases", "canonicalAliasId", "certainty", "confidence", "collisionKey",
+    "supersedesResolutionIds", "reversesResolutionId", "evidence", "rationale",
+    "provenance", "authority", "truthBoundary", "createdAt", "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.character-coreference-resolution.v1"},
+    "resolutionId": {"$ref": "character-coreference-command.schema.json#/$defs/id"},
+    "projectId": {"$ref": "character-coreference-command.schema.json#/$defs/id"},
+    "resolutionNumber": {"type": "integer", "minimum": 1},
+    "parentResolutionId": {"$ref": "character-coreference-command.schema.json#/$defs/nullableId"},
+    "parentRecordDigest": {"$ref": "character-coreference-command.schema.json#/$defs/nullableDigest"},
+    "commandDigest": {"$ref": "character-coreference-command.schema.json#/$defs/digest"},
+    "operation": {"enum": ["merge", "keep-separate", "defer", "reverse"]},
+    "aliases": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {"$ref": "character-coreference-command.schema.json#/$defs/alias"}
+    },
+    "canonicalAliasId": {"$ref": "character-coreference-command.schema.json#/$defs/nullableId"},
+    "certainty": {"enum": ["confirmed", "uncertain"]},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "collisionKey": {"$ref": "character-coreference-command.schema.json#/$defs/nullableId"},
+    "supersedesResolutionIds": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {"$ref": "character-coreference-command.schema.json#/$defs/id"}
+    },
+    "reversesResolutionId": {"$ref": "character-coreference-command.schema.json#/$defs/nullableId"},
+    "evidence": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 64,
+      "items": {"$ref": "character-coreference-command.schema.json#/$defs/evidence"}
+    },
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "provenance": {"$ref": "character-coreference-command.schema.json#/$defs/provenance"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "truthBoundary": {"$ref": "#/$defs/truthBoundary"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "character-coreference-command.schema.json#/$defs/digest"}
+  },
+  "allOf": [
+    {
+      "oneOf": [
+        {
+          "properties": {
+            "parentResolutionId": {"type": "null"},
+            "parentRecordDigest": {"type": "null"}
+          }
+        },
+        {
+          "properties": {
+            "parentResolutionId": {"$ref": "character-coreference-command.schema.json#/$defs/id"},
+            "parentRecordDigest": {"$ref": "character-coreference-command.schema.json#/$defs/digest"}
+          }
+        }
+      ]
+    },
+    {
+      "if": {"properties": {"operation": {"const": "merge"}}, "required": ["operation"]},
+      "then": {
+        "properties": {
+          "canonicalAliasId": {"$ref": "character-coreference-command.schema.json#/$defs/id"},
+          "certainty": {"const": "confirmed"},
+          "confidence": {"minimum": 0.8},
+          "collisionKey": {"type": "null"},
+          "reversesResolutionId": {"type": "null"},
+          "evidence": {"items": {"$ref": "character-coreference-command.schema.json#/$defs/sameCharacterEvidence"}},
+          "provenance": {"$ref": "character-coreference-command.schema.json#/$defs/humanProvenance"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"operation": {"const": "keep-separate"}}, "required": ["operation"]},
+      "then": {
+        "properties": {
+          "canonicalAliasId": {"type": "null"},
+          "certainty": {"const": "confirmed"},
+          "collisionKey": {"$ref": "character-coreference-command.schema.json#/$defs/id"},
+          "reversesResolutionId": {"type": "null"},
+          "evidence": {"items": {"$ref": "character-coreference-command.schema.json#/$defs/distinctCharacterEvidence"}},
+          "provenance": {"$ref": "character-coreference-command.schema.json#/$defs/humanProvenance"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"operation": {"const": "defer"}}, "required": ["operation"]},
+      "then": {
+        "properties": {
+          "canonicalAliasId": {"type": "null"},
+          "certainty": {"const": "uncertain"},
+          "confidence": {"exclusiveMaximum": 0.8},
+          "collisionKey": {"$ref": "character-coreference-command.schema.json#/$defs/id"},
+          "supersedesResolutionIds": {"maxItems": 0},
+          "reversesResolutionId": {"type": "null"},
+          "evidence": {
+            "items": {"$ref": "character-coreference-command.schema.json#/$defs/uncertainEvidence"},
+            "contains": {
+              "type": "object",
+              "properties": {"evidenceRole": {"const": "ambiguous"}},
+              "required": ["evidenceRole"]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"operation": {"const": "reverse"}}, "required": ["operation"]},
+      "then": {
+        "properties": {
+          "canonicalAliasId": {"type": "null"},
+          "certainty": {"const": "confirmed"},
+          "collisionKey": {"type": "null"},
+          "supersedesResolutionIds": {"maxItems": 0},
+          "reversesResolutionId": {"$ref": "character-coreference-command.schema.json#/$defs/id"},
+          "evidence": {
+            "items": {"$ref": "character-coreference-command.schema.json#/$defs/reversalEvidence"},
+            "contains": {
+              "type": "object",
+              "properties": {"evidenceRole": {"const": "reversal"}},
+              "required": ["evidenceRole"]
+            }
+          },
+          "provenance": {"$ref": "character-coreference-command.schema.json#/$defs/humanProvenance"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layer", "sourceTruthPreserved", "aliasesDeleted", "storyObjectsMutated",
+        "manuscriptHeadMutated", "canonMutationPerformed", "externalMutationPerformed",
+        "reversibleByAppend"
+      ],
+      "properties": {
+        "layer": {"const": "character-coreference-projection"},
+        "sourceTruthPreserved": {"const": true},
+        "aliasesDeleted": {"const": false},
+        "storyObjectsMutated": {"const": false},
+        "manuscriptHeadMutated": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "externalMutationPerformed": {"const": false},
+        "reversibleByAppend": {"const": true}
+      }
+    },
+    "truthBoundary": {
+      "const": "Character coreference is a reversible projection over immutable alias mentions and exact source spans. Confirmed merges require an explicit human decision and never rewrite an alias, Character object, manuscript head, or canon. Provider and deterministic uncertainty remains a separate active collision until a later human resolution cites new source evidence and explicitly supersedes it."
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "hapa.golden-narrative-expected.v1",
+  "fixtureId": "glass-orchard-novel-scale",
+  "scale": "novel-scale-synthetic",
+  "source": {
+    "path": "novel_scale/source.recipe.json",
+    "representation": "deterministic-numbered-recipe",
+    "sha256": "c499c9ff9738aab87957673fb71376baea1bd4b71c2d6b3b653675c7f0f58f0f",
+    "byteLength": 423261,
+    "characterLength": 423255,
+    "whitespaceWordCount": 66663,
+    "minimumScaleWords": 50000
+  },
+  "provenance": {
+    "classification": "SYNTHETIC_PUBLIC",
+    "origin": "Original synthetic text authored for this repository",
+    "license": "CC0-1.0",
+    "externalDependencies": [],
+    "dependsOnNonpublicMaterial": false
+  },
+  "anchors": {
+    "mara-identity": {"quote": "Mara Venn", "occurrence": 1, "expectedOccurrences": 1, "start": 47, "end": 56, "quoteSha256": "664f0296f53397fc1ad400e1c83efba9127ebd0f12ccc28e7c4d4f42ab007c9e"},
+    "orrin-relationship": {"quote": "Her estranged father, Orrin Venn, had left one instruction in the vault: Carry the seed east, but never wake it under a false sky.", "occurrence": 1, "expectedOccurrences": 1, "start": 115, "end": 245, "quoteSha256": "a8970be99c66a0ccbf962693ca468a33b6e822420a648b08ef2757ef5543b99b"},
+    "kez-motivation": {"quote": "Pilot Kez Arlo accepted the route because the western orchards were failing.", "occurrence": 1, "expectedOccurrences": 1, "start": 246, "end": 322, "quoteSha256": "fdb3331594c2e7d17f2278d57c29137525d51ecfa1228860778526d701b557ce"},
+    "day-zero": {"quote": "Mara recorded departure at dawn on Transit Day 0.", "occurrence": 1, "expectedOccurrences": 1, "start": 323, "end": 372, "quoteSha256": "1665fc2f014452eec7188c9a0e7636000a99c9416139e209c233a8db29d2af8c"},
+    "day-one": {"quote": "On Transit Day 1, Aster crossed another measured reach of the salt dark.", "occurrence": 1, "expectedOccurrences": 1, "start": 397, "end": 469, "quoteSha256": "74c94811190ca9c162bbe890b9ef510f0189a481423f3b31a432bf3afb89c091"},
+    "small-errors-voice": {"quote": "small errors become destinations when they are repeated.", "occurrence": 1, "expectedOccurrences": 180, "start": 813, "end": 869, "quoteSha256": "0be9af33b8c993562656c3f1c28a75efd65cad1b37b301d31cbf8acf686b0996"},
+    "physical-cause": {"quote": "Kez reduced speed because the chart marked broken water ahead, not because of the light.", "occurrence": 1, "expectedOccurrences": 180, "start": 1288, "end": 1376, "quoteSha256": "138abe82459326ecf43d310332efb1ef3cbc9e83f08933ae86ce4515fb4037f3"},
+    "day-180": {"quote": "On Transit Day 180, Aster crossed another measured reach of the salt dark.", "occurrence": 1, "expectedOccurrences": 1, "start": 209003, "end": 209077, "quoteSha256": "00c12d14b799b79b4f54ef9836bfdda375b5b5163c73494aeb00dcf44b6d126d"},
+    "day-181-reveal": {"quote": "On Transit Day 181, Mara discovered that the eastern stars were projected from abandoned weather towers.", "occurrence": 1, "expectedOccurrences": 1, "start": 210190, "end": 210294, "quoteSha256": "f817a34e09ffb1a02d3d97649609c6e5dbabe466718eec50645c8e2f62362e99"},
+    "false-sky-effect": {"quote": "The sky was false, but the seed had already begun to hum.", "occurrence": 1, "expectedOccurrences": 1, "start": 210295, "end": 210352, "quoteSha256": "16cab548cf5df431bbf2bb2cbdb759a160e8bb0c4f499edc77910dc415a720f7"},
+    "disconnect-cause": {"quote": "Because the projection had fooled the orchard clock, Mara disconnected that clock before it could wake the seed.", "occurrence": 1, "expectedOccurrences": 1, "start": 210353, "end": 210465, "quoteSha256": "0c8be6856cdd6cff05dca61c0de21b8a66f9c889c520dd52bdba4e14cf47a4fc"},
+    "north-turn": {"quote": "Kez turned Aster north toward an unlit corridor.", "occurrence": 1, "expectedOccurrences": 1, "start": 210466, "end": 210514, "quoteSha256": "11933e4866f6bb7bf6ba1c08d7449134fc185d2c551a30432f00f0d58bd386cf"},
+    "orrin-recording": {"quote": "Orrin appeared in a delayed recording and claimed he had built the false sky to guide refugees.", "occurrence": 1, "expectedOccurrences": 1, "start": 210516, "end": 210611, "quoteSha256": "abfc1604b5716ec195892ffb34a35b3abf6940c5ed7238e25ca5e3f2024c0ba1"},
+    "recording-ambiguity": {"quote": "Mara could not determine whether the recording was confession, warning, or bait.", "occurrence": 1, "expectedOccurrences": 1, "start": 210612, "end": 210692, "quoteSha256": "aaba7de7d251c6f2b2cd2cefbe5d8f246083e43f20b9746681c1a401f07e37ce"},
+    "day-182": {"quote": "On Transit Day 182, Aster traveled beneath an unlit sky.", "occurrence": 1, "expectedOccurrences": 1, "start": 210719, "end": 210775, "quoteSha256": "02dd7f6e0bc7421c79d6c58b340a488d33cd19bf5621b7cb2a664bf2793bd2c6"},
+    "independent-check": {"quote": "They kept north until two independent instruments agreed.", "occurrence": 1, "expectedOccurrences": 180, "start": 211235, "end": 211292, "quoteSha256": "1520e11bf7cd1cf3d081345152449b9b8442503c341f491e72fffa8a5335e132"},
+    "day-362": {"quote": "At dawn on Transit Day 362, rain struck Aster beneath a natural constellation.", "occurrence": 1, "expectedOccurrences": 1, "start": 422768, "end": 422846, "quoteSha256": "4759c6ba40ca181d9d54c7c65bd543dfd7c245ad6910dc01cfb2a3696d57c2b4"},
+    "three-lenses": {"quote": "Kez verified the stars against three independent lenses.", "occurrence": 1, "expectedOccurrences": 1, "start": 422847, "end": 422903, "quoteSha256": "254e5f7a95b73e7f4c6de5f622ed9eb77b6181434f88951a1deadfd649906003"},
+    "seed-wakes": {"quote": "Mara opened the case, but she did not touch the seed until the orchard clock woke on its own.", "occurrence": 1, "expectedOccurrences": 1, "start": 422904, "end": 422997, "quoteSha256": "ef01891a76ea660de783a1ac9c17ec6d198ad6814cf1ecfbedbafa6172b6e547"},
+    "root-payoff": {"quote": "The first root split the glass because rain, starlight, and two witnesses agreed.", "occurrence": 1, "expectedOccurrences": 1, "start": 422998, "end": 423079, "quoteSha256": "ab518cd74d95dc66c3cf1fda3dd861a4d219496974e7a3565b1026889d3de9e5"},
+    "public-ledgers": {"quote": "Mara sent Orrin's recording and both route ledgers to the refugee council.", "occurrence": 1, "expectedOccurrences": 1, "start": 423081, "end": 423155, "quoteSha256": "6459db90d921cf6a11b941063cf7822f967acff7535efafaaef8cddafc135fae"},
+    "warning-not-map": {"quote": "She preserved his warning without accepting his map.", "occurrence": 1, "expectedOccurrences": 1, "start": 423156, "end": 423208, "quoteSha256": "8db5614a7f84c4d8440418442a8d30703d61ee616770427a0d89a6cfbde7f14c"}
+  },
+  "identities": [
+    {"id": "char:mara-venn", "type": "character", "canonicalName": "Mara Venn", "aliases": ["Mara"], "anchorIds": ["mara-identity"]},
+    {"id": "char:orrin-venn", "type": "character", "canonicalName": "Orrin Venn", "aliases": ["Mara's father", "Orrin"], "anchorIds": ["orrin-relationship", "orrin-recording"]},
+    {"id": "char:kez-arlo", "type": "character", "canonicalName": "Kez Arlo", "aliases": ["Kez", "Pilot Kez Arlo"], "anchorIds": ["kez-motivation"]},
+    {"id": "vessel:aster", "type": "vessel", "canonicalName": "Aster", "aliases": ["courier ship Aster"], "anchorIds": ["day-one", "day-362"]},
+    {"id": "artifact:glass-seed", "type": "artifact", "canonicalName": "glass seed", "aliases": ["seed"], "anchorIds": ["orrin-relationship", "seed-wakes"]}
+  ],
+  "relationships": [
+    {"sourceId": "char:mara-venn", "targetId": "char:orrin-venn", "type": "estranged-father-daughter", "state": "Mara preserves Orrin's warning but rejects his compromised map", "truthStatus": "source-derived", "anchorIds": ["orrin-relationship", "warning-not-map"]},
+    {"sourceId": "char:mara-venn", "targetId": "char:kez-arlo", "type": "mission-partners", "state": "mutual witness and countersignature", "truthStatus": "source-derived", "anchorIds": ["kez-motivation", "independent-check", "three-lenses"]},
+    {"sourceId": "char:mara-venn", "targetId": "artifact:glass-seed", "type": "custodian", "state": "protects until verification conditions are met", "truthStatus": "source-derived", "anchorIds": ["orrin-relationship", "seed-wakes"]}
+  ],
+  "causality": [
+    {"id": "cause:failed-orchards-route", "cause": "Western orchards are failing", "effect": "Kez accepts the eastward route", "status": "explicit", "confidence": 1.0, "anchorIds": ["kez-motivation"]},
+    {"id": "cause:chart-slowdown", "cause": "The physical chart marks broken water", "effect": "Kez reduces speed", "status": "explicit-with-countercause", "confidence": 1.0, "anchorIds": ["physical-cause"]},
+    {"id": "cause:false-sky-disconnect", "cause": "Projected stars fool the orchard clock", "effect": "Mara disconnects the clock before it wakes the seed", "status": "explicit", "confidence": 1.0, "anchorIds": ["day-181-reveal", "false-sky-effect", "disconnect-cause"]},
+    {"id": "cause:verification-root", "cause": "Natural rain, verified starlight, and two witnesses agree", "effect": "Mara permits the seed to wake and its root splits the glass", "status": "explicit-payoff", "confidence": 0.95, "anchorIds": ["three-lenses", "seed-wakes", "root-payoff"]}
+  ],
+  "chronology": [
+    {"eventId": "event:depart", "ordinal": 1, "relativeTime": "Transit Day 0 at dawn", "participantIds": ["char:mara-venn", "char:kez-arlo", "vessel:aster"], "anchorIds": ["day-zero"]},
+    {"eventId": "event:eastward-ledgers", "ordinal": 2, "relativeTime": "Transit Days 1 through 180 inclusive", "participantIds": ["char:mara-venn", "char:kez-arlo", "vessel:aster"], "anchorIds": ["day-one", "day-180"]},
+    {"eventId": "event:false-sky", "ordinal": 3, "relativeTime": "Transit Day 181", "participantIds": ["char:mara-venn", "char:kez-arlo", "char:orrin-venn"], "anchorIds": ["day-181-reveal", "disconnect-cause", "north-turn"]},
+    {"eventId": "event:northward-ledgers", "ordinal": 4, "relativeTime": "Transit Days 182 through 361 inclusive", "participantIds": ["char:mara-venn", "char:kez-arlo", "vessel:aster"], "anchorIds": ["day-182", "independent-check"]},
+    {"eventId": "event:seed-wakes", "ordinal": 5, "relativeTime": "Transit Day 362 at dawn", "participantIds": ["char:mara-venn", "char:kez-arlo"], "anchorIds": ["day-362", "seed-wakes", "root-payoff"]}
+  ],
+  "cardEvidence": [
+    {"cardId": "NAR-004", "cardName": "Promise–Progress–Payoff", "polarity": "supporting", "anchorIds": ["orrin-relationship", "false-sky-effect", "root-payoff"], "expectedFinding": "The false-sky prohibition is established, tested at midpoint, and paid off under a verified natural sky."},
+    {"cardId": "NAR-007", "cardName": "Causal Chain Integrity", "polarity": "supporting", "anchorIds": ["day-181-reveal", "disconnect-cause", "north-turn"], "expectedFinding": "Discovery of the projection changes both clock state and route."},
+    {"cardId": "NAR-007", "cardName": "Causal Chain Integrity", "polarity": "ambiguous", "anchorIds": ["orrin-recording", "recording-ambiguity"], "expectedFinding": "Orrin's motive is intentionally unresolved.", "ambiguity": {"mustPreserve": true, "mustNotAssert": "Orrin definitively intended rescue, entrapment, or confession."}},
+    {"cardId": "NAR-020", "cardName": "Duration Mix: Scene, Summary, Pause, Ellipsis", "polarity": "fixture-pressure", "anchorIds": ["day-one", "day-180", "day-182"], "expectedFinding": "The repeated ledgers intentionally stress novel-scale navigation and incremental processing."},
+    {"cardId": "REV-023", "cardName": "Voice Preservation Test", "polarity": "protecting", "anchorIds": ["small-errors-voice", "warning-not-map"], "expectedFinding": "Measured procedural language and compact aphoristic turns are protected."}
+  ],
+  "storyboardBeats": [
+    {"beatId": "beat:commission", "ordinal": 1, "label": "Carry seed under true sky", "function": "promise", "anchorIds": ["orrin-relationship", "day-zero"]},
+    {"beatId": "beat:eastward-routine", "ordinal": 2, "label": "Two clocks disagree", "function": "progress and pressure", "anchorIds": ["day-one", "small-errors-voice"]},
+    {"beatId": "beat:false-sky", "ordinal": 3, "label": "Counterfeit constellation", "function": "midpoint reversal", "anchorIds": ["day-181-reveal", "disconnect-cause"]},
+    {"beatId": "beat:northward-method", "ordinal": 4, "label": "Independent measures", "function": "changed strategy", "anchorIds": ["day-182", "independent-check"]},
+    {"beatId": "beat:true-sky", "ordinal": 5, "label": "Seed wakes under weather", "function": "payoff", "anchorIds": ["day-362", "root-payoff"]},
+    {"beatId": "beat:public-record", "ordinal": 6, "label": "Ledgers reach council", "function": "accountability resolution", "anchorIds": ["public-ledgers", "warning-not-map"]}
+  ],
+  "protectedVoice": {
+    "traits": ["measured logbook cadence", "procedural epistemic caution", "concrete clocks, routes, weather, and instruments"],
+    "anchorIds": ["small-errors-voice", "recording-ambiguity", "warning-not-map"],
+    "mustPreserveFragments": ["small errors become destinations", "confession, warning, or bait", "without accepting his map"],
+    "forbiddenFlattening": ["declare one uncertain explanation true", "replace operational detail with generic inspirational prose"]
+  },
+  "rewriteExpectations": [
+    {
+      "id": "rewrite:compress-repeated-ledgers",
+      "targetAnchorId": "day-one",
+      "goal": "A bounded sample rewrite may compress ledger repetition without erasing the audit method or chronology.",
+      "operation": "replace-one-ledger-unit-only",
+      "acceptableExample": "On Transit Day 1, the clocks disagreed by eleven minutes. Mara preserved both readings; Kez changed course only when the physical chart, not the pale reflection, warned of broken water.",
+      "mustPreserveAnchorIds": ["day-181-reveal", "recording-ambiguity", "day-362", "warning-not-map"],
+      "mustNotChangeFacts": ["180 eastward ledgers precede Day 181", "Orrin's motive remains ambiguous", "the seed wakes on Day 362"],
+      "expectedCardIds": ["NAR-020", "REV-023"]
+    }
+  ]
+}

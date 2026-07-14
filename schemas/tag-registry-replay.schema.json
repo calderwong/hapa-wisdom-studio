@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.wisdom-tag-registry-replay.v1.json",
+  "title": "Hapa Wisdom Tag Registry Replay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "registryId", "registryVersion", "sourceIntegrity",
+    "suppliedRegistrySha256", "computedRegistrySha256", "rebuiltRegistrySha256",
+    "pinnedRegistrySha256", "entryDigestsValid", "aliasDigestsValid",
+    "documentMatchesRebuild", "deterministic"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.wisdom-tag-registry-replay.v1"},
+    "registryId": {"const": "hapa-wisdom-tags"},
+    "registryVersion": {"const": "1.0.0"},
+    "sourceIntegrity": {"const": "verified"},
+    "suppliedRegistrySha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "computedRegistrySha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "rebuiltRegistrySha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "pinnedRegistrySha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "entryDigestsValid": {"type": "boolean"},
+    "aliasDigestsValid": {"type": "boolean"},
+    "documentMatchesRebuild": {"type": "boolean"},
+    "deterministic": {"type": "boolean"}
+  }
+}

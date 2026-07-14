@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.ai-job-action-request.v1.json",
+  "title": "Hapa durable AI job action",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "action", "idempotencyKey", "reason"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.ai-job-action-request.v1"},
+    "action": {"enum": ["cancel", "resume"]},
+    "idempotencyKey": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,299}$"},
+    "reason": {"type": "string", "minLength": 1, "maxLength": 2000}
+  }
+}

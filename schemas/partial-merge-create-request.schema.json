@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/partial-merge-create-request.schema.json",
+  "title": "Hapa Partial Merge Create Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "partialMergeId", "selectionRevisionId", "requestId", "idempotencyKey", "branchId", "expectedBranchRecordDigest", "diffId", "expectedDiffRecordDigest", "previewProposalId", "expectedPreviewRevisionId", "expectedPreviewRecordDigest", "expectedPreviewImpactDigest", "expectedHeadVersionId", "expectedHeadDigest", "title", "rationale", "selections", "followUpTickets"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-create-request.v1"},
+    "partialMergeId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+    "selectionRevisionId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+    "requestId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+    "idempotencyKey": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+    "branchId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+    "expectedBranchRecordDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"},
+    "diffId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+    "expectedDiffRecordDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"},
+    "previewProposalId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+    "expectedPreviewRevisionId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+    "expectedPreviewRecordDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"},
+    "expectedPreviewImpactDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"},
+    "expectedHeadVersionId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+    "expectedHeadDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"},
+    "title": {"type": "string", "minLength": 1, "maxLength": 500},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "selections": {"type": "array", "minItems": 2, "maxItems": 1024, "uniqueItems": true, "items": {"$ref": "partial-merge-selection-request.schema.json"}},
+    "followUpTickets": {"type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": {"$ref": "partial-merge-follow-up-ticket-request.schema.json"}}
+  }
+}

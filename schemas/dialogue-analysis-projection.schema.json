@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/dialogue-analysis-projection.schema.json",
+  "title": "Hapa Dialogue Analysis Projection v1",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "projectId", "headBatchId", "headRecordDigest", "batchCount", "dialogueCount", "revisionCount", "dialogues", "unresolvedSpeakerDialogueIds", "voiceViews", "authority", "truthBoundary", "projectionDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.dialogue-analysis-projection.v1"}, "projectId": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/id"},
+    "headBatchId": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/nullableId"}, "headRecordDigest": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/nullableDigest"},
+    "batchCount": {"type": "integer", "minimum": 0}, "dialogueCount": {"type": "integer", "minimum": 0}, "revisionCount": {"type": "integer", "minimum": 0},
+    "dialogues": {"type": "array", "items": {"$ref": "dialogue-analysis-revision.schema.json"}},
+    "unresolvedSpeakerDialogueIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/id"}},
+    "voiceViews": {"type": "array", "items": {"$ref": "#/$defs/voiceView"}},
+    "authority": {"$ref": "dialogue-analysis-revision.schema.json#/$defs/authority"}, "truthBoundary": {"$ref": "dialogue-analysis-revision.schema.json#/$defs/truthBoundary"},
+    "projectionDigest": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/digest"}
+  },
+  "$defs": {
+    "coreferenceBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["aliasId", "aliasDigest", "headResolutionId", "headRecordDigest", "projectionDigest"],
+      "properties": {
+        "aliasId": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/id"}, "aliasDigest": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/digest"},
+        "headResolutionId": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/id"}, "headRecordDigest": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/digest"},
+        "projectionDigest": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/digest"}
+      }
+    },
+    "metrics": {
+      "type": "object", "additionalProperties": false,
+      "required": ["utteranceCount", "wordCount", "averageWordsPerUtterance", "questionCount", "exclamationCount"],
+      "properties": {
+        "utteranceCount": {"type": "integer", "minimum": 1}, "wordCount": {"type": "integer", "minimum": 0},
+        "averageWordsPerUtterance": {"type": "number", "minimum": 0}, "questionCount": {"type": "integer", "minimum": 0}, "exclamationCount": {"type": "integer", "minimum": 0}
+      }
+    },
+    "largeIdArray": {
+      "type": "array", "minItems": 1, "maxItems": 100000, "uniqueItems": true,
+      "items": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/id"}
+    },
+    "voiceView": {
+      "type": "object", "additionalProperties": false,
+      "required": ["voiceKey", "aliasId", "characterObjectId", "viewVersion", "lastUpdatedBatchId", "dialogueIds", "revisionIds", "sourceAnchorKeys", "coreferenceBindings", "metrics", "truthStatus", "viewDigest"],
+      "properties": {
+        "voiceKey": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/id"}, "aliasId": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/nullableId"},
+        "characterObjectId": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/nullableId"}, "viewVersion": {"type": "integer", "minimum": 1},
+        "lastUpdatedBatchId": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/id"},
+        "dialogueIds": {"$ref": "#/$defs/largeIdArray"}, "revisionIds": {"$ref": "#/$defs/largeIdArray"},
+        "sourceAnchorKeys": {"type": "array", "minItems": 1, "items": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/digest"}},
+        "coreferenceBindings": {"type": "array", "items": {"$ref": "#/$defs/coreferenceBinding"}}, "metrics": {"$ref": "#/$defs/metrics"},
+        "truthStatus": {"const": "source-derived-human-confirmed-attribution-not-canon"}, "viewDigest": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/digest"}
+      }
+    }
+  }
+}

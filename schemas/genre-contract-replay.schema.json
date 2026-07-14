@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/genre-contract-replay.schema.json",
+  "title": "Hapa Genre Contract Replay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "storeVersion",
+    "projectId",
+    "contractId",
+    "manuscriptVersionId",
+    "manuscriptDigest",
+    "revisionCount",
+    "revisions",
+    "headRevisionId",
+    "headRecordDigest",
+    "healthy",
+    "authority"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.genre-contract-replay.v1"},
+    "storeVersion": {"const": "hapa-genre-contract-store/1.0.0"},
+    "projectId": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+    "contractId": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+    "manuscriptVersionId": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+    "manuscriptDigest": {"$ref": "genre-contract-append-request.schema.json#/$defs/digest"},
+    "revisionCount": {"type": "integer", "minimum": 1},
+    "revisions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/revision"}
+    },
+    "headRevisionId": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+    "headRecordDigest": {"$ref": "genre-contract-append-request.schema.json#/$defs/digest"},
+    "healthy": {"const": true},
+    "authority": {"$ref": "genre-contract-append-request.schema.json#/$defs/authority"}
+  },
+  "$defs": {
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revisionId", "sequence", "parentRevisionId", "recordDigest"],
+      "properties": {
+        "revisionId": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+        "sequence": {"type": "integer", "minimum": 1},
+        "parentRevisionId": {
+          "oneOf": [
+            {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+            {"type": "null"}
+          ]
+        },
+        "recordDigest": {"$ref": "genre-contract-append-request.schema.json#/$defs/digest"}
+      }
+    }
+  }
+}

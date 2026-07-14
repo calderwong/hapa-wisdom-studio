@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/blind-evaluation-session.schema.json",
+  "title": "Public blind evaluation session projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "sessionId", "projectId", "audienceProfileRevisionId",
+    "scopeLabel", "requiredRoles", "sampleIds", "sampleDigests", "blinding", "authority",
+    "createdBy", "createdAt", "publicRecordDigest", "state", "completedRoles", "missingRoles",
+    "results", "seal"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.blind-evaluation-session.v1"},
+    "storeVersion": {"const": "hapa-blind-evaluation-store/1.0.0"},
+    "sessionId": {"type": "string", "minLength": 1},
+    "projectId": {"type": "string", "minLength": 1},
+    "audienceProfileRevisionId": {"type": "string", "minLength": 1},
+    "scopeLabel": {"type": "string", "minLength": 1, "maxLength": 400},
+    "requiredRoles": {"const": ["primary", "companion", "sentinel", "holistic"]},
+    "sampleIds": {"$ref": "#/$defs/slotStrings"},
+    "sampleDigests": {"$ref": "#/$defs/slotDigests"},
+    "blinding": {"$ref": "blind-evaluation-packet.schema.json#/$defs/blinding"},
+    "authority": {"$ref": "blind-evaluation-packet.schema.json#/$defs/authority"},
+    "createdBy": {"type": "string", "minLength": 1},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "publicRecordDigest": {"$ref": "#/$defs/digest"},
+    "state": {"enum": ["collecting", "ready-to-seal", "sealed"]},
+    "completedRoles": {"$ref": "#/$defs/roles"},
+    "missingRoles": {"$ref": "#/$defs/roles"},
+    "results": {"type": "array", "maxItems": 4, "items": {"$ref": "blind-evaluation-result.schema.json"}},
+    "seal": {"oneOf": [{"type": "null"}, {"$ref": "blind-evaluation-seal.schema.json"}]}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "slotStrings": {
+      "type": "object", "additionalProperties": false, "required": ["A", "B"],
+      "properties": {"A": {"type": "string", "minLength": 1}, "B": {"type": "string", "minLength": 1}}
+    },
+    "slotDigests": {
+      "type": "object", "additionalProperties": false, "required": ["A", "B"],
+      "properties": {"A": {"$ref": "#/$defs/digest"}, "B": {"$ref": "#/$defs/digest"}}
+    },
+    "roles": {
+      "type": "array", "maxItems": 4, "uniqueItems": true,
+      "items": {"enum": ["primary", "companion", "sentinel", "holistic"]}
+    }
+  }
+}

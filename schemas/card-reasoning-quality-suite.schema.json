@@ -1,0 +1,338 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.card-reasoning-quality-suite.v1.json",
+  "title": "Hapa Card Reasoning Quality Suite",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "suiteId", "title", "provenance", "cases"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-reasoning-quality-suite.v1"},
+    "suiteId": {"$ref": "#/$defs/text"},
+    "title": {"$ref": "#/$defs/text"},
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "origin", "license", "dependsOnPrivateMaterial"],
+      "properties": {
+        "classification": {"const": "SYNTHETIC_PUBLIC"},
+        "origin": {"$ref": "#/$defs/text"},
+        "license": {"$ref": "#/$defs/text"},
+        "dependsOnPrivateMaterial": {"const": false}
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 3,
+      "items": {"$ref": "#/$defs/case"},
+      "contains": {"type": "object", "required": ["category"], "properties": {"category": {"const": "irrelevant"}}},
+      "minContains": 1,
+      "allOf": [
+        {
+          "contains": {"type": "object", "required": ["category"], "properties": {"category": {"const": "insufficient-evidence"}}},
+          "minContains": 1
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "textArray": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/text"}
+    },
+    "textArrayMap": {
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/textArray"}
+    },
+    "anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["quote", "quoteDigest", "startOffset", "endOffset", "sourceDigest", "truthStatus"],
+      "properties": {
+        "quote": {"$ref": "#/$defs/text"},
+        "quoteDigest": {"$ref": "#/$defs/digest"},
+        "startOffset": {"type": "integer", "minimum": 0},
+        "endOffset": {"type": "integer", "minimum": 1},
+        "sourceDigest": {"$ref": "#/$defs/digest"},
+        "truthStatus": {"const": "source-text"}
+      }
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "routeOutcome",
+        "relevantCardIds",
+        "forbiddenCardIds",
+        "applicabilityByCard",
+        "allowedEvidenceQuotesByCard",
+        "allowedCounterevidenceQuotesByCard",
+        "minimumCounterevidenceByCard",
+        "requiredRejections",
+        "guardrailStatusesByCard",
+        "successTestsByCard"
+      ],
+      "properties": {
+        "routeOutcome": {"enum": ["cards-selected", "no-card"]},
+        "relevantCardIds": {"$ref": "#/$defs/textArray"},
+        "forbiddenCardIds": {"$ref": "#/$defs/textArray"},
+        "applicabilityByCard": {"type": "object", "additionalProperties": {"type": "boolean"}},
+        "allowedEvidenceQuotesByCard": {"$ref": "#/$defs/textArrayMap"},
+        "allowedCounterevidenceQuotesByCard": {"$ref": "#/$defs/textArrayMap"},
+        "minimumCounterevidenceByCard": {
+          "type": "object",
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        },
+        "requiredRejections": {"type": "object", "additionalProperties": {"$ref": "#/$defs/text"}},
+        "guardrailStatusesByCard": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {"enum": ["pass", "risk", "not-applicable"]}
+          }
+        },
+        "successTestsByCard": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["methodTerms", "criterionTerms", "forbiddenTerms"],
+            "properties": {
+              "methodTerms": {"$ref": "#/$defs/textArray"},
+              "criterionTerms": {"$ref": "#/$defs/textArray"},
+              "forbiddenTerms": {"$ref": "#/$defs/textArray"}
+            }
+          }
+        }
+      }
+    },
+    "selectedDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cardId", "cardRevisionId", "role", "rationale", "evidence"],
+      "properties": {
+        "cardId": {"$ref": "#/$defs/text"},
+        "cardRevisionId": {"$ref": "#/$defs/text"},
+        "role": {"enum": ["primary", "companion", "sentinel"]},
+        "rationale": {"$ref": "#/$defs/text"},
+        "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/anchor"}}
+      }
+    },
+    "rejectedDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cardId", "cardRevisionId", "reasonCode"],
+      "properties": {
+        "cardId": {"$ref": "#/$defs/text"},
+        "cardRevisionId": {"$ref": "#/$defs/text"},
+        "reasonCode": {"$ref": "#/$defs/text"}
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["providerId", "providerVersion", "modelId", "modelVersion", "verification"],
+      "properties": {
+        "providerId": {"$ref": "#/$defs/text"},
+        "providerVersion": {"$ref": "#/$defs/text"},
+        "modelId": {"$ref": "#/$defs/text"},
+        "modelVersion": {"$ref": "#/$defs/text"},
+        "verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["adapter"],
+          "properties": {
+            "adapter": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "version"],
+              "properties": {
+                "id": {"$ref": "#/$defs/text"},
+                "version": {"$ref": "#/$defs/text"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "routerVersion", "routeId", "outcome", "selected", "rejected", "noCard", "execution"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.semantic-card-route.v1"},
+        "routerVersion": {"$ref": "#/$defs/text"},
+        "routeId": {"$ref": "#/$defs/text"},
+        "outcome": {"enum": ["cards-selected", "no-card"]},
+        "selected": {"type": "array", "items": {"$ref": "#/$defs/selectedDecision"}},
+        "rejected": {"type": "array", "items": {"$ref": "#/$defs/rejectedDecision"}},
+        "noCard": {
+          "anyOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["reasonCode", "rationale"],
+              "properties": {
+                "reasonCode": {"$ref": "#/$defs/text"},
+                "rationale": {"$ref": "#/$defs/text"}
+              }
+            }
+          ]
+        },
+        "execution": {"$ref": "#/$defs/execution"}
+      }
+    },
+    "scoreAnchors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["0", "2", "4"],
+      "properties": {
+        "0": {"$ref": "#/$defs/text"},
+        "2": {"$ref": "#/$defs/text"},
+        "4": {"$ref": "#/$defs/text"}
+      }
+    },
+    "protocolRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "protocolRunId",
+        "cardId",
+        "cardRevisionId",
+        "evaluationUnitId",
+        "applicable",
+        "applicabilityRationale",
+        "evidence",
+        "counterevidence",
+        "anchoredScore",
+        "protocolSnapshot",
+        "alternativeExplanations",
+        "action",
+        "oneBoundedAction",
+        "preserve",
+        "guardrailChecks",
+        "successTest",
+        "providerProvenance"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.card-protocol-run.v1"},
+        "protocolRunId": {"$ref": "#/$defs/text"},
+        "cardId": {"$ref": "#/$defs/text"},
+        "cardRevisionId": {"$ref": "#/$defs/text"},
+        "evaluationUnitId": {"$ref": "#/$defs/text"},
+        "applicable": {"type": "boolean"},
+        "applicabilityRationale": {"$ref": "#/$defs/text"},
+        "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/anchor"}},
+        "counterevidence": {"type": "array", "items": {"$ref": "#/$defs/anchor"}},
+        "anchoredScore": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "anchorText", "rationale", "comparison"],
+          "properties": {
+            "value": {"enum": [0, 2, 4]},
+            "anchorText": {"$ref": "#/$defs/text"},
+            "rationale": {"$ref": "#/$defs/text"},
+            "comparison": {"$ref": "#/$defs/text"}
+          }
+        },
+        "protocolSnapshot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scoreAnchors", "guardrails"],
+          "properties": {
+            "scoreAnchors": {"$ref": "#/$defs/scoreAnchors"},
+            "guardrails": {"$ref": "#/$defs/textArray"}
+          }
+        },
+        "alternativeExplanations": {"$ref": "#/$defs/textArray"},
+        "action": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "summary", "target", "bounded"],
+          "properties": {
+            "kind": {"enum": ["recommendation", "revision-proposal", "story-state-proposal", "storyboard-proposal"]},
+            "summary": {"$ref": "#/$defs/text"},
+            "target": {"$ref": "#/$defs/text"},
+            "bounded": {"const": true}
+          }
+        },
+        "oneBoundedAction": {"$ref": "#/$defs/text"},
+        "preserve": {"$ref": "#/$defs/textArray"},
+        "guardrailChecks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["guardrail", "status", "rationale"],
+            "properties": {
+              "guardrail": {"$ref": "#/$defs/text"},
+              "status": {"enum": ["pass", "risk", "not-applicable"]},
+              "rationale": {"$ref": "#/$defs/text"}
+            }
+          }
+        },
+        "successTest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "criterion"],
+          "properties": {
+            "method": {"$ref": "#/$defs/text"},
+            "criterion": {"$ref": "#/$defs/text"}
+          }
+        },
+        "providerProvenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["executionProvenance"],
+          "properties": {
+            "executionProvenance": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["providerId", "providerVersion", "adapterId", "adapterVersion", "modelId", "modelVersion", "promptTemplate"],
+              "properties": {
+                "providerId": {"$ref": "#/$defs/text"},
+                "providerVersion": {"$ref": "#/$defs/text"},
+                "adapterId": {"$ref": "#/$defs/text"},
+                "adapterVersion": {"$ref": "#/$defs/text"},
+                "modelId": {"$ref": "#/$defs/text"},
+                "modelVersion": {"$ref": "#/$defs/text"},
+                "promptTemplate": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["version"],
+                  "properties": {"version": {"$ref": "#/$defs/text"}}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["route", "protocolRuns"],
+      "properties": {
+        "route": {"$ref": "#/$defs/route"},
+        "protocolRuns": {"type": "array", "items": {"$ref": "#/$defs/protocolRun"}}
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["caseId", "category", "description", "sourceText", "expected", "observation"],
+      "properties": {
+        "caseId": {"$ref": "#/$defs/text"},
+        "category": {"enum": ["positive", "irrelevant", "insufficient-evidence"]},
+        "description": {"$ref": "#/$defs/text"},
+        "sourceText": {"$ref": "#/$defs/text"},
+        "expected": {"$ref": "#/$defs/expected"},
+        "observation": {"$ref": "#/$defs/observation"}
+      }
+    }
+  }
+}

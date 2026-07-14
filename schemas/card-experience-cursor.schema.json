@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/card-experience-cursor.schema.json",
+  "title": "Validated Hapa Card Experience replay cursor",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "checkpointId", "chainId", "projectId", "cardId", "legacyBoundaryDigest", "throughSequence", "throughEventId", "throughEventDigest", "projection", "createdAt", "cursorDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-experience-cursor.v1"}, "checkpointId": {"type": "string"},
+    "chainId": {"type": "string"}, "projectId": {"type": ["string", "null"]}, "cardId": {"type": "string"},
+    "legacyBoundaryDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "throughSequence": {"type": "integer", "minimum": 0},
+    "throughEventId": {"type": ["string", "null"]}, "throughEventDigest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "projection": {"$ref": "card-experience-projection.schema.json"}, "createdAt": {"type": "string", "format": "date-time"},
+    "cursorDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

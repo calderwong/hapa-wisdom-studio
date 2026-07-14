@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.semantic-distillation-request.v1.json",
+  "title": "Hapa Semantic Distillation Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "requestId", "distillerVersion", "unit", "source", "execution", "constraints", "authority", "requestDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.semantic-distillation-request.v1"},
+    "requestId": {"$ref": "#/$defs/id"},
+    "distillerVersion": {"const": "1.0.0"},
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["projectId", "manuscriptVersionId", "manuscriptDigest", "hierarchyManifestId", "hierarchyProjectionDigest", "unitId", "unitType", "startOffset", "endOffset", "unitDigest", "sourceChunkIds"],
+      "properties": {
+        "projectId": {"$ref": "#/$defs/id"},
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"},
+        "hierarchyManifestId": {"$ref": "#/$defs/id"},
+        "hierarchyProjectionDigest": {"$ref": "#/$defs/digest"},
+        "unitId": {"$ref": "#/$defs/id"},
+        "unitType": {"$ref": "#/$defs/id"},
+        "startOffset": {"type": "integer", "minimum": 0},
+        "endOffset": {"type": "integer", "minimum": 1},
+        "unitDigest": {"$ref": "#/$defs/digest"},
+        "sourceChunkIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "digest", "characterCount", "offsetBasis"],
+      "properties": {
+        "text": {"type": "string", "minLength": 1, "maxLength": 24000},
+        "digest": {"$ref": "#/$defs/digest"},
+        "characterCount": {"type": "integer", "minimum": 1, "maximum": 24000},
+        "offsetBasis": {"const": "hierarchy-unit"}
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["invocationId", "provider", "adapter", "model", "promptTemplate", "requestedAt"],
+      "properties": {
+        "invocationId": {"$ref": "#/$defs/id"},
+        "provider": {"$ref": "#/$defs/component"},
+        "adapter": {"$ref": "#/$defs/component"},
+        "model": {"$ref": "#/$defs/component"},
+        "promptTemplate": {"$ref": "#/$defs/versionedDigest"},
+        "requestedAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["semanticKinds", "statuses", "maximumCandidates", "scopeCitationRequired", "exactUniqueQuotesRequired", "candidateOnly"],
+      "properties": {
+        "semanticKinds": {
+          "const": ["entity", "relationship", "causal", "chronology", "reader-effect", "world-system"]
+        },
+        "statuses": {"const": ["supported", "conflicting", "insufficient-evidence"]},
+        "maximumCandidates": {"const": 64},
+        "scopeCitationRequired": {"const": true},
+        "exactUniqueQuotesRequired": {"const": true},
+        "candidateOnly": {"const": true}
+      }
+    },
+    "authority": {"$ref": "#/$defs/authority"},
+    "requestDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "not": {"enum": ["unknown", "latest", "unversioned", "n/a", "none"]}
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "version": {"$ref": "#/$defs/version"}
+      }
+    },
+    "versionedDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "digest"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "version": {"$ref": "#/$defs/version"},
+        "digest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outputDisposition", "canonMutation", "acceptedHeadWrite", "externalMutation", "avatarParticipation"],
+      "properties": {
+        "outputDisposition": {"const": "immutable-candidates-for-review"},
+        "canonMutation": {"const": false},
+        "acceptedHeadWrite": {"const": false},
+        "externalMutation": {"const": false},
+        "avatarParticipation": {"const": "not-claimed"}
+      }
+    }
+  }
+}

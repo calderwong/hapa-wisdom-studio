@@ -1,0 +1,478 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.novel-scale-benchmark-report.v1.json",
+  "title": "Hapa Wisdom Studio Novel-Scale Benchmark Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "suiteVersion", "generatedAt", "profileManifest", "profiles", "summary", "reproduction", "limitations", "ownership", "authority", "suiteDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.novel-scale-benchmark-report.v1"},
+    "suiteVersion": {"const": "hapa-novel-scale-benchmark/1.0.0"},
+    "generatedAt": {"type": "string", "minLength": 1},
+    "profileManifest": {"$ref": "#/$defs/profileManifest"},
+    "profiles": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/profileReport"}},
+    "summary": {"$ref": "#/$defs/suiteSummary"},
+    "reproduction": {"$ref": "#/$defs/reproduction"},
+    "limitations": {"$ref": "#/$defs/limitations"},
+    "ownership": {"$ref": "#/$defs/suiteOwnership"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "suiteDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "phaseSeconds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceGeneration", "databaseSetup", "baseImport", "baseArtifactSnapshot", "hierarchyQuery", "fullSemanticPlanning", "editGeneration", "editImport", "targetArtifactSnapshot", "incrementalPlanning", "representativeReplayRecovery"],
+      "properties": {
+        "sourceGeneration": {"type": "number", "exclusiveMinimum": 0},
+        "databaseSetup": {"type": "number", "exclusiveMinimum": 0},
+        "baseImport": {"type": "number", "exclusiveMinimum": 0},
+        "baseArtifactSnapshot": {"type": "number", "exclusiveMinimum": 0},
+        "hierarchyQuery": {"type": "number", "exclusiveMinimum": 0},
+        "fullSemanticPlanning": {"type": "number", "exclusiveMinimum": 0},
+        "editGeneration": {"type": "number", "exclusiveMinimum": 0},
+        "editImport": {"type": "number", "exclusiveMinimum": 0},
+        "targetArtifactSnapshot": {"type": "number", "exclusiveMinimum": 0},
+        "incrementalPlanning": {"type": "number", "exclusiveMinimum": 0},
+        "representativeReplayRecovery": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxPhaseSeconds", "maxTotalSeconds", "maxPeakTracedAllocationBytes", "maxProcessPeakRssBytes", "maxDatabaseBytes", "maxArtifactBytes", "maxDatabaseBytesPerSourceByte", "maxArtifactBytesPerSourceByte", "maxIncrementalRecomputedUnits", "maxIncrementalWorkFraction", "minIncrementalReuseFraction", "requiredRealModelInvocationCount", "requiredAcceptedHeadMutationCount"],
+      "properties": {
+        "maxPhaseSeconds": {"$ref": "#/$defs/phaseSeconds"},
+        "maxTotalSeconds": {"type": "number", "exclusiveMinimum": 0},
+        "maxPeakTracedAllocationBytes": {"type": "integer", "minimum": 1},
+        "maxProcessPeakRssBytes": {"type": "integer", "minimum": 1},
+        "maxDatabaseBytes": {"type": "integer", "minimum": 1},
+        "maxArtifactBytes": {"type": "integer", "minimum": 1},
+        "maxDatabaseBytesPerSourceByte": {"type": "number", "exclusiveMinimum": 0},
+        "maxArtifactBytesPerSourceByte": {"type": "number", "exclusiveMinimum": 0},
+        "maxIncrementalRecomputedUnits": {"type": "integer", "minimum": 0},
+        "maxIncrementalWorkFraction": {"type": "number", "minimum": 0, "maximum": 1},
+        "minIncrementalReuseFraction": {"type": "number", "minimum": 0, "maximum": 1},
+        "requiredRealModelInvocationCount": {"const": 0},
+        "requiredAcceptedHeadMutationCount": {"const": 0}
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profileId", "label", "targetWordCount", "sceneCount", "chapterCount", "scenesPerChapter", "changedSceneOrdinal", "serialScale", "budgets"],
+      "properties": {
+        "profileId": {"type": "string", "minLength": 1},
+        "label": {"type": "string", "minLength": 1},
+        "targetWordCount": {"type": "integer", "minimum": 1},
+        "sceneCount": {"type": "integer", "minimum": 3},
+        "chapterCount": {"type": "integer", "minimum": 1},
+        "scenesPerChapter": {"const": 20},
+        "changedSceneOrdinal": {"type": "integer", "minimum": 2},
+        "serialScale": {"type": "boolean"},
+        "budgets": {"$ref": "#/$defs/budgets"}
+      }
+    },
+    "profileManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "suiteVersion", "dataClassification", "generatorVersion", "profiles", "limitations", "manifestDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.novel-scale-benchmark-profiles.v1"},
+        "suiteVersion": {"const": "hapa-novel-scale-benchmark/1.0.0"},
+        "dataClassification": {"const": "SYNTHETIC_PUBLIC"},
+        "generatorVersion": {"const": "hapa-synthetic-novel-generator/1.0.0"},
+        "profiles": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/profile"}},
+        "limitations": {"$ref": "#/$defs/limitations"},
+        "manifestDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "machine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["system", "systemRelease", "architecture", "pythonVersion", "pythonImplementation", "sqliteVersion", "databaseSchemaVersion", "logicalCpuCount", "physicalMemoryBytes", "pointerBits", "filesystemBlockSize", "timingClock", "memoryMethods", "pathDisclosure"],
+      "properties": {
+        "system": {"type": "string"},
+        "systemRelease": {"type": "string"},
+        "architecture": {"type": "string"},
+        "pythonVersion": {"type": "string"},
+        "pythonImplementation": {"type": "string"},
+        "sqliteVersion": {"type": "string"},
+        "databaseSchemaVersion": {"type": "string"},
+        "logicalCpuCount": {"type": ["integer", "null"], "minimum": 1},
+        "physicalMemoryBytes": {"type": ["integer", "null"], "minimum": 1},
+        "pointerBits": {"enum": [32, 64]},
+        "filesystemBlockSize": {"type": "integer", "minimum": 1},
+        "timingClock": {"const": "time.perf_counter"},
+        "memoryMethods": {"type": "array", "minItems": 2, "items": {"type": "string"}, "uniqueItems": true},
+        "pathDisclosure": {"const": "omitted"}
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "generatorVersion", "generatorSeed", "inputKind", "realUserMaterialUsed", "externalCorpusUsed", "sourceBodiesIncludedInReport", "baseWordCount", "targetWordCount", "baseByteCount", "targetByteCount", "baseDigest", "targetDigest", "wordCountPreserved", "byteCountPreserved", "changedSceneOrdinal", "changedTokenCount"],
+      "properties": {
+        "classification": {"const": "SYNTHETIC_PUBLIC"},
+        "generatorVersion": {"const": "hapa-synthetic-novel-generator/1.0.0"},
+        "generatorSeed": {"const": "deterministic-indexed-token-v1"},
+        "inputKind": {"const": "repository-generated-synthetic"},
+        "realUserMaterialUsed": {"const": false},
+        "externalCorpusUsed": {"const": false},
+        "sourceBodiesIncludedInReport": {"const": false},
+        "baseWordCount": {"type": "integer", "minimum": 1},
+        "targetWordCount": {"type": "integer", "minimum": 1},
+        "baseByteCount": {"type": "integer", "minimum": 1},
+        "targetByteCount": {"type": "integer", "minimum": 1},
+        "baseDigest": {"$ref": "#/$defs/digest"},
+        "targetDigest": {"$ref": "#/$defs/digest"},
+        "wordCountPreserved": {"const": true},
+        "byteCountPreserved": {"const": true},
+        "changedSceneOrdinal": {"type": "integer", "minimum": 2},
+        "changedTokenCount": {"const": 1}
+      }
+    },
+    "workload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profileManifestDigest", "workloadDigest", "phaseNames", "processIsolation", "databaseRetention", "realModelInvocationAllowed"],
+      "properties": {
+        "profileManifestDigest": {"$ref": "#/$defs/digest"},
+        "workloadDigest": {"$ref": "#/$defs/digest"},
+        "phaseNames": {"type": "array", "minItems": 11, "maxItems": 11, "items": {"type": "string"}, "uniqueItems": true},
+        "processIsolation": {"const": "fresh-child-process-and-temporary-storage-root"},
+        "databaseRetention": {"const": "deleted-after-measurement"},
+        "realModelInvocationAllowed": {"const": false}
+      }
+    },
+    "phase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["elapsedSeconds", "tracedAllocationPeakBytes", "tracedRetainedDeltaBytes", "processPeakRssBytesAfter"],
+      "properties": {
+        "elapsedSeconds": {"type": "number", "minimum": 0},
+        "tracedAllocationPeakBytes": {"type": "integer", "minimum": 0},
+        "tracedRetainedDeltaBytes": {"type": "integer"},
+        "processPeakRssBytesAfter": {"type": "integer", "minimum": 1}
+      }
+    },
+    "phases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceGeneration", "databaseSetup", "baseImport", "baseArtifactSnapshot", "hierarchyQuery", "fullSemanticPlanning", "editGeneration", "editImport", "targetArtifactSnapshot", "incrementalPlanning", "representativeReplayRecovery"],
+      "properties": {
+        "sourceGeneration": {"$ref": "#/$defs/phase"},
+        "databaseSetup": {"$ref": "#/$defs/phase"},
+        "baseImport": {"$ref": "#/$defs/phase"},
+        "baseArtifactSnapshot": {"$ref": "#/$defs/phase"},
+        "hierarchyQuery": {"$ref": "#/$defs/phase"},
+        "fullSemanticPlanning": {"$ref": "#/$defs/phase"},
+        "editGeneration": {"$ref": "#/$defs/phase"},
+        "editImport": {"$ref": "#/$defs/phase"},
+        "targetArtifactSnapshot": {"$ref": "#/$defs/phase"},
+        "incrementalPlanning": {"$ref": "#/$defs/phase"},
+        "representativeReplayRecovery": {"$ref": "#/$defs/phase"}
+      }
+    },
+    "unitCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["book", "part", "chapter", "scene", "beat", "span"],
+      "properties": {
+        "book": {"type": "integer", "minimum": 0},
+        "part": {"type": "integer", "minimum": 0},
+        "chapter": {"type": "integer", "minimum": 0},
+        "scene": {"type": "integer", "minimum": 0},
+        "beat": {"type": "integer", "minimum": 0},
+        "span": {"type": "integer", "minimum": 0}
+      }
+    },
+    "hierarchyQuery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manifestId", "projectionDigest", "unitCount", "unitCountsByType", "middleSceneUnitId", "middleSceneDigest", "middleSceneWordCount"],
+      "properties": {
+        "manifestId": {"type": "string", "minLength": 1},
+        "projectionDigest": {"$ref": "#/$defs/digest"},
+        "unitCount": {"type": "integer", "minimum": 1},
+        "unitCountsByType": {"$ref": "#/$defs/unitCounts"},
+        "middleSceneUnitId": {"type": "string", "minLength": 1},
+        "middleSceneDigest": {"$ref": "#/$defs/digest"},
+        "middleSceneWordCount": {"type": "integer", "minimum": 1}
+      }
+    },
+    "fullPlanning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requestedUnitType", "eligibleUnitCount", "maximumSourceCharactersPerInvocation", "planDigest", "providerInvocationPerformed", "realModelInvocationCount"],
+      "properties": {
+        "requestedUnitType": {"const": "scene"},
+        "eligibleUnitCount": {"type": "integer", "minimum": 1},
+        "maximumSourceCharactersPerInvocation": {"type": "integer", "minimum": 1},
+        "planDigest": {"$ref": "#/$defs/digest"},
+        "providerInvocationPerformed": {"const": false},
+        "realModelInvocationCount": {"const": 0}
+      }
+    },
+    "incrementalPlanning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["plannerVersion", "priorResultBoundary", "priorResultReplayPerformedAtScale", "actualSealedReplayCoverage", "eligibleUnitCount", "reusedUnitCount", "recomputedUnitCount", "providerInvocationUpperBound", "unitReuseFraction", "unitWorkFraction", "characterWorkFraction", "affectedUnitOrdinals", "changedSceneOrdinal", "dependencyRadius", "realModelInvocationCount", "acceptedHeadMutationCount", "planDigest"],
+      "properties": {
+        "plannerVersion": {"const": "hapa-incremental-semantic-distiller/1.0.0"},
+        "priorResultBoundary": {"const": "deterministic-synthetic-replay-eligible-manifest"},
+        "priorResultReplayPerformedAtScale": {"const": false},
+        "actualSealedReplayCoverage": {"const": "five-Scene-representative-fixture"},
+        "eligibleUnitCount": {"type": "integer", "minimum": 3},
+        "reusedUnitCount": {"type": "integer", "minimum": 0},
+        "recomputedUnitCount": {"type": "integer", "minimum": 0},
+        "providerInvocationUpperBound": {"type": "integer", "minimum": 0},
+        "unitReuseFraction": {"type": "number", "minimum": 0, "maximum": 1},
+        "unitWorkFraction": {"type": "number", "minimum": 0, "maximum": 1},
+        "characterWorkFraction": {"type": "number", "minimum": 0, "maximum": 1},
+        "affectedUnitOrdinals": {"type": "array", "items": {"type": "integer", "minimum": 1}, "uniqueItems": true},
+        "changedSceneOrdinal": {"type": "integer", "minimum": 2},
+        "dependencyRadius": {"const": 1},
+        "realModelInvocationCount": {"const": 0},
+        "acceptedHeadMutationCount": {"const": 0},
+        "planDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "representative": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fixtureSceneCount", "baselineRecomputedUnitCount", "incrementalReusedUnitCount", "incrementalRecomputedUnitCount", "incrementalProviderContractInvocationCount", "totalSyntheticContractInvocationCount", "realModelInvocationCount", "candidateCount", "quarantinedCandidateCount", "runDigest", "replayValid", "replayWritePerformed", "batchReplayCandidateCount", "recoveryValid", "recoveryRunCount", "recoveryWritePerformed", "acceptedHeadMutationCount", "acceptedHeadUnchanged", "canonLayer", "avatarParticipation"],
+      "properties": {
+        "fixtureSceneCount": {"const": 5},
+        "baselineRecomputedUnitCount": {"const": 5},
+        "incrementalReusedUnitCount": {"const": 2},
+        "incrementalRecomputedUnitCount": {"const": 3},
+        "incrementalProviderContractInvocationCount": {"const": 3},
+        "totalSyntheticContractInvocationCount": {"const": 8},
+        "realModelInvocationCount": {"const": 0},
+        "candidateCount": {"const": 0},
+        "quarantinedCandidateCount": {"const": 0},
+        "runDigest": {"$ref": "#/$defs/digest"},
+        "replayValid": {"const": true},
+        "replayWritePerformed": {"const": false},
+        "batchReplayCandidateCount": {"const": 0},
+        "recoveryValid": {"const": true},
+        "recoveryRunCount": {"const": 2},
+        "recoveryWritePerformed": {"const": false},
+        "acceptedHeadMutationCount": {"const": 0},
+        "acceptedHeadUnchanged": {"const": true},
+        "canonLayer": {"const": "unchanged"},
+        "avatarParticipation": {"const": "not-invoked"}
+      }
+    },
+    "artifactIntegrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baseDigest", "targetDigest", "targetReplayValid", "targetReplayWritePerformed", "uniqueBlobCount", "referenceCount"],
+      "properties": {
+        "baseDigest": {"$ref": "#/$defs/digest"},
+        "targetDigest": {"$ref": "#/$defs/digest"},
+        "targetReplayValid": {"const": true},
+        "targetReplayWritePerformed": {"const": false},
+        "uniqueBlobCount": {"type": "integer", "minimum": 2},
+        "referenceCount": {"type": "integer", "minimum": 2}
+      }
+    },
+    "memory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["peakTracedAllocationBytes", "peakTracedAllocationMiB", "processPeakRssBytes", "processPeakRssMiB"],
+      "properties": {
+        "peakTracedAllocationBytes": {"type": "integer", "minimum": 0},
+        "peakTracedAllocationMiB": {"type": "number", "minimum": 0},
+        "processPeakRssBytes": {"type": "integer", "minimum": 1},
+        "processPeakRssMiB": {"type": "number", "minimum": 0}
+      }
+    },
+    "databaseSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sqliteFileBytes", "walFileBytes", "sharedMemoryFileBytes", "totalDatabaseBytes", "pageSizeBytes", "pageCount", "freelistPageCount", "logicalAllocatedBytes"],
+      "properties": {
+        "sqliteFileBytes": {"type": "integer", "minimum": 0},
+        "walFileBytes": {"type": "integer", "minimum": 0},
+        "sharedMemoryFileBytes": {"type": "integer", "minimum": 0},
+        "totalDatabaseBytes": {"type": "integer", "minimum": 0},
+        "pageSizeBytes": {"type": "integer", "minimum": 1},
+        "pageCount": {"type": "integer", "minimum": 0},
+        "freelistPageCount": {"type": "integer", "minimum": 0},
+        "logicalAllocatedBytes": {"type": "integer", "minimum": 0}
+      }
+    },
+    "artifactSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactFileCount", "artifactBytes"],
+      "properties": {
+        "artifactFileCount": {"type": "integer", "minimum": 0},
+        "artifactBytes": {"type": "integer", "minimum": 0}
+      }
+    },
+    "storageCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["projects", "source_documents", "manuscript_versions", "chunks", "hierarchy_manifests", "semantic_distillation_batches", "semantic_distillation_candidates", "semantic_distillation_incremental_runs", "content_artifact_blobs", "content_artifact_references", "events"],
+      "properties": {
+        "projects": {"type": "integer", "minimum": 0},
+        "source_documents": {"type": "integer", "minimum": 0},
+        "manuscript_versions": {"type": "integer", "minimum": 0},
+        "chunks": {"type": "integer", "minimum": 0},
+        "hierarchy_manifests": {"type": "integer", "minimum": 0},
+        "semantic_distillation_batches": {"type": "integer", "minimum": 0},
+        "semantic_distillation_candidates": {"type": "integer", "minimum": 0},
+        "semantic_distillation_incremental_runs": {"type": "integer", "minimum": 0},
+        "content_artifact_blobs": {"type": "integer", "minimum": 0},
+        "content_artifact_references": {"type": "integer", "minimum": 0},
+        "events": {"type": "integer", "minimum": 0}
+      }
+    },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["initialDatabase", "afterBaseImportDatabase", "afterTargetImportDatabase", "finalDatabase", "initialArtifacts", "afterBaseArtifact", "finalArtifacts", "databaseGrowthBytes", "artifactGrowthBytes", "databaseBytesPerSourceByte", "artifactBytesPerSourceByte", "counts"],
+      "properties": {
+        "initialDatabase": {"$ref": "#/$defs/databaseSnapshot"},
+        "afterBaseImportDatabase": {"$ref": "#/$defs/databaseSnapshot"},
+        "afterTargetImportDatabase": {"$ref": "#/$defs/databaseSnapshot"},
+        "finalDatabase": {"$ref": "#/$defs/databaseSnapshot"},
+        "initialArtifacts": {"$ref": "#/$defs/artifactSnapshot"},
+        "afterBaseArtifact": {"$ref": "#/$defs/artifactSnapshot"},
+        "finalArtifacts": {"$ref": "#/$defs/artifactSnapshot"},
+        "databaseGrowthBytes": {"type": "integer", "minimum": 0},
+        "artifactGrowthBytes": {"type": "integer", "minimum": 0},
+        "databaseBytesPerSourceByte": {"type": "number", "minimum": 0},
+        "artifactBytesPerSourceByte": {"type": "number", "minimum": 0},
+        "counts": {"$ref": "#/$defs/storageCounts"}
+      }
+    },
+    "measurements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["phases", "hierarchyQuery", "fullSemanticPlanning", "incrementalPlanning", "representativeReplayRecovery", "artifactIntegrity", "memory", "storage"],
+      "properties": {
+        "phases": {"$ref": "#/$defs/phases"},
+        "hierarchyQuery": {"$ref": "#/$defs/hierarchyQuery"},
+        "fullSemanticPlanning": {"$ref": "#/$defs/fullPlanning"},
+        "incrementalPlanning": {"$ref": "#/$defs/incrementalPlanning"},
+        "representativeReplayRecovery": {"$ref": "#/$defs/representative"},
+        "artifactIntegrity": {"$ref": "#/$defs/artifactIntegrity"},
+        "memory": {"$ref": "#/$defs/memory"},
+        "storage": {"$ref": "#/$defs/storage"}
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "actual", "budget", "comparison", "passed"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "actual": {"type": "number"},
+        "budget": {"type": "number"},
+        "comparison": {"enum": ["maximum", "minimum"]},
+        "passed": {"type": "boolean"}
+      }
+    },
+    "budgetEvaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passed", "gateCount", "failedGateCount", "totalElapsedSeconds", "gates"],
+      "properties": {
+        "passed": {"type": "boolean"},
+        "gateCount": {"type": "integer", "minimum": 1},
+        "failedGateCount": {"type": "integer", "minimum": 0},
+        "totalElapsedSeconds": {"type": "number", "minimum": 0},
+        "gates": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/gate"}}
+      }
+    },
+    "profileOwnership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["originWriter", "telemetrySubscribers", "externalWritebackPerformed"],
+      "properties": {
+        "originWriter": {"const": "hapa-wisdom-studio"},
+        "telemetrySubscribers": {"type": "array", "items": {"enum": ["hapa-telemetry-node", "Overwatch Node"]}, "minItems": 2, "maxItems": 2, "uniqueItems": true},
+        "externalWritebackPerformed": {"const": false}
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["providerInvocationPerformed", "realModelInvocationCount", "avatarParticipation", "canonMutationPerformed", "acceptedHeadMutationPerformed", "externalMutationPerformed", "bodyFreeReport"],
+      "properties": {
+        "providerInvocationPerformed": {"const": false},
+        "realModelInvocationCount": {"const": 0},
+        "avatarParticipation": {"const": "not-invoked"},
+        "canonMutationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "externalMutationPerformed": {"const": false},
+        "bodyFreeReport": {"const": true}
+      }
+    },
+    "profileReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "suiteVersion", "generatedAt", "profile", "machine", "data", "workload", "measurements", "budgetEvaluation", "limitations", "ownership", "authority", "reportDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.novel-scale-benchmark-profile.v1"},
+        "suiteVersion": {"const": "hapa-novel-scale-benchmark/1.0.0"},
+        "generatedAt": {"type": "string", "minLength": 1},
+        "profile": {"$ref": "#/$defs/profile"},
+        "machine": {"$ref": "#/$defs/machine"},
+        "data": {"$ref": "#/$defs/data"},
+        "workload": {"$ref": "#/$defs/workload"},
+        "measurements": {"$ref": "#/$defs/measurements"},
+        "budgetEvaluation": {"$ref": "#/$defs/budgetEvaluation"},
+        "limitations": {"$ref": "#/$defs/limitations"},
+        "ownership": {"$ref": "#/$defs/profileOwnership"},
+        "authority": {"$ref": "#/$defs/authority"},
+        "reportDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "suiteSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profileCount", "passedProfileCount", "failedProfileCount", "passed", "totalTargetWordCount", "totalRealModelInvocationCount", "totalAcceptedHeadMutationCount", "sourceBodiesIncluded"],
+      "properties": {
+        "profileCount": {"type": "integer", "minimum": 1},
+        "passedProfileCount": {"type": "integer", "minimum": 0},
+        "failedProfileCount": {"type": "integer", "minimum": 0},
+        "passed": {"type": "boolean"},
+        "totalTargetWordCount": {"type": "integer", "minimum": 1},
+        "totalRealModelInvocationCount": {"const": 0},
+        "totalAcceptedHeadMutationCount": {"const": 0},
+        "sourceBodiesIncluded": {"const": false}
+      }
+    },
+    "reproduction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command", "profileIsolation", "timingRepetitionsPerProfile", "syntheticOnly", "networkRequired", "realModelRequired"],
+      "properties": {
+        "command": {"type": "string", "minLength": 1},
+        "profileIsolation": {"const": "one fresh Python child and temporary DB/artifact root per profile"},
+        "timingRepetitionsPerProfile": {"const": 1},
+        "syntheticOnly": {"const": true},
+        "networkRequired": {"const": false},
+        "realModelRequired": {"const": false}
+      }
+    },
+    "suiteOwnership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["originWriter", "telemetrySubscribers", "evidenceWriteTarget", "externalWritebackPerformed"],
+      "properties": {
+        "originWriter": {"const": "hapa-wisdom-studio"},
+        "telemetrySubscribers": {"type": "array", "items": {"enum": ["hapa-telemetry-node", "Overwatch Node"]}, "minItems": 2, "maxItems": 2, "uniqueItems": true},
+        "evidenceWriteTarget": {"const": "repository benchmark JSON and Markdown only"},
+        "externalWritebackPerformed": {"const": false}
+      }
+    }
+  }
+}

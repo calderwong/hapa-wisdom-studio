@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/semantic-review-projection.schema.json",
+  "title": "Hapa Semantic Review Projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "projectId",
+    "currentManuscriptVersionId",
+    "currentManuscriptDigest",
+    "reviewHead",
+    "reviewCount",
+    "items",
+    "counts",
+    "coverage",
+    "authority",
+    "truthBoundary",
+    "projectionDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.semantic-review-projection.v1"},
+    "projectId": {"$ref": "semantic-review-command.schema.json#/$defs/identifier"},
+    "currentManuscriptVersionId": {"$ref": "semantic-review-command.schema.json#/$defs/nullableIdentifier"},
+    "currentManuscriptDigest": {"$ref": "semantic-review-command.schema.json#/$defs/nullableDigest"},
+    "reviewHead": {"$ref": "#/$defs/reviewHead"},
+    "reviewCount": {"type": "integer", "minimum": 0},
+    "items": {
+      "type": "array",
+      "maxItems": 500000,
+      "items": {"$ref": "#/$defs/projectedCandidate"}
+    },
+    "counts": {"$ref": "#/$defs/counts"},
+    "coverage": {"$ref": "#/$defs/coverage"},
+    "authority": {"$ref": "semantic-review-record.schema.json#/$defs/authority"},
+    "truthBoundary": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "projectionDigest": {"$ref": "semantic-review-command.schema.json#/$defs/digest"}
+  },
+  "$defs": {
+    "reviewHead": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reviewId", "recordDigest"],
+      "properties": {
+        "reviewId": {"$ref": "semantic-review-command.schema.json#/$defs/nullableIdentifier"},
+        "recordDigest": {"$ref": "semantic-review-command.schema.json#/$defs/nullableDigest"}
+      }
+    },
+    "historyItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewId",
+        "recordDigest",
+        "operationId",
+        "operation",
+        "disposition",
+        "rationale",
+        "actorId",
+        "createdAt",
+        "outputRevisionIds"
+      ],
+      "properties": {
+        "reviewId": {"$ref": "semantic-review-command.schema.json#/$defs/identifier"},
+        "recordDigest": {"$ref": "semantic-review-command.schema.json#/$defs/digest"},
+        "operationId": {"$ref": "semantic-review-command.schema.json#/$defs/identifier"},
+        "operation": {"enum": ["accept", "reject", "correct", "merge", "split", "supersede"]},
+        "disposition": {
+          "enum": ["accepted-non-canon", "rejected", "corrected", "merged", "split", "superseded"]
+        },
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "actorId": {
+          "allOf": [
+            {"$ref": "semantic-review-command.schema.json#/$defs/identifier"},
+            {"pattern": "^human:"}
+          ]
+        },
+        "createdAt": {"type": "string", "format": "date-time"},
+        "outputRevisionIds": {
+          "type": "array",
+          "maxItems": 256,
+          "uniqueItems": true,
+          "items": {"$ref": "semantic-review-command.schema.json#/$defs/typeLabel"}
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "latestDecision",
+        "decisionCount",
+        "history",
+        "canonStatus",
+        "canonMutationPerformed"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pending-human-review",
+            "accepted-non-canon",
+            "rejected",
+            "corrected",
+            "merged",
+            "split",
+            "superseded"
+          ]
+        },
+        "latestDecision": {
+          "oneOf": [
+            {"$ref": "#/$defs/historyItem"},
+            {"type": "null"}
+          ]
+        },
+        "decisionCount": {"type": "integer", "minimum": 0},
+        "history": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {"$ref": "#/$defs/historyItem"}
+        },
+        "canonStatus": {"const": "not-canon"},
+        "canonMutationPerformed": {"const": false}
+      }
+    },
+    "projectedCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateId",
+        "revisionId",
+        "revisionDigest",
+        "sourceKind",
+        "projectId",
+        "candidateClass",
+        "details",
+        "statement",
+        "confidence",
+        "truthStatus",
+        "sourceAnchorDigests",
+        "sourceBindings",
+        "origin",
+        "authority",
+        "review",
+        "currentVersionBound"
+      ],
+      "properties": {
+        "candidateId": {"$ref": "semantic-review-command.schema.json#/$defs/identifier"},
+        "revisionId": {"$ref": "semantic-review-command.schema.json#/$defs/identifier"},
+        "revisionDigest": {"$ref": "semantic-review-command.schema.json#/$defs/digest"},
+        "sourceKind": {
+          "enum": [
+            "story-object-revision",
+            "semantic-assertion-revision",
+            "semantic-distillation-candidate",
+            "review-derived-candidate"
+          ]
+        },
+        "projectId": {"$ref": "semantic-review-command.schema.json#/$defs/identifier"},
+        "candidateClass": {"enum": ["story-object", "relationship", "card-answer"]},
+        "details": {"$ref": "semantic-review-command.schema.json#/$defs/details"},
+        "statement": {"type": "string", "minLength": 1, "maxLength": 20000},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "truthStatus": {"type": "string", "minLength": 1, "maxLength": 240},
+        "sourceAnchorDigests": {
+          "type": "array",
+          "maxItems": 4096,
+          "uniqueItems": true,
+          "items": {"$ref": "semantic-review-command.schema.json#/$defs/digest"}
+        },
+        "sourceBindings": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {"$ref": "semantic-review-record.schema.json#/$defs/sourceBinding"}
+        },
+        "origin": {"$ref": "semantic-review-record.schema.json#/$defs/origin"},
+        "authority": {"$ref": "semantic-review-record.schema.json#/$defs/authority"},
+        "review": {"$ref": "#/$defs/review"},
+        "currentVersionBound": {"type": "boolean"}
+      }
+    },
+    "countMap": {
+      "type": "object",
+      "additionalProperties": {"type": "integer", "minimum": 0}
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "byCandidateClass",
+        "byStoryObjectType",
+        "byRelationshipType",
+        "byReviewStatus",
+        "bySourceKind"
+      ],
+      "properties": {
+        "total": {"type": "integer", "minimum": 0},
+        "byCandidateClass": {"$ref": "#/$defs/countMap"},
+        "byStoryObjectType": {"$ref": "#/$defs/countMap"},
+        "byRelationshipType": {"$ref": "#/$defs/countMap"},
+        "byReviewStatus": {"$ref": "#/$defs/countMap"},
+        "bySourceKind": {"$ref": "#/$defs/countMap"}
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["storyObjectTypes", "relationshipTypes", "cardAnswerCandidateCount"],
+      "properties": {
+        "storyObjectTypes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "semantic-review-command.schema.json#/$defs/typeLabel"}
+        },
+        "relationshipTypes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "semantic-review-command.schema.json#/$defs/identifier"}
+        },
+        "cardAnswerCandidateCount": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

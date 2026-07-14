@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/partial-merge-list.schema.json",
+  "title": "Hapa Partial Merge List",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "projectId", "items", "count", "authority"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-list.v1"},
+    "storeVersion": {"const": "hapa-partial-merge-store/1.0.0"},
+    "projectId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+    "items": {"type": "array", "items": {"$ref": "#/$defs/item"}},
+    "count": {"type": "integer", "minimum": 0},
+    "authority": {"$ref": "partial-merge-common.schema.json#/$defs/authority"}
+  },
+  "$defs": {
+    "item": {
+      "type": "object", "additionalProperties": false,
+      "required": ["partialMergeId", "revisionId", "revisionNumber", "recordDigest", "title", "branchId", "diffId", "previewProposalId", "previewRevisionId", "acceptedOperationCount", "discardedOperationCount", "followUpTicketCount", "acceptedHeadMoved", "branchTailMoved", "previewTailMoved", "createdAt", "revisedAt"],
+      "properties": {
+        "partialMergeId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+        "revisionId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+        "revisionNumber": {"type": "integer", "minimum": 1},
+        "recordDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"},
+        "title": {"type": "string", "minLength": 1},
+        "branchId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+        "diffId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+        "previewProposalId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+        "previewRevisionId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+        "acceptedOperationCount": {"type": "integer", "minimum": 1},
+        "discardedOperationCount": {"type": "integer", "minimum": 1},
+        "followUpTicketCount": {"type": "integer", "minimum": 1, "maximum": 64},
+        "acceptedHeadMoved": {"type": "boolean"},
+        "branchTailMoved": {"type": "boolean"},
+        "previewTailMoved": {"type": "boolean"},
+        "createdAt": {"type": "string", "format": "date-time"},
+        "revisedAt": {"type": "string", "format": "date-time"}
+      }
+    }
+  }
+}

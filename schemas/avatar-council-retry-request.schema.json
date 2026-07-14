@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/avatar-council-retry-request.schema.json",
+  "title": "Hapa Avatar Council append-only retry request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "idempotencyKey", "expectedParentProjectionDigest", "replacements"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.avatar-council-retry-request.v1"},
+    "idempotencyKey": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},
+    "expectedParentProjectionDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "replacements": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["seatId", "jobId"],
+        "properties": {
+          "seatId": {"type": "string", "minLength": 1, "maxLength": 300, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},
+          "jobId": {"type": "string", "minLength": 1, "maxLength": 300, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"}
+        }
+      }
+    }
+  }
+}

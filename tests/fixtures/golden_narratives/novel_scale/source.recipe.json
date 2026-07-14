@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "hapa.synthetic-narrative-recipe.v1",
+  "fixtureId": "glass-orchard-novel-scale",
+  "normalization": "utf8-lf-nfc",
+  "segments": [
+    {
+      "kind": "literal",
+      "id": "opening",
+      "text": "# The Glass Orchard\n\n## Prologue — Seed Vault\n\nMara Venn sealed the last glass seed inside the courier ship Aster. Her estranged father, Orrin Venn, had left one instruction in the vault: Carry the seed east, but never wake it under a false sky. Pilot Kez Arlo accepted the route because the western orchards were failing. Mara recorded departure at dawn on Transit Day 0.\n\n"
+    },
+    {
+      "kind": "numbered",
+      "id": "eastward-ledgers",
+      "start": 1,
+      "count": 180,
+      "template": "## Transit Ledger {{index_padded}}\n\nOn Transit Day {{index}}, Aster crossed another measured reach of the salt dark. Mara checked the glass seed before breakfast, and Kez compared their wake with Orrin's penciled route. The ship carried two clocks: the brass clock measured engine hours, while the orchard clock advanced only when starlight touched the seed. They disagreed by eleven minutes.\n\nKez asked whether eleven minutes could matter. Mara answered that small errors become destinations when they are repeated. She wrote the difference in the margin instead of correcting either clock. This was their working ritual: observe, preserve the disagreement, and alter no instrument without a second witness.\n\nAt midday, a pale reflection followed the port rail. It might have been ice, another vessel, or the seed answering a star hidden beyond the cloud. Mara logged all three explanations. She did not call the reflection a signal. Kez reduced speed because the chart marked broken water ahead, not because of the light.\n\nBefore sleep, Mara read Orrin's instruction aloud. Kez replied, 'A true sky should survive a question.' Neither of them opened the case. Aster continued east.\n\n"
+    },
+    {
+      "kind": "literal",
+      "id": "midpoint",
+      "text": "## Chapter — The Counterfeit Constellation\n\nOn Transit Day 181, Mara discovered that the eastern stars were projected from abandoned weather towers. The sky was false, but the seed had already begun to hum. Because the projection had fooled the orchard clock, Mara disconnected that clock before it could wake the seed. Kez turned Aster north toward an unlit corridor.\n\nOrrin appeared in a delayed recording and claimed he had built the false sky to guide refugees. Mara could not determine whether the recording was confession, warning, or bait.\n\n"
+    },
+    {
+      "kind": "numbered",
+      "id": "northward-ledgers",
+      "start": 182,
+      "count": 180,
+      "template": "## Northward Ledger {{index_padded}}\n\nOn Transit Day {{index}}, Aster traveled beneath an unlit sky. Mara inspected the sleeping seed before breakfast, and Kez measured the distance from the nearest weather tower. The brass clock remained trustworthy for engine work, but the disconnected orchard clock stayed wrapped in sailcloth. Its silence was evidence, not proof, that the seed remained asleep.\n\nKez proposed a shorter eastern turn. Mara declined because its safety depended on Orrin's projection map, the same map that had mislabeled machinery as stars. They kept north until two independent instruments agreed. This was their revised ritual: name the compromised source, seek a separate measure, and preserve the rejected route for later audit.\n\nAt midday, the pale reflection returned along the port rail. It might have been ice, another vessel, or light leaking from the covered clock. Mara logged all three explanations. She did not promote any explanation to fact. Kez held speed because the physical sounding line found clear water ahead.\n\nBefore sleep, Mara repeated her own instruction: wake nothing until sky and witness agree. Kez countersigned the ledger. Aster continued north.\n\n"
+    },
+    {
+      "kind": "literal",
+      "id": "ending",
+      "text": "## Epilogue — A Sky With Weather\n\nAt dawn on Transit Day 362, rain struck Aster beneath a natural constellation. Kez verified the stars against three independent lenses. Mara opened the case, but she did not touch the seed until the orchard clock woke on its own. The first root split the glass because rain, starlight, and two witnesses agreed.\n\nMara sent Orrin's recording and both route ledgers to the refugee council. She preserved his warning without accepting his map. Kez planted the first shard in ordinary soil.\n"
+    }
+  ]
+}

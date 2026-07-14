@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.knowledge-state-projection.v1.json",
+  "title": "Hapa Knowledge-State Point-in-Time Projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "projectId", "modelId", "modelRevisionId",
+    "modelRecordDigest", "queryPoint", "filters", "entryCount", "entries",
+    "axisPolicy", "authority", "truthBoundary", "projectionDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.knowledge-state-projection.v1"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "modelId": {"$ref": "#/$defs/id"},
+    "modelRevisionId": {"$ref": "#/$defs/id"},
+    "modelRecordDigest": {"$ref": "#/$defs/sha256"},
+    "queryPoint": {"$ref": "knowledge-belief-state-append-request.schema.json#/$defs/temporalPoint"},
+    "filters": {"$ref": "#/$defs/filters"},
+    "entryCount": {"type": "integer", "minimum": 0},
+    "entries": {
+      "type": "array", "maxItems": 100000,
+      "items": {"$ref": "#/$defs/entry"}
+    },
+    "axisPolicy": {"$ref": "#/$defs/axisPolicy"},
+    "authority": {"$ref": "knowledge-belief-state-append-request.schema.json#/$defs/authority"},
+    "truthBoundary": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "projectionDigest": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "id": {
+      "type": "string", "minLength": 1, "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"
+    },
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "nullableId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "filters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["perspectiveKind", "perspectiveId", "identityBindingId"],
+      "properties": {
+        "perspectiveKind": {"anyOf": [{"enum": ["narrator", "focalizer", "character", "reader"]}, {"type": "null"}]},
+        "perspectiveId": {"$ref": "#/$defs/nullableId"},
+        "identityBindingId": {"$ref": "#/$defs/nullableId"}
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claim", "access"],
+      "properties": {
+        "claim": {"$ref": "knowledge-belief-state-append-request.schema.json#/$defs/claim"},
+        "access": {"$ref": "knowledge-belief-state-append-request.schema.json#/$defs/accessState"}
+      }
+    },
+    "axisPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["character", "narrator", "focalizer", "reader"],
+      "properties": {
+        "character": {"const": "story-order"},
+        "narrator": {"const": "discourse-order"},
+        "focalizer": {"const": "discourse-order"},
+        "reader": {"const": "discourse-order"}
+      }
+    }
+  }
+}

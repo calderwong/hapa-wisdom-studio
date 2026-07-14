@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/continuity-ticket-review-request.schema.json",
+  "title": "Hapa Continuity Ticket Review Request",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "requestId", "idempotencyKey", "reviewId", "ticketId", "ticketDigest", "modelId", "modelRevisionId", "expectedParentReviewId", "expectedParentReviewDigest", "decision", "resolution", "actorId", "rationale", "createdAt", "authority", "requestDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.continuity-ticket-review-request.v1"}, "requestId": {"type": "string"}, "idempotencyKey": {"type": "string"}, "reviewId": {"type": "string"}, "ticketId": {"type": "string"},
+    "ticketDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "modelId": {"type": "string"}, "modelRevisionId": {"type": "string"},
+    "expectedParentReviewId": {"type": ["string", "null"]}, "expectedParentReviewDigest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "decision": {"enum": ["confirm-defect", "accept-intentional-change", "accept-fix", "mark-uncertain", "dismiss", "defer", "reopen"]},
+    "resolution": {"oneOf": [{"$ref": "continuity-engine-common.schema.json#/$defs/resolution"}, {"type": "null"}]},
+    "actorId": {"type": "string", "pattern": "^human:"}, "rationale": {"type": "string"}, "createdAt": {"type": "string", "format": "date-time"},
+    "authority": {"$ref": "continuity-engine-common.schema.json#/$defs/reviewAuthority"}, "requestDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

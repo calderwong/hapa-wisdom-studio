@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.parallel-card-advocate-request.v1.json",
+  "title": "Hapa Peer-Blind Parallel Card Advocate Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "councilId", "analysisRunId", "mode", "projectId", "evaluationUnitId",
+    "manuscriptVersionId", "contextPacketDigest", "sourceDigest", "requesterActorId",
+    "timeoutSeconds", "maxCards", "seatCount", "seats", "selectionDigest",
+    "providerVerification", "providerVerificationDigest", "peerBlindnessVersion",
+    "authority", "requestDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.parallel-card-advocate-request.v1"},
+    "councilId": {"$ref": "#/$defs/id"},
+    "analysisRunId": {"$ref": "#/$defs/id"},
+    "mode": {"const": "evaluate"},
+    "projectId": {"type": ["string", "null"], "maxLength": 300},
+    "evaluationUnitId": {"$ref": "#/$defs/id"},
+    "manuscriptVersionId": {"type": ["string", "null"], "maxLength": 300},
+    "contextPacketDigest": {"$ref": "#/$defs/digest"},
+    "sourceDigest": {"$ref": "#/$defs/digest"},
+    "requesterActorId": {"$ref": "#/$defs/id"},
+    "timeoutSeconds": {"type": "number", "minimum": 0.01, "maximum": 600},
+    "maxCards": {"const": 3},
+    "seatCount": {"type": "integer", "minimum": 1, "maximum": 3},
+    "seats": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {"$ref": "#/$defs/seat"}
+    },
+    "selectionDigest": {"$ref": "#/$defs/digest"},
+    "providerVerification": {"$ref": "#/$defs/provider"},
+    "providerVerificationDigest": {"$ref": "#/$defs/digest"},
+    "peerBlindnessVersion": {"const": "hapa.card-advocate-peer-blind.v1"},
+    "authority": {"const": "proposal-only-no-writes-until-atomic-council-seal"},
+    "requestDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 300},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "seat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seatId", "ordinal", "cardId", "cardRevisionId", "role",
+        "identityResolution", "inputDigest"
+      ],
+      "properties": {
+        "seatId": {"$ref": "#/$defs/id"},
+        "ordinal": {"type": "integer", "minimum": 1, "maximum": 3},
+        "cardId": {"$ref": "#/$defs/id"},
+        "cardRevisionId": {"$ref": "#/$defs/id"},
+        "role": {"enum": ["primary", "companion", "sentinel"]},
+        "identityResolution": {
+          "oneOf": [
+            {"type": "null"},
+            {"$ref": "resolved-actor.schema.json"}
+          ]
+        },
+        "inputDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "providerId", "providerVersion", "modelId", "modelVersion", "probeId",
+        "verifiedAt", "verificationExpiresAt", "adapterId", "adapterVersion",
+        "testOnly", "productionEligible"
+      ],
+      "properties": {
+        "providerId": {"$ref": "#/$defs/id"},
+        "providerVersion": {"$ref": "#/$defs/id"},
+        "modelId": {"$ref": "#/$defs/id"},
+        "modelVersion": {"$ref": "#/$defs/id"},
+        "probeId": {"$ref": "#/$defs/id"},
+        "verifiedAt": {"type": "string", "format": "date-time"},
+        "verificationExpiresAt": {"type": "string", "format": "date-time"},
+        "adapterId": {"$ref": "#/$defs/id"},
+        "adapterVersion": {"$ref": "#/$defs/id"},
+        "testOnly": {"type": "boolean"},
+        "productionEligible": {"type": "boolean"}
+      }
+    }
+  }
+}

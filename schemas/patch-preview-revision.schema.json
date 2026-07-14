@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/patch-preview-revision.schema.json",
+  "title": "Hapa Append-only Exact Patch Preview Revision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "proposalId", "projectId", "revisionId", "revisionNumber", "parentRevisionId", "parentRecordDigest", "branchBinding", "diffBinding", "acceptedHeadBinding", "baseline", "target", "diffArtifact", "offsetUnit", "title", "rationale", "operations", "impactSnapshot", "impactDigest", "safety", "request", "authority", "truthBoundary", "actorId", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.patch-preview-revision.v1"},
+    "storeVersion": {"const": "hapa-patch-preview-store/1.0.0"},
+    "proposalId": {"$ref": "#/$defs/id"}, "projectId": {"$ref": "#/$defs/id"},
+    "revisionId": {"$ref": "#/$defs/id"}, "revisionNumber": {"type": "integer", "minimum": 1},
+    "parentRevisionId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "parentRecordDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "branchBinding": {"$ref": "#/$defs/branchBinding"}, "diffBinding": {"$ref": "#/$defs/diffBinding"},
+    "acceptedHeadBinding": {"$ref": "#/$defs/head"}, "baseline": {"$ref": "#/$defs/snapshot"},
+    "target": {"$ref": "#/$defs/snapshot"}, "diffArtifact": {"$ref": "#/$defs/diffArtifact"},
+    "offsetUnit": {"const": "unicode-code-point"}, "title": {"type": "string", "minLength": 1, "maxLength": 500},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "operations": {"type": "array", "minItems": 1, "maxItems": 1024, "items": {"oneOf": [{"$ref": "#/$defs/proseOperation"}, {"$ref": "#/$defs/storyOperation"}]}},
+    "impactSnapshot": {"$ref": "patch-preview-impact-graph.schema.json"}, "impactDigest": {"$ref": "#/$defs/digest"},
+    "safety": {"$ref": "#/$defs/safety"}, "request": {"$ref": "#/$defs/request"},
+    "authority": {"$ref": "#/$defs/authority"}, "truthBoundary": {"type": "string", "minLength": 1},
+    "actorId": {"$ref": "#/$defs/id"}, "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "branchBinding": {"type": "object", "additionalProperties": false, "required": ["branchId", "branchRecordDigest"], "properties": {"branchId": {"$ref": "#/$defs/id"}, "branchRecordDigest": {"$ref": "#/$defs/digest"}}},
+    "diffBinding": {"type": "object", "additionalProperties": false, "required": ["diffId", "diffRecordDigest"], "properties": {"diffId": {"$ref": "#/$defs/id"}, "diffRecordDigest": {"$ref": "#/$defs/digest"}}},
+    "head": {"type": "object", "additionalProperties": false, "required": ["manuscriptVersionId", "manuscriptDigest"], "properties": {"manuscriptVersionId": {"$ref": "#/$defs/id"}, "manuscriptDigest": {"$ref": "#/$defs/digest"}}},
+    "snapshot": {"type": "object", "additionalProperties": false, "required": ["manuscriptVersionId", "manuscriptDigest", "snapshotReferenceId", "snapshotDigest"], "properties": {"manuscriptVersionId": {"$ref": "#/$defs/id"}, "manuscriptDigest": {"$ref": "#/$defs/digest"}, "snapshotReferenceId": {"$ref": "#/$defs/id"}, "snapshotDigest": {"$ref": "#/$defs/digest"}}},
+    "diffArtifact": {"type": "object", "additionalProperties": false, "required": ["referenceId", "digest", "format"], "properties": {"referenceId": {"$ref": "#/$defs/id"}, "digest": {"$ref": "#/$defs/digest"}, "format": {"const": "unified-diff"}}},
+    "sourceBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["spanId", "operation", "baseStartOffset", "baseEndOffset", "targetStartOffset", "targetEndOffset", "beforeDigest", "afterDigest", "scopeIds"],
+      "properties": {
+        "spanId": {"$ref": "#/$defs/id"}, "operation": {"enum": ["insert", "delete", "replace"]},
+        "baseStartOffset": {"type": "integer", "minimum": 0}, "baseEndOffset": {"type": "integer", "minimum": 0},
+        "targetStartOffset": {"type": "integer", "minimum": 0}, "targetEndOffset": {"type": "integer", "minimum": 0},
+        "beforeDigest": {"$ref": "#/$defs/digest"}, "afterDigest": {"$ref": "#/$defs/digest"}, "scopeIds": {"$ref": "#/$defs/ids"}
+      }
+    },
+    "proseOperation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "operationId", "kind", "selected", "rationale", "sourceBinding"],
+      "properties": {"schemaVersion": {"const": "hapa.patch-preview-operation.v1"}, "operationId": {"$ref": "#/$defs/id"}, "kind": {"const": "prose-span"}, "selected": {"type": "boolean"}, "rationale": {"type": "string"}, "sourceBinding": {"$ref": "#/$defs/sourceBinding"}}
+    },
+    "storyBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["storyObjectId", "objectType", "revisionId", "revisionNumber", "revisionDigest"],
+      "properties": {"storyObjectId": {"$ref": "#/$defs/id"}, "objectType": {"type": "string"}, "revisionId": {"$ref": "#/$defs/id"}, "revisionNumber": {"type": "integer", "minimum": 1}, "revisionDigest": {"$ref": "#/$defs/digest"}}
+    },
+    "storyOperation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "operationId", "kind", "selected", "rationale", "storyObjectBinding", "path", "currentValueExists", "currentValueDigest", "proposedValue", "proposedValueDigest"],
+      "properties": {"schemaVersion": {"const": "hapa.patch-preview-operation.v1"}, "operationId": {"$ref": "#/$defs/id"}, "kind": {"const": "story-state"}, "selected": {"type": "boolean"}, "rationale": {"type": "string"}, "storyObjectBinding": {"$ref": "#/$defs/storyBinding"}, "path": {"type": "string"}, "currentValueExists": {"type": "boolean"}, "currentValueDigest": {"$ref": "#/$defs/digest"}, "proposedValue": {}, "proposedValueDigest": {"$ref": "#/$defs/digest"}}
+    },
+    "safety": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "forbiddenOperations", "unknownOperationsBlocked", "overlappingOperationsBlocked", "staleHeadBlocked", "canonAndAuthorityPathsBlocked", "eligibleForFutureTrial", "trialCreated"],
+      "properties": {"schemaVersion": {"const": "hapa.patch-preview-safety.v1"}, "forbiddenOperations": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}, "unknownOperationsBlocked": {"const": true}, "overlappingOperationsBlocked": {"const": true}, "staleHeadBlocked": {"const": true}, "canonAndAuthorityPathsBlocked": {"const": true}, "eligibleForFutureTrial": {"type": "boolean"}, "trialCreated": {"const": false}}
+    },
+    "request": {"type": "object", "additionalProperties": false, "required": ["requestId", "idempotencyKey", "requestDigest"], "properties": {"requestId": {"$ref": "#/$defs/id"}, "idempotencyKey": {"$ref": "#/$defs/id"}, "requestDigest": {"$ref": "#/$defs/digest"}}},
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["scope", "proposalOnly", "humanEditableByAppend", "humanDecisionRequired", "trialCreated", "applyAllowed", "manuscriptMutationPerformed", "storyStateMutationPerformed", "hierarchyMutationPerformed", "threadMutationPerformed", "timelineMutationPerformed", "knowledgeStateMutationPerformed", "worldStateMutationPerformed", "continuityMutationPerformed", "canonMutationPerformed", "acceptedHeadMutationPerformed", "externalMutationPerformed", "providerInference", "avatarParticipation"],
+      "properties": {
+        "scope": {"const": "proposal-preview-and-future-trial-handoff-only"}, "proposalOnly": {"const": true}, "humanEditableByAppend": {"const": true}, "humanDecisionRequired": {"const": true}, "trialCreated": {"const": false}, "applyAllowed": {"const": false},
+        "manuscriptMutationPerformed": {"const": false}, "storyStateMutationPerformed": {"const": false}, "hierarchyMutationPerformed": {"const": false}, "threadMutationPerformed": {"const": false}, "timelineMutationPerformed": {"const": false}, "knowledgeStateMutationPerformed": {"const": false}, "worldStateMutationPerformed": {"const": false}, "continuityMutationPerformed": {"const": false}, "canonMutationPerformed": {"const": false}, "acceptedHeadMutationPerformed": {"const": false}, "externalMutationPerformed": {"const": false}, "providerInference": {"const": "not-invoked"}, "avatarParticipation": {"const": "not-invoked"}
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/reader-effect-recovery.schema.json",
+  "title": "Reader-effect read-only recovery report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "projectId", "audienceProfileCount", "audienceProfileRevisionCount", "analysisCount", "analysisRevisionCount", "audienceProfileIds", "analysisIds", "healthy", "readOnly", "authority"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.reader-effect-recovery.v1"},
+    "storeVersion": {"const": "hapa-reader-effect-store/1.0.0"},
+    "projectId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "audienceProfileCount": {"type": "integer", "minimum": 0},
+    "audienceProfileRevisionCount": {"type": "integer", "minimum": 0},
+    "analysisCount": {"type": "integer", "minimum": 0},
+    "analysisRevisionCount": {"type": "integer", "minimum": 0},
+    "audienceProfileIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"}},
+    "analysisIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"}},
+    "healthy": {"const": true},
+    "readOnly": {"const": true},
+    "authority": {"$ref": "#/$defs/recoveryAuthority"}
+  },
+  "$defs": {
+    "recoveryAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["audienceProfiles", "readerEffectAnalyses"],
+      "properties": {
+        "audienceProfiles": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/profileAuthority"},
+        "readerEffectAnalyses": {"$ref": "reader-effect-analysis-append-request.schema.json#/$defs/analysisAuthority"}
+      }
+    }
+  }
+}

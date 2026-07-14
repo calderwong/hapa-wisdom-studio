@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.partial-merge-acceptance-orphan-disposition.v1.json",
+  "title": "Hapa durable inert partial merge orphan disposition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "dispositionId", "projectId", "orphanKey",
+    "discoveryDigest", "discovery", "idempotencyKey", "action", "reason",
+    "authority", "truthBoundary", "actorId", "createdAt", "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-acceptance-orphan-disposition.v1"},
+    "storeVersion": {"const": "hapa-partial-merge-acceptance/1.0.0"},
+    "dispositionId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "projectId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "orphanKey": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "discoveryDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+    "discovery": {"$ref": "#/$defs/discovery"},
+    "idempotencyKey": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "action": {"const": "preserve-inert"},
+    "reason": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "authority": {"$ref": "#/$defs/authority"},
+    "truthBoundary": {"type": "string", "minLength": 1},
+    "actorId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "createdAt": {"type": "string", "minLength": 1},
+    "recordDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "digest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["referenceId", "digest", "artifactKind", "relation", "recordDigest"],
+      "properties": {
+        "referenceId": {"$ref": "#/$defs/id"},
+        "digest": {"$ref": "#/$defs/digest"},
+        "artifactKind": {"enum": ["manuscript-snapshot", "manuscript-diff"]},
+        "relation": {"enum": ["branch-candidate", "branch-diff"]},
+        "recordDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "branch": {
+      "type": "object", "additionalProperties": false,
+      "required": ["branchId", "branchKey", "recordDigest"],
+      "properties": {
+        "branchId": {"$ref": "#/$defs/id"},
+        "branchKey": {"$ref": "#/$defs/id"},
+        "recordDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "diff": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "diffId", "recordDigest", "candidateManuscriptVersionId",
+        "targetDigest", "diffArtifactDigest"
+      ],
+      "properties": {
+        "diffId": {"$ref": "#/$defs/id"},
+        "recordDigest": {"$ref": "#/$defs/digest"},
+        "candidateManuscriptVersionId": {"$ref": "#/$defs/id"},
+        "targetDigest": {"$ref": "#/$defs/digest"},
+        "diffArtifactDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "discovery": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "orphanKey", "projectId", "state", "stage", "artifacts", "branch", "diff",
+        "decisionIds", "acceptedHeadMutationObserved"
+      ],
+      "properties": {
+        "orphanKey": {"$ref": "#/$defs/id"},
+        "projectId": {"$ref": "#/$defs/id"},
+        "state": {"const": "inert-unattached-pre-materialization"},
+        "stage": {"enum": ["artifacts-only", "artifacts-branch", "artifacts-branch-diff-candidate"]},
+        "artifacts": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/artifact"}},
+        "branch": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/branch"}]},
+        "diff": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/diff"}]},
+        "decisionIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "acceptedHeadMutationObserved": {"type": "boolean"}
+      }
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "state", "cleanupPerformed", "artifactDeletionPerformed", "branchDeletionPerformed",
+        "manuscriptVersionDeletionPerformed", "acceptedHeadMutationPerformed",
+        "storyStateMutationPerformed", "canonMutationPerformed", "externalMutationPerformed"
+      ],
+      "properties": {
+        "state": {"const": "durably-disposed-as-inert-preserved"},
+        "cleanupPerformed": {"const": false},
+        "artifactDeletionPerformed": {"const": false},
+        "branchDeletionPerformed": {"const": false},
+        "manuscriptVersionDeletionPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "storyStateMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "externalMutationPerformed": {"const": false}
+      }
+    }
+  }
+}

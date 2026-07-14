@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.heuristic-semantic-migration-recovery.v1.json",
+  "title": "Hapa heuristic-to-semantic migration recovery audit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "projectId", "valid", "items", "migrationCount", "validCount",
+    "invalidCount", "activeMappingAmbiguities", "staleActiveMappingCount", "projectionDigest",
+    "legacyHistoryRecoverable", "semanticHistoryRecoverable", "mutationPerformed", "authority"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.heuristic-semantic-migration-recovery.v1"},
+    "storeVersion": {"const": "hapa-heuristic-semantic-migration-store/1.0.0"},
+    "projectId": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/identifier"},
+    "valid": {"type": "boolean"},
+    "items": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "oneOf": [
+          {"$ref": "heuristic-semantic-migration-replay.schema.json"},
+          {"$ref": "#/$defs/invalidItem"}
+        ]
+      }
+    },
+    "migrationCount": {"type": "integer", "minimum": 0},
+    "validCount": {"type": "integer", "minimum": 0},
+    "invalidCount": {"type": "integer", "minimum": 0},
+    "activeMappingAmbiguities": {"type": "array", "maxItems": 100000, "items": {"$ref": "#/$defs/ambiguity"}},
+    "staleActiveMappingCount": {"type": "integer", "minimum": 0},
+    "projectionDigest": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/digest"},
+    "legacyHistoryRecoverable": {"const": true},
+    "semanticHistoryRecoverable": {"const": true},
+    "mutationPerformed": {"const": false},
+    "authority": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/authority"}
+  },
+  "$defs": {
+    "invalidItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["migrationId", "valid", "failures"],
+      "properties": {
+        "migrationId": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/identifier"},
+        "valid": {"const": false},
+        "failures": {"type": "array", "minItems": 1, "maxItems": 100000, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "ambiguity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "key", "count"],
+      "properties": {
+        "kind": {"enum": ["source", "target"]},
+        "key": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "prefixItems": [
+            {"enum": ["story-object", "card-answer"]},
+            {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/identifier"}
+          ]
+        },
+        "count": {"type": "integer", "minimum": 2}
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.partial-merge-acceptance-view.v2.json",
+  "title": "Hapa Sentinel-gated partial-derived acceptance aggregate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "projectId", "acceptanceId", "state",
+    "materialization", "derivedSentinel", "acceptance"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-acceptance-view.v2"},
+    "storeVersion": {"const": "hapa-partial-merge-acceptance/1.0.0"},
+    "projectId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "acceptanceId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "state": {"enum": [
+      "materialized-awaiting-derived-sentinel", "derived-sentinel-blocked",
+      "derived-sentinel-recorded-awaiting-decision",
+      "accepted-head-recorded-awaiting-result", "accepted"
+    ]},
+    "materialization": {"$ref": "partial-merge-materialization.schema.json"},
+    "derivedSentinel": {"oneOf": [
+      {"type": "null"},
+      {"$ref": "partial-merge-derived-sentinel-revision.schema.json"}
+    ]},
+    "acceptance": {"oneOf": [
+      {"type": "null"},
+      {"$ref": "partial-merge-acceptance.schema.json"},
+      {"$ref": "partial-merge-acceptance-v2.schema.json"}
+    ]},
+    "idempotentReplay": {"type": "boolean"}
+  }
+}

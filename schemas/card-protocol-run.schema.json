@@ -1,0 +1,302 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.card-protocol-run.v1.json",
+  "title": "Hapa Sealed Wisdom Card Protocol Run",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "protocolRunId", "analysisRunId", "cardId", "cardRevisionId", "role", "evaluationUnitId", "manuscriptVersionId",
+    "protocolSnapshot", "applicable", "applicabilityRationale", "evidence", "counterevidence",
+    "anchoredScore", "confidence", "diagnosis", "alternativeExplanations", "action",
+    "oneBoundedAction", "preserve", "preserveNote", "successTest", "guardrailChecks",
+    "priorityScore", "advocateId", "participantType", "avatarParticipation", "providerId", "modelId",
+    "providerProvenance", "providerResponseDigest", "configurationDigest", "sourceValidation",
+    "truthStatus", "truthBoundary", "sealedAt", "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-protocol-run.v1"},
+    "protocolRunId": {"$ref": "#/$defs/id"},
+    "analysisRunId": {"$ref": "#/$defs/id"},
+    "cardId": {"$ref": "#/$defs/id"},
+    "cardRevisionId": {"$ref": "#/$defs/id"},
+    "role": {"enum": ["primary", "companion", "sentinel"]},
+    "evaluationUnitId": {"$ref": "#/$defs/id"},
+    "manuscriptVersionId": {"type": ["string", "null"]},
+    "protocolSnapshot": {"$ref": "#/$defs/protocolSnapshot"},
+    "applicable": {"type": "boolean"},
+    "applicabilityRationale": {"$ref": "#/$defs/text"},
+    "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence"}},
+    "counterevidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+    "anchoredScore": {"$ref": "#/$defs/anchoredScore"},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "diagnosis": {"$ref": "#/$defs/text"},
+    "alternativeExplanations": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+    "action": {"$ref": "#/$defs/action"},
+    "oneBoundedAction": {"$ref": "#/$defs/text"},
+    "preserve": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+    "preserveNote": {"$ref": "#/$defs/text"},
+    "successTest": {"$ref": "#/$defs/successTest"},
+    "guardrailChecks": {"type": "array", "items": {"$ref": "#/$defs/guardrailCheck"}},
+    "priorityScore": {"type": "integer", "minimum": 0, "maximum": 100},
+    "advocateId": {"const": "system:hapa-wisdom-card-executor"},
+    "participantType": {"const": "provider-model"},
+    "avatarParticipation": {"const": "not-invoked"},
+    "providerId": {"$ref": "#/$defs/id"},
+    "modelId": {"$ref": "#/$defs/id"},
+    "providerProvenance": {"$ref": "#/$defs/providerProvenance"},
+    "providerResponseDigest": {"$ref": "#/$defs/digest"},
+    "configurationDigest": {"$ref": "#/$defs/digest"},
+    "sourceValidation": {"$ref": "#/$defs/sourceValidation"},
+    "truthStatus": {"enum": ["agent-hypothesis", "synthetic-test"]},
+    "truthBoundary": {"$ref": "#/$defs/text"},
+    "sealedAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 300},
+    "text": {"type": "string", "minLength": 1},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "concreteVersion": {
+      "type": "string",
+      "minLength": 1,
+      "not": {"enum": ["unknown", "latest", "unversioned", "n/a", "none"]}
+    },
+    "protocolSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cardId", "cardRevisionId", "role", "claim", "activationWhen", "evaluationProtocol",
+        "evidenceToExtract", "scoreAnchors", "compareAgainst", "boundedAdvice", "successTest",
+        "guardrails", "cardName", "cardRevisionNumber"
+      ],
+      "properties": {
+        "cardId": {"$ref": "#/$defs/id"},
+        "cardRevisionId": {"$ref": "#/$defs/id"},
+        "role": {"enum": ["primary", "companion", "sentinel"]},
+        "claim": {"$ref": "#/$defs/text"},
+        "activationWhen": {"$ref": "#/$defs/text"},
+        "evaluationProtocol": {"$ref": "#/$defs/text"},
+        "evidenceToExtract": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+        "scoreAnchors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["0", "2", "4"],
+          "properties": {
+            "0": {"$ref": "#/$defs/text"},
+            "2": {"$ref": "#/$defs/text"},
+            "4": {"$ref": "#/$defs/text"}
+          }
+        },
+        "compareAgainst": {"$ref": "#/$defs/text"},
+        "boundedAdvice": {"$ref": "#/$defs/text"},
+        "successTest": {"$ref": "#/$defs/text"},
+        "guardrails": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+        "cardName": {"$ref": "#/$defs/text"},
+        "cardRevisionNumber": {"type": "integer", "minimum": 1}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["quote", "quoteDigest", "startOffset", "endOffset", "sourceDigest", "truthStatus"],
+      "properties": {
+        "quote": {"$ref": "#/$defs/text"},
+        "quoteDigest": {"$ref": "#/$defs/digest"},
+        "startOffset": {"type": "integer", "minimum": 0},
+        "endOffset": {"type": "integer", "minimum": 1},
+        "sourceDigest": {"$ref": "#/$defs/digest"},
+        "truthStatus": {"const": "source-text"}
+      }
+    },
+    "anchoredScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "anchorText", "rationale", "comparison"],
+      "properties": {
+        "value": {"enum": [0, 2, 4]},
+        "anchorText": {"$ref": "#/$defs/text"},
+        "rationale": {"$ref": "#/$defs/text"},
+        "comparison": {"$ref": "#/$defs/text"}
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "summary", "target", "bounded"],
+      "properties": {
+        "kind": {"enum": ["recommendation", "revision-proposal", "story-state-proposal", "storyboard-proposal"]},
+        "summary": {"$ref": "#/$defs/text"},
+        "target": {"$ref": "#/$defs/id"},
+        "bounded": {"const": true}
+      }
+    },
+    "successTest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "criterion"],
+      "properties": {
+        "method": {"$ref": "#/$defs/text"},
+        "criterion": {"$ref": "#/$defs/text"}
+      }
+    },
+    "guardrailCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["guardrail", "status", "rationale"],
+      "properties": {
+        "guardrail": {"$ref": "#/$defs/text"},
+        "status": {"enum": ["pass", "risk", "not-applicable"]},
+        "rationale": {"$ref": "#/$defs/text"}
+      }
+    },
+    "versionedDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "digest"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "version": {"$ref": "#/$defs/concreteVersion"},
+        "digest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "registryBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nodeId", "eventSequence", "recordDigest", "capability"],
+      "properties": {
+        "nodeId": {"$ref": "#/$defs/id"},
+        "eventSequence": {"type": "integer", "minimum": 0},
+        "recordDigest": {"$ref": "#/$defs/digest"},
+        "capability": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "version"],
+          "properties": {
+            "id": {"$ref": "#/$defs/id"},
+            "version": {"$ref": "#/$defs/concreteVersion"}
+          }
+        }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["registryAgentId", "registryBinding", "role", "executorProfileId", "executorSessionId"],
+      "properties": {
+        "registryAgentId": {"$ref": "#/$defs/id"},
+        "registryBinding": {"$ref": "#/$defs/registryBinding"},
+        "role": {"$ref": "#/$defs/id"},
+        "executorProfileId": {"$ref": "#/$defs/id"},
+        "executorSessionId": {"$ref": "#/$defs/id"}
+      }
+    },
+    "baseState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["projectId", "baseVersionId", "acceptedHeadDigest", "evaluationUnitDigest"],
+      "properties": {
+        "projectId": {"type": ["string", "null"]},
+        "baseVersionId": {"type": ["string", "null"]},
+        "acceptedHeadDigest": {"$ref": "#/$defs/digest"},
+        "evaluationUnitDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "toolUse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "invocations", "sideEffects"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "version": {"$ref": "#/$defs/concreteVersion"},
+        "invocations": {"type": "integer", "minimum": 0},
+        "sideEffects": {"const": "none"}
+      }
+    },
+    "executionProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "providerId", "providerVersion", "adapterId", "adapterVersion", "modelId", "modelVersion",
+        "promptTemplate", "toolPolicy", "tools", "startedAt", "completedAt"
+      ],
+      "properties": {
+        "providerId": {"$ref": "#/$defs/id"},
+        "providerVersion": {"$ref": "#/$defs/concreteVersion"},
+        "adapterId": {"$ref": "#/$defs/id"},
+        "adapterVersion": {"$ref": "#/$defs/concreteVersion"},
+        "modelId": {"$ref": "#/$defs/id"},
+        "modelVersion": {"$ref": "#/$defs/concreteVersion"},
+        "promptTemplate": {"$ref": "#/$defs/versionedDigest"},
+        "toolPolicy": {"$ref": "#/$defs/versionedDigest"},
+        "tools": {"type": "array", "items": {"$ref": "#/$defs/toolUse"}},
+        "startedAt": {"type": "string", "format": "date-time"},
+        "completedAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "providerId", "modelId", "probeId", "providerVersion", "modelVersion", "verifiedAt",
+        "verificationExpiresAt", "canaryResponseDigest", "routeCanaryResponseDigest",
+        "verifiedCapabilities", "adapter", "testOnly", "productionEligible"
+      ],
+      "properties": {
+        "providerId": {"$ref": "#/$defs/id"},
+        "modelId": {"$ref": "#/$defs/id"},
+        "probeId": {"$ref": "#/$defs/id"},
+        "providerVersion": {"$ref": "#/$defs/concreteVersion"},
+        "modelVersion": {"$ref": "#/$defs/concreteVersion"},
+        "verifiedAt": {"type": "string", "format": "date-time"},
+        "verificationExpiresAt": {"type": "string", "format": "date-time"},
+        "canaryResponseDigest": {"$ref": "#/$defs/digest"},
+        "routeCanaryResponseDigest": {"$ref": "#/$defs/digest"},
+        "verifiedCapabilities": {"const": ["card-protocol-structured-result", "semantic-card-router-v2"]},
+        "adapter": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "version"],
+          "properties": {
+            "id": {"$ref": "#/$defs/id"},
+            "version": {"$ref": "#/$defs/concreteVersion"}
+          }
+        },
+        "testOnly": {"type": "boolean"},
+        "productionEligible": {"type": "boolean"}
+      }
+    },
+    "providerProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contractVersion", "responseSchemaVersion", "invocationId", "identity", "baseState", "executionProvenance", "verification"],
+      "properties": {
+        "contractVersion": {"const": "hapa.avatar-provider-contract.v1"},
+        "responseSchemaVersion": {"const": "hapa.avatar-provider-response.v1"},
+        "invocationId": {"$ref": "#/$defs/id"},
+        "identity": {"$ref": "#/$defs/identity"},
+        "baseState": {"$ref": "#/$defs/baseState"},
+        "executionProvenance": {"$ref": "#/$defs/executionProvenance"},
+        "verification": {"$ref": "#/$defs/verification"}
+      }
+    },
+    "sourceValidation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status", "projectId", "manuscriptVersionId", "evaluationUnitId", "acceptedHeadDigest",
+        "evaluationUnitDigest", "anchorCount", "evidenceCount", "counterevidenceCount"
+      ],
+      "properties": {
+        "status": {"const": "verified-exact-source"},
+        "projectId": {"type": ["string", "null"]},
+        "manuscriptVersionId": {"type": ["string", "null"]},
+        "evaluationUnitId": {"$ref": "#/$defs/id"},
+        "acceptedHeadDigest": {"$ref": "#/$defs/digest"},
+        "evaluationUnitDigest": {"$ref": "#/$defs/digest"},
+        "anchorCount": {"type": "integer", "minimum": 1},
+        "evidenceCount": {"type": "integer", "minimum": 1},
+        "counterevidenceCount": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

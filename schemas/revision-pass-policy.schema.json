@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.revision-pass-policy.v1.json",
+  "title": "Hapa Revision Pass Policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "policyId", "projectId", "baseVersionId", "baseVersionDigest",
+    "passOrder", "deferralPolicy", "exceptionPolicy", "authority", "policyDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.revision-pass-policy.v1"},
+    "policyId": {"type": "string", "minLength": 1},
+    "projectId": {"type": "string", "minLength": 1},
+    "baseVersionId": {"type": "string", "minLength": 1},
+    "baseVersionDigest": {"$ref": "#/$defs/digest"},
+    "passOrder": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["passId", "ordinal", "scale", "purpose", "allowedTargetTypes", "allowedOperations"],
+        "properties": {
+          "passId": {"enum": ["macro-architecture", "story-sequence", "scene-design", "beat-dynamics", "prose-shaping", "line-proof"]},
+          "ordinal": {"type": "integer", "minimum": 1, "maximum": 6},
+          "scale": {"enum": ["macro", "meso", "local", "micro"]},
+          "purpose": {"type": "string", "minLength": 1},
+          "allowedTargetTypes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "allowedOperations": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+        }
+      }
+    },
+    "deferralPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["finerPassSuggestions", "coarserPassSuggestions", "neverSilentlyDiscard"],
+      "properties": {
+        "finerPassSuggestions": {"const": "append-deferred-decision"},
+        "coarserPassSuggestions": {"const": "fail-closed"},
+        "neverSilentlyDiscard": {"const": true}
+      }
+    },
+    "exceptionPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["crossPassRequiresHumanExperiment", "dangerousOperationsOverrideable", "acceptanceAuthorityGranted"],
+      "properties": {
+        "crossPassRequiresHumanExperiment": {"const": true},
+        "dangerousOperationsOverrideable": {"const": false},
+        "acceptanceAuthorityGranted": {"const": false}
+      }
+    },
+    "authority": {"$ref": "#/$defs/authority"},
+    "policyDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "truthStatus", "proposalOnly", "acceptanceImplied", "canonMutationPerformed",
+        "acceptedHeadMutationPerformed", "manuscriptMutationPerformed", "externalMutationPerformed",
+        "providerInference", "avatarParticipation"
+      ],
+      "properties": {
+        "truthStatus": {"const": "deterministic-policy"},
+        "proposalOnly": {"const": true},
+        "acceptanceImplied": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "manuscriptMutationPerformed": {"const": false},
+        "externalMutationPerformed": {"const": false},
+        "providerInference": {"const": "not-invoked"},
+        "avatarParticipation": {"const": "not-invoked"}
+      }
+    }
+  }
+}

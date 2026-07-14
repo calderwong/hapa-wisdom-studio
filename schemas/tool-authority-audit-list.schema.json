@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/tool-authority-audit-list.schema.json",
+  "title": "Hapa Tool Authority Audit List",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "policyVersion", "policyDigest", "filters", "limit", "count", "items", "bodyPersisted"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.tool-authority-audit-list.v1"},
+    "policyVersion": {"const": "hapa.tool-authority-policy.v1"},
+    "policyDigest": {"$ref": "tool-authority-target.schema.json#/$defs/digest"},
+    "filters": {
+      "type": "object", "additionalProperties": false,
+      "required": ["projectId", "actorId", "role", "action", "decision"],
+      "properties": {
+        "projectId": {"type": ["string", "null"]},
+        "actorId": {"type": ["string", "null"]},
+        "role": {"type": ["string", "null"]},
+        "action": {"type": ["string", "null"]},
+        "decision": {"enum": ["allow", "deny", null]}
+      }
+    },
+    "limit": {"type": "integer", "minimum": 1, "maximum": 500},
+    "count": {"type": "integer", "minimum": 0},
+    "items": {"type": "array", "maxItems": 500, "items": {"$ref": "tool-authority-audit-record.schema.json"}},
+    "bodyPersisted": {"const": false}
+  }
+}

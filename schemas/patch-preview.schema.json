@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/patch-preview.schema.json",
+  "title": "Hapa Exact Patch Preview",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "projectId", "proposalId", "revision", "exactDiff", "storyStateOperations", "impact", "currentAcceptedHead", "staleHead", "storyStateStale", "trialReadiness", "authority", "truthBoundary"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.patch-preview.v1"},
+    "storeVersion": {"const": "hapa-patch-preview-store/1.0.0"},
+    "projectId": {"$ref": "#/$defs/id"}, "proposalId": {"$ref": "#/$defs/id"},
+    "revision": {"$ref": "patch-preview-revision.schema.json"},
+    "exactDiff": {"$ref": "#/$defs/exactDiff"},
+    "storyStateOperations": {"type": "array", "items": {"$ref": "#/$defs/storyOperationPreview"}},
+    "impact": {"$ref": "patch-preview-impact-graph.schema.json"},
+    "currentAcceptedHead": {"$ref": "#/$defs/head"},
+    "staleHead": {"type": "boolean"}, "storyStateStale": {"type": "boolean"},
+    "trialReadiness": {"$ref": "#/$defs/readiness"},
+    "authority": {"$ref": "patch-preview-revision.schema.json#/$defs/authority"},
+    "truthBoundary": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "head": {"type": "object", "additionalProperties": false, "required": ["manuscriptVersionId", "manuscriptDigest"], "properties": {"manuscriptVersionId": {"$ref": "#/$defs/id"}, "manuscriptDigest": {"$ref": "#/$defs/digest"}}},
+    "span": {
+      "type": "object", "additionalProperties": false,
+      "required": ["spanId", "ordinal", "operation", "baseStartOffset", "baseEndOffset", "targetStartOffset", "targetEndOffset", "beforeDigest", "afterDigest", "scopeIds", "beforeText", "afterText", "operationId", "selected", "rationale"],
+      "properties": {
+        "spanId": {"$ref": "#/$defs/id"}, "ordinal": {"type": "integer", "minimum": 1}, "operation": {"enum": ["insert", "delete", "replace"]},
+        "baseStartOffset": {"type": "integer", "minimum": 0}, "baseEndOffset": {"type": "integer", "minimum": 0},
+        "targetStartOffset": {"type": "integer", "minimum": 0}, "targetEndOffset": {"type": "integer", "minimum": 0},
+        "beforeDigest": {"$ref": "#/$defs/digest"}, "afterDigest": {"$ref": "#/$defs/digest"},
+        "scopeIds": {"type": "array", "items": {"$ref": "#/$defs/id"}}, "beforeText": {"type": "string"}, "afterText": {"type": "string"},
+        "operationId": {"$ref": "#/$defs/id"}, "selected": {"type": "boolean"}, "rationale": {"type": "string"}
+      }
+    },
+    "exactDiff": {
+      "type": "object", "additionalProperties": false,
+      "required": ["format", "content", "artifactReferenceId", "artifactDigest", "baselineSnapshotReferenceId", "baselineSnapshotDigest", "targetSnapshotReferenceId", "targetSnapshotDigest", "offsetUnit", "changedSpans"],
+      "properties": {
+        "format": {"const": "unified-diff"}, "content": {"type": "string"}, "artifactReferenceId": {"$ref": "#/$defs/id"},
+        "artifactDigest": {"$ref": "#/$defs/digest"}, "baselineSnapshotReferenceId": {"$ref": "#/$defs/id"},
+        "baselineSnapshotDigest": {"$ref": "#/$defs/digest"}, "targetSnapshotReferenceId": {"$ref": "#/$defs/id"},
+        "targetSnapshotDigest": {"$ref": "#/$defs/digest"}, "offsetUnit": {"const": "unicode-code-point"},
+        "changedSpans": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/span"}}
+      }
+    },
+    "storyBinding": {"$ref": "patch-preview-revision.schema.json#/$defs/storyBinding"},
+    "storyOperationPreview": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "operationId", "kind", "selected", "rationale", "storyObjectBinding", "path", "currentValueExists", "currentValueDigest", "proposedValue", "proposedValueDigest", "currentValue", "storyStateStale", "mutationPerformed"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.patch-preview-operation.v1"}, "operationId": {"$ref": "#/$defs/id"}, "kind": {"const": "story-state"},
+        "selected": {"type": "boolean"}, "rationale": {"type": "string"}, "storyObjectBinding": {"$ref": "#/$defs/storyBinding"},
+        "path": {"type": "string"}, "currentValueExists": {"type": "boolean"}, "currentValueDigest": {"$ref": "#/$defs/digest"},
+        "proposedValue": {}, "proposedValueDigest": {"$ref": "#/$defs/digest"}, "currentValue": {},
+        "storyStateStale": {"type": "boolean"}, "mutationPerformed": {"const": false}
+      }
+    },
+    "readiness": {
+      "type": "object", "additionalProperties": false,
+      "required": ["state", "eligible", "selectedOperationCount", "reasons", "trialCreated"],
+      "properties": {
+        "state": {"enum": ["eligible-for-future-trial-handoff", "blocked"]}, "eligible": {"type": "boolean"},
+        "selectedOperationCount": {"type": "integer", "minimum": 0}, "reasons": {"type": "array", "uniqueItems": true, "items": {"enum": ["accepted-head-moved", "story-state-binding-moved", "no-selected-operations"]}},
+        "trialCreated": {"const": false}
+      }
+    }
+  }
+}

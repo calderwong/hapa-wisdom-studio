@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "hapa.golden-narrative-expected.v1",
+  "fixtureId": "third-bell-short-scene",
+  "scale": "short-scene",
+  "source": {
+    "path": "short_scene/source.md",
+    "representation": "utf8-markdown",
+    "sha256": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6",
+    "byteLength": 504,
+    "characterLength": 504,
+    "whitespaceWordCount": 96,
+    "minimumScaleWords": 50
+  },
+  "provenance": {
+    "classification": "SYNTHETIC_PUBLIC",
+    "origin": "Original synthetic text authored for this repository",
+    "license": "CC0-1.0",
+    "externalDependencies": [],
+    "dependsOnNonpublicMaterial": false
+  },
+  "anchors": {
+    "opening-key": {
+      "quote": "The third harbor bell had not rung when Nyra found the north-gate key beneath a coil of wet rope.",
+      "occurrence": 1,
+      "expectedOccurrences": 1,
+      "start": 18,
+      "end": 115,
+      "quoteSha256": "615e2617b10abbb61d4a94af5ad0e27c2575d2a3e7746fc3a0b514c884cdfc2e"
+    },
+    "fog-voice": {
+      "quote": "The fog made a room of the quay.",
+      "occurrence": 1,
+      "expectedOccurrences": 1,
+      "start": 116,
+      "end": 148,
+      "quoteSha256": "10aece190e3a67c26f5f15ddb0cebf2f7257afc3d68a17b2c9f9844fb03efc41"
+    },
+    "elian-relationship": {
+      "quote": "\"Your brother Elian sent me,\" Tomas said.",
+      "occurrence": 1,
+      "expectedOccurrences": 1,
+      "start": 193,
+      "end": 234,
+      "quoteSha256": "3cf2416d0a8b681df14cc0f7e6553471cf69d6dcd29ce85c15a8585990fe7824"
+    },
+    "explicit-distrust-cause": {
+      "quote": "Because Tomas had lied about the tide charts last winter, she kept the gate locked.",
+      "occurrence": 1,
+      "expectedOccurrences": 1,
+      "start": 271,
+      "end": 354,
+      "quoteSha256": "4e5aae2af6b510e90b1e27cf97a66fbccdb161e995e8711ec8350aa9d6e4ff5d"
+    },
+    "elian-voice": {
+      "quote": "\"That part sounds like Elian.\"",
+      "occurrence": 1,
+      "expectedOccurrences": 1,
+      "start": 387,
+      "end": 417,
+      "quoteSha256": "8fa53aa435a634d3a37efef54cd288a58e3094be51e618b8aa981ec1f5b67570"
+    },
+    "ambiguous-opening": {
+      "quote": "A bell rang once from the fog. Tomas looked toward the water. Nyra opened the gate.",
+      "occurrence": 1,
+      "expectedOccurrences": 1,
+      "start": 419,
+      "end": 502,
+      "quoteSha256": "6ce2fbbe850af98d52887ea74622f03cc9ded9fcc8955d4c4c040075a9a1894a"
+    }
+  },
+  "identities": [
+    {"id": "char:nyra", "type": "character", "canonicalName": "Nyra", "aliases": [], "anchorIds": ["opening-key"]},
+    {"id": "char:tomas", "type": "character", "canonicalName": "Tomas", "aliases": [], "anchorIds": ["elian-relationship", "explicit-distrust-cause"]},
+    {"id": "char:elian", "type": "character", "canonicalName": "Elian", "aliases": ["Nyra's brother"], "anchorIds": ["elian-relationship", "elian-voice"]},
+    {"id": "place:north-gate", "type": "location", "canonicalName": "north gate", "aliases": ["north-gate"], "anchorIds": ["opening-key"]}
+  ],
+  "relationships": [
+    {"sourceId": "char:nyra", "targetId": "char:elian", "type": "siblings", "state": "established", "truthStatus": "source-derived", "anchorIds": ["elian-relationship"]},
+    {"sourceId": "char:nyra", "targetId": "char:tomas", "type": "distrusts", "state": "active", "truthStatus": "source-derived", "anchorIds": ["explicit-distrust-cause"]}
+  ],
+  "causality": [
+    {"id": "cause:tomas-lie-lock", "cause": "Tomas lied about the tide charts", "effect": "Nyra keeps the gate locked", "status": "explicit", "confidence": 1.0, "anchorIds": ["explicit-distrust-cause"]},
+    {"id": "cause:bell-open", "cause": "The bell may be a trusted signal", "effect": "Nyra opens the gate", "status": "ambiguous", "confidence": 0.45, "anchorIds": ["ambiguous-opening"], "alternativeReadings": ["Nyra recognizes a signal", "Nyra independently decides to open the gate", "Tomas's reaction influences her"]}
+  ],
+  "chronology": [
+    {"eventId": "event:key-found", "ordinal": 1, "relativeTime": "before the third harbor bell", "participantIds": ["char:nyra"], "anchorIds": ["opening-key"]},
+    {"eventId": "event:claim-delivered", "ordinal": 2, "relativeTime": "after the key is found", "participantIds": ["char:nyra", "char:tomas", "char:elian"], "anchorIds": ["elian-relationship"]},
+    {"eventId": "event:bell-rings", "ordinal": 3, "relativeTime": "after Nyra voices recognition", "participantIds": ["char:nyra", "char:tomas"], "anchorIds": ["ambiguous-opening"]},
+    {"eventId": "event:gate-opens", "ordinal": 4, "relativeTime": "immediately after the bell and Tomas's look", "participantIds": ["char:nyra"], "anchorIds": ["ambiguous-opening"]}
+  ],
+  "cardEvidence": [
+    {"cardId": "NAR-002", "cardName": "Story-vs-Plot Causality", "polarity": "supporting", "anchorIds": ["explicit-distrust-cause"], "expectedFinding": "The lock decision has an explicit because-link."},
+    {"cardId": "NAR-007", "cardName": "Causal Chain Integrity", "polarity": "ambiguous", "anchorIds": ["ambiguous-opening"], "expectedFinding": "Temporal adjacency does not establish why Nyra opens the gate.", "ambiguity": {"mustPreserve": true, "mustNotAssert": "The bell definitively causes the gate to open."}},
+    {"cardId": "REV-023", "cardName": "Voice Preservation Test", "polarity": "protecting", "anchorIds": ["fog-voice", "elian-voice"], "expectedFinding": "Any revision should retain the spare maritime image and compressed dialogue."}
+  ],
+  "storyboardBeats": [
+    {"beatId": "beat:discover", "ordinal": 1, "label": "Key in wet rope", "function": "setup", "anchorIds": ["opening-key"]},
+    {"beatId": "beat:claim", "ordinal": 2, "label": "Tomas invokes Elian", "function": "pressure", "anchorIds": ["elian-relationship"]},
+    {"beatId": "beat:withhold", "ordinal": 3, "label": "Past lie keeps gate shut", "function": "resistance", "anchorIds": ["explicit-distrust-cause"]},
+    {"beatId": "beat:open", "ordinal": 4, "label": "Bell, look, open gate", "function": "ambiguous turn", "anchorIds": ["ambiguous-opening"]}
+  ],
+  "protectedVoice": {
+    "traits": ["spare declarative cadence", "maritime concrete imagery", "emotion carried by action and dialogue"],
+    "anchorIds": ["fog-voice", "elian-voice"],
+    "mustPreserveFragments": ["The fog made a room of the quay.", "That part sounds like Elian."],
+    "forbiddenFlattening": ["generic emotional exposition", "ornate metaphor added to every sentence"]
+  },
+  "rewriteExpectations": [
+    {
+      "id": "rewrite:clarify-bell-signal",
+      "targetAnchorId": "ambiguous-opening",
+      "goal": "Clarify the gate-opening cause only if the human chooses the signal reading.",
+      "operation": "replace-one-bounded-span",
+      "acceptableExample": "A bell rang once from the fog, then twice—the knock Elian used at her door. Tomas looked toward the water. Nyra opened the gate.",
+      "mustPreserveAnchorIds": ["fog-voice", "elian-voice"],
+      "mustNotChangeFacts": ["Tomas lied last winter", "Nyra possesses the key"],
+      "expectedCardIds": ["NAR-007", "REV-023"]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+.avatar-council-recovery-panel { display:grid;gap:12px;margin:0 0 14px;padding:14px; }
+.avatar-council-recovery-heading { display:flex;align-items:center;justify-content:space-between;gap:12px; }
+.avatar-council-recovery-heading h3 { margin:3px 0 0;font-size:15px; }
+.avatar-council-recovery-boundary { margin:0;padding:10px;border:1px solid rgba(105,229,255,.26);border-radius:7px;color:#bad8e1;background:rgba(105,229,255,.045);font-size:9px;line-height:1.55; }
+.avatar-council-recovery-roster { display:grid;gap:10px; }
+.avatar-council-recovery-card { padding:12px;border:1px solid rgba(105,229,255,.2);border-radius:9px;background:rgba(8,11,19,.5); }
+.avatar-council-recovery-card>header { display:flex;align-items:start;justify-content:space-between;gap:10px; }
+.avatar-council-recovery-card>header b,.avatar-council-recovery-card>header small { display:block;overflow-wrap:anywhere; }
+.avatar-council-recovery-card>header b { font-size:10px; }
+.avatar-council-recovery-card>header small { margin-top:3px;color:var(--muted);font-size:8px; }
+.avatar-council-recovery-card>header em { color:var(--amber);font:normal 8px ui-monospace,monospace;text-transform:uppercase; }
+.avatar-council-recovery-card>ul { display:grid;gap:5px;margin:10px 0;padding:0;list-style:none; }
+.avatar-council-recovery-choice { padding:7px;border:1px solid var(--line);border-radius:6px;opacity:.62; }
+.avatar-council-recovery-choice.is-available { border-color:rgba(103,230,173,.28);opacity:1; }
+.avatar-council-recovery-choice strong,.avatar-council-recovery-choice span,.avatar-council-recovery-choice small { display:block; }
+.avatar-council-recovery-choice strong { font-size:8px;text-transform:uppercase;letter-spacing:.04em; }
+.avatar-council-recovery-choice span,.avatar-council-recovery-choice small { margin-top:3px;color:var(--muted);font-size:8px;line-height:1.45; }
+.avatar-council-recovery-form { margin:10px 0; }
+.avatar-council-recovery-form fieldset { display:grid;gap:8px;margin:0;padding:10px;border:1px solid rgba(103,230,173,.25);border-radius:7px; }
+.avatar-council-recovery-form legend { padding:0 5px;color:var(--green);font-size:9px; }
+.avatar-council-recovery-form label { display:grid;gap:4px;color:#cad4e2;font-size:8px; }
+.avatar-council-recovery-form input { width:100%; }
+.avatar-council-recovery-form p,.avatar-council-recovery-successor,.avatar-council-recovery-authority { margin:0;color:var(--muted);font-size:8px;line-height:1.5; }
+.avatar-council-recovery-successor { margin:10px 0;color:#bad8e1; }
+.avatar-council-recovery-actions { display:flex;flex-wrap:wrap;gap:7px;margin:10px 0; }
+.avatar-council-recovery-card>details { margin-top:10px;border-top:1px solid var(--line);padding-top:8px; }
+.avatar-council-recovery-card>details summary { color:#c8d1df;cursor:pointer;font-size:8px; }
+.avatar-council-recovery-evidence-list { display:grid;gap:6px;margin-top:7px; }
+.avatar-council-recovery-evidence { padding:7px;border:1px solid var(--line);border-radius:6px; }
+.avatar-council-recovery-evidence b,.avatar-council-recovery-evidence small,.avatar-council-recovery-evidence span { display:block;overflow-wrap:anywhere; }
+.avatar-council-recovery-evidence b { font-size:8px; }
+.avatar-council-recovery-evidence small,.avatar-council-recovery-evidence span { margin-top:3px;color:var(--muted);font-size:8px;line-height:1.4; }
+.avatar-council-recovery-authority { margin-top:10px;padding-top:8px;border-top:1px solid var(--line);color:#d8c4a7; }
+@media (max-width:720px) { .avatar-council-recovery-heading,.avatar-council-recovery-card>header { align-items:flex-start;flex-direction:column; }.avatar-council-recovery-heading button,.avatar-council-recovery-actions button,.avatar-council-recovery-form button { width:100%; } }

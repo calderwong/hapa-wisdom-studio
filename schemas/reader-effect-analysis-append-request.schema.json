@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/reader-effect-analysis-append-request.schema.json",
+  "title": "Reader-effect analysis append request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "requestId", "idempotencyKey", "analysisId", "revisionId", "projectId", "manuscriptVersionId", "manuscriptDigest", "audienceProfileId", "audienceProfileRevisionId", "audienceProfileRecordDigest", "genreContractId", "genreContractRevisionId", "genreContractRecordDigest", "expectedParentRevisionId", "expectedParentRecordDigest", "scope", "targets", "observations", "evidence", "authority", "actorId", "createdAt", "requestDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.reader-effect-analysis-append-request.v1"},
+    "requestId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "idempotencyKey": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "analysisId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "revisionId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "projectId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "manuscriptVersionId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "manuscriptDigest": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/digest"},
+    "audienceProfileId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "audienceProfileRevisionId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "audienceProfileRecordDigest": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/digest"},
+    "genreContractId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "genreContractRevisionId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "genreContractRecordDigest": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/digest"},
+    "expectedParentRevisionId": {"oneOf": [{"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"}, {"type": "null"}]},
+    "expectedParentRecordDigest": {"oneOf": [{"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/digest"}, {"type": "null"}]},
+    "scope": {"$ref": "#/$defs/scope"},
+    "targets": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/target"}},
+    "observations": {"type": "array", "maxItems": 256, "items": {"$ref": "#/$defs/observation"}},
+    "evidence": {"type": "array", "maxItems": 256, "items": {"$ref": "#/$defs/evidence"}},
+    "authority": {"$ref": "#/$defs/analysisAuthority"},
+    "actorId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "requestDigest": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/digest"}
+  },
+  "$defs": {
+    "identifierList": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"}
+    },
+    "nonEmptyIdentifierList": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"}
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "startOffset", "endOffset"],
+      "properties": {
+        "label": {"type": "string", "minLength": 1, "maxLength": 300},
+        "startOffset": {"type": "integer", "minimum": 0},
+        "endOffset": {"type": "integer", "minimum": 1}
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "targetId", "effectKind", "authorIntentStatement", "intendedReaderResponse", "timing", "rationale", "genreExpectationIds", "evidenceState", "evidenceIds", "evidenceGap"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reader-effect-target.v1"},
+        "targetId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "effectKind": {"enum": ["inference", "curiosity", "emotion", "orientation", "moral-judgment"]},
+        "authorIntentStatement": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/text"},
+        "intendedReaderResponse": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/text"},
+        "timing": {"enum": ["immediate", "scene-end", "chapter-end", "delayed", "cumulative"]},
+        "rationale": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/text"},
+        "genreExpectationIds": {"$ref": "#/$defs/nonEmptyIdentifierList"},
+        "evidenceState": {"enum": ["supported", "conflicting", "insufficient-evidence"]},
+        "evidenceIds": {"$ref": "#/$defs/identifierList"},
+        "evidenceGap": {"oneOf": [{"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/text"}, {"type": "null"}]}
+      }
+    },
+    "uncertainty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "level", "reasons"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reader-effect-uncertainty.v1"},
+        "level": {"enum": ["low", "medium", "high"]},
+        "reasons": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/nonEmptyTextList"}
+      }
+    },
+    "executionProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["providerId", "providerVersion", "modelId", "modelVersion", "invocationId", "verificationStatus"],
+      "properties": {
+        "providerId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "providerVersion": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "modelId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "modelVersion": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "invocationId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "verificationStatus": {"const": "verified"}
+      }
+    },
+    "participant": {
+      "oneOf": [
+        {"$ref": "#/$defs/humanParticipant"},
+        {"$ref": "#/$defs/providerParticipant"}
+      ]
+    },
+    "humanParticipant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "participantType", "actorId", "audienceProfileRevisionId", "method", "observedAt", "executionProvenance"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reader-effect-participant.v1"},
+        "participantType": {"const": "human"},
+        "actorId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "audienceProfileRevisionId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "method": {"type": "string", "minLength": 1, "maxLength": 200},
+        "observedAt": {"type": "string", "format": "date-time"},
+        "executionProvenance": {"type": "null"}
+      }
+    },
+    "providerParticipant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "participantType", "actorId", "audienceProfileRevisionId", "method", "observedAt", "executionProvenance"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reader-effect-participant.v1"},
+        "participantType": {"const": "provider-model"},
+        "actorId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "audienceProfileRevisionId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "method": {"type": "string", "minLength": 1, "maxLength": 200},
+        "observedAt": {"type": "string", "format": "date-time"},
+        "executionProvenance": {"$ref": "#/$defs/executionProvenance"}
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "observationId", "targetId", "effectKind", "basis", "truthStatus", "responseRecordId", "responseStatement", "responseDigest", "relationToTarget", "confidence", "uncertainty", "conflictsWithObservationIds", "evidenceIds", "limitations", "participant"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reader-effect-observation.v1"},
+        "observationId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "targetId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "effectKind": {"enum": ["inference", "curiosity", "emotion", "orientation", "moral-judgment"]},
+        "basis": {"enum": ["human-self-report", "human-task-response", "human-behavioral-observation", "provider-model-prediction"]},
+        "truthStatus": {"enum": ["human-attributed-self-report-not-independently-verified", "human-attributed-task-response-not-internal-state-proof", "human-attributed-behavior-not-internal-state-proof", "provider-model-prediction-not-reader-observation"]},
+        "responseRecordId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "responseStatement": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/text"},
+        "responseDigest": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/digest"},
+        "relationToTarget": {"enum": ["aligned", "divergent", "ambiguous", "not-assessed"]},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "uncertainty": {"$ref": "#/$defs/uncertainty"},
+        "conflictsWithObservationIds": {"$ref": "#/$defs/identifierList"},
+        "evidenceIds": {"$ref": "#/$defs/nonEmptyIdentifierList"},
+        "limitations": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/nonEmptyTextList"},
+        "participant": {"$ref": "#/$defs/participant"}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "evidenceId", "role", "targetIds", "observationIds", "sourceBinding", "evidenceDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reader-effect-evidence.v1"},
+        "evidenceId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "role": {"enum": ["intent-signal", "response-elicitor", "counterevidence", "context"]},
+        "targetIds": {"$ref": "#/$defs/identifierList"},
+        "observationIds": {"$ref": "#/$defs/identifierList"},
+        "sourceBinding": {"$ref": "genre-contract-append-request.schema.json#/$defs/sourceBinding"},
+        "evidenceDigest": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/digest"}
+      }
+    },
+    "analysisAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layer", "decisionState", "canonStatus", "internalStateInferenceAllowed", "empathyDetectionAllowed", "lieDetectionAllowed", "preferenceInferenceAllowed", "providerPredictionCountsAsObservedResponse", "avatarParticipation", "canonMutationPerformed", "manuscriptMutationPerformed", "acceptedHeadMutationPerformed", "promotionAllowed", "humanReviewRequired"],
+      "properties": {
+        "layer": {"const": "reader-effect-analysis-proposal"},
+        "decisionState": {"const": "proposed"},
+        "canonStatus": {"const": "not-canon"},
+        "internalStateInferenceAllowed": {"const": false},
+        "empathyDetectionAllowed": {"const": false},
+        "lieDetectionAllowed": {"const": false},
+        "preferenceInferenceAllowed": {"const": false},
+        "providerPredictionCountsAsObservedResponse": {"const": false},
+        "avatarParticipation": {"const": "not-established"},
+        "canonMutationPerformed": {"const": false},
+        "manuscriptMutationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "promotionAllowed": {"const": false},
+        "humanReviewRequired": {"const": true}
+      }
+    }
+  }
+}

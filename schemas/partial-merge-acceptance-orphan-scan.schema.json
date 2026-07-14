@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.partial-merge-acceptance-orphan-scan.v1.json",
+  "title": "Hapa partial merge inert orphan scan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "projectId", "items", "count",
+    "undisposedCount", "invalidCount", "writePerformed", "truthBoundary"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-acceptance-orphan-scan.v1"},
+    "storeVersion": {"const": "hapa-partial-merge-acceptance/1.0.0"},
+    "projectId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "items": {"type": "array", "items": {"$ref": "#/$defs/item"}},
+    "count": {"type": "integer", "minimum": 0},
+    "undisposedCount": {"type": "integer", "minimum": 0},
+    "invalidCount": {"type": "integer", "minimum": 0},
+    "writePerformed": {"const": false},
+    "truthBoundary": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "item": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "orphanKey", "projectId", "state", "stage", "artifacts", "branch", "diff",
+        "decisionIds", "acceptedHeadMutationObserved", "discoveryDigest", "valid",
+        "safeDispositionAllowed", "disposition"
+      ],
+      "properties": {
+        "orphanKey": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+        "projectId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+        "state": {"const": "inert-unattached-pre-materialization"},
+        "stage": {"enum": ["artifacts-only", "artifacts-branch", "artifacts-branch-diff-candidate"]},
+        "artifacts": {
+          "type": "array", "minItems": 1,
+          "items": {"$ref": "partial-merge-acceptance-orphan-disposition.schema.json#/$defs/artifact"}
+        },
+        "branch": {
+          "oneOf": [
+            {"type": "null"},
+            {"$ref": "partial-merge-acceptance-orphan-disposition.schema.json#/$defs/branch"}
+          ]
+        },
+        "diff": {
+          "oneOf": [
+            {"type": "null"},
+            {"$ref": "partial-merge-acceptance-orphan-disposition.schema.json#/$defs/diff"}
+          ]
+        },
+        "decisionIds": {
+          "type": "array", "uniqueItems": true,
+          "items": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"}
+        },
+        "acceptedHeadMutationObserved": {"type": "boolean"},
+        "discoveryDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+        "valid": {"type": "boolean"},
+        "safeDispositionAllowed": {"type": "boolean"},
+        "disposition": {
+          "oneOf": [
+            {"type": "null"},
+            {"$ref": "partial-merge-acceptance-orphan-disposition.schema.json"}
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.heuristic-semantic-migration-replay.v1.json",
+  "title": "Hapa heuristic-to-semantic migration replay result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "projectId", "migrationId", "valid", "failures",
+    "revisionCount", "mappingCount", "latestRevisionId", "latestState", "legacyHistoryRecoverable",
+    "semanticHistoryRecoverable", "mutationPerformed", "authority"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.heuristic-semantic-migration-replay.v1"},
+    "storeVersion": {"const": "hapa-heuristic-semantic-migration-store/1.0.0"},
+    "projectId": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/identifier"},
+    "migrationId": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/identifier"},
+    "valid": {"type": "boolean"},
+    "failures": {"type": "array", "maxItems": 100000, "items": {"type": "string", "minLength": 1}},
+    "revisionCount": {"type": "integer", "minimum": 1},
+    "mappingCount": {"type": "integer", "minimum": 1, "maximum": 1000},
+    "latestRevisionId": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/identifier"},
+    "latestState": {"enum": ["active-provider-semantic-supersession", "rolled-back-legacy-preferred"]},
+    "legacyHistoryRecoverable": {"const": true},
+    "semanticHistoryRecoverable": {"const": true},
+    "mutationPerformed": {"const": false},
+    "authority": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/authority"}
+  }
+}

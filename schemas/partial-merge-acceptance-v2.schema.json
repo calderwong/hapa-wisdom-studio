@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.partial-merge-acceptance.v2.json",
+  "title": "Hapa Sentinel-gated partial-derived accepted-head result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "acceptanceId", "projectId",
+    "materializationRecordDigest", "derivedSentinel", "decision",
+    "previousAcceptedHead", "resultingHead", "rollbackLineage", "authority",
+    "truthBoundary", "actorId", "createdAt", "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-acceptance.v2"},
+    "storeVersion": {"const": "hapa-partial-merge-acceptance/1.0.0"},
+    "acceptanceId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "projectId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "materializationRecordDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+    "derivedSentinel": {"$ref": "#/$defs/derivedSentinel"},
+    "decision": {"$ref": "partial-merge-acceptance.schema.json#/$defs/decision"},
+    "previousAcceptedHead": {"$ref": "partial-merge-acceptance.schema.json#/$defs/head"},
+    "resultingHead": {"$ref": "partial-merge-acceptance.schema.json#/$defs/head"},
+    "rollbackLineage": {"$ref": "partial-merge-acceptance.schema.json#/$defs/rollbackLineage"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "truthBoundary": {"type": "string", "minLength": 1},
+    "actorId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "createdAt": {"type": "string", "minLength": 1},
+    "recordDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"}
+  },
+  "$defs": {
+    "derivedSentinel": {
+      "type": "object", "additionalProperties": false,
+      "required": ["revisionId", "recordDigest", "mergeEligibility", "mergeEligible"],
+      "properties": {
+        "revisionId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+        "recordDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+        "mergeEligibility": {"const": "eligible-for-separate-human-merge-review"},
+        "mergeEligible": {"const": true}
+      }
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "state", "proposalOnly", "humanPartialSelectionVerified",
+        "humanAcceptedHeadDecisionVerified", "acceptedHeadMutationPerformed",
+        "manuscriptVersionCreated", "storyStateMutationPerformed", "canonMutationPerformed",
+        "cardExperienceMutationPerformed", "externalMutationPerformed",
+        "providerInvocationPerformed", "avatarParticipation",
+        "derivedCandidateSentinelVerified"
+      ],
+      "properties": {
+        "state": {"const": "explicit-human-accepted-head-decision"},
+        "proposalOnly": {"const": false},
+        "humanPartialSelectionVerified": {"const": true},
+        "humanAcceptedHeadDecisionVerified": {"const": true},
+        "acceptedHeadMutationPerformed": {"const": true},
+        "manuscriptVersionCreated": {"const": true},
+        "storyStateMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "cardExperienceMutationPerformed": {"const": false},
+        "externalMutationPerformed": {"const": false},
+        "providerInvocationPerformed": {"const": false},
+        "avatarParticipation": {"const": "not-invoked"},
+        "derivedCandidateSentinelVerified": {"const": true}
+      }
+    }
+  }
+}

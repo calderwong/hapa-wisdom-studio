@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/continuity-engine-recovery.schema.json",
+  "title": "Hapa Continuity Engine Recovery Audit",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "projectId", "modelId", "headRevisionId", "headRecordDigest", "revisionReplayDigest", "ticketProjectionDigests", "stateProjectionDigest", "ledgerRowsChanged", "repairRequired", "deterministic", "upstreamRevalidationPerformed", "canonMutationPerformed", "manuscriptMutationPerformed", "acceptedHeadMutationPerformed", "recoveryDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.continuity-engine-recovery.v1"}, "storeVersion": {"const": "hapa-continuity-engine-store/1.0.0"}, "projectId": {"type": "string"}, "modelId": {"type": "string"}, "headRevisionId": {"type": "string"}, "headRecordDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "revisionReplayDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "ticketProjectionDigests": {"type": "array", "items": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}, "stateProjectionDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "ledgerRowsChanged": {"const": 0}, "repairRequired": {"const": false}, "deterministic": {"type": "boolean"}, "upstreamRevalidationPerformed": {"const": false}, "canonMutationPerformed": {"const": false}, "manuscriptMutationPerformed": {"const": false}, "acceptedHeadMutationPerformed": {"const": false}, "recoveryDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

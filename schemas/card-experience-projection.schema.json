@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/card-experience-projection.schema.json",
+  "title": "Current Hapa Card Experience projection",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "chainId", "projectId", "cardId", "legacyBoundary", "tail", "historicalEventCount", "sealedV2EventCount", "currentEventIds", "currentEventCount", "health", "projectionDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-experience-projection.v1"}, "chainId": {"type": "string"},
+    "projectId": {"type": ["string", "null"]}, "cardId": {"type": "string"},
+    "legacyBoundary": {"type": "object", "additionalProperties": false, "required": ["eventCount", "digest", "truthStatus"], "properties": {"eventCount": {"type": "integer", "minimum": 0}, "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "truthStatus": {"enum": ["empty", "preserved-unsealed-v0"]}}},
+    "tail": {"type": "object", "additionalProperties": false, "required": ["sequence", "eventId", "eventDigest"], "properties": {"sequence": {"type": "integer", "minimum": 0}, "eventId": {"type": ["string", "null"]}, "eventDigest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"}}},
+    "historicalEventCount": {"type": "integer", "minimum": 0}, "sealedV2EventCount": {"type": "integer", "minimum": 0},
+    "currentEventIds": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}, "currentEventCount": {"type": "integer", "minimum": 0},
+    "health": {"$ref": "card-experience-health.schema.json"}, "projectionDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

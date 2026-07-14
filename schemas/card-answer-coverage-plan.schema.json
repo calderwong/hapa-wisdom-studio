@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.card-answer-coverage-plan.v1.json",
+  "title": "Hapa Card Answer Coverage Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "coverageId", "projectId", "manuscriptVersionId", "catalogDigest",
+    "cardRevisionSetDigest", "expectedCardCount", "scopeDigest", "requestCount", "requests",
+    "truthBoundary", "authority", "planDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-answer-coverage-plan.v1"},
+    "coverageId": {"$ref": "#/$defs/id"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "manuscriptVersionId": {"$ref": "#/$defs/id"},
+    "catalogDigest": {"$ref": "#/$defs/digest"},
+    "cardRevisionSetDigest": {"$ref": "#/$defs/digest"},
+    "expectedCardCount": {"const": 160},
+    "scopeDigest": {"$ref": "#/$defs/digest"},
+    "requestCount": {"type": "integer", "minimum": 4, "maximum": 160},
+    "requests": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 160,
+      "items": {"$ref": "card-answer-request.schema.json"}
+    },
+    "truthBoundary": {"type": "string", "minLength": 1},
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["semanticLedgerWrite", "canonWriteAllowed", "acceptedHeadWriteAllowed", "externalMutationAllowed", "avatarParticipation"],
+      "properties": {
+        "semanticLedgerWrite": {"const": "append-only-after-complete-validation"},
+        "canonWriteAllowed": {"const": false},
+        "acceptedHeadWriteAllowed": {"const": false},
+        "externalMutationAllowed": {"const": false},
+        "avatarParticipation": {"const": "not-invoked"}
+      }
+    },
+    "planDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 300},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

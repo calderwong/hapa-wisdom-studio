@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.wisdom-card.v1.json",
+  "title": "Hapa Wisdom Card",
+  "type": "object",
+  "required": [
+    "schemaVersion", "cardId", "name", "kind", "deck", "claim",
+    "activation", "evaluation", "advice", "guardrails", "provenance",
+    "revision"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.wisdom-card.v1"},
+    "cardId": {"type": "string", "minLength": 1},
+    "name": {"type": "string", "minLength": 1},
+    "kind": {"enum": ["wisdom", "set", "process", "experience"]},
+    "deck": {"type": "string"},
+    "subdeck": {"type": "string"},
+    "claim": {"type": "string"},
+    "activation": {
+      "type": "object",
+      "required": ["when", "tags", "tagRegistry", "dependencies"],
+      "properties": {
+        "when": {"type": "string"},
+        "unitTypes": {"type": "array", "items": {"type": "string"}},
+        "stages": {"type": "array", "items": {"type": "string"}},
+        "tags": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "tagRegistry": {"$ref": "https://hapa.ai/schemas/hapa.card-tag-projection.v1.json"},
+        "dependencies": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+        ,"dependencyEdges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "edgeId", "sourceCardId", "sourceCardRevisionId", "targetCardId",
+              "sourceOrdinal", "targetOrdinal", "relation", "hardGate", "sourceField",
+              "sourceTruth", "sourceCatalogSha256", "sourceEdgeSetSha256",
+              "classificationStatus", "classificationVersion", "classificationManifestSha256", "rationaleCode", "rationale",
+              "curatorId", "curator", "curatorBasis", "truthStatus", "reviewedAt",
+              "cyclicComponentId", "cyclicComponentSize", "cycleDisposition",
+              "sentinelCardId", "classificationDigest"
+            ],
+            "properties": {
+              "edgeId": {"type": "string", "pattern": "^cardrel-[a-z0-9-]+$"},
+              "sourceCardId": {"type": "string"},
+              "sourceCardRevisionId": {"type": "string"},
+              "targetCardId": {"type": "string"},
+              "sourceOrdinal": {"type": "integer", "minimum": 1},
+              "targetOrdinal": {"type": "integer", "minimum": 1},
+              "relation": {"enum": ["requires", "recommended_precheck", "informs", "protects", "related", "reciprocal_system"]},
+              "hardGate": {"type": "boolean"},
+              "sourceField": {"const": "Dependencies"},
+              "sourceTruth": {"const": "catalog-asserted-untyped-link"},
+              "sourceCatalogSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "sourceEdgeSetSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "classificationStatus": {"const": "curator-classified"},
+              "classificationVersion": {"const": "hapa.wisdom-relationship-classification.v1"},
+              "classificationManifestSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "rationaleCode": {"enum": [
+                "required_input_or_pass_artifact", "upstream_precheck_nonblocking",
+                "interpretive_or_mechanism_context", "sentinel_protection_coupling",
+                "retrieval_learning_adjacency", "coupled_activation_component"
+              ]},
+              "rationale": {"type": "string", "minLength": 1},
+              "curatorId": {"type": "string", "minLength": 1},
+              "curator": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["actorId", "role", "authority"],
+                "properties": {
+                  "actorId": {"type": "string", "minLength": 1},
+                  "role": {"const": "relationship-curator"},
+                  "authority": {"const": "origin-custody-curation"}
+                }
+              },
+              "curatorBasis": {"type": "string", "minLength": 1},
+              "truthStatus": {"const": "curator-classified"},
+              "reviewedAt": {"type": "string", "format": "date-time"},
+              "cyclicComponentId": {"type": ["string", "null"]},
+              "cyclicComponentSize": {"type": "integer", "minimum": 0},
+              "cycleDisposition": {"type": "string", "minLength": 1},
+              "sentinelCardId": {"type": ["string", "null"]},
+              "classificationDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+            }
+          }
+        },
+        "dependencyPolicy": {"type": "string"}
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "required": ["protocol", "evidenceToExtract", "scoreAnchors"],
+      "properties": {
+        "protocol": {"type": "string"},
+        "evidenceToExtract": {"type": "array", "items": {"type": "string"}},
+        "scoreAnchors": {
+          "type": "object",
+          "properties": {
+            "0": {"type": "string"}, "2": {"type": "string"}, "4": {"type": "string"}
+          }
+        },
+        "compareAgainst": {"type": "string"},
+        "outputArtifacts": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "advice": {
+      "type": "object",
+      "required": ["pattern", "boundedActionOnly"],
+      "properties": {
+        "pattern": {"type": "string"},
+        "boundedActionOnly": {"const": true},
+        "preserve": {"type": "string", "minLength": 1},
+        "successTest": {"type": "string", "minLength": 1}
+      }
+    },
+    "guardrails": {"type": "array", "items": {"type": "string"}},
+    "outputContract": {
+      "$ref": "https://hapa.ai/schemas/hapa.wisdom-card-output-contract.v1.json"
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "lineage", "sourceReports", "sourceSections", "sourceDigest",
+        "catalogRowDigest", "catalogDigest", "relationshipClassificationVersion",
+        "sourceRegistry", "upstreamCitationStatus"
+      ],
+      "properties": {
+        "lineage": {"type": "string"},
+        "sourceReports": {"type": "array", "items": {"type": "string"}},
+        "sourceSections": {"type": "array", "items": {"type": "string"}},
+        "sourceDigest": {"type": "string"},
+        "catalogRowDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "catalogDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "relationshipClassificationVersion": {"const": "hapa.wisdom-relationship-classification.v1"},
+        "sourceRegistry": {"$ref": "https://hapa.ai/schemas/hapa.card-source-provenance.v1.json"},
+        "upstreamCitationStatus": {"type": "string", "minLength": 1},
+        "catalogVersion": {"type": "string", "minLength": 1},
+        "outputContractVersion": {"const": "0.2"},
+        "outputContractDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "materializationDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "materializationTruthStatus": {"const": "derived-equality-key-not-source-custody"},
+        "importedAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "revision": {
+      "type": "object",
+      "required": ["number", "revisionId"],
+      "properties": {
+        "number": {"type": "integer", "minimum": 1},
+        "revisionId": {"type": "string"},
+        "parentRevisionId": {"type": ["string", "null"]},
+        "reason": {"type": "string"},
+        "actorId": {"type": "string"},
+        "createdAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "experienceProjection": {
+      "type": "object",
+      "description": "Rebuildable aggregate; immutable experience events remain authoritative.",
+      "properties": {
+        "routed": {"type": "integer", "minimum": 0},
+        "applicable": {"type": "integer", "minimum": 0},
+        "confirmed": {"type": "integer", "minimum": 0},
+        "implemented": {"type": "integer", "minimum": 0},
+        "accepted": {"type": "integer", "minimum": 0},
+        "rejected": {"type": "integer", "minimum": 0},
+        "regressions": {"type": "integer", "minimum": 0},
+        "meanNetGain": {"type": ["number", "null"]}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "provenance": {
+            "required": ["outputContractVersion"],
+            "properties": {"outputContractVersion": {"const": "0.2"}}
+          }
+        }
+      },
+      "then": {
+        "required": ["outputContract"],
+        "properties": {
+          "advice": {"required": ["pattern", "boundedActionOnly", "preserve", "successTest"]},
+          "provenance": {
+            "required": [
+              "outputContractVersion",
+              "outputContractDigest",
+              "materializationDigest",
+              "materializationTruthStatus"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

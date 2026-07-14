@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/semantic-card-router-request.schema.json",
+  "title": "Hapa Semantic Card Router Provider Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "routeId", "context", "catalog", "constraints", "authority"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.semantic-card-router-request.v1"},
+    "routeId": {"type": "string", "minLength": 1},
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evaluationUnitId", "writing", "writingDigest", "sourceUnitDigest", "sourceUnitCharacterCount", "routingCharacterCount", "routingTruncated", "boundaryContext", "intentStatement", "genreContract", "protectedInvariants", "observedSymptoms", "unitType", "developmentStage"],
+      "properties": {
+        "evaluationUnitId": {"type": "string", "minLength": 1},
+        "writing": {"type": "string", "minLength": 1, "maxLength": 24000},
+        "writingDigest": {"$ref": "#/$defs/digest"},
+        "sourceUnitDigest": {"$ref": "#/$defs/digest"},
+        "sourceUnitCharacterCount": {"type": "integer", "minimum": 1},
+        "routingCharacterCount": {"type": "integer", "minimum": 1, "maximum": 24000},
+        "routingTruncated": {"type": "boolean"},
+        "boundaryContext": {"type": "string", "maxLength": 8000},
+        "intentStatement": {"type": "string"},
+        "genreContract": {"type": "string"},
+        "protectedInvariants": {"$ref": "#/$defs/textArray"},
+        "observedSymptoms": {"$ref": "#/$defs/textArray"},
+        "unitType": {"type": "string"},
+        "developmentStage": {"type": "string"}
+      }
+    },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["catalogDigest", "relationshipManifestDigest", "cardCount", "cards"],
+      "properties": {
+        "catalogDigest": {"$ref": "#/$defs/digest"},
+        "relationshipManifestDigest": {"$ref": "#/$defs/digest"},
+        "cardCount": {"const": 160},
+        "cards": {"type": "array", "minItems": 160, "maxItems": 160, "items": {"$ref": "#/$defs/card"}}
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maximumSelectedCards", "roles", "noCardAllowed", "selectedEvidenceRequired", "modelRejectionDetailLimit"],
+      "properties": {
+        "maximumSelectedCards": {"const": 3},
+        "roles": {"const": ["primary", "companion", "sentinel"]},
+        "noCardAllowed": {"const": true},
+        "selectedEvidenceRequired": {"const": true},
+        "modelRejectionDetailLimit": {"const": 0}
+      }
+    },
+    "authority": {
+      "const": {"outputDisposition": "route-proposal-only", "acceptedHeadWrite": false, "externalMutation": false, "avatarParticipation": "not-invoked"}
+    }
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "textArray": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "relationship": {
+      "type": "object", "additionalProperties": false,
+      "required": ["targetCardId", "relation", "hardGate"],
+      "properties": {"targetCardId": {"type": "string"}, "relation": {"type": "string"}, "hardGate": {"type": "boolean"}}
+    },
+    "card": {
+      "type": "object", "additionalProperties": false,
+      "required": ["cardId", "cardRevisionId", "name", "deck", "subdeck", "claim", "activationWhen", "tags", "unitTypes", "stages", "evidenceToExtract", "relationships"],
+      "properties": {
+        "cardId": {"type": "string", "minLength": 1}, "cardRevisionId": {"type": "string", "minLength": 1},
+        "name": {"type": "string"}, "deck": {"type": "string"}, "subdeck": {"type": "string"},
+        "claim": {"type": "string"}, "activationWhen": {"type": "string"},
+        "tags": {"type": "array", "items": {"type": "string"}},
+        "unitTypes": {"type": "array", "items": {"type": "string"}},
+        "stages": {"type": "array", "items": {"type": "string"}},
+        "evidenceToExtract": {"type": "array", "items": {"type": "string"}},
+        "relationships": {"type": "array", "items": {"$ref": "#/$defs/relationship"}}
+      }
+    }
+  }
+}

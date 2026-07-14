@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.card-governance-projection.v1.json",
+  "title": "Hapa Card Governance Projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "cardId", "governanceMode", "latest", "current", "pendingDraft",
+    "historyCount", "historyDigest", "sourcePreservation", "routingPolicy", "projectionDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-governance-projection.v1"},
+    "cardId": {"$ref": "#/$defs/id"},
+    "governanceMode": {"enum": ["legacy-source-default", "governed"]},
+    "latest": {"oneOf": [{"$ref": "#/$defs/latest"}, {"type": "null"}]},
+    "current": {"oneOf": [{"$ref": "#/$defs/current"}, {"type": "null"}]},
+    "pendingDraft": {"oneOf": [{"$ref": "#/$defs/pending"}, {"type": "null"}]},
+    "historyCount": {"type": "integer", "minimum": 0},
+    "historyDigest": {"$ref": "#/$defs/digest"},
+    "sourcePreservation": {"$ref": "#/$defs/sourcePreservation"},
+    "routingPolicy": {"$ref": "#/$defs/routingPolicy"},
+    "projectionDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "semver": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
+    "status": {"enum": ["draft", "active", "deprecated", "retired"]},
+    "latest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["eventId", "eventDigest", "sequence", "action", "status"],
+      "properties": {
+        "eventId": {"$ref": "#/$defs/id"},
+        "eventDigest": {"$ref": "#/$defs/digest"},
+        "sequence": {"type": "integer", "minimum": 1},
+        "action": {"enum": ["register", "definition-change", "activate", "deprecate", "reactivate", "retire", "supersede"]},
+        "status": {"$ref": "#/$defs/status"}
+      }
+    },
+    "supersededBy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cardId", "cardRevisionId"],
+      "properties": {"cardId": {"$ref": "#/$defs/id"}, "cardRevisionId": {"$ref": "#/$defs/id"}}
+    },
+    "current": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cardRevisionId", "semanticVersion", "status", "routingEligible", "approvalStatus", "supersededBy"],
+      "properties": {
+        "cardRevisionId": {"$ref": "#/$defs/id"},
+        "semanticVersion": {"$ref": "#/$defs/semver"},
+        "status": {"enum": ["active", "deprecated", "retired"]},
+        "routingEligible": {"type": "boolean"},
+        "approvalStatus": {"enum": ["legacy-pre-governance-source-default", "explicit-human-approved"]},
+        "supersededBy": {"oneOf": [{"$ref": "#/$defs/supersededBy"}, {"type": "null"}]}
+      }
+    },
+    "pending": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cardRevisionId", "semanticVersion", "status", "eventId"],
+      "properties": {
+        "cardRevisionId": {"$ref": "#/$defs/id"},
+        "semanticVersion": {"$ref": "#/$defs/semver"},
+        "status": {"const": "draft"},
+        "eventId": {"$ref": "#/$defs/id"}
+      }
+    },
+    "sourcePreservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cardRevisionCount", "cardRevisionIds", "databaseCurrentRevisionId", "revisionRowsRewritten", "sourcePayloadsRewritten"],
+      "properties": {
+        "cardRevisionCount": {"type": "integer", "minimum": 1},
+        "cardRevisionIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "databaseCurrentRevisionId": {"$ref": "#/$defs/id"},
+        "revisionRowsRewritten": {"const": 0},
+        "sourcePayloadsRewritten": {"const": 0}
+      }
+    },
+    "routingPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["defaultStatuses", "draftExcluded", "retiredExcluded", "supersededExcluded", "explicitNoncurrentRetrievalAllowed"],
+      "properties": {
+        "defaultStatuses": {"const": ["active", "deprecated"]},
+        "draftExcluded": {"const": true},
+        "retiredExcluded": {"const": true},
+        "supersededExcluded": {"const": true},
+        "explicitNoncurrentRetrievalAllowed": {"const": true}
+      }
+    }
+  }
+}

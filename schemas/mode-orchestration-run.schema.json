@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/mode-orchestration-run.schema.json",
+  "title": "Hapa mode orchestration run receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "runId", "projectId", "mode", "state", "idempotencyKey", "commandDigest", "executionResult", "authority", "toolAuthority", "truthBoundary", "actorId", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.mode-orchestration-run.v1"},
+    "storeVersion": {"const": "hapa-mode-orchestrator/1.0.0"},
+    "runId": {"type": "string"},
+    "projectId": {"type": "string"},
+    "mode": {"enum": ["evaluate", "recommend", "enhance", "storyboard", "generate", "update"]},
+    "state": {"const": "completed"},
+    "idempotencyKey": {"type": "string"},
+    "commandDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "executionResult": {"$ref": "mode-orchestration-result.schema.json"},
+    "authority": {"$ref": "mode-orchestration-result.schema.json#/$defs/authority"},
+    "toolAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recordId", "decision", "policyVersion", "targetDigest"],
+      "properties": {
+        "recordId": {"type": "string", "pattern": "^authaudit-[a-f0-9]{24}$"},
+        "decision": {"const": "allow"},
+        "policyVersion": {"const": "hapa.tool-authority-policy.v1"},
+        "targetDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "truthBoundary": {"type": "string", "minLength": 1},
+    "actorId": {"type": "string"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

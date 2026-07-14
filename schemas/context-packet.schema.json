@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.writing-context-packet.v1.json",
+  "title": "Hapa Writing Context Packet",
+  "type": "object",
+  "required": [
+    "schemaVersion", "projectId", "evaluationUnitId", "unitType",
+    "developmentStage", "writing", "intentStatement", "protectedInvariants",
+    "changeBudget", "truthLabels"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.writing-context-packet.v1"},
+    "projectId": {"type": ["string", "null"]},
+    "manuscriptVersionId": {"type": ["string", "null"]},
+    "evaluationUnitId": {"type": "string"},
+    "unitType": {"enum": ["line", "beat", "scene", "chapter", "installment", "arc", "manuscript", "outline", "character", "npc", "world-system", "branch"]},
+    "developmentStage": {"enum": ["discovery", "outline", "draft", "structural-revision", "scene-revision", "line-revision", "proof", "live-serial"]},
+    "writing": {"type": "string"},
+    "boundaryContext": {"type": "string"},
+    "intentStatement": {"type": "string"},
+    "genreContract": {"type": "string"},
+    "protectedInvariants": {"type": "array", "items": {"type": "string"}},
+    "changeBudget": {"enum": ["micro", "local", "meso", "macro"]},
+    "knownState": {"type": "object"},
+    "observedSymptoms": {"type": "array", "items": {"type": "string"}},
+    "baselineMeasures": {"type": "object"},
+    "historyWindow": {"type": "array", "items": {"type": "object"}},
+    "forbiddenOperations": {"type": "array", "items": {"type": "string"}},
+    "truthLabels": {
+      "type": "object",
+      "required": ["sourceText", "authorIntent", "readerObservation", "agentInference", "canonFact", "hypothesis"],
+      "additionalProperties": {"type": "array", "items": {"type": "string"}}
+    }
+  }
+}

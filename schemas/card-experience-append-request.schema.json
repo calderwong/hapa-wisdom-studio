@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/card-experience-append-request.schema.json",
+  "title": "Append a sealed Hapa Card Experience event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "projectId", "cardId", "cardRevisionId", "eventType", "contextFingerprint", "correctsEventId", "supersedesEventId", "idempotencyKey", "expectedTail", "provenance", "evidenceRefs", "eventData", "occurredAt"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-experience-append.v1"},
+    "projectId": {"type": ["string", "null"]}, "cardId": {"type": "string", "minLength": 1},
+    "cardRevisionId": {"type": "string", "minLength": 1}, "eventType": {"type": "string", "minLength": 1},
+    "contextFingerprint": {"$ref": "card-experience-event.schema.json#/$defs/nullableDigest"},
+    "correctsEventId": {"type": ["string", "null"]}, "supersedesEventId": {"type": ["string", "null"]},
+    "idempotencyKey": {"type": "string", "minLength": 1, "maxLength": 300},
+    "expectedTail": {
+      "type": "object", "additionalProperties": false,
+      "required": ["chainId", "nextSequence", "eventId", "eventDigest", "legacyBoundaryDigest"],
+      "properties": {
+        "chainId": {"type": "string"}, "nextSequence": {"type": "integer", "minimum": 1},
+        "eventId": {"type": ["string", "null"]}, "eventDigest": {"$ref": "card-experience-event.schema.json#/$defs/nullableDigest"},
+        "legacyBoundaryDigest": {"$ref": "card-experience-event.schema.json#/$defs/digest"}
+      }
+    },
+    "provenance": {"$ref": "card-experience-event.schema.json#/$defs/provenance"},
+    "evidenceRefs": {"type": "array", "maxItems": 100, "items": {"$ref": "card-experience-event.schema.json#/$defs/evidenceRef"}},
+    "eventData": {"$ref": "card-experience-event.schema.json#/$defs/eventData"},
+    "occurredAt": {"type": "string", "format": "date-time"}
+  },
+  "allOf": [
+    {"if": {"properties": {"eventType": {"const": "experience-corrected"}}}, "then": {"properties": {"correctsEventId": {"type": "string"}}}},
+    {"if": {"properties": {"eventType": {"const": "experience-superseded"}}}, "then": {"properties": {"supersedesEventId": {"type": "string"}}}}
+  ]
+}

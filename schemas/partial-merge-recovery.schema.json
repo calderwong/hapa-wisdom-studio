@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/partial-merge-recovery.schema.json",
+  "title": "Hapa Partial Merge Recovery Audit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "projectId", "items", "count", "valid", "readOnly", "acceptedHeadMutationPerformed", "authority", "recoveryDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-recovery.v1"},
+    "storeVersion": {"const": "hapa-partial-merge-store/1.0.0"},
+    "projectId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+    "items": {"type": "array", "items": {"$ref": "#/$defs/item"}},
+    "count": {"type": "integer", "minimum": 0},
+    "valid": {"const": true},
+    "readOnly": {"const": true},
+    "acceptedHeadMutationPerformed": {"const": false},
+    "authority": {"$ref": "partial-merge-common.schema.json#/$defs/authority"},
+    "recoveryDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"}
+  },
+  "$defs": {
+    "item": {
+      "type": "object", "additionalProperties": false,
+      "required": ["partialMergeId", "revisionCount", "latestProjectionDigest", "sourceStatus", "replayDigest"],
+      "properties": {
+        "partialMergeId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+        "revisionCount": {"type": "integer", "minimum": 1},
+        "latestProjectionDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"},
+        "sourceStatus": {"$ref": "partial-merge-common.schema.json#/$defs/sourceStatus"},
+        "replayDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"}
+      }
+    }
+  }
+}

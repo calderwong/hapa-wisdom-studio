@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/evidence-anchor-rebase.schema.json",
+  "title": "Hapa Evidence Anchor Rebase v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "rebaseId", "anchorId", "projectId", "sequence",
+    "parentRebaseId", "parentRebaseDigest", "sourceAnchorDigest", "transition",
+    "state", "confidence", "analysis", "candidateMatches",
+    "candidateMatchesDigest", "resolvedAnchor", "autoRebased", "reviewRequired",
+    "authority", "actorId", "createdAt", "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.evidence-anchor-rebase.v1"},
+    "rebaseId": {"$ref": "#/$defs/id"},
+    "anchorId": {"$ref": "#/$defs/id"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "parentRebaseId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "parentRebaseDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "sourceAnchorDigest": {"$ref": "#/$defs/digest"},
+    "transition": {"$ref": "#/$defs/transition"},
+    "state": {"enum": ["exact", "shifted", "changed", "ambiguous", "deleted", "out-of-scope"]},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "analysis": {"$ref": "#/$defs/analysis"},
+    "candidateMatches": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {"$ref": "#/$defs/candidate"}
+    },
+    "candidateMatchesDigest": {"$ref": "#/$defs/digest"},
+    "resolvedAnchor": {
+      "oneOf": [
+        {"$ref": "evidence-anchor-projection.schema.json"},
+        {"type": "null"}
+      ]
+    },
+    "autoRebased": {"type": "boolean"},
+    "reviewRequired": {"type": "boolean"},
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "automaticRebaseAllowed", "uniqueExactStructurallyBoundedMatchRequired",
+        "humanReviewRequired", "originalAnchorMutationPerformed",
+        "ownerMutationPerformed", "acceptedHeadMutationPerformed"
+      ],
+      "properties": {
+        "automaticRebaseAllowed": {"type": "boolean"},
+        "uniqueExactStructurallyBoundedMatchRequired": {"const": true},
+        "humanReviewRequired": {"type": "boolean"},
+        "originalAnchorMutationPerformed": {"const": false},
+        "ownerMutationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false}
+      }
+    },
+    "actorId": {"$ref": "#/$defs/id"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "versionBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manuscriptVersionId", "manuscriptDigest", "snapshotReferenceId", "snapshotDigest"],
+      "properties": {
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"},
+        "snapshotReferenceId": {"$ref": "#/$defs/id"},
+        "snapshotDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind", "transitionId", "transitionRecordDigest", "branchDiffId",
+        "branchDiffRecordDigest", "headDecisionId", "headDecisionRecordDigest",
+        "source", "target", "changedSpansDigest", "scopeDigest"
+      ],
+      "properties": {
+        "kind": {"enum": ["branch-diff", "head-decision"]},
+        "transitionId": {"$ref": "#/$defs/id"},
+        "transitionRecordDigest": {"$ref": "#/$defs/digest"},
+        "branchDiffId": {"$ref": "#/$defs/id"},
+        "branchDiffRecordDigest": {"$ref": "#/$defs/digest"},
+        "headDecisionId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "headDecisionRecordDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+        "source": {"$ref": "#/$defs/versionBinding"},
+        "target": {"$ref": "#/$defs/versionBinding"},
+        "changedSpansDigest": {"$ref": "#/$defs/digest"},
+        "scopeDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "changedSpan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spanId", "operation", "baseStartOffset", "baseEndOffset",
+        "targetStartOffset", "targetEndOffset", "beforeDigest", "afterDigest",
+        "overlapsSourceAnchor"
+      ],
+      "properties": {
+        "spanId": {"$ref": "#/$defs/id"},
+        "operation": {"enum": ["insert", "replace", "delete"]},
+        "baseStartOffset": {"type": "integer", "minimum": 0},
+        "baseEndOffset": {"type": "integer", "minimum": 0},
+        "targetStartOffset": {"type": "integer", "minimum": 0},
+        "targetEndOffset": {"type": "integer", "minimum": 0},
+        "beforeDigest": {"$ref": "#/$defs/digest"},
+        "afterDigest": {"$ref": "#/$defs/digest"},
+        "overlapsSourceAnchor": {"type": "boolean"}
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["changedSpans", "overlappingChangedSpanIds", "structuralTargetUnitCount", "uniqueExactStructurallyBoundedMatch"],
+      "properties": {
+        "changedSpans": {"type": "array", "items": {"$ref": "#/$defs/changedSpan"}},
+        "overlappingChangedSpanIds": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "structuralTargetUnitCount": {"type": "integer", "minimum": 0},
+        "uniqueExactStructurallyBoundedMatch": {"type": "boolean"}
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidateMatchId", "matchKind", "confidence", "structurallyBounded", "changedSpanIds", "anchor"],
+      "properties": {
+        "candidateMatchId": {"$ref": "#/$defs/id"},
+        "matchKind": {"enum": ["exact-quote", "changed-span"]},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "structurallyBounded": {"const": true},
+        "changedSpanIds": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "anchor": {"$ref": "evidence-anchor-projection.schema.json"}
+      }
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/card-experience-event.schema.json",
+  "title": "Sealed Hapa Card Experience event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "experienceEventId", "chainId", "chainSequence", "projectId",
+    "cardId", "cardRevisionId", "eventType", "contextFingerprint", "correctsEventId",
+    "supersedesEventId", "previousEventId", "previousEventDigest", "idempotencyKey",
+    "legacyBoundaryDigest", "provenance", "evidenceRefs", "eventData", "occurredAt",
+    "recordedAt", "recordDigest", "eventDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-experience-event.v2"},
+    "experienceEventId": {"type": "string", "minLength": 1},
+    "chainId": {"type": "string", "pattern": "^experience-chain-[a-f0-9]{24}$"},
+    "chainSequence": {"type": "integer", "minimum": 1},
+    "projectId": {"type": ["string", "null"]},
+    "cardId": {"type": "string", "minLength": 1},
+    "cardRevisionId": {"type": "string", "minLength": 1},
+    "eventType": {"type": "string", "minLength": 1},
+    "contextFingerprint": {"$ref": "#/$defs/nullableDigest"},
+    "correctsEventId": {"type": ["string", "null"]},
+    "supersedesEventId": {"type": ["string", "null"]},
+    "previousEventId": {"type": ["string", "null"]},
+    "previousEventDigest": {"$ref": "#/$defs/nullableDigest"},
+    "idempotencyKey": {"type": "string", "minLength": 1},
+    "legacyBoundaryDigest": {"$ref": "#/$defs/digest"},
+    "provenance": {"$ref": "#/$defs/provenance"},
+    "evidenceRefs": {"type": "array", "maxItems": 100, "items": {"$ref": "#/$defs/evidenceRef"}},
+    "eventData": {"$ref": "#/$defs/eventData"},
+    "occurredAt": {"type": "string", "format": "date-time"},
+    "recordedAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "#/$defs/digest"},
+    "eventDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "nullableDigest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "actor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["actorId", "actorType", "avatarRole", "providerId", "modelId"],
+      "properties": {
+        "actorId": {"type": "string", "minLength": 1},
+        "actorType": {"enum": ["human", "deterministic-engine", "provider-model", "avatar", "system", "migration"]},
+        "avatarRole": {"type": ["string", "null"]}, "providerId": {"type": ["string", "null"]},
+        "modelId": {"type": ["string", "null"]}
+      }
+    },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sourceType", "sourceId", "sourceDigest", "manuscriptVersionId", "unitId"],
+      "properties": {
+        "sourceType": {"enum": ["none", "bounded-writing-digest", "evaluation-unit", "manuscript-version", "card-run-record", "proposal-decision", "story-artifact", "semantic-candidate", "content-artifact"]},
+        "sourceId": {"type": ["string", "null"]}, "sourceDigest": {"$ref": "#/$defs/nullableDigest"},
+        "manuscriptVersionId": {"type": ["string", "null"]}, "unitId": {"type": ["string", "null"]}
+      }
+    },
+    "run": {
+      "type": "object", "additionalProperties": false,
+      "required": ["runId", "cardRunRecordId", "cardRunRecordDigest"],
+      "properties": {"runId": {"type": ["string", "null"]}, "cardRunRecordId": {"type": ["string", "null"]}, "cardRunRecordDigest": {"$ref": "#/$defs/nullableDigest"}}
+    },
+    "proposal": {
+      "type": "object", "additionalProperties": false,
+      "required": ["proposalId", "transactionId"],
+      "properties": {"proposalId": {"type": ["string", "null"]}, "transactionId": {"type": ["string", "null"]}}
+    },
+    "decision": {
+      "type": "object", "additionalProperties": false,
+      "required": ["decisionId", "decisionType", "decisionDigest", "rationaleDigest", "resultingRevisionId"],
+      "properties": {
+        "decisionId": {"type": ["string", "null"]}, "decisionType": {"type": ["string", "null"]},
+        "decisionDigest": {"$ref": "#/$defs/nullableDigest"}, "rationaleDigest": {"$ref": "#/$defs/nullableDigest"},
+        "resultingRevisionId": {"type": ["string", "null"]}
+      }
+    },
+    "provenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["actor", "source", "run", "proposal", "decision"],
+      "properties": {"actor": {"$ref": "#/$defs/actor"}, "source": {"$ref": "#/$defs/source"}, "run": {"$ref": "#/$defs/run"}, "proposal": {"$ref": "#/$defs/proposal"}, "decision": {"$ref": "#/$defs/decision"}}
+    },
+    "evidenceRef": {
+      "type": "object", "additionalProperties": false,
+      "required": ["referenceType", "referenceId", "sourceDigest", "quoteDigest", "startOffset", "endOffset", "truthStatus"],
+      "properties": {
+        "referenceType": {"enum": ["source-span-digest", "card-run-record", "story-artifact", "semantic-candidate", "content-artifact", "manuscript-version"]},
+        "referenceId": {"type": "string", "minLength": 1}, "sourceDigest": {"$ref": "#/$defs/digest"},
+        "quoteDigest": {"$ref": "#/$defs/nullableDigest"}, "startOffset": {"type": ["integer", "null"], "minimum": 0},
+        "endOffset": {"type": ["integer", "null"], "minimum": 1},
+        "truthStatus": {"enum": ["source-text-digest", "source-record-digest", "human-observation", "agent-hypothesis"]}
+      }
+    },
+    "eventData": {
+      "type": "object", "additionalProperties": false,
+      "required": ["applicable", "diagnosisConfirmed", "adopted", "interventionSucceeded", "realizedGain", "regression", "cost", "latencyMs", "confidence", "priorityScore", "truthStatus", "verdict", "noteDigest", "cardRunRecordDigest", "providerResponseDigest", "resultingRevisionId"],
+      "properties": {
+        "applicable": {"type": ["boolean", "null"]}, "diagnosisConfirmed": {"type": ["boolean", "null"]},
+        "adopted": {"type": ["boolean", "null"]}, "interventionSucceeded": {"type": ["boolean", "null"]},
+        "realizedGain": {"type": ["number", "null"]}, "regression": {"type": ["boolean", "null"]},
+        "cost": {"type": ["number", "null"], "minimum": 0}, "latencyMs": {"type": ["number", "null"], "minimum": 0},
+        "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "priorityScore": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+        "truthStatus": {"enum": ["source-derived", "human-asserted", "agent-hypothesis", "synthetic-test", "human-decision", "correction", "legacy-unsealed-v0"]},
+        "verdict": {"type": ["string", "null"]}, "noteDigest": {"$ref": "#/$defs/nullableDigest"},
+        "cardRunRecordDigest": {"$ref": "#/$defs/nullableDigest"}, "providerResponseDigest": {"$ref": "#/$defs/nullableDigest"},
+        "resultingRevisionId": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

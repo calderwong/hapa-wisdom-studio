@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/storyboard-workbench-command-aggregate.schema.json",
+  "title": "Storyboard Workbench command aggregate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ok", "schemaVersion", "storeVersion", "command", "state",
+    "materializations", "checkpoints", "authority"
+  ],
+  "properties": {
+    "ok": {"const": true},
+    "schemaVersion": {"const": "hapa.storyboard-workbench-command-aggregate.v1"},
+    "storeVersion": {"const": "hapa-storyboard-workbench/1.0.0"},
+    "command": {"$ref": "#/$defs/command"},
+    "state": {"$ref": "#/$defs/state"},
+    "materializations": {"type": "array", "items": {"$ref": "#/$defs/materialization"}},
+    "checkpoints": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/checkpoint"}},
+    "authority": {"$ref": "#/$defs/authority"}
+  },
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layer", "proposalOnly", "materializedDecisionState",
+        "sourceArtifactRevisionsRemainImmutable", "storyArtifactProposalAppendPermitted",
+        "sourceHierarchyMutationRequested", "sourceHierarchyMutationPerformed",
+        "manuscriptMutationRequested", "manuscriptMutationPerformed",
+        "acceptedHeadMutationRequested", "acceptedHeadMutationPerformed",
+        "canonMutationRequested", "canonMutationPerformed", "providerInvocation",
+        "avatarParticipation", "applicationBoundary"
+      ],
+      "properties": {
+        "layer": {"const": "storyboard-workbench-proposal"},
+        "proposalOnly": {"const": true},
+        "materializedDecisionState": {"const": "proposed"},
+        "sourceArtifactRevisionsRemainImmutable": {"const": true},
+        "storyArtifactProposalAppendPermitted": {"const": true},
+        "sourceHierarchyMutationRequested": {"const": false},
+        "sourceHierarchyMutationPerformed": {"const": false},
+        "manuscriptMutationRequested": {"const": false},
+        "manuscriptMutationPerformed": {"const": false},
+        "acceptedHeadMutationRequested": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "canonMutationRequested": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "providerInvocation": {"const": "not-invoked"},
+        "avatarParticipation": {"const": "not-invoked"},
+        "applicationBoundary": {"type": "string", "minLength": 1}
+      }
+    },
+    "artifactSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifactId", "artifactType", "stableKey", "revisionId", "revisionNumber",
+        "revisionRecordDigest", "decisionState", "payloadDigest", "linksDigest"
+      ],
+      "properties": {
+        "artifactId": {"$ref": "#/$defs/identifier"},
+        "artifactType": {"enum": ["storyboard", "scene-card", "beat"]},
+        "stableKey": {"type": "string", "minLength": 1},
+        "revisionId": {"$ref": "#/$defs/identifier"},
+        "revisionNumber": {"type": "integer", "minimum": 1},
+        "revisionRecordDigest": {"$ref": "#/$defs/digest"},
+        "decisionState": {"enum": ["draft", "proposed", "accepted", "rejected", "deferred", "superseded"]},
+        "payloadDigest": {"$ref": "#/$defs/digest"},
+        "linksDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ordinal", "kind", "artifactId", "artifactType", "stableKey",
+        "expectedParentRevisionId", "payload", "payloadDigest", "links"
+      ],
+      "properties": {
+        "ordinal": {"type": "integer", "minimum": 1},
+        "kind": {"enum": ["append-proposed-revision", "create-proposed-artifact"]},
+        "artifactId": {"$ref": "#/$defs/identifier"},
+        "artifactType": {"enum": ["storyboard", "scene-card", "beat"]},
+        "stableKey": {"type": "string", "minLength": 1},
+        "expectedParentRevisionId": {"oneOf": [{"$ref": "#/$defs/identifier"}, {"type": "null"}]},
+        "payload": {"type": "object"},
+        "payloadDigest": {"$ref": "#/$defs/digest"},
+        "links": {"oneOf": [{"$ref": "story-artifact.schema.json#/$defs/links"}, {"type": "null"}]}
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "manifestId", "commandId", "projectId", "operation",
+        "source", "steps", "stepCount", "checkpointPolicy", "authority",
+        "createdAt", "recordDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.storyboard-workbench-materialization-manifest.v1"},
+        "manifestId": {"$ref": "#/$defs/identifier"},
+        "commandId": {"$ref": "#/$defs/identifier"},
+        "projectId": {"$ref": "#/$defs/identifier"},
+        "operation": {"enum": ["edit", "split", "merge"]},
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["manuscriptVersionId", "manuscriptDigest", "storyboardProjectionDigest", "artifactRevisions"],
+          "properties": {
+            "manuscriptVersionId": {"$ref": "#/$defs/identifier"},
+            "manuscriptDigest": {"$ref": "#/$defs/digest"},
+            "storyboardProjectionDigest": {"$ref": "#/$defs/digest"},
+            "artifactRevisions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/artifactSnapshot"}}
+          }
+        },
+        "steps": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/step"}},
+        "stepCount": {"type": "integer", "minimum": 1},
+        "checkpointPolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "appendAfterEveryMaterializedStep", "discoverByCommandProvenanceBeforeWrite",
+            "resumeOnlyWhileExactSourceIsCurrent", "partialPrefixRemainsProposalOnly"
+          ],
+          "properties": {
+            "appendAfterEveryMaterializedStep": {"const": true},
+            "discoverByCommandProvenanceBeforeWrite": {"const": true},
+            "resumeOnlyWhileExactSourceIsCurrent": {"const": true},
+            "partialPrefixRemainsProposalOnly": {"const": true}
+          }
+        },
+        "authority": {"$ref": "#/$defs/authority"},
+        "createdAt": {"type": "string", "format": "date-time"},
+        "recordDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "command": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "storeVersion", "commandId", "projectId", "request",
+        "requestDigest", "materializationManifest", "materializationManifestDigest",
+        "authority", "actorId", "createdAt", "recordDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.storyboard-workbench-command.v1"},
+        "storeVersion": {"const": "hapa-storyboard-workbench/1.0.0"},
+        "commandId": {"$ref": "#/$defs/identifier"},
+        "projectId": {"$ref": "#/$defs/identifier"},
+        "request": {"$ref": "storyboard-workbench-command-request.schema.json"},
+        "requestDigest": {"$ref": "#/$defs/digest"},
+        "materializationManifest": {"$ref": "#/$defs/manifest"},
+        "materializationManifestDigest": {"$ref": "#/$defs/digest"},
+        "authority": {"$ref": "#/$defs/authority"},
+        "actorId": {"$ref": "#/$defs/identifier"},
+        "createdAt": {"type": "string", "format": "date-time"},
+        "recordDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "materialization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifactId", "artifactType", "revisionId", "revisionNumber",
+        "revisionRecordDigest", "decisionState", "payloadDigest",
+        "discoveredAfterRestart", "storyboardProjectionDigestAfter"
+      ],
+      "properties": {
+        "artifactId": {"$ref": "#/$defs/identifier"},
+        "artifactType": {"enum": ["storyboard", "scene-card", "beat"]},
+        "revisionId": {"$ref": "#/$defs/identifier"},
+        "revisionNumber": {"type": "integer", "minimum": 1},
+        "revisionRecordDigest": {"$ref": "#/$defs/digest"},
+        "decisionState": {"const": "proposed"},
+        "payloadDigest": {"$ref": "#/$defs/digest"},
+        "discoveredAfterRestart": {"type": "boolean"},
+        "storyboardProjectionDigestAfter": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "checkpointId", "commandId", "checkpointNumber",
+        "parentCheckpointId", "parentCheckpointDigest", "status", "stepOrdinal",
+        "materialization", "reasonCode", "authority", "actorId", "createdAt", "recordDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.storyboard-workbench-checkpoint.v1"},
+        "checkpointId": {"$ref": "#/$defs/identifier"},
+        "commandId": {"$ref": "#/$defs/identifier"},
+        "checkpointNumber": {"type": "integer", "minimum": 1},
+        "parentCheckpointId": {"oneOf": [{"$ref": "#/$defs/identifier"}, {"type": "null"}]},
+        "parentCheckpointDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+        "status": {"enum": ["submitted", "step-materialized", "completed", "blocked"]},
+        "stepOrdinal": {"type": ["integer", "null"], "minimum": 1},
+        "materialization": {"type": ["object", "null"]},
+        "reasonCode": {"type": ["string", "null"]},
+        "authority": {"$ref": "#/$defs/authority"},
+        "actorId": {"$ref": "#/$defs/identifier"},
+        "createdAt": {"type": "string", "format": "date-time"},
+        "recordDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status", "currentCheckpointId", "currentCheckpointDigest", "checkpointCount",
+        "materializedStepCount", "stepCount", "restartRecoverable", "sourceStillCurrent"
+      ],
+      "properties": {
+        "status": {"enum": ["submitted", "step-materialized", "completed", "blocked"]},
+        "currentCheckpointId": {"$ref": "#/$defs/identifier"},
+        "currentCheckpointDigest": {"$ref": "#/$defs/digest"},
+        "checkpointCount": {"type": "integer", "minimum": 1},
+        "materializedStepCount": {"type": "integer", "minimum": 0},
+        "stepCount": {"type": "integer", "minimum": 1},
+        "restartRecoverable": {"type": "boolean"},
+        "sourceStillCurrent": {"type": "boolean"}
+      }
+    }
+  }
+}

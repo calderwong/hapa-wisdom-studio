@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.partial-merge-derived-sentinel-replay.v1.json",
+  "title": "Hapa partial-derived Continuity Sentinel replay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "projectId", "acceptanceId", "valid",
+    "failures", "revisionCount", "latestRevisionId", "latestRecordDigest",
+    "latestMergeEligible", "latestMergeEligibility", "mutationPerformed", "authority"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-derived-sentinel-replay.v1"},
+    "storeVersion": {"const": "hapa-partial-merge-acceptance/1.0.0"},
+    "projectId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "acceptanceId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "valid": {"type": "boolean"},
+    "failures": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "revisionCount": {"type": "integer", "minimum": 1},
+    "latestRevisionId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "latestRecordDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+    "latestMergeEligible": {"type": "boolean"},
+    "latestMergeEligibility": {
+      "oneOf": [
+        {"type": "null"},
+        {"enum": ["blocked-by-continuity-sentinel", "eligible-for-separate-human-merge-review"]}
+      ]
+    },
+    "mutationPerformed": {"const": false},
+    "authority": {"$ref": "partial-merge-derived-sentinel-revision.schema.json#/$defs/authority"}
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.card-governance-case.v1.json",
+  "title": "Hapa Card Governance Case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "caseId", "cardId", "cardRevisionId", "caseType", "summary",
+    "sourceRefs", "truthStatus", "actorId", "observedAt", "recordedAt", "caseDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-governance-case.v1"},
+    "caseId": {"$ref": "#/$defs/id"},
+    "cardId": {"$ref": "#/$defs/id"},
+    "cardRevisionId": {"$ref": "#/$defs/id"},
+    "caseType": {"enum": ["experience-case", "quality-case", "editorial-case"]},
+    "summary": {"type": "string", "minLength": 1, "maxLength": 8000},
+    "sourceRefs": {"type": "array", "minItems": 1, "maxItems": 100, "uniqueItems": true, "items": {"$ref": "#/$defs/sourceRef"}},
+    "truthStatus": {"enum": ["human-observation", "synthetic-quality-case", "agent-hypothesis"]},
+    "actorId": {"$ref": "#/$defs/id"},
+    "observedAt": {"type": "string", "format": "date-time"},
+    "recordedAt": {"type": "string", "format": "date-time"},
+    "caseDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "sourceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recordType", "recordId", "recordDigest"],
+      "properties": {
+        "recordType": {"enum": ["experience", "external-artifact"]},
+        "recordId": {"$ref": "#/$defs/id"},
+        "recordDigest": {"$ref": "#/$defs/digest"}
+      }
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/avatar-council-recovery.schema.json",
+  "title": "Hapa Avatar Council append-only recovery projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "councilId", "projectId", "state", "retryEligible", "incompleteSeatIds", "successorCouncilId", "choices", "lineage", "attempts", "preservedEvidence", "authority", "experienceMutationPerformed", "acceptedHeadMutationPerformed", "canonMutationPerformed", "storyStateMutationPerformed", "externalMutationPerformed", "truthBoundary", "projectionDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.avatar-council-recovery.v1"},
+    "storeVersion": {"const": "hapa-avatar-council-recovery/1.0.0"},
+    "councilId": {"$ref": "#/$defs/id"},
+    "projectId": {"type": ["string", "null"]},
+    "state": {"enum": ["successor-created", "materialization-pending", "retry-eligible", "awaiting-terminal-seats", "no-recovery-needed"]},
+    "retryEligible": {"type": "boolean"},
+    "incompleteSeatIds": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/id"}},
+    "successorCouncilId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "choices": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"$ref": "#/$defs/choice"}},
+    "lineage": {"$ref": "#/$defs/lineage"},
+    "attempts": {"type": "array", "items": {"$ref": "#/$defs/attempt"}},
+    "preservedEvidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence"}},
+    "authority": {"$ref": "#/$defs/authority"},
+    "experienceMutationPerformed": {"const": false},
+    "acceptedHeadMutationPerformed": {"const": false},
+    "canonMutationPerformed": {"const": false},
+    "storyStateMutationPerformed": {"const": false},
+    "externalMutationPerformed": {"const": false},
+    "truthBoundary": {"type": "string", "minLength": 1},
+    "projectionDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 300, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "choice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["choice", "available", "performsWrite", "externalMutationPerformed", "reason"],
+      "properties": {
+        "choice": {"enum": ["preserve-partial-audit-only", "wait-for-terminal-seats", "request-executor-cancellation-separately", "link-existing-replacement-jobs", "continue-from-successor"]},
+        "available": {"type": "boolean"},
+        "performsWrite": {"type": "boolean"},
+        "externalMutationPerformed": {"const": false},
+        "reason": {"type": "string", "minLength": 1, "maxLength": 1000}
+      }
+    },
+    "replacement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seatId", "priorJobId", "replacementJobId"],
+      "properties": {
+        "seatId": {"$ref": "#/$defs/id"},
+        "priorJobId": {"$ref": "#/$defs/id"},
+        "replacementJobId": {"$ref": "#/$defs/id"}
+      }
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recoveryCommandId", "parentCouncilId", "childCouncilId", "state", "requestDigest", "idempotencyKey", "expectedParentProjectionDigest", "replacements", "toolAuthorityRecordId", "requestedBy", "createdAt", "materializationDigest", "materializedAt"],
+      "properties": {
+        "recoveryCommandId": {"$ref": "#/$defs/id"},
+        "parentCouncilId": {"$ref": "#/$defs/id"},
+        "childCouncilId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "state": {"enum": ["successor-created", "materialization-pending"]},
+        "requestDigest": {"$ref": "#/$defs/digest"},
+        "idempotencyKey": {"$ref": "#/$defs/id"},
+        "expectedParentProjectionDigest": {"$ref": "#/$defs/digest"},
+        "replacements": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"$ref": "#/$defs/replacement"}},
+        "toolAuthorityRecordId": {"$ref": "#/$defs/id"},
+        "requestedBy": {"$ref": "#/$defs/id"},
+        "createdAt": {"type": "string", "format": "date-time"},
+        "materializationDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+        "materializedAt": {"type": ["string", "null"], "format": "date-time"}
+      }
+    },
+    "seatEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seatId", "jobId", "invocationId", "status", "avatarParticipation", "outputId", "responseDigest", "resultSealValid", "failureCode"],
+      "properties": {
+        "seatId": {"$ref": "#/$defs/id"},
+        "jobId": {"$ref": "#/$defs/id"},
+        "invocationId": {"$ref": "#/$defs/id"},
+        "status": {"enum": ["queued", "running", "waiting-for-approval", "cancel-requested", "completed", "failed", "cancelled", "timed-out"]},
+        "avatarParticipation": {"enum": ["verified-executed", "invoked-output-rejected", "invoked-incomplete", "not-invoked"]},
+        "outputId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "responseDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+        "resultSealValid": {"type": "boolean"},
+        "failureCode": {"type": ["string", "null"], "maxLength": 120}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["councilId", "state", "truthStatus", "councilSealPresent", "seats"],
+      "properties": {
+        "councilId": {"$ref": "#/$defs/id"},
+        "state": {"enum": ["queued", "running", "failed", "completed"]},
+        "truthStatus": {"enum": ["attempt-only-no-council-verdict", "verified-avatar-hypotheses"]},
+        "councilSealPresent": {"type": "boolean"},
+        "seats": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"$ref": "#/$defs/seatEvidence"}}
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rootCouncilId", "councilIds", "recoveryCommandIds", "attemptCount"],
+      "properties": {
+        "rootCouncilId": {"$ref": "#/$defs/id"},
+        "councilIds": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}},
+        "recoveryCommandIds": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "attemptCount": {"type": "integer", "minimum": 1}
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["localSuccessorProposalOnly", "externalMutationAllowed", "experienceMutationAllowed", "acceptedHeadWriteAllowed", "canonWriteAllowed", "storyStateWriteAllowed"],
+      "properties": {
+        "localSuccessorProposalOnly": {"const": true},
+        "externalMutationAllowed": {"const": false},
+        "experienceMutationAllowed": {"const": false},
+        "acceptedHeadWriteAllowed": {"const": false},
+        "canonWriteAllowed": {"const": false},
+        "storyStateWriteAllowed": {"const": false}
+      }
+    }
+  }
+}

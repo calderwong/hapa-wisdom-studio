@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/revision-branch.schema.json",
+  "title": "Hapa Immutable Revision Branch",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "branchId", "projectId", "branchKey", "baseline", "authority", "toolAuthority", "actorId", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.revision-branch.v1"},
+    "branchId": {"$ref": "#/$defs/id"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "branchKey": {"$ref": "#/$defs/id"},
+    "baseline": {"$ref": "#/$defs/baseline"},
+    "authority": {"$ref": "#/$defs/proposalAuthority"},
+    "toolAuthority": {"$ref": "#/$defs/toolAuthority"},
+    "actorId": {"$ref": "#/$defs/id"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manuscriptVersionId", "manuscriptDigest", "snapshotReferenceId", "snapshotDigest"],
+      "properties": {
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"},
+        "snapshotReferenceId": {"$ref": "#/$defs/id"},
+        "snapshotDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "proposalAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["proposalOnly", "humanDecisionRequired", "acceptedHeadMutationPerformed", "manuscriptVersionCreated", "rollbackPerformed", "providerInference", "avatarParticipation"],
+      "properties": {
+        "proposalOnly": {"const": true},
+        "humanDecisionRequired": {"const": true},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "manuscriptVersionCreated": {"const": false},
+        "rollbackPerformed": {"const": false},
+        "providerInference": {"const": "not-invoked"},
+        "avatarParticipation": {"const": "not-invoked"}
+      }
+    },
+    "toolAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recordId", "decision", "policyVersion", "targetDigest"],
+      "properties": {
+        "recordId": {"type": "string", "pattern": "^authaudit-[a-f0-9]{24}$"},
+        "recordDigest": {"$ref": "#/$defs/digest"},
+        "decision": {"const": "allow"},
+        "policyVersion": {"const": "hapa.tool-authority-policy.v1"},
+        "targetDigest": {"$ref": "#/$defs/digest"}
+      }
+    }
+  }
+}

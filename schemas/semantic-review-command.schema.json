@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/semantic-review-command.schema.json",
+  "title": "Hapa Semantic Review Command",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "reviewId",
+    "expectedParentReviewId",
+    "expectedParentRecordDigest",
+    "operations",
+    "rationale"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.semantic-review-command.v1"},
+    "reviewId": {"$ref": "#/$defs/identifier"},
+    "expectedParentReviewId": {"$ref": "#/$defs/nullableIdentifier"},
+    "expectedParentRecordDigest": {"$ref": "#/$defs/nullableDigest"},
+    "operations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {"$ref": "#/$defs/operation"}
+    },
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 4000}
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 240,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,239}$"
+    },
+    "nullableIdentifier": {
+      "oneOf": [
+        {"$ref": "#/$defs/identifier"},
+        {"type": "null"}
+      ]
+    },
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "typeLabel": {"type": "string", "minLength": 1, "maxLength": 240},
+    "nullableDigest": {
+      "oneOf": [
+        {"$ref": "#/$defs/digest"},
+        {"type": "null"}
+      ]
+    },
+    "sourceReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceKind", "revisionId", "revisionDigest"],
+      "properties": {
+        "sourceKind": {
+          "enum": [
+            "story-object-revision",
+            "semantic-assertion-revision",
+            "semantic-distillation-candidate",
+            "review-derived-candidate"
+          ]
+        },
+        "revisionId": {"$ref": "#/$defs/identifier"},
+        "revisionDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "storyObjectDetails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "storyObjectType", "label"],
+      "properties": {
+        "kind": {"const": "story-object"},
+        "storyObjectType": {"$ref": "#/$defs/typeLabel"},
+        "label": {"type": "string", "minLength": 1, "maxLength": 500}
+      }
+    },
+    "relationshipDetails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "relationshipType", "sourceLabel", "targetLabel", "direction"],
+      "properties": {
+        "kind": {"const": "relationship"},
+        "relationshipType": {"$ref": "#/$defs/typeLabel"},
+        "sourceLabel": {"type": "string", "minLength": 1, "maxLength": 500},
+        "targetLabel": {"type": "string", "minLength": 1, "maxLength": 500},
+        "direction": {"enum": ["directed", "undirected", "unknown"]}
+      }
+    },
+    "cardAnswerDetails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "cardId", "cardRevisionId", "status"],
+      "properties": {
+        "kind": {"const": "card-answer"},
+        "cardId": {"$ref": "#/$defs/identifier"},
+        "cardRevisionId": {"$ref": "#/$defs/identifier"},
+        "status": {
+          "enum": ["supported", "conflicting", "insufficient-evidence", "not-applicable"]
+        }
+      }
+    },
+    "details": {
+      "oneOf": [
+        {"$ref": "#/$defs/storyObjectDetails"},
+        {"$ref": "#/$defs/relationshipDetails"},
+        {"$ref": "#/$defs/cardAnswerDetails"}
+      ]
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateId",
+        "revisionId",
+        "details",
+        "statement",
+        "confidence",
+        "sourceAnchorDigests"
+      ],
+      "properties": {
+        "candidateId": {"$ref": "#/$defs/identifier"},
+        "revisionId": {"$ref": "#/$defs/identifier"},
+        "details": {"$ref": "#/$defs/details"},
+        "statement": {"type": "string", "minLength": 1, "maxLength": 20000},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "sourceAnchorDigests": {
+          "type": "array",
+          "maxItems": 256,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/digest"}
+        }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operationId", "operation", "sourceCandidates", "outputs", "rationale"],
+      "properties": {
+        "operationId": {"$ref": "#/$defs/identifier"},
+        "operation": {"enum": ["accept", "reject", "correct", "merge", "split", "supersede"]},
+        "sourceCandidates": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {"$ref": "#/$defs/sourceReference"}
+        },
+        "outputs": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {"$ref": "#/$defs/output"}
+        },
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 4000}
+      }
+    }
+  }
+}

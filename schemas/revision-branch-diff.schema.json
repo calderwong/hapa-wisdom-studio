@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/revision-branch-diff.schema.json",
+  "title": "Hapa Bounded Revision Branch Diff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "diffId", "projectId", "branchId", "parentDiffId", "parentDiffDigest", "acceptedHeadBinding", "baseline", "target", "diffArtifact", "offsetUnit", "changedSpans", "scope", "affectedStoryObjectIds", "semanticSummary", "semanticSummaryDigest", "authority", "toolAuthority", "actorId", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.revision-branch-diff.v1"},
+    "diffId": {"$ref": "#/$defs/id"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "branchId": {"$ref": "#/$defs/id"},
+    "parentDiffId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "parentDiffDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "acceptedHeadBinding": {"$ref": "#/$defs/head"},
+    "baseline": {"$ref": "#/$defs/snapshot"},
+    "target": {"$ref": "#/$defs/snapshot"},
+    "diffArtifact": {"$ref": "#/$defs/diffArtifact"},
+    "offsetUnit": {"const": "unicode-code-point"},
+    "changedSpans": {"type": "array", "minItems": 1, "maxItems": 512, "items": {"$ref": "#/$defs/span"}},
+    "scope": {"type": "array", "minItems": 1, "maxItems": 32, "items": {"$ref": "#/$defs/scope"}},
+    "affectedStoryObjectIds": {"type": "array", "minItems": 1, "maxItems": 100, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "semanticSummary": {"$ref": "revision-semantic-diff-summary.schema.json"},
+    "semanticSummaryDigest": {"$ref": "#/$defs/digest"},
+    "authority": {"$ref": "revision-branch.schema.json#/$defs/proposalAuthority"},
+    "toolAuthority": {"$ref": "revision-branch.schema.json#/$defs/toolAuthority"},
+    "actorId": {"$ref": "#/$defs/id"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "head": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manuscriptVersionId", "manuscriptDigest"],
+      "properties": {"manuscriptVersionId": {"$ref": "#/$defs/id"}, "manuscriptDigest": {"$ref": "#/$defs/digest"}}
+    },
+    "snapshot": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manuscriptVersionId", "manuscriptDigest", "snapshotReferenceId", "snapshotDigest"],
+      "properties": {
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"},
+        "snapshotReferenceId": {"$ref": "#/$defs/id"},
+        "snapshotDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "diffArtifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["referenceId", "digest", "format"],
+      "properties": {"referenceId": {"$ref": "#/$defs/id"}, "digest": {"$ref": "#/$defs/digest"}, "format": {"const": "unified-diff"}}
+    },
+    "span": {
+      "type": "object", "additionalProperties": false,
+      "required": ["spanId", "ordinal", "operation", "baseStartOffset", "baseEndOffset", "targetStartOffset", "targetEndOffset", "beforeDigest", "afterDigest", "scopeIds"],
+      "properties": {
+        "spanId": {"$ref": "#/$defs/id"},
+        "ordinal": {"type": "integer", "minimum": 1},
+        "operation": {"enum": ["insert", "delete", "replace"]},
+        "baseStartOffset": {"type": "integer", "minimum": 0},
+        "baseEndOffset": {"type": "integer", "minimum": 0},
+        "targetStartOffset": {"type": "integer", "minimum": 0},
+        "targetEndOffset": {"type": "integer", "minimum": 0},
+        "beforeDigest": {"$ref": "#/$defs/digest"},
+        "afterDigest": {"$ref": "#/$defs/digest"},
+        "scopeIds": {"type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "scope": {
+      "type": "object", "additionalProperties": false,
+      "required": ["scopeId", "baseStartOffset", "baseEndOffset", "storyObjectIds"],
+      "properties": {
+        "scopeId": {"$ref": "#/$defs/id"},
+        "baseStartOffset": {"type": "integer", "minimum": 0},
+        "baseEndOffset": {"type": "integer", "minimum": 1},
+        "storyObjectIds": {"type": "array", "minItems": 1, "maxItems": 100, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+      }
+    }
+  }
+}

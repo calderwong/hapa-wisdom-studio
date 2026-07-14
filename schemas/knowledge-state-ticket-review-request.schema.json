@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.knowledge-state-ticket-review-request.v1.json",
+  "title": "Hapa Knowledge-State Ticket Review Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "reviewId", "idempotencyKey", "ticketId", "modelId",
+    "modelRevisionId", "modelRecordDigest", "ticketDigest", "expectedParentReviewId",
+    "expectedParentReviewDigest", "decision", "rationale", "actorId", "actorKind",
+    "createdAt", "authority", "requestDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.knowledge-state-ticket-review-request.v1"},
+    "reviewId": {"$ref": "#/$defs/id"},
+    "idempotencyKey": {"$ref": "#/$defs/id"},
+    "ticketId": {"$ref": "#/$defs/id"},
+    "modelId": {"$ref": "#/$defs/id"},
+    "modelRevisionId": {"$ref": "#/$defs/id"},
+    "modelRecordDigest": {"$ref": "#/$defs/sha256"},
+    "ticketDigest": {"$ref": "#/$defs/sha256"},
+    "expectedParentReviewId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "expectedParentReviewDigest": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "decision": {"enum": ["acknowledge", "resolve", "dismiss", "reopen"]},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "actorId": {"$ref": "#/$defs/humanActorId"},
+    "actorKind": {"const": "human"},
+    "createdAt": {"type": "string", "format": "date-time", "maxLength": 100},
+    "authority": {"$ref": "knowledge-state-conflict-ticket.schema.json#/$defs/reviewAuthority"},
+    "requestDigest": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "id": {
+      "type": "string", "minLength": 1, "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"
+    },
+    "humanActorId": {
+      "type": "string", "minLength": 5, "maxLength": 200,
+      "pattern": "^human(?::[A-Za-z0-9][A-Za-z0-9._:/-]{0,193})?$"
+    },
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

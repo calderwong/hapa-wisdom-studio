@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/dialogue-analysis-revision.schema.json",
+  "title": "Hapa Dialogue Analysis Revision v1",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "revisionId", "dialogueId", "projectId", "batchId", "revisionNumber", "parentRevisionId", "parentRecordDigest", "operation", "sourceAnchorKey", "utteranceSpanId", "evidenceSpans", "speakerCandidates", "subtextClaims", "statusMoves", "rationale", "provenance", "authority", "truthBoundary", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.dialogue-analysis-revision.v1"},
+    "revisionId": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/id"}, "dialogueId": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/id"},
+    "projectId": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/id"}, "batchId": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/id"},
+    "revisionNumber": {"type": "integer", "minimum": 1}, "parentRevisionId": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/nullableId"},
+    "parentRecordDigest": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/nullableDigest"}, "operation": {"enum": ["extract", "reanalyze"]},
+    "sourceAnchorKey": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/digest"}, "utteranceSpanId": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/id"},
+    "evidenceSpans": {"type": "array", "minItems": 1, "maxItems": 128, "items": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/span"}},
+    "speakerCandidates": {"type": "array", "minItems": 1, "maxItems": 32, "items": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/candidate"}},
+    "subtextClaims": {"type": "array", "maxItems": 64, "items": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/subtext"}},
+    "statusMoves": {"type": "array", "maxItems": 64, "items": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/statusMove"}},
+    "rationale": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/rationale"}, "provenance": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/provenance"},
+    "authority": {"$ref": "#/$defs/authority"}, "truthBoundary": {"$ref": "#/$defs/truthBoundary"},
+    "createdAt": {"type": "string", "format": "date-time"}, "recordDigest": {"$ref": "dialogue-analysis-batch-command.schema.json#/$defs/digest"}
+  },
+  "$defs": {
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["layer", "sourceTruthPreserved", "speakerIdentityGuessed", "uncertaintyVisible", "storyObjectsMutated", "manuscriptHeadMutated", "canonMutationPerformed", "externalMutationPerformed", "reversibleByAppend"],
+      "properties": {
+        "layer": {"const": "dialogue-analysis-projection"}, "sourceTruthPreserved": {"const": true},
+        "speakerIdentityGuessed": {"const": false}, "uncertaintyVisible": {"const": true},
+        "storyObjectsMutated": {"const": false}, "manuscriptHeadMutated": {"const": false},
+        "canonMutationPerformed": {"const": false}, "externalMutationPerformed": {"const": false}, "reversibleByAppend": {"const": true}
+      }
+    },
+    "truthBoundary": {"const": "Dialogue, speaker candidates, subtext, status moves, and voice views are derived projections over exact manuscript spans. Only a human decision may confirm or exclude a speaker identity. Provider and deterministic speaker candidates remain visible hypotheses and never enter a Character voice view. No record mutates source text, Story Objects, the manuscript head, or canon."}
+  }
+}

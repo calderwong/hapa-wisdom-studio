@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.revision-transaction.v1.json",
+  "title": "Hapa Revision Transaction",
+  "type": "object",
+  "required": [
+    "schemaVersion", "transactionId", "projectId", "baseVersionId",
+    "selectedCards", "evidenceCluster", "rootCauseHypothesis", "boundedAction",
+    "allowedOperations", "protectedInvariants", "validation", "rollbackReference",
+    "status"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.revision-transaction.v1"},
+    "transactionId": {"type": "string"},
+    "projectId": {"type": ["string", "null"]},
+    "baseVersionId": {"type": ["string", "null"]},
+    "target": {"type": "object"},
+    "selectedCards": {
+      "type": "array", "minItems": 1, "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["cardId", "role"],
+        "properties": {
+          "cardId": {"type": "string"},
+          "role": {"enum": ["primary", "companion", "sentinel"]},
+          "cardRevisionId": {"type": "string"}
+        }
+      }
+    },
+    "evidenceCluster": {"type": "array", "items": {"type": "object"}},
+    "rootCauseHypothesis": {"type": "string"},
+    "boundedAction": {"type": "string"},
+    "allowedOperations": {"type": "array", "items": {"type": "string"}},
+    "protectedInvariants": {"type": "array", "items": {"type": "string"}},
+    "predictedCardDeltas": {"type": "object"},
+    "sentinelThresholds": {"type": "object"},
+    "validation": {"type": "object"},
+    "rollbackReference": {"type": "string"},
+    "owner": {"type": "string"},
+    "status": {"enum": ["proposed", "trial", "accepted", "partially-accepted", "rejected", "rolled-back", "blocked"]},
+    "createdAt": {"type": "string", "format": "date-time"}
+  }
+}

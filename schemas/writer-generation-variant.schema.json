@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.writer-generation-variant.v1.json",
+  "title": "Hapa sealed bounded Writer variant",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "variantId", "generationId", "projectId", "variantKey", "title", "summary", "sourceBinding", "implementationParticipant", "branch", "allowedChanges", "mechanicalValidation", "evaluation", "authority", "createdAt", "truthBoundary", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.writer-generation-variant.v1"},
+    "variantId": {"$ref": "#/$defs/identifier"},
+    "generationId": {"$ref": "#/$defs/identifier"},
+    "projectId": {"$ref": "#/$defs/identifier"},
+    "variantKey": {"type": "string", "minLength": 1, "maxLength": 120},
+    "title": {"type": "string", "minLength": 1, "maxLength": 500},
+    "summary": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "sourceBinding": {"$ref": "#/$defs/sourceBinding"},
+    "implementationParticipant": {"$ref": "#/$defs/participant"},
+    "branch": {"$ref": "#/$defs/branch"},
+    "allowedChanges": {"type": "array", "minItems": 1, "maxItems": 512, "items": {"$ref": "#/$defs/change"}},
+    "mechanicalValidation": {"$ref": "#/$defs/mechanicalValidation"},
+    "evaluation": {"$ref": "#/$defs/evaluation"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "truthBoundary": {"type": "string", "minLength": 1},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,239}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "sourceBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["acceptedManuscriptVersionId", "acceptedManuscriptDigest", "revisionTransactionId", "transactionDigest", "acceptedProposalId", "patchPreviewProposalId", "patchPreviewRevisionId", "patchPreviewRevisionDigest", "requestId", "requestDigest", "providerInvocationDigest"],
+      "properties": {
+        "acceptedManuscriptVersionId": {"$ref": "#/$defs/identifier"}, "acceptedManuscriptDigest": {"$ref": "#/$defs/digest"},
+        "revisionTransactionId": {"$ref": "#/$defs/identifier"}, "transactionDigest": {"$ref": "#/$defs/digest"},
+        "acceptedProposalId": {"$ref": "#/$defs/identifier"}, "patchPreviewProposalId": {"$ref": "#/$defs/identifier"},
+        "patchPreviewRevisionId": {"$ref": "#/$defs/identifier"}, "patchPreviewRevisionDigest": {"$ref": "#/$defs/digest"},
+        "requestId": {"$ref": "#/$defs/identifier"}, "requestDigest": {"$ref": "#/$defs/digest"},
+        "providerInvocationDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "participant": {
+      "type": "object", "additionalProperties": false,
+      "required": ["participantType", "assignedRole", "providerId", "providerVersion", "adapterId", "adapterVersion", "modelId", "modelVersion", "invocationId", "verificationProbeId", "verificationDigest", "avatarParticipation"],
+      "properties": {
+        "participantType": {"const": "provider-model"}, "assignedRole": {"const": "implement"},
+        "providerId": {"$ref": "#/$defs/identifier"}, "providerVersion": {"$ref": "#/$defs/identifier"},
+        "adapterId": {"$ref": "#/$defs/identifier"}, "adapterVersion": {"$ref": "#/$defs/identifier"},
+        "modelId": {"$ref": "#/$defs/identifier"}, "modelVersion": {"$ref": "#/$defs/identifier"},
+        "invocationId": {"$ref": "#/$defs/identifier"}, "verificationProbeId": {"$ref": "#/$defs/identifier"},
+        "verificationDigest": {"$ref": "#/$defs/digest"}, "avatarParticipation": {"const": "not-invoked"}
+      }
+    },
+    "branch": {
+      "type": "object", "additionalProperties": false,
+      "required": ["branchId", "branchRecordDigest", "diffId", "diffRecordDigest", "candidateManuscriptVersionId", "targetSnapshotReferenceId", "targetDigest", "diffArtifactReferenceId"],
+      "properties": {
+        "branchId": {"$ref": "#/$defs/identifier"}, "branchRecordDigest": {"$ref": "#/$defs/digest"},
+        "diffId": {"$ref": "#/$defs/identifier"}, "diffRecordDigest": {"$ref": "#/$defs/digest"},
+        "candidateManuscriptVersionId": {"$ref": "#/$defs/identifier"}, "targetSnapshotReferenceId": {"$ref": "#/$defs/identifier"},
+        "targetDigest": {"$ref": "#/$defs/digest"}, "diffArtifactReferenceId": {"$ref": "#/$defs/identifier"}
+      }
+    },
+    "change": {
+      "type": "object", "additionalProperties": false,
+      "required": ["spanOrdinal", "operationId", "sourceSpanId", "permission", "result", "rationale"],
+      "properties": {
+        "spanOrdinal": {"type": "integer", "minimum": 1, "maximum": 512},
+        "operationId": {"$ref": "#/$defs/identifier"}, "sourceSpanId": {"$ref": "#/$defs/identifier"},
+        "permission": {
+          "type": "object", "additionalProperties": false,
+          "required": ["baseStartOffset", "baseEndOffset", "beforeDigest", "scopeIds"],
+          "properties": {
+            "baseStartOffset": {"type": "integer", "minimum": 0}, "baseEndOffset": {"type": "integer", "minimum": 0},
+            "beforeDigest": {"$ref": "#/$defs/digest"},
+            "scopeIds": {"type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}}
+          }
+        },
+        "result": {
+          "type": "object", "additionalProperties": false,
+          "required": ["targetStartOffset", "targetEndOffset", "afterDigest"],
+          "properties": {
+            "targetStartOffset": {"type": "integer", "minimum": 0}, "targetEndOffset": {"type": "integer", "minimum": 0},
+            "afterDigest": {"$ref": "#/$defs/digest"}
+          }
+        },
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 4000}
+      }
+    },
+    "unchangedRegion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["baseStartOffset", "baseEndOffset", "targetStartOffset", "targetEndOffset", "textDigest"],
+      "properties": {
+        "baseStartOffset": {"type": "integer", "minimum": 0}, "baseEndOffset": {"type": "integer", "minimum": 0},
+        "targetStartOffset": {"type": "integer", "minimum": 0}, "targetEndOffset": {"type": "integer", "minimum": 0},
+        "textDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "guardAnchor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sourceStartOffset", "sourceEndOffset", "targetStartOffset", "targetEndOffset", "textDigest", "verbatimPreserved"],
+      "properties": {
+        "sourceStartOffset": {"type": "integer", "minimum": 0}, "sourceEndOffset": {"type": "integer", "minimum": 1},
+        "targetStartOffset": {"type": "integer", "minimum": 0}, "targetEndOffset": {"type": "integer", "minimum": 1},
+        "textDigest": {"$ref": "#/$defs/digest"}, "verbatimPreserved": {"const": true}
+      }
+    },
+    "guard": {
+      "type": "object", "additionalProperties": false,
+      "required": ["guardOrdinal", "guardId", "description", "anchors", "providerAssessment", "trustedFinding", "semanticFinding"],
+      "properties": {
+        "guardOrdinal": {"type": "integer", "minimum": 1, "maximum": 128}, "guardId": {"$ref": "#/$defs/identifier"},
+        "description": {"type": "string", "minLength": 1},
+        "anchors": {"type": "array", "minItems": 1, "maxItems": 16, "items": {"$ref": "#/$defs/guardAnchor"}},
+        "providerAssessment": {
+          "type": "object", "additionalProperties": false,
+          "required": ["status", "evidenceQuoteDigest", "truthStatus"],
+          "properties": {"status": {"const": "claimed-preserved"}, "evidenceQuoteDigest": {"$ref": "#/$defs/digest"}, "truthStatus": {"const": "provider-model-claim"}}
+        },
+        "trustedFinding": {"const": "verbatim-anchors-preserved"}, "semanticFinding": {"const": "pending-independent-evaluation"}
+      }
+    },
+    "mechanicalValidation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["state", "offsetUnit", "allowedSpanCount", "outsideAllowedSpansUnchanged", "unchangedRegions", "protectedInvariants", "intentionalAmbiguities"],
+      "properties": {
+        "state": {"const": "passed"}, "offsetUnit": {"const": "unicode-code-point"},
+        "allowedSpanCount": {"type": "integer", "minimum": 1, "maximum": 512}, "outsideAllowedSpansUnchanged": {"const": true},
+        "unchangedRegions": {"type": "array", "items": {"$ref": "#/$defs/unchangedRegion"}},
+        "protectedInvariants": {"type": "array", "maxItems": 128, "items": {"$ref": "#/$defs/guard"}},
+        "intentionalAmbiguities": {"type": "array", "maxItems": 128, "items": {"$ref": "#/$defs/guard"}}
+      }
+    },
+    "evaluation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["state", "semanticInvariantCertification", "ambiguityCertification", "continuityCertification", "producerSelfCertificationAllowed"],
+      "properties": {
+        "state": {"const": "pending-independent-evaluation"}, "semanticInvariantCertification": {"const": "not-performed"},
+        "ambiguityCertification": {"const": "not-performed"}, "continuityCertification": {"const": "not-performed"},
+        "producerSelfCertificationAllowed": {"const": false}
+      }
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["outputDisposition", "proposalOnly", "mergeAllowed", "applyAllowed", "acceptedHeadMutationPerformed", "canonMutationPerformed", "storyStateMutationPerformed", "externalMutationPerformed", "humanDecisionRequired", "independentEvaluationRequired", "avatarParticipation"],
+      "properties": {
+        "outputDisposition": {"const": "inert-peer-branch-variants"}, "proposalOnly": {"const": true},
+        "mergeAllowed": {"const": false}, "applyAllowed": {"const": false}, "acceptedHeadMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false}, "storyStateMutationPerformed": {"const": false}, "externalMutationPerformed": {"const": false},
+        "humanDecisionRequired": {"const": true}, "independentEvaluationRequired": {"const": true}, "avatarParticipation": {"const": "not-invoked"}
+      }
+    }
+  }
+}

@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.writer-duty-chain.v1.json",
+  "title": "Hapa Writer Separation-of-Duty Chain",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "chainId", "analysisRunId", "changeBudget", "executionMode",
+    "roles", "compactDisclosures", "certificationPolicy", "certifications",
+    "acceptance", "createdAt", "truthBoundary", "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.writer-duty-chain.v1"},
+    "chainId": {"$ref": "#/$defs/id"},
+    "analysisRunId": {"$ref": "#/$defs/id"},
+    "changeBudget": {"enum": ["micro", "local", "meso", "macro"]},
+    "executionMode": {"enum": ["separated", "compact-disclosed"]},
+    "roles": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "prefixItems": [
+        {"allOf": [{"$ref": "#/$defs/role"}, {"properties": {"assignedRole": {"const": "diagnose"}, "order": {"const": 1}}}]},
+        {"allOf": [{"$ref": "#/$defs/role"}, {"properties": {"assignedRole": {"const": "architect"}, "order": {"const": 2}}}]},
+        {"allOf": [{"$ref": "#/$defs/role"}, {"properties": {"assignedRole": {"const": "implement"}, "order": {"const": 3}}}]},
+        {"allOf": [{"$ref": "#/$defs/role"}, {"properties": {"assignedRole": {"const": "evaluate"}, "order": {"const": 4}}}]}
+      ],
+      "items": false
+    },
+    "compactDisclosures": {"type": "array", "items": {"$ref": "#/$defs/compactDisclosure"}},
+    "certificationPolicy": {"$ref": "#/$defs/certificationPolicy"},
+    "certifications": {"type": "array", "items": {"$ref": "writer-duty-certification.schema.json"}},
+    "acceptance": {"$ref": "#/$defs/acceptance"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "truthBoundary": {"$ref": "#/$defs/text"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 300},
+    "text": {"type": "string", "minLength": 1, "maxLength": 1600},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "actorIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identityId", "identityType", "displayName", "discoveryStatus",
+        "discoveryRecordDigest", "participantType", "avatarParticipation", "truthBoundary"
+      ],
+      "properties": {
+        "identityId": {"type": ["string", "null"], "maxLength": 300},
+        "identityType": {
+          "enum": [
+            "provider-model-origin", "deterministic-engine", "registry-actor",
+            "human", "role-template", "unbound"
+          ]
+        },
+        "displayName": {"type": "string", "minLength": 1, "maxLength": 300},
+        "discoveryStatus": {
+          "enum": [
+            "resolved-eligible-not-invoked", "unresolved-not-participating",
+            "no-registry-resolution", "role-template-only", "not-applicable", "unbound"
+          ]
+        },
+        "discoveryRecordDigest": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/digest"}]},
+        "participantType": {
+          "enum": [
+            "provider-model", "deterministic-engine", "registry-eligible-not-invoked",
+            "avatar", "human", "role-template"
+          ]
+        },
+        "avatarParticipation": {"enum": ["not-invoked", "verified-executed"]},
+        "truthBoundary": {"$ref": "#/$defs/text"}
+      }
+    },
+    "executionIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "executionId", "executionType", "state", "providerId", "modelId",
+        "providerInvocationId", "executorSessionId", "protocolRunId",
+        "executorProofDigest", "truthStatus", "truthBoundary"
+      ],
+      "properties": {
+        "executionId": {"type": ["string", "null"], "maxLength": 300},
+        "executionType": {
+          "enum": [
+            "parallel-card-advocate", "deterministic-analysis", "deterministic-architecture",
+            "hardened-avatar-job", "human-action", "not-invoked"
+          ]
+        },
+        "state": {"enum": ["completed", "planned-not-invoked"]},
+        "providerId": {"type": ["string", "null"], "maxLength": 300},
+        "modelId": {"type": ["string", "null"], "maxLength": 300},
+        "providerInvocationId": {"type": ["string", "null"], "maxLength": 300},
+        "executorSessionId": {"type": ["string", "null"], "maxLength": 300},
+        "protocolRunId": {"type": ["string", "null"], "maxLength": 300},
+        "executorProofDigest": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/digest"}]},
+        "truthStatus": {
+          "enum": ["synthetic-test", "agent-hypothesis", "deterministic-candidate", "human-decision", "not-invoked"]
+        },
+        "truthBoundary": {"$ref": "#/$defs/text"}
+      }
+    },
+    "assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assignmentId", "assignedRole", "scopeIds", "state", "actorIdentity",
+        "executionIdentity", "authority", "combinedRoleDisclosureId", "recordDigest"
+      ],
+      "properties": {
+        "assignmentId": {"$ref": "#/$defs/id"},
+        "assignedRole": {"enum": ["diagnose", "architect", "implement", "evaluate"]},
+        "scopeIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "state": {"enum": ["executed", "planned-not-invoked"]},
+        "actorIdentity": {"$ref": "#/$defs/actorIdentity"},
+        "executionIdentity": {"$ref": "#/$defs/executionIdentity"},
+        "authority": {
+          "enum": [
+            "diagnose-proposal-only", "architecture-proposal-only",
+            "branch-proposal-only", "independent-evaluation-only"
+          ]
+        },
+        "combinedRoleDisclosureId": {"type": ["string", "null"], "maxLength": 300},
+        "recordDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactType", "artifactId", "recordDigest", "authority"],
+      "properties": {
+        "artifactType": {
+          "enum": [
+            "semantic-card-route", "parallel-advocate-council", "deterministic-card-diagnosis-batch",
+            "revision-transaction-proposal", "branch-revision-proposal", "blind-evaluation-report"
+          ]
+        },
+        "artifactId": {"$ref": "#/$defs/id"},
+        "recordDigest": {"$ref": "#/$defs/digest"},
+        "authority": {"enum": ["proposal-only", "evaluation-only"]}
+      }
+    },
+    "role": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assignedRole", "order", "responsibility", "state", "assignments",
+        "inputArtifacts", "outputArtifacts", "certifiesRoles",
+        "selfCertificationAllowed", "recordDigest"
+      ],
+      "properties": {
+        "assignedRole": {"enum": ["diagnose", "architect", "implement", "evaluate"]},
+        "order": {"type": "integer", "minimum": 1, "maximum": 4},
+        "responsibility": {"$ref": "#/$defs/text"},
+        "state": {"enum": ["executed", "planned-not-invoked"]},
+        "assignments": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/assignment"}},
+        "inputArtifacts": {"type": "array", "items": {"$ref": "#/$defs/artifact"}},
+        "outputArtifacts": {"type": "array", "items": {"$ref": "#/$defs/artifact"}},
+        "certifiesRoles": {"type": "array", "uniqueItems": true, "items": {"enum": ["diagnose", "architect", "implement", "evaluate"]}},
+        "selfCertificationAllowed": {"const": false},
+        "recordDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "compactDisclosure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "disclosureId", "actorIdentityId", "assignedRoles",
+        "executionIdentityIds", "reason", "limitations", "disclosedByIdentityId",
+        "disclosedAt", "recordDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.compact-duty-disclosure.v1"},
+        "disclosureId": {"$ref": "#/$defs/id"},
+        "actorIdentityId": {"$ref": "#/$defs/id"},
+        "assignedRoles": {
+          "type": "array", "minItems": 2, "maxItems": 4, "uniqueItems": true,
+          "items": {"enum": ["diagnose", "architect", "implement", "evaluate"]}
+        },
+        "executionIdentityIds": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "reason": {"$ref": "#/$defs/text"},
+        "limitations": {"$ref": "#/$defs/text"},
+        "disclosedByIdentityId": {"$ref": "#/$defs/id"},
+        "disclosedAt": {"type": "string", "format": "date-time"},
+        "recordDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "certificationPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selfCertificationAllowed", "producerActorSeparationRequired",
+        "producerExecutionSeparationRequired", "implementationCertifierRole",
+        "independentCertificationRequiredBeforeManuscriptAcceptance", "uncertifiedOutputsRemain"
+      ],
+      "properties": {
+        "selfCertificationAllowed": {"const": false},
+        "producerActorSeparationRequired": {"const": true},
+        "producerExecutionSeparationRequired": {"const": true},
+        "implementationCertifierRole": {"const": "evaluate"},
+        "independentCertificationRequiredBeforeManuscriptAcceptance": {"const": true},
+        "uncertifiedOutputsRemain": {"const": "proposal-only"}
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "changeBudget", "macroChange", "authority", "requiredActorType", "state",
+        "decisionActorIdentityId", "independentCertificationPresent",
+        "acceptedHeadMutationPerformed", "canonMutationPerformed", "truthBoundary"
+      ],
+      "properties": {
+        "changeBudget": {"enum": ["micro", "local", "meso", "macro"]},
+        "macroChange": {"type": "boolean"},
+        "authority": {"const": "human-creative-director-only"},
+        "requiredActorType": {"const": "human"},
+        "state": {"const": "not-eligible-pending-implementation-and-independent-evaluation"},
+        "decisionActorIdentityId": {"type": "null"},
+        "independentCertificationPresent": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "truthBoundary": {"$ref": "#/$defs/text"}
+      }
+    }
+  }
+}

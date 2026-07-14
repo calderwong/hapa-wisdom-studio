@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/partial-merge-acceptance.schema.json",
+  "title": "Hapa explicit partial-derived accepted-head result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "acceptanceId", "projectId",
+    "materializationRecordDigest", "decision", "previousAcceptedHead", "resultingHead",
+    "rollbackLineage", "authority", "truthBoundary", "actorId", "createdAt", "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-acceptance.v1"},
+    "storeVersion": {"const": "hapa-partial-merge-acceptance/1.0.0"},
+    "acceptanceId": {"$ref": "#/$defs/id"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "materializationRecordDigest": {"$ref": "#/$defs/digest"},
+    "decision": {"$ref": "#/$defs/decision"},
+    "previousAcceptedHead": {"$ref": "#/$defs/head"},
+    "resultingHead": {"$ref": "#/$defs/head"},
+    "rollbackLineage": {"$ref": "#/$defs/rollbackLineage"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "truthBoundary": {"type": "string", "minLength": 1},
+    "actorId": {"$ref": "#/$defs/id"},
+    "createdAt": {"type": "string", "minLength": 1},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,239}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "head": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manuscriptVersionId", "manuscriptDigest"],
+      "properties": {
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "toolAuthorityBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["recordId", "recordDigest", "decision", "policyVersion", "targetDigest"],
+      "properties": {
+        "recordId": {"$ref": "#/$defs/id"},
+        "recordDigest": {"$ref": "#/$defs/digest"},
+        "decision": {"const": "allow"},
+        "policyVersion": {"type": "string", "minLength": 1},
+        "targetDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "decision": {
+      "type": "object", "additionalProperties": false,
+      "required": ["decisionId", "recordDigest", "decision", "toolAuthority"],
+      "properties": {
+        "decisionId": {"$ref": "#/$defs/id"},
+        "recordDigest": {"$ref": "#/$defs/digest"},
+        "decision": {"const": "accept"},
+        "toolAuthority": {"$ref": "#/$defs/toolAuthorityBinding"}
+      }
+    },
+    "rollbackLineage": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "previousAcceptedVersionId", "createdAcceptedVersionId",
+        "futureRollbackUsesAppendOnlyProposal"
+      ],
+      "properties": {
+        "previousAcceptedVersionId": {"$ref": "#/$defs/id"},
+        "createdAcceptedVersionId": {"$ref": "#/$defs/id"},
+        "futureRollbackUsesAppendOnlyProposal": {"const": true}
+      }
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "state", "proposalOnly", "humanPartialSelectionVerified",
+        "humanAcceptedHeadDecisionVerified", "acceptedHeadMutationPerformed",
+        "manuscriptVersionCreated", "storyStateMutationPerformed", "canonMutationPerformed",
+        "cardExperienceMutationPerformed", "externalMutationPerformed",
+        "providerInvocationPerformed", "avatarParticipation"
+      ],
+      "properties": {
+        "state": {"const": "explicit-human-accepted-head-decision"},
+        "proposalOnly": {"const": false},
+        "humanPartialSelectionVerified": {"const": true},
+        "humanAcceptedHeadDecisionVerified": {"const": true},
+        "acceptedHeadMutationPerformed": {"const": true},
+        "manuscriptVersionCreated": {"const": true},
+        "storyStateMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "cardExperienceMutationPerformed": {"const": false},
+        "externalMutationPerformed": {"const": false},
+        "providerInvocationPerformed": {"const": false},
+        "avatarParticipation": {"const": "not-invoked"}
+      }
+    }
+  }
+}

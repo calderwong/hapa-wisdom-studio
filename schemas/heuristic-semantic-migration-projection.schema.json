@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.heuristic-semantic-migration-projection.v1.json",
+  "title": "Hapa mixed legacy/provider semantic projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "projectId", "headBinding", "rows", "unmappedSemanticTargets",
+    "counts", "mixedVersionSupport", "legacyHistoryRecoverable", "automaticTextMatchingPerformed",
+    "authority", "truthBoundary", "projectionDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.heuristic-semantic-migration-projection.v1"},
+    "storeVersion": {"const": "hapa-heuristic-semantic-migration-store/1.0.0"},
+    "projectId": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/identifier"},
+    "headBinding": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/headBinding"},
+    "rows": {"type": "array", "maxItems": 100000, "items": {"$ref": "#/$defs/row"}},
+    "unmappedSemanticTargets": {"type": "array", "maxItems": 100000, "items": {"$ref": "#/$defs/unmappedTarget"}},
+    "counts": {"$ref": "#/$defs/counts"},
+    "mixedVersionSupport": {"const": true},
+    "legacyHistoryRecoverable": {"const": true},
+    "automaticTextMatchingPerformed": {"const": false},
+    "authority": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/authority"},
+    "truthBoundary": {"type": "string", "minLength": 1},
+    "projectionDigest": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/digest"}
+  },
+  "$defs": {
+    "targetSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targetRecordId", "targetRecordDigest", "truthLabel", "summary"],
+      "properties": {
+        "targetRecordId": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/identifier"},
+        "targetRecordDigest": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/digest"},
+        "truthLabel": {"const": "provider-semantic-successor"},
+        "summary": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/summary"}
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mappingKind", "sourceRecordId", "sourceRecordDigest", "legacyTruthLabel", "projectionState",
+        "preferredRecord", "legacyRecoverable", "sourceSummary", "target", "migrationId"
+      ],
+      "properties": {
+        "mappingKind": {"enum": ["story-object", "card-answer"]},
+        "sourceRecordId": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/identifier"},
+        "sourceRecordDigest": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/digest"},
+        "legacyTruthLabel": {"enum": ["legacy-heuristic-preserved", "legacy-tag-match-heuristic-preserved"]},
+        "projectionState": {"enum": ["legacy-unmigrated", "provider-semantic-successor-active", "stale-active-mapping-fail-closed"]},
+        "preferredRecord": {"enum": ["legacy", "provider-semantic", "none-pending-explicit-remigration-or-rollback"]},
+        "legacyRecoverable": {"const": true},
+        "sourceSummary": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/summary"},
+        "target": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/targetSummary"}]},
+        "migrationId": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/nullableIdentifier"},
+        "migrationRevisionId": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/identifier"},
+        "migrationRevisionDigest": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/digest"},
+        "failClosedCode": {"type": "string", "pattern": "^heuristic_semantic_migration_[a-z0-9_]+$"}
+      }
+    },
+    "unmappedTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mappingKind", "targetRecordId", "targetRecordDigest", "truthLabel", "projectionState", "summary"],
+      "properties": {
+        "mappingKind": {"enum": ["story-object", "card-answer"]},
+        "targetRecordId": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/identifier"},
+        "targetRecordDigest": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/digest"},
+        "truthLabel": {"const": "provider-semantic-successor"},
+        "projectionState": {"const": "provider-semantic-unmapped"},
+        "summary": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/summary"}
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "legacyRecordCount", "activeSemanticSuccessorCount", "unmigratedLegacyCount",
+        "staleActiveMappingCount", "unmappedSemanticTargetCount", "failClosedDiagnosticCount"
+      ],
+      "properties": {
+        "legacyRecordCount": {"type": "integer", "minimum": 0},
+        "activeSemanticSuccessorCount": {"type": "integer", "minimum": 0},
+        "unmigratedLegacyCount": {"type": "integer", "minimum": 0},
+        "staleActiveMappingCount": {"type": "integer", "minimum": 0},
+        "unmappedSemanticTargetCount": {"type": "integer", "minimum": 0},
+        "failClosedDiagnosticCount": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

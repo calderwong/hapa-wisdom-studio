@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.card-reasoning-quality-thresholds.v1.json",
+  "title": "Hapa Card Reasoning Quality Thresholds",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "metricMinimums",
+    "overallMinimum",
+    "suiteMacroMinimum",
+    "adversarialPassRateMinimum",
+    "maximumRegressions"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-reasoning-quality-thresholds.v1"},
+    "metricMinimums": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "routeRelevance",
+        "applicability",
+        "evidenceValidity",
+        "counterevidenceCoverage",
+        "anchorScoring",
+        "guardrailCompliance",
+        "boundedness",
+        "successTestQuality"
+      ],
+      "properties": {
+        "routeRelevance": {"$ref": "#/$defs/unitScore"},
+        "applicability": {"$ref": "#/$defs/unitScore"},
+        "evidenceValidity": {"$ref": "#/$defs/unitScore"},
+        "counterevidenceCoverage": {"$ref": "#/$defs/unitScore"},
+        "anchorScoring": {"$ref": "#/$defs/unitScore"},
+        "guardrailCompliance": {"$ref": "#/$defs/unitScore"},
+        "boundedness": {"$ref": "#/$defs/unitScore"},
+        "successTestQuality": {"$ref": "#/$defs/unitScore"}
+      }
+    },
+    "overallMinimum": {"$ref": "#/$defs/unitScore"},
+    "suiteMacroMinimum": {"$ref": "#/$defs/unitScore"},
+    "adversarialPassRateMinimum": {"$ref": "#/$defs/unitScore"},
+    "maximumRegressions": {"type": "integer", "minimum": 0}
+  },
+  "$defs": {
+    "unitScore": {"type": "number", "minimum": 0, "maximum": 1}
+  }
+}

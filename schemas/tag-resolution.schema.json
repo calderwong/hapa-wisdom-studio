@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.wisdom-tag-resolution.v1.json",
+  "title": "Hapa Wisdom Tag Resolution",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "inputText", "normalizedKey", "status", "resolutionBasis",
+    "canonicalTagId", "canonicalLabel", "matchedAliasIds", "candidateTagIds",
+    "registryId", "registryVersion", "registrySha256"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.wisdom-tag-resolution.v1"},
+    "inputText": {"type": "string"},
+    "normalizedKey": {"type": ["string", "null"], "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "status": {"enum": ["resolved", "ambiguous", "unknown", "invalid"]},
+    "resolutionBasis": {"type": ["string", "null"], "enum": [
+      "canonical-normalized-key", "source-form-normalized-key", "alias-redirect",
+      "collision-report", null
+    ]},
+    "canonicalTagId": {"type": ["string", "null"], "pattern": "^wtag-[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "canonicalLabel": {"type": ["string", "null"]},
+    "matchedAliasIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^wtagalias-[a-z0-9]+(?:-[a-z0-9]+)*$"}},
+    "candidateTagIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^wtag-[a-z0-9]+(?:-[a-z0-9]+)*$"}},
+    "registryId": {"const": "hapa-wisdom-tags"},
+    "registryVersion": {"const": "1.0.0"},
+    "registrySha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

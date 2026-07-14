@@ -1,0 +1,308 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.avatar-council.v1.json",
+  "title": "Hapa Observable Avatar Council",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "councilId", "projectId", "mode", "state",
+    "terminal", "requestDigest", "requestedBy", "createdAt", "seatCount", "completion",
+    "roleSeparation", "seats", "independentOutputSeals", "dissent", "councilFailure",
+    "seal", "toolAuthority", "truthStatus", "truthBoundary", "projectionDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.avatar-council.v1"},
+    "storeVersion": {"const": "hapa-avatar-council/1.0.0"},
+    "councilId": {"$ref": "#/$defs/id"},
+    "projectId": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]},
+    "mode": {"enum": ["evaluate", "enhance", "recommend", "storyboard", "generate", "update", "comparative", "retrospective"]},
+    "state": {"enum": ["queued", "running", "completed", "failed"]},
+    "terminal": {"type": "boolean"},
+    "requestDigest": {"$ref": "#/$defs/digest"},
+    "requestedBy": {"$ref": "#/$defs/id"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "seatCount": {"type": "integer", "minimum": 1, "maximum": 3},
+    "completion": {"$ref": "#/$defs/completion"},
+    "roleSeparation": {"$ref": "#/$defs/roleSeparation"},
+    "seats": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {"$ref": "#/$defs/seat"}
+    },
+    "independentOutputSeals": {"type": "boolean"},
+    "dissent": {"$ref": "#/$defs/dissent"},
+    "councilFailure": {
+      "oneOf": [{"type": "null"}, {"$ref": "#/$defs/failureSummary"}]
+    },
+    "seal": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/seal"}]},
+    "toolAuthority": {"$ref": "#/$defs/councilAuthority"},
+    "truthStatus": {"enum": ["verified-avatar-hypotheses", "attempt-only-no-council-verdict"]},
+    "truthBoundary": {"type": "string", "minLength": 1},
+    "projectionDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 300},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "nullableDigest": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/digest"}]},
+    "completion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requested", "verifiedExecuted", "queued", "running", "waiting-for-approval",
+        "cancel-requested", "completed", "failed", "cancelled", "timed-out", "allVerifiedExecuted"
+      ],
+      "properties": {
+        "requested": {"type": "integer", "minimum": 1, "maximum": 3},
+        "verifiedExecuted": {"type": "integer", "minimum": 0, "maximum": 3},
+        "queued": {"type": "integer", "minimum": 0, "maximum": 3},
+        "running": {"type": "integer", "minimum": 0, "maximum": 3},
+        "waiting-for-approval": {"type": "integer", "minimum": 0, "maximum": 3},
+        "cancel-requested": {"type": "integer", "minimum": 0, "maximum": 3},
+        "completed": {"type": "integer", "minimum": 0, "maximum": 3},
+        "failed": {"type": "integer", "minimum": 0, "maximum": 3},
+        "cancelled": {"type": "integer", "minimum": 0, "maximum": 3},
+        "timed-out": {"type": "integer", "minimum": 0, "maximum": 3},
+        "allVerifiedExecuted": {"type": "boolean"}
+      }
+    },
+    "roleSeparation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["onePrimary", "uniqueCardRoles", "uniqueRegistryActors", "distinctActorAndLogicalRole", "distinctExecutionIdentities"],
+      "properties": {
+        "onePrimary": {"const": true},
+        "uniqueCardRoles": {"const": true},
+        "uniqueRegistryActors": {"const": true},
+        "distinctActorAndLogicalRole": {"const": true},
+        "distinctExecutionIdentities": {"const": true}
+      }
+    },
+    "seat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seatId", "ordinal", "card", "participant", "provider", "capability", "status",
+        "terminal", "startedAt", "completedAt", "durationMs", "jobId", "invocationId",
+        "executorSessionId", "toolAuthority", "independentOutputSeal", "sealedResult", "failure"
+      ],
+      "properties": {
+        "seatId": {"$ref": "#/$defs/id"},
+        "ordinal": {"type": "integer", "minimum": 1, "maximum": 3},
+        "card": {"$ref": "#/$defs/card"},
+        "participant": {"$ref": "#/$defs/participant"},
+        "provider": {"$ref": "#/$defs/provider"},
+        "capability": {"$ref": "#/$defs/capability"},
+        "status": {"enum": ["queued", "running", "waiting-for-approval", "cancel-requested", "completed", "failed", "cancelled", "timed-out"]},
+        "terminal": {"type": "boolean"},
+        "startedAt": {"type": "string", "format": "date-time"},
+        "completedAt": {"type": ["string", "null"], "format": "date-time"},
+        "durationMs": {"type": "integer", "minimum": 0},
+        "jobId": {"$ref": "#/$defs/id"},
+        "invocationId": {"$ref": "#/$defs/id"},
+        "executorSessionId": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]},
+        "toolAuthority": {"$ref": "#/$defs/seatAuthority"},
+        "independentOutputSeal": {"$ref": "#/$defs/outputSeal"},
+        "sealedResult": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sealedResult"}]},
+        "failure": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/failure"}]}
+      }
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cardId", "cardRevisionId", "role"],
+      "properties": {
+        "cardId": {"$ref": "#/$defs/id"},
+        "cardRevisionId": {"$ref": "#/$defs/id"},
+        "role": {"enum": ["primary", "companion", "sentinel"]}
+      }
+    },
+    "participant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actorId", "displayName", "logicalRole", "avatarParticipation", "registryBinding", "executorProfileId"],
+      "properties": {
+        "actorId": {"$ref": "#/$defs/id"},
+        "displayName": {"type": ["string", "null"], "minLength": 1},
+        "logicalRole": {"$ref": "#/$defs/id"},
+        "avatarParticipation": {"enum": ["not-invoked", "invoked-incomplete", "invoked-output-rejected", "verified-executed"]},
+        "registryBinding": {"$ref": "avatar-provider-request.schema.json#/$defs/registryBinding"},
+        "executorProfileId": {"$ref": "#/$defs/id"}
+      }
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["providerId", "providerVersion", "adapterId", "modelId", "modelVersion"],
+      "properties": {
+        "providerId": {"$ref": "#/$defs/id"},
+        "providerVersion": {"$ref": "#/$defs/id"},
+        "adapterId": {"$ref": "#/$defs/id"},
+        "modelId": {"$ref": "#/$defs/id"},
+        "modelVersion": {"$ref": "#/$defs/id"}
+      }
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "version": {"$ref": "#/$defs/id"}
+      }
+    },
+    "seatAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "recordId", "valid", "action", "scope", "operation", "externalMutationPerformedByAudit"],
+      "properties": {
+        "decision": {"enum": ["allow", "missing-or-invalid"]},
+        "recordId": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]},
+        "valid": {"type": "boolean"},
+        "action": {"const": "external-mutation"},
+        "scope": {"const": "avatar-execution"},
+        "operation": {"const": "start"},
+        "externalMutationPerformedByAudit": {"const": false}
+      }
+    },
+    "outputSeal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["valid", "jobReplayValid", "providerResponseValid", "responseDigest", "outputId", "uniqueWithinCouncil"],
+      "properties": {
+        "valid": {"type": "boolean"},
+        "jobReplayValid": {"type": "boolean"},
+        "providerResponseValid": {"type": "boolean"},
+        "responseDigest": {"$ref": "#/$defs/nullableDigest"},
+        "outputId": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]},
+        "uniqueWithinCouncil": {"type": "boolean"}
+      }
+    },
+    "sealedResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outputId", "responseDigest", "resultDigest", "sealedBy", "sealedAt", "result"],
+      "properties": {
+        "outputId": {"$ref": "#/$defs/id"},
+        "responseDigest": {"$ref": "#/$defs/digest"},
+        "resultDigest": {"$ref": "#/$defs/nullableDigest"},
+        "sealedBy": {"$ref": "#/$defs/id"},
+        "sealedAt": {"type": "string", "format": "date-time"},
+        "result": {"oneOf": [{"type": "null"}, {"$ref": "avatar-provider-response.schema.json#/properties/result"}]}
+      }
+    },
+    "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "retryable"],
+      "properties": {
+        "code": {"type": "string", "minLength": 1, "maxLength": 120},
+        "message": {"type": "string", "minLength": 1, "maxLength": 500},
+        "retryable": {"type": "boolean"}
+      }
+    },
+    "dissent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "present", "positions", "differences", "humanDecisionRequired", "noPreferenceSelected", "partialResultsAccepted"],
+      "properties": {
+        "state": {"enum": ["complete", "partial-visible-no-verdict"]},
+        "present": {"type": "boolean"},
+        "positions": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/position"}},
+        "differences": {"type": "array", "items": {"$ref": "#/$defs/difference"}},
+        "humanDecisionRequired": {"type": "boolean"},
+        "noPreferenceSelected": {"const": true},
+        "partialResultsAccepted": {"const": false}
+      }
+    },
+    "position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seatId", "actorId", "cardId", "applicable", "score", "confidence", "diagnosis", "action", "preserve", "successTest", "guardrailRisks"],
+      "properties": {
+        "seatId": {"$ref": "#/$defs/id"},
+        "actorId": {"$ref": "#/$defs/id"},
+        "cardId": {"$ref": "#/$defs/id"},
+        "applicable": {"type": "boolean"},
+        "score": {"enum": [0, 2, 4]},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "diagnosis": {"type": "string", "minLength": 1},
+        "action": {"$ref": "avatar-provider-response.schema.json#/properties/result/properties/action"},
+        "preserve": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "successTest": {"$ref": "avatar-provider-response.schema.json#/properties/result/properties/successTest"},
+        "guardrailRisks": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "difference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dimension", "positions"],
+      "properties": {
+        "dimension": {"enum": ["applicability", "score", "action-kind", "action-target", "guardrail-risk"]},
+        "positions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["seatId", "value"],
+            "properties": {
+              "seatId": {"$ref": "#/$defs/id"},
+              "value": {}
+            }
+          }
+        }
+      }
+    },
+    "failureSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "seatIds"],
+      "properties": {
+        "code": {"const": "avatar_council_incomplete"},
+        "message": {"type": "string", "minLength": 1},
+        "seatIds": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "seal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "councilId", "requestDigest", "seatCount", "orderedSeatIds",
+        "orderedJobIds", "orderedInvocationIds", "orderedResponseDigests", "independentOutputSeals",
+        "allSeatsVerifiedExecuted", "partialResultsAccepted", "dissentDigest", "toolAuthorityRecordId",
+        "sealedBy", "sealedAt"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.avatar-council-seal.v1"},
+        "councilId": {"$ref": "#/$defs/id"},
+        "requestDigest": {"$ref": "#/$defs/digest"},
+        "seatCount": {"type": "integer", "minimum": 1, "maximum": 3},
+        "orderedSeatIds": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"$ref": "#/$defs/id"}},
+        "orderedJobIds": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"$ref": "#/$defs/id"}},
+        "orderedInvocationIds": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"$ref": "#/$defs/id"}},
+        "orderedResponseDigests": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"$ref": "#/$defs/digest"}},
+        "independentOutputSeals": {"const": true},
+        "allSeatsVerifiedExecuted": {"const": true},
+        "partialResultsAccepted": {"const": false},
+        "dissentDigest": {"$ref": "#/$defs/digest"},
+        "toolAuthorityRecordId": {"$ref": "#/$defs/id"},
+        "sealedBy": {"$ref": "#/$defs/id"},
+        "sealedAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "councilAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["createRecordId", "allSeatStartsAllowed", "acceptedHeadWriteAllowed", "canonWriteAllowed", "externalMutationAllowedByCouncil"],
+      "properties": {
+        "createRecordId": {"$ref": "#/$defs/id"},
+        "allSeatStartsAllowed": {"type": "boolean"},
+        "acceptedHeadWriteAllowed": {"const": false},
+        "canonWriteAllowed": {"const": false},
+        "externalMutationAllowedByCouncil": {"const": false}
+      }
+    }
+  }
+}

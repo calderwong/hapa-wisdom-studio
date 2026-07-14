@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/revision-rollback-proposal.schema.json",
+  "title": "Hapa Revision Rollback Proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "rollbackId", "projectId", "expectedHead", "target", "reason", "authority", "toolAuthority", "actorId", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.revision-rollback-proposal.v1"},
+    "rollbackId": {"$ref": "#/$defs/id"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "expectedHead": {"$ref": "#/$defs/head"},
+    "target": {"$ref": "#/$defs/target"},
+    "reason": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "authority": {"$ref": "revision-branch.schema.json#/$defs/proposalAuthority"},
+    "toolAuthority": {"$ref": "revision-branch.schema.json#/$defs/toolAuthority"},
+    "actorId": {"$ref": "#/$defs/id"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "head": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manuscriptVersionId", "manuscriptDigest"],
+      "properties": {"manuscriptVersionId": {"$ref": "#/$defs/id"}, "manuscriptDigest": {"$ref": "#/$defs/digest"}}
+    },
+    "target": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manuscriptVersionId", "manuscriptDigest", "snapshotReferenceId", "snapshotDigest"],
+      "properties": {
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"},
+        "snapshotReferenceId": {"$ref": "#/$defs/id"},
+        "snapshotDigest": {"$ref": "#/$defs/digest"}
+      }
+    }
+  }
+}

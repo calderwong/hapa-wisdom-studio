@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/continuity-defect-ticket.schema.json",
+  "title": "Hapa Continuity Defect Ticket",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "ticketId", "modelId", "modelRevisionId", "projectId", "manuscriptVersionId", "findingClass", "defectType", "domain", "severity", "assertionIds", "stateKey", "conflictingSpanPairs", "spanCitations", "impact", "statusAtCreation", "reviewRequired", "reviewRoute", "autoResolutionAllowed", "authority", "ticketDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.continuity-defect-ticket.v1"}, "ticketId": {"type": "string"}, "modelId": {"type": "string"}, "modelRevisionId": {"type": "string"}, "projectId": {"type": "string"}, "manuscriptVersionId": {"type": "string"},
+    "findingClass": {"enum": ["contradiction", "uncertainty", "intentional-change"]}, "defectType": {"type": "string"}, "domain": {"type": "string"}, "severity": {"enum": ["critical", "high", "medium", "low"]},
+    "assertionIds": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}}, "stateKey": {"type": "string"},
+    "conflictingSpanPairs": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": false, "required": ["earlierSpanId", "laterSpanId"], "properties": {"earlierSpanId": {"type": "string"}, "laterSpanId": {"type": "string"}}}},
+    "spanCitations": {"type": "array", "minItems": 2, "items": {"$ref": "continuity-engine-common.schema.json#/$defs/sourceSpan"}},
+    "impact": {"type": "object", "additionalProperties": false, "required": ["subjectRefIds", "relatedRefIds", "temporalEventIds", "hierarchyUnitIds", "dependentStateKeys", "summary"], "properties": {"subjectRefIds": {"type": "array", "minItems": 1, "items": {"type": "string"}}, "relatedRefIds": {"type": "array", "items": {"type": "string"}}, "temporalEventIds": {"type": "array", "minItems": 1, "items": {"type": "string"}}, "hierarchyUnitIds": {"type": "array", "minItems": 1, "items": {"type": "string"}}, "dependentStateKeys": {"type": "array", "minItems": 1, "items": {"type": "string"}}, "summary": {"type": "string"}}},
+    "statusAtCreation": {"const": "open"}, "reviewRequired": {"const": true}, "reviewRoute": {"const": "human:creative-director"}, "autoResolutionAllowed": {"const": false},
+    "authority": {"$ref": "continuity-engine-common.schema.json#/$defs/reviewAuthority"}, "ticketDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

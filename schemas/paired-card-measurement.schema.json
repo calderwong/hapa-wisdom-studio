@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.paired-card-measurement.v1.json",
+  "title": "Exact paired Primary and Sentinel Card measurement",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "measurementId", "projectId", "branchId", "branchDiffId",
+    "branchDiffRecordDigest", "revisionProposalBindingDigest", "blindSessionId",
+    "blindSealDigest", "blindBindingDigest", "scopeLabel", "sources",
+    "constitutionSnapshotDigest", "protectedInvariants", "protectedInvariantsDigest",
+    "cardPairs", "providerVerification", "providerVerificationDigest", "policy",
+    "executor", "authority", "truthBoundary", "executedAt", "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.paired-card-measurement.v1"},
+    "measurementId": {"$ref": "#/$defs/id"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "branchId": {"$ref": "#/$defs/id"},
+    "branchDiffId": {"$ref": "#/$defs/id"},
+    "branchDiffRecordDigest": {"$ref": "#/$defs/digest"},
+    "revisionProposalBindingDigest": {"$ref": "#/$defs/digest"},
+    "blindSessionId": {"$ref": "#/$defs/id"},
+    "blindSealDigest": {"$ref": "#/$defs/digest"},
+    "blindBindingDigest": {"$ref": "#/$defs/digest"},
+    "scopeLabel": {"$ref": "#/$defs/text"},
+    "sources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baseline", "candidate"],
+      "properties": {
+        "baseline": {"$ref": "#/$defs/sourceBinding"},
+        "candidate": {"$ref": "#/$defs/sourceBinding"}
+      }
+    },
+    "constitutionSnapshotDigest": {"$ref": "#/$defs/digest"},
+    "protectedInvariants": {
+      "type": "array", "minItems": 1, "maxItems": 2000, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/text"}
+    },
+    "protectedInvariantsDigest": {"$ref": "#/$defs/digest"},
+    "cardPairs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "sentinel"],
+      "properties": {
+        "primary": {"$ref": "#/$defs/cardPair"},
+        "sentinel": {"$ref": "#/$defs/cardPair"}
+      }
+    },
+    "providerVerification": {"$ref": "#/$defs/providerVerification"},
+    "providerVerificationDigest": {"$ref": "#/$defs/digest"},
+    "policy": {"$ref": "#/$defs/policy"},
+    "executor": {"$ref": "#/$defs/executor"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "truthBoundary": {"const": "Four independently invoked provider-model Card protocol runs compare the exact immutable baseline and inert candidate scopes for one Primary and one Sentinel Card. Every run uses an exact Card revision, its current v0.2 output contract, trusted exact-source evidence sealing, and proposal-only authority. The measurement is genuine Card reasoning but remains a provider-model hypothesis: it is not Avatar participation, literary truth, human acceptance, prose application, canon promotion, Card Experience, or accepted-head mutation."},
+    "executedAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 300, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,299}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "text": {"type": "string", "minLength": 1, "maxLength": 12000},
+    "sourceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "versionRole", "manuscriptVersionId", "contentDigest", "scopeStartOffset", "scopeEndOffset", "excerptDigest", "evaluationUnitId", "bindingDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.paired-card-source-binding.v1"},
+        "versionRole": {"enum": ["baseline", "candidate"]},
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "contentDigest": {"$ref": "#/$defs/digest"},
+        "scopeStartOffset": {"type": "integer", "minimum": 0},
+        "scopeEndOffset": {"type": "integer", "minimum": 1},
+        "excerptDigest": {"$ref": "#/$defs/digest"},
+        "evaluationUnitId": {"$ref": "#/$defs/id"},
+        "bindingDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "cardBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "role", "cardId", "cardName", "cardRevisionId", "cardRevisionNumber", "cardRevisionPayloadDigest", "outputContractSchemaVersion", "outputContractId", "outputContractVersion", "outputContractDigest", "outputContract", "bindingDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.paired-card-revision-binding.v1"},
+        "role": {"enum": ["primary", "sentinel"]},
+        "cardId": {"$ref": "#/$defs/id"},
+        "cardName": {"$ref": "#/$defs/text"},
+        "cardRevisionId": {"$ref": "#/$defs/id"},
+        "cardRevisionNumber": {"type": "integer", "minimum": 1},
+        "cardRevisionPayloadDigest": {"$ref": "#/$defs/digest"},
+        "outputContractSchemaVersion": {"const": "hapa.wisdom-card-output-contract.v1"},
+        "outputContractId": {"$ref": "#/$defs/id"},
+        "outputContractVersion": {"const": "0.2"},
+        "outputContractDigest": {"$ref": "#/$defs/digest"},
+        "outputContract": {"$ref": "wisdom-card-output-contract.schema.json"},
+        "bindingDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "repair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "priorityScore", "oneBoundedAction", "successCriterion"],
+      "properties": {
+        "required": {"type": "boolean"},
+        "priorityScore": {"type": "integer", "minimum": 0, "maximum": 100},
+        "oneBoundedAction": {"$ref": "#/$defs/text"},
+        "successCriterion": {"$ref": "#/$defs/text"}
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "role", "baselineAnchoredScore", "candidateAnchoredScore", "scoreDelta", "qualityBandGain", "baselinePriorityScore", "candidatePriorityScore", "priorityReduction", "minimumConfidence", "requiredConfidence", "targetQualityBandReached", "candidateGuardrailsPass", "preserveEvidenceBound", "policyOutcome", "passed", "failedReasons", "repair", "comparisonDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.paired-card-comparison.v1"},
+        "role": {"enum": ["primary", "sentinel"]},
+        "baselineAnchoredScore": {"enum": [0, 2, 4]},
+        "candidateAnchoredScore": {"enum": [0, 2, 4]},
+        "scoreDelta": {"type": "number", "minimum": -4, "maximum": 4},
+        "qualityBandGain": {"type": "number", "minimum": -2, "maximum": 2},
+        "baselinePriorityScore": {"type": "integer", "minimum": 0, "maximum": 100},
+        "candidatePriorityScore": {"type": "integer", "minimum": 0, "maximum": 100},
+        "priorityReduction": {"type": "integer", "minimum": -100, "maximum": 100},
+        "minimumConfidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "requiredConfidence": {"enum": [0.65, 0.75]},
+        "targetQualityBandReached": {"type": "boolean"},
+        "candidateGuardrailsPass": {"type": "boolean"},
+        "preserveEvidenceBound": {"type": "boolean"},
+        "policyOutcome": {"enum": ["quality-band-improved", "quality-four-band-held", "priority-reduced", "prioritized-repair", "within-tolerance", "sentinel-repair-prioritized"]},
+        "passed": {"type": "boolean"},
+        "failedReasons": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+        "repair": {"$ref": "#/$defs/repair"},
+        "comparisonDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "cardPair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "cardBinding", "baselineRun", "candidateRun", "comparison"],
+      "properties": {
+        "role": {"enum": ["primary", "sentinel"]},
+        "cardBinding": {"$ref": "#/$defs/cardBinding"},
+        "baselineRun": {"$ref": "card-protocol-run.schema.json"},
+        "candidateRun": {"$ref": "card-protocol-run.schema.json"},
+        "comparison": {"$ref": "#/$defs/comparison"}
+      }
+    },
+    "providerVerification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["providerId", "modelId", "probeId", "providerVersion", "modelVersion", "verifiedAt", "verificationExpiresAt", "canaryResponseDigest", "routeCanaryResponseDigest", "verifiedCapabilities", "adapter", "testOnly", "productionEligible"],
+      "properties": {
+        "providerId": {"$ref": "#/$defs/id"},
+        "modelId": {"$ref": "#/$defs/id"},
+        "probeId": {"$ref": "#/$defs/id"},
+        "providerVersion": {"$ref": "#/$defs/text"},
+        "modelVersion": {"$ref": "#/$defs/text"},
+        "verifiedAt": {"type": "string", "format": "date-time"},
+        "verificationExpiresAt": {"type": "string", "format": "date-time"},
+        "canaryResponseDigest": {"$ref": "#/$defs/digest"},
+        "routeCanaryResponseDigest": {"$ref": "#/$defs/digest"},
+        "verifiedCapabilities": {"const": ["card-protocol-structured-result", "semantic-card-router-v2"]},
+        "adapter": {
+          "type": "object", "additionalProperties": false,
+          "required": ["id", "version"],
+          "properties": {"id": {"$ref": "#/$defs/id"}, "version": {"$ref": "#/$defs/text"}}
+        },
+        "testOnly": {"type": "boolean"},
+        "productionEligible": {"type": "boolean"}
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "changeScale", "minimumQualityBandGain", "alternativePriorityPointReduction", "maximumUnapprovedSentinelRegression", "normalMinimumEvidenceConfidence", "macroMinimumEvidenceConfidence", "minimumEvidenceConfidenceApplied", "source", "policyDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.paired-card-measurement-policy.v1"},
+        "changeScale": {"enum": ["micro", "local", "meso", "macro"]},
+        "minimumQualityBandGain": {"const": 1},
+        "alternativePriorityPointReduction": {"const": 20},
+        "maximumUnapprovedSentinelRegression": {"const": 0.5},
+        "normalMinimumEvidenceConfidence": {"const": 0.65},
+        "macroMinimumEvidenceConfidence": {"const": 0.75},
+        "minimumEvidenceConfidenceApplied": {"enum": [0.65, 0.75]},
+        "source": {"const": "exact-primary-and-sentinel-wisdom-card-output-contracts-v0.2"},
+        "policyDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "executor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["executorId", "capabilityId", "version", "candidateCapable", "acceptedHeadOnly"],
+      "properties": {
+        "executorId": {"const": "system:hapa-wisdom-paired-card-executor"},
+        "capabilityId": {"const": "wisdom.card-protocol.paired-candidate-evaluate"},
+        "version": {"const": "1.0.0"},
+        "candidateCapable": {"const": true},
+        "acceptedHeadOnly": {"const": false}
+      }
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["scope", "providerInvocationCount", "participantType", "avatarParticipation", "candidateCapable", "acceptedHeadOnly", "manuscriptMutationPerformed", "acceptedHeadMutationPerformed", "canonMutationPerformed", "cardExperienceMutationPerformed", "externalMutationPerformed", "humanDecisionRequired"],
+      "properties": {
+        "scope": {"const": "exact-bounded-branch-diff-card-measurement-only"},
+        "providerInvocationCount": {"const": 4},
+        "participantType": {"const": "provider-model"},
+        "avatarParticipation": {"const": "not-invoked"},
+        "candidateCapable": {"const": true},
+        "acceptedHeadOnly": {"const": false},
+        "manuscriptMutationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "cardExperienceMutationPerformed": {"const": false},
+        "externalMutationPerformed": {"const": false},
+        "humanDecisionRequired": {"const": true}
+      }
+    }
+  }
+}

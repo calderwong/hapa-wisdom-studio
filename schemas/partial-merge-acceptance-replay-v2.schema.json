@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.partial-merge-acceptance-replay.v2.json",
+  "title": "Hapa Sentinel-gated partial-derived acceptance replay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "projectId", "acceptanceId", "state",
+    "materializationRecordDigest", "partialMergeRevisionId", "rewriteRevisionId",
+    "writerVariantId", "sentinelRevisionId", "derivedDiffId",
+    "derivedSentinelRevisionId", "derivedSentinelRecordDigest",
+    "derivedSentinelMergeEligible", "decisionId", "resultingHead", "valid",
+    "writePerformed"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-acceptance-replay.v2"},
+    "storeVersion": {"const": "hapa-partial-merge-acceptance/1.0.0"},
+    "projectId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "acceptanceId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "state": {"enum": [
+      "materialized-awaiting-derived-sentinel", "derived-sentinel-blocked",
+      "derived-sentinel-recorded-awaiting-decision",
+      "accepted-head-recorded-awaiting-result", "accepted"
+    ]},
+    "materializationRecordDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+    "partialMergeRevisionId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "rewriteRevisionId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "writerVariantId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "sentinelRevisionId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "derivedDiffId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "derivedSentinelRevisionId": {"$ref": "#/$defs/nullableId"},
+    "derivedSentinelRecordDigest": {"$ref": "#/$defs/nullableDigest"},
+    "derivedSentinelMergeEligible": {"oneOf": [{"type": "null"}, {"type": "boolean"}]},
+    "decisionId": {"$ref": "#/$defs/nullableId"},
+    "resultingHead": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/head"}]},
+    "valid": {"const": true},
+    "writePerformed": {"const": false}
+  },
+  "$defs": {
+    "nullableId": {"oneOf": [{"type": "null"}, {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"}]},
+    "nullableDigest": {"oneOf": [{"type": "null"}, {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"}]},
+    "head": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manuscriptVersionId", "manuscriptDigest"],
+      "properties": {
+        "manuscriptVersionId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+        "manuscriptDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"}
+      }
+    }
+  }
+}

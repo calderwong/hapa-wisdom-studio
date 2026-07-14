@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/story-artifact-recovery.schema.json",
+  "title": "Storyboard store replay and recovery report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ok", "schemaVersion", "storeVersion", "projectId", "artifactCount",
+    "revisionCount", "verified", "corruptChainArtifactIds",
+    "invalidHeadPointerArtifactIds", "repairRequested", "repairScope",
+    "repairedArtifactIds", "manuscriptHeadUnchanged", "projectionDigest", "artifacts"
+  ],
+  "properties": {
+    "ok": {"type": "boolean"},
+    "schemaVersion": {"const": "hapa.story-artifact-recovery.v1"},
+    "storeVersion": {"const": "hapa-storyboard-store/1.0.0"},
+    "projectId": {"type": "string", "minLength": 1},
+    "artifactCount": {"type": "integer", "minimum": 0},
+    "revisionCount": {"type": "integer", "minimum": 0},
+    "verified": {"type": "boolean"},
+    "corruptChainArtifactIds": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "invalidHeadPointerArtifactIds": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "repairRequested": {"type": "boolean"},
+    "repairScope": {"const": "current-head-pointers-only"},
+    "repairedArtifactIds": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "manuscriptHeadUnchanged": {"const": true},
+    "projectionDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["artifactId", "revisionCount", "chainVerified", "failures", "storedHeadRevisionId", "expectedHeadRevisionId", "headPointerValid"],
+        "properties": {
+          "artifactId": {"type": "string"},
+          "revisionCount": {"type": "integer", "minimum": 0},
+          "chainVerified": {"type": "boolean"},
+          "failures": {"type": "array", "items": {"type": "string"}},
+          "storedHeadRevisionId": {"type": ["string", "null"]},
+          "expectedHeadRevisionId": {"type": ["string", "null"]},
+          "headPointerValid": {"type": "boolean"}
+        }
+      }
+    }
+  }
+}

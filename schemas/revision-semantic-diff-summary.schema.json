@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/revision-semantic-diff-summary.schema.json",
+  "title": "Hapa Revision Semantic Diff Summary",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "summary", "intent", "narrativeEffects", "continuityRisks"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.revision-semantic-diff-summary.v1"},
+    "summary": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "intent": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "narrativeEffects": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 1000}
+    },
+    "continuityRisks": {
+      "type": "array",
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 1000}
+    }
+  }
+}

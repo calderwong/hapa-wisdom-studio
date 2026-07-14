@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/partial-merge-acceptance-replay.schema.json",
+  "title": "Hapa partial-derived acceptance replay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "projectId", "acceptanceId", "state",
+    "materializationRecordDigest", "partialMergeRevisionId", "rewriteRevisionId",
+    "writerVariantId", "sentinelRevisionId", "derivedDiffId", "decisionId",
+    "resultingHead", "valid", "writePerformed"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-acceptance-replay.v1"},
+    "storeVersion": {"const": "hapa-partial-merge-acceptance/1.0.0"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "acceptanceId": {"$ref": "#/$defs/id"},
+    "state": {
+      "enum": [
+        "materialized-awaiting-decision",
+        "accepted-head-recorded-awaiting-result",
+        "accepted"
+      ]
+    },
+    "materializationRecordDigest": {"$ref": "#/$defs/digest"},
+    "partialMergeRevisionId": {"$ref": "#/$defs/id"},
+    "rewriteRevisionId": {"$ref": "#/$defs/id"},
+    "writerVariantId": {"$ref": "#/$defs/id"},
+    "sentinelRevisionId": {"$ref": "#/$defs/id"},
+    "derivedDiffId": {"$ref": "#/$defs/id"},
+    "decisionId": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]},
+    "resultingHead": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/head"}]},
+    "valid": {"const": true},
+    "writePerformed": {"const": false}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,239}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "head": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manuscriptVersionId", "manuscriptDigest"],
+      "properties": {
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"}
+      }
+    }
+  }
+}

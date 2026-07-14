@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.revision-pass-gate-result.v1.json",
+  "title": "Hapa Revision Pass Gate Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "evaluationId", "transactionId", "projectId", "baseVersionId",
+    "baseVersionDigest", "policyDigest", "currentPassId", "evaluatedAt", "decisionCount",
+    "counts", "decisions", "previousDecisionDigest", "terminalDecisionDigest",
+    "truthBoundary", "authority", "resultDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.revision-pass-gate-result.v1"},
+    "evaluationId": {"type": "string", "minLength": 1},
+    "transactionId": {"type": "string", "minLength": 1},
+    "projectId": {"type": "string", "minLength": 1},
+    "baseVersionId": {"type": "string", "minLength": 1},
+    "baseVersionDigest": {"$ref": "#/$defs/digest"},
+    "policyDigest": {"$ref": "#/$defs/digest"},
+    "currentPassId": {"$ref": "revision-pass-gate-request.schema.json#/$defs/passId"},
+    "evaluatedAt": {"type": "string", "format": "date-time"},
+    "decisionCount": {"type": "integer", "minimum": 1},
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["eligible-proposal", "deferred", "blocked", "exception-proposal"],
+      "properties": {
+        "eligible-proposal": {"type": "integer", "minimum": 0},
+        "deferred": {"type": "integer", "minimum": 0},
+        "blocked": {"type": "integer", "minimum": 0},
+        "exception-proposal": {"type": "integer", "minimum": 0}
+      }
+    },
+    "decisions": {"type": "array", "minItems": 1, "items": {"$ref": "revision-pass-decision.schema.json"}},
+    "previousDecisionDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "terminalDecisionDigest": {"$ref": "#/$defs/digest"},
+    "truthBoundary": {"const": "Deterministic revision-pass policy only. Every outcome is proposal/defer/block metadata; no acceptance, canon promotion, accepted-head or manuscript mutation, external mutation, provider inference, or Avatar participation occurred."},
+    "authority": {"$ref": "revision-pass-policy.schema.json#/$defs/authority"},
+    "resultDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

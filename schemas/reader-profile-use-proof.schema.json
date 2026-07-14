@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/reader-profile-use-proof.schema.json",
+  "title": "Reader-profile exact project-use proof",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "projectId", "profileId", "profileRevisionId", "profileRecordDigest", "purpose", "approved", "grantDecisionId", "grantDecisionRecordDigest", "humanActorId", "decisionStatement", "decisionStatementDigest", "grantedAt", "truthBoundary", "authority"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.reader-profile-use-proof.v1"},
+    "storeVersion": {"const": "hapa-reader-profile-governance-store/1.0.0"},
+    "projectId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "profileId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "profileRevisionId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "profileRecordDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"},
+    "purpose": {"enum": ["reader-effect-analysis", "blind-evaluation", "storyboard-review", "rewrite-review"]},
+    "approved": {"const": true},
+    "grantDecisionId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "grantDecisionRecordDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"},
+    "humanActorId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/humanActor"},
+    "decisionStatement": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/text"},
+    "decisionStatementDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"},
+    "grantedAt": {"type": "string", "format": "date-time"},
+    "truthBoundary": {"const": "explicit-human-project-use-grant-not-representative-audience-truth"},
+    "authority": {"$ref": "reader-profile-use-decision-request.schema.json#/$defs/useAuthority"}
+  }
+}

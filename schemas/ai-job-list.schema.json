@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.ai-job-list.v1.json",
+  "title": "Hapa durable AI job list",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "projectId", "count", "items", "authority"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.ai-job-list.v1"}, "projectId": {"type": "string"},
+    "count": {"type": "integer", "minimum": 0},
+    "items": {"type": "array", "items": {"$ref": "ai-job.schema.json"}},
+    "authority": {"$ref": "ai-job.schema.json#/$defs/authority"}
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/tool-authority-policy.schema.json",
+  "title": "Hapa Closed Tool Authority Policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "policyVersion", "storeVersion", "defaultDecision", "closedActions", "closedScopes", "closedResourceTypes", "closedOperations", "humanAuthorizationRequiredFor", "rules", "authorityBoundary", "policyDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.tool-authority-policy.v1"},
+    "policyVersion": {"const": "hapa.tool-authority-policy.v1"},
+    "storeVersion": {"const": "hapa-tool-authority/1.0.0"},
+    "defaultDecision": {"const": "deny"},
+    "closedActions": {"const": ["read", "propose", "branch", "merge", "publish", "external-mutation"]},
+    "closedScopes": {"type": "array", "minItems": 13, "maxItems": 13, "uniqueItems": true, "items": {"type": "string"}},
+    "closedResourceTypes": {"type": "array", "minItems": 15, "maxItems": 15, "uniqueItems": true, "items": {"type": "string"}},
+    "closedOperations": {"type": "array", "minItems": 24, "maxItems": 24, "uniqueItems": true, "items": {"type": "string"}},
+    "humanAuthorizationRequiredFor": {"const": ["external-mutation", "publish"]},
+    "rules": {"type": "array", "minItems": 14, "maxItems": 14, "items": {"$ref": "#/$defs/roleRule"}},
+    "authorityBoundary": {
+      "type": "object", "additionalProperties": false,
+      "required": ["grantsAreNecessaryNotSufficient", "downstreamValidationStillRequired", "acceptedHeadRequiresHumanMergeRole", "externalMutationRequiresExactTargetAndOneTimeHumanAuthorization", "authorizationMayNotBroadenPolicy", "auditStoresRequestBodies"],
+      "properties": {
+        "grantsAreNecessaryNotSufficient": {"const": true},
+        "downstreamValidationStillRequired": {"const": true},
+        "acceptedHeadRequiresHumanMergeRole": {"const": true},
+        "externalMutationRequiresExactTargetAndOneTimeHumanAuthorization": {"const": true},
+        "authorizationMayNotBroadenPolicy": {"const": true},
+        "auditStoresRequestBodies": {"const": false}
+      }
+    },
+    "policyDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "roleRule": {
+      "type": "object", "additionalProperties": false,
+      "required": ["role", "actions"],
+      "properties": {
+        "role": {"type": "string", "minLength": 1, "maxLength": 80},
+        "actions": {"type": "array", "items": {"$ref": "#/$defs/actionRule"}}
+      }
+    },
+    "actionRule": {
+      "type": "object", "additionalProperties": false,
+      "required": ["action", "scopes"],
+      "properties": {
+        "action": {"enum": ["read", "propose", "branch", "merge", "publish", "external-mutation"]},
+        "scopes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}}
+      }
+    }
+  }
+}

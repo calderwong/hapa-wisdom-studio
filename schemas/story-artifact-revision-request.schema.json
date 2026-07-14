@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/story-artifact-revision-request.schema.json",
+  "title": "Append a story artifact revision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["expectedParentRevisionId"],
+  "properties": {
+    "actorId": {"type": "string", "minLength": 1},
+    "expectedParentRevisionId": {"type": "string", "minLength": 1},
+    "payload": {"oneOf": [
+      {"$ref": "story-artifact.schema.json#/$defs/storyboardPayload"},
+      {"$ref": "story-artifact.schema.json#/$defs/sceneCardPayload"},
+      {"$ref": "story-artifact.schema.json#/$defs/beatPayload"}
+    ]},
+    "decisionState": {"enum": ["draft", "proposed", "accepted", "rejected", "deferred", "superseded"]},
+    "sourceUnitIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "manuscriptVersionId": {"type": "string", "minLength": 1},
+    "hierarchyProjectionDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "storyObjectIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "cardRefs": {"type": "array", "items": {"$ref": "story-artifact.schema.json#/$defs/cardRef"}},
+    "runIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "parentArtifactId": {"type": ["string", "null"]},
+    "alternativeArtifactIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "provenance": {"type": "object"}
+  }
+}

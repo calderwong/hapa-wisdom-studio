@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/semantic-card-route.schema.json",
+  "title": "Hapa Sealed Semantic Card Route",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "routerVersion", "routeId", "outcome", "context", "request", "catalog", "execution", "gates", "selected", "rejected", "decisionCounts", "noCard", "providerInvocation", "authority", "truthBoundary", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.semantic-card-route.v1"},
+    "routerVersion": {"type": "string", "minLength": 1},
+    "routeId": {"type": "string", "minLength": 1},
+    "outcome": {"enum": ["cards-selected", "no-card"]},
+    "context": {"$ref": "#/$defs/context"},
+    "request": {"$ref": "#/$defs/request"},
+    "catalog": {"$ref": "#/$defs/catalog"},
+    "execution": {"$ref": "#/$defs/execution"},
+    "gates": {"$ref": "#/$defs/routeGates"},
+    "selected": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/decision"}},
+    "rejected": {"type": "array", "minItems": 157, "maxItems": 160, "items": {"$ref": "#/$defs/decision"}},
+    "decisionCounts": {"$ref": "#/$defs/decisionCounts"},
+    "noCard": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/noCard"}]},
+    "providerInvocation": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/providerInvocation"}]},
+    "authority": {
+      "const": {"outputDisposition": "route-proposal-only", "acceptedHeadWritePerformed": false, "externalMutationPerformed": false, "avatarParticipation": "not-invoked"}
+    },
+    "truthBoundary": {"type": "string", "minLength": 1},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "idArray": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "context": {
+      "type": "object", "additionalProperties": false,
+      "required": ["projectId", "manuscriptVersionId", "evaluationUnitId", "unitType", "developmentStage", "sourceUnitDigest", "routingSourceDigest", "sourceUnitCharacterCount", "routingCharacterCount", "routingTruncated"],
+      "properties": {
+        "projectId": {"type": ["string", "null"]}, "manuscriptVersionId": {"type": ["string", "null"]},
+        "evaluationUnitId": {"type": "string"}, "unitType": {"type": "string"}, "developmentStage": {"type": "string"},
+        "sourceUnitDigest": {"$ref": "#/$defs/digest"}, "routingSourceDigest": {"$ref": "#/$defs/digest"},
+        "sourceUnitCharacterCount": {"type": "integer", "minimum": 1}, "routingCharacterCount": {"type": "integer", "minimum": 1, "maximum": 24000},
+        "routingTruncated": {"type": "boolean"}
+      }
+    },
+    "request": {
+      "type": "object", "additionalProperties": false,
+      "required": ["explicitCardIds", "satisfiedCardIds", "activationBundleIds"],
+      "properties": {"explicitCardIds": {"$ref": "#/$defs/idArray"}, "satisfiedCardIds": {"$ref": "#/$defs/idArray"}, "activationBundleIds": {"$ref": "#/$defs/idArray"}}
+    },
+    "catalog": {
+      "type": "object", "additionalProperties": false,
+      "required": ["catalogDigest", "cardCount", "cardRevisionSnapshotDigest", "relationshipManifestDigest", "relationshipCount", "hardRequiresCount", "requiresDagVerified"],
+      "properties": {
+        "catalogDigest": {"$ref": "#/$defs/digest"}, "cardCount": {"const": 160},
+        "cardRevisionSnapshotDigest": {"$ref": "#/$defs/digest"}, "relationshipManifestDigest": {"$ref": "#/$defs/digest"},
+        "relationshipCount": {"type": "integer", "minimum": 0}, "hardRequiresCount": {"type": "integer", "minimum": 0},
+        "requiresDagVerified": {"const": true}
+      }
+    },
+    "verification": {
+      "type": "object", "additionalProperties": false,
+      "required": ["probeId", "verifiedAt", "verificationExpiresAt", "canaryResponseDigest", "routeCanaryResponseDigest", "verifiedCapabilities", "providerId", "providerVersion", "modelId", "modelVersion", "adapter"],
+      "properties": {
+        "probeId": {"type": "string"}, "verifiedAt": {"type": "string", "format": "date-time"}, "verificationExpiresAt": {"type": "string", "format": "date-time"},
+        "canaryResponseDigest": {"$ref": "#/$defs/digest"}, "routeCanaryResponseDigest": {"$ref": "#/$defs/digest"},
+        "verifiedCapabilities": {"const": ["card-protocol-structured-result", "semantic-card-router-v2"]},
+        "providerId": {"type": "string"}, "providerVersion": {"type": "string"},
+        "modelId": {"type": "string"}, "modelVersion": {"type": "string"},
+        "adapter": {"type": "object", "additionalProperties": false, "required": ["id", "version"], "properties": {"id": {"type": "string"}, "version": {"type": "string"}}}
+      }
+    },
+    "execution": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "semantic", "actorId", "participantType", "providerId", "providerVersion", "modelId", "modelVersion", "avatarParticipation", "verification"],
+      "properties": {
+        "path": {"enum": ["deterministic", "verified-provider"]}, "semantic": {"type": "boolean"}, "actorId": {"type": "string"},
+        "participantType": {"enum": ["provider-model", "human-selection", "deterministic-policy"]},
+        "providerId": {"type": ["string", "null"]}, "providerVersion": {"type": ["string", "null"]},
+        "modelId": {"type": ["string", "null"]}, "modelVersion": {"type": ["string", "null"]},
+        "avatarParticipation": {"const": "not-invoked"},
+        "verification": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/verification"}]}
+      }
+    },
+    "gate": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "hard", "basis", "truthStatus", "rationale", "details"],
+      "properties": {
+        "status": {"enum": ["pass", "fail", "deferred", "undetermined", "not-applicable", "not-evaluated"]},
+        "hard": {"type": "boolean"}, "basis": {"type": "string"}, "truthStatus": {"type": "string"},
+        "rationale": {"type": "string", "minLength": 1}, "details": {"type": "object"}
+      }
+    },
+    "anchor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["quote", "quoteDigest", "startOffset", "endOffset", "sourceDigest", "truthStatus"],
+      "properties": {
+        "quote": {"type": "string"}, "quoteDigest": {"$ref": "#/$defs/digest"}, "startOffset": {"type": "integer", "minimum": 0},
+        "endOffset": {"type": "integer", "minimum": 1}, "sourceDigest": {"$ref": "#/$defs/digest"}, "truthStatus": {"const": "source-text"}
+      }
+    },
+    "decisionGates": {
+      "type": "object", "additionalProperties": false,
+      "required": ["trigger", "evidence", "scope", "stage", "dependency", "sentinel", "authority"],
+      "properties": {
+        "trigger": {"$ref": "#/$defs/gate"}, "evidence": {"$ref": "#/$defs/gate"}, "scope": {"$ref": "#/$defs/gate"},
+        "stage": {"$ref": "#/$defs/gate"}, "dependency": {"$ref": "#/$defs/gate"}, "sentinel": {"$ref": "#/$defs/gate"},
+        "authority": {"$ref": "#/$defs/gate"}, "activationBundle": {"$ref": "#/$defs/gate"}
+      }
+    },
+    "decision": {
+      "type": "object", "additionalProperties": false,
+      "required": ["cardId", "cardRevisionId", "name", "deck", "status", "role", "reasonCode", "rationale", "confidence", "evidence", "decisionSource", "gates"],
+      "properties": {
+        "cardId": {"type": "string"}, "cardRevisionId": {"type": "string"}, "name": {"type": "string"}, "deck": {"type": "string"},
+        "status": {"enum": ["selected", "rejected"]}, "role": {"type": ["string", "null"]}, "reasonCode": {"type": "string", "minLength": 1},
+        "rationale": {"type": "string", "minLength": 1}, "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "evidence": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/anchor"}}, "decisionSource": {"type": "string"},
+        "gates": {"$ref": "#/$defs/decisionGates"},
+        "roleAdjustment": {
+          "type": "object", "additionalProperties": false, "required": ["from", "to", "reason"],
+          "properties": {"from": {"const": "companion"}, "to": {"const": "primary"}, "reason": {"type": "string"}}
+        }
+      }
+    },
+    "routeGates": {
+      "type": "object", "additionalProperties": false,
+      "required": ["activationBundle", "dependency", "scopeStagePolicy", "sentinelComposition", "sourceSnapshot", "sourceDriftCheck"],
+      "properties": {
+        "activationBundle": {"type": "object"}, "dependency": {"type": "object"},
+        "scopeStagePolicy": {"type": "object"}, "sentinelComposition": {"type": "object"},
+        "sourceSnapshot": {"type": "object"}, "sourceDriftCheck": {"enum": ["passed", "not-applicable"]}
+      }
+    },
+    "decisionCounts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["selected", "rejected", "total", "rejectionReasons"],
+      "properties": {"selected": {"type": "integer", "minimum": 0, "maximum": 3}, "rejected": {"type": "integer", "minimum": 157, "maximum": 160}, "total": {"const": 160}, "rejectionReasons": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}}}
+    },
+    "noCard": {
+      "type": "object", "additionalProperties": false, "required": ["reasonCode", "rationale", "suggestedNextActions"],
+      "properties": {"reasonCode": {"type": "string"}, "rationale": {"type": "string"}, "suggestedNextActions": {"type": "array", "items": {"type": "string"}}}
+    },
+    "providerInvocation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["configurationDigest", "responseDigest", "resultDigest", "truthStatus", "productionEligible"],
+      "properties": {"configurationDigest": {"$ref": "#/$defs/digest"}, "responseDigest": {"$ref": "#/$defs/digest"}, "resultDigest": {"$ref": "#/$defs/digest"}, "truthStatus": {"type": "string"}, "productionEligible": {"type": "boolean"}}
+    }
+  }
+}

@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.parallel-card-advocate-council.v1.json",
+  "title": "Hapa Atomic Parallel Card Advocate Council",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "councilId", "analysisRunId", "state", "request", "requestDigest",
+    "startedAt", "completedAt", "durationMs", "seatCount", "completion", "concurrency",
+    "seats", "cardRuns", "seal", "councilFailure", "cancellation", "truthStatus",
+    "truthBoundary", "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.parallel-card-advocate-council.v1"},
+    "councilId": {"$ref": "#/$defs/id"},
+    "analysisRunId": {"$ref": "#/$defs/id"},
+    "state": {"enum": ["completed", "failed", "timed-out", "cancelled"]},
+    "request": {"$ref": "parallel-card-advocate-request.schema.json"},
+    "requestDigest": {"$ref": "#/$defs/digest"},
+    "startedAt": {"type": "string", "format": "date-time"},
+    "completedAt": {"type": "string", "format": "date-time"},
+    "durationMs": {"type": "integer", "minimum": 0},
+    "seatCount": {"type": "integer", "minimum": 1, "maximum": 3},
+    "completion": {"$ref": "#/$defs/completion"},
+    "concurrency": {"$ref": "#/$defs/concurrency"},
+    "seats": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {"$ref": "#/$defs/seatOutcome"}
+    },
+    "cardRuns": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {"$ref": "card-protocol-run.schema.json"}
+    },
+    "seal": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/seal"}]},
+    "councilFailure": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/councilFailure"}]},
+    "cancellation": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/cancellation"}]},
+    "truthStatus": {
+      "enum": [
+        "agent-hypothesis", "synthetic-test", "mixed-provider-hypotheses",
+        "attempt-only-no-council-verdict"
+      ]
+    },
+    "truthBoundary": {"$ref": "#/$defs/text"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 300},
+    "text": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "providerId", "providerVersion", "modelId", "modelVersion", "probeId",
+        "verifiedAt", "verificationExpiresAt", "adapterId", "adapterVersion",
+        "testOnly", "productionEligible"
+      ],
+      "properties": {
+        "providerId": {"$ref": "#/$defs/id"},
+        "providerVersion": {"$ref": "#/$defs/id"},
+        "modelId": {"$ref": "#/$defs/id"},
+        "modelVersion": {"$ref": "#/$defs/id"},
+        "probeId": {"$ref": "#/$defs/id"},
+        "verifiedAt": {"type": "string", "format": "date-time"},
+        "verificationExpiresAt": {"type": "string", "format": "date-time"},
+        "adapterId": {"$ref": "#/$defs/id"},
+        "adapterVersion": {"$ref": "#/$defs/id"},
+        "testOnly": {"type": "boolean"},
+        "productionEligible": {"type": "boolean"}
+      }
+    },
+    "participant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "participantType", "advocateId", "avatarParticipation", "registryResolution",
+        "identityDisposition", "executorProof", "truthBoundary"
+      ],
+      "properties": {
+        "participantType": {"const": "provider-model"},
+        "advocateId": {"const": "system:hapa-wisdom-card-executor"},
+        "avatarParticipation": {"const": "not-invoked"},
+        "registryResolution": {
+          "oneOf": [
+            {"type": "null"},
+            {"$ref": "resolved-actor.schema.json"}
+          ]
+        },
+        "identityDisposition": {
+          "enum": [
+            "provider-model-only-no-registry-seat", "registry-eligible-not-invoked",
+            "registry-unresolved-not-participating"
+          ]
+        },
+        "executorProof": {"type": "null"},
+        "truthBoundary": {"$ref": "#/$defs/text"}
+      }
+    },
+    "peerBlindness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "visibleCardIds", "peerOutputDigestsVisible", "inputDigest", "disclosure"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.card-advocate-peer-blind.v1"},
+        "visibleCardIds": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"$ref": "#/$defs/id"}},
+        "peerOutputDigestsVisible": {"type": "array", "maxItems": 0},
+        "inputDigest": {"$ref": "#/$defs/digest"},
+        "disclosure": {"const": "one-card-input-only-no-peer-output-before-council-seal"}
+      }
+    },
+    "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "retryable"],
+      "properties": {
+        "code": {"type": "string", "minLength": 1, "maxLength": 120},
+        "message": {"type": "string", "minLength": 1, "maxLength": 500},
+        "retryable": {"type": "boolean"}
+      }
+    },
+    "seatOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seatId", "ordinal", "cardId", "cardRevisionId", "role", "status", "startedAt",
+        "completedAt", "durationMs", "provider", "participant", "peerBlindness",
+        "protocolRunId", "recordDigest", "providerProvenanceDigest", "failure"
+      ],
+      "properties": {
+        "seatId": {"$ref": "#/$defs/id"},
+        "ordinal": {"type": "integer", "minimum": 1, "maximum": 3},
+        "cardId": {"$ref": "#/$defs/id"},
+        "cardRevisionId": {"$ref": "#/$defs/id"},
+        "role": {"enum": ["primary", "companion", "sentinel"]},
+        "status": {"enum": ["completed", "failed", "timed-out", "cancelled"]},
+        "startedAt": {"type": ["string", "null"], "format": "date-time"},
+        "completedAt": {"type": "string", "format": "date-time"},
+        "durationMs": {"type": "integer", "minimum": 0},
+        "provider": {"$ref": "#/$defs/provider"},
+        "participant": {"$ref": "#/$defs/participant"},
+        "peerBlindness": {"$ref": "#/$defs/peerBlindness"},
+        "protocolRunId": {"type": ["string", "null"], "maxLength": 300},
+        "recordDigest": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/digest"}]},
+        "providerProvenanceDigest": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/digest"}]},
+        "failure": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/failure"}]}
+      }
+    },
+    "completion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requested", "completed", "failed", "timedOut", "cancelled", "allCompleted"],
+      "properties": {
+        "requested": {"type": "integer", "minimum": 1, "maximum": 3},
+        "completed": {"type": "integer", "minimum": 0, "maximum": 3},
+        "failed": {"type": "integer", "minimum": 0, "maximum": 3},
+        "timedOut": {"type": "integer", "minimum": 0, "maximum": 3},
+        "cancelled": {"type": "integer", "minimum": 0, "maximum": 3},
+        "allCompleted": {"type": "boolean"}
+      }
+    },
+    "concurrency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode", "maxParallelism", "observedMaximumConcurrentSeats",
+        "allSeatsDispatchedBeforeRelease", "peerOutputsSharedPreSeal"
+      ],
+      "properties": {
+        "mode": {"const": "thread-pool-start-barrier"},
+        "maxParallelism": {"type": "integer", "minimum": 1, "maximum": 3},
+        "observedMaximumConcurrentSeats": {"type": "integer", "minimum": 1, "maximum": 3},
+        "allSeatsDispatchedBeforeRelease": {"const": true},
+        "peerOutputsSharedPreSeal": {"const": false}
+      }
+    },
+    "seal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "councilId", "analysisRunId", "sealed", "sealedAt", "seatCount",
+        "allSeatsCompleted", "partialResultsAccepted", "peerBlindnessAttested",
+        "orderedProtocolRunIds", "orderedRecordDigests", "sealDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.parallel-card-advocate-council-seal.v1"},
+        "councilId": {"$ref": "#/$defs/id"},
+        "analysisRunId": {"$ref": "#/$defs/id"},
+        "sealed": {"const": true},
+        "sealedAt": {"type": "string", "format": "date-time"},
+        "seatCount": {"type": "integer", "minimum": 1, "maximum": 3},
+        "allSeatsCompleted": {"const": true},
+        "partialResultsAccepted": {"const": false},
+        "peerBlindnessAttested": {"const": true},
+        "orderedProtocolRunIds": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"$ref": "#/$defs/id"}},
+        "orderedRecordDigests": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"$ref": "#/$defs/digest"}},
+        "sealDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "councilFailure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "seatIds"],
+      "properties": {
+        "code": {"type": "string", "minLength": 1, "maxLength": 120},
+        "message": {"type": "string", "minLength": 1, "maxLength": 500},
+        "seatIds": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "cancellation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actorId", "reason", "requestedAt"],
+      "properties": {
+        "actorId": {"type": "string", "minLength": 1, "maxLength": 160},
+        "reason": {"type": "string", "minLength": 1, "maxLength": 500},
+        "requestedAt": {"type": "string", "format": "date-time"}
+      }
+    }
+  }
+}

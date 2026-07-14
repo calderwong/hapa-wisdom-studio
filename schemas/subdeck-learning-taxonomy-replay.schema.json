@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.wisdom-subdeck-learning-taxonomy-replay.v1.json",
+  "title": "Hapa Wisdom Card Subdeck Learning Taxonomy Replay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "taxonomyId", "taxonomyVersion", "sourceIntegrity",
+    "suppliedTaxonomySha256", "computedTaxonomySha256",
+    "rebuiltTaxonomySha256", "pinnedTaxonomySha256",
+    "sourceManifestSha256", "entryDigestsValid", "membershipAuditValid",
+    "documentMatchesRebuild", "deterministic"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.wisdom-subdeck-learning-taxonomy-replay.v1"},
+    "taxonomyId": {"const": "hapa-wisdom-subdeck-learning-taxonomy"},
+    "taxonomyVersion": {"const": "1.0.0"},
+    "sourceIntegrity": {"const": "verified"},
+    "suppliedTaxonomySha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "computedTaxonomySha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "rebuiltTaxonomySha256": {"const": "ffaaaee56c2d0578c8a28df51df959974be319dab46516e08cfefa2eb9b6f55b"},
+    "pinnedTaxonomySha256": {"const": "ffaaaee56c2d0578c8a28df51df959974be319dab46516e08cfefa2eb9b6f55b"},
+    "sourceManifestSha256": {"const": "61816d6a86ff826b5299353a9a775d898aa48a6af4a9c0e80fa5931a4e3a2002"},
+    "entryDigestsValid": {"type": "boolean"},
+    "membershipAuditValid": {"type": "boolean"},
+    "documentMatchesRebuild": {"type": "boolean"},
+    "deterministic": {"type": "boolean"}
+  }
+}

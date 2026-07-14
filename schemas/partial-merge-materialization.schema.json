@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/partial-merge-materialization.schema.json",
+  "title": "Hapa trusted partial-derived candidate materialization",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "acceptanceId", "projectId", "partialMerge",
+    "rewrite", "writer", "sentinel", "expectedHead", "derivedCandidate", "decision",
+    "toolAuthority", "request", "authority", "truthBoundary", "actorId", "createdAt",
+    "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-materialization.v1"},
+    "storeVersion": {"const": "hapa-partial-merge-acceptance/1.0.0"},
+    "acceptanceId": {"$ref": "#/$defs/id"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "partialMerge": {"$ref": "#/$defs/partialMerge"},
+    "rewrite": {"$ref": "#/$defs/rewrite"},
+    "writer": {"$ref": "#/$defs/writer"},
+    "sentinel": {"$ref": "#/$defs/sentinel"},
+    "expectedHead": {"$ref": "#/$defs/head"},
+    "derivedCandidate": {"$ref": "#/$defs/derivedCandidate"},
+    "decision": {"$ref": "#/$defs/pendingDecision"},
+    "toolAuthority": {"$ref": "#/$defs/toolAuthorityPair"},
+    "request": {"$ref": "#/$defs/requestBinding"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "truthBoundary": {"type": "string", "minLength": 1},
+    "actorId": {"$ref": "#/$defs/id"},
+    "createdAt": {"type": "string", "minLength": 1},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,239}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "ids": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/id"}
+    },
+    "head": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manuscriptVersionId", "manuscriptDigest"],
+      "properties": {
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "partialMerge": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "partialMergeId", "revisionId", "recordDigest", "projectionDigest",
+        "projectedTargetDigest", "projectedUnifiedDiffDigest",
+        "acceptedOperationIds", "discardedOperationIds"
+      ],
+      "properties": {
+        "partialMergeId": {"$ref": "#/$defs/id"},
+        "revisionId": {"$ref": "#/$defs/id"},
+        "recordDigest": {"$ref": "#/$defs/digest"},
+        "projectionDigest": {"$ref": "#/$defs/digest"},
+        "projectedTargetDigest": {"$ref": "#/$defs/digest"},
+        "projectedUnifiedDiffDigest": {"$ref": "#/$defs/digest"},
+        "acceptedOperationIds": {"$ref": "#/$defs/ids"},
+        "discardedOperationIds": {"$ref": "#/$defs/ids"}
+      }
+    },
+    "rewrite": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "rewriteVariantId", "revisionId", "recordDigest", "action",
+        "reviewProjectionDigest"
+      ],
+      "properties": {
+        "rewriteVariantId": {"$ref": "#/$defs/id"},
+        "revisionId": {"$ref": "#/$defs/id"},
+        "recordDigest": {"$ref": "#/$defs/digest"},
+        "action": {"enum": ["import-provider-variant", "rollback"]},
+        "reviewProjectionDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "writer": {
+      "type": "object", "additionalProperties": false,
+      "required": ["variantId", "recordDigest"],
+      "properties": {
+        "variantId": {"$ref": "#/$defs/id"},
+        "recordDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "sentinel": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "sentinelId", "revisionId", "recordDigest", "sourceWriterMergeEligible",
+        "derivedCandidateIndependentlyAssessed"
+      ],
+      "properties": {
+        "sentinelId": {"$ref": "#/$defs/id"},
+        "revisionId": {"$ref": "#/$defs/id"},
+        "recordDigest": {"$ref": "#/$defs/digest"},
+        "sourceWriterMergeEligible": {"const": true},
+        "derivedCandidateIndependentlyAssessed": {"const": false}
+      }
+    },
+    "derivedCandidate": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "branchId", "branchRecordDigest", "diffId", "diffRecordDigest",
+        "candidateManuscriptVersionId", "targetSnapshotReferenceId", "targetDigest",
+        "diffArtifactReferenceId", "diffArtifactDigest"
+      ],
+      "properties": {
+        "branchId": {"$ref": "#/$defs/id"},
+        "branchRecordDigest": {"$ref": "#/$defs/digest"},
+        "diffId": {"$ref": "#/$defs/id"},
+        "diffRecordDigest": {"$ref": "#/$defs/digest"},
+        "candidateManuscriptVersionId": {"$ref": "#/$defs/id"},
+        "targetSnapshotReferenceId": {"$ref": "#/$defs/id"},
+        "targetDigest": {"$ref": "#/$defs/digest"},
+        "diffArtifactReferenceId": {"$ref": "#/$defs/id"},
+        "diffArtifactDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "pendingDecision": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "decisionId", "proposalType", "proposalId", "decision", "expectedHead",
+        "actorId", "rationale", "requestDigest", "state"
+      ],
+      "properties": {
+        "decisionId": {"$ref": "#/$defs/id"},
+        "proposalType": {"const": "branch-diff"},
+        "proposalId": {"$ref": "#/$defs/id"},
+        "decision": {"const": "accept"},
+        "expectedHead": {"$ref": "#/$defs/head"},
+        "actorId": {"$ref": "#/$defs/id"},
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "requestDigest": {"$ref": "#/$defs/digest"},
+        "state": {"const": "explicit-decision-requested-not-yet-recorded"}
+      }
+    },
+    "toolAuthorityBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["recordId", "recordDigest", "decision", "policyVersion", "targetDigest"],
+      "properties": {
+        "recordId": {"$ref": "#/$defs/id"},
+        "recordDigest": {"$ref": "#/$defs/digest"},
+        "decision": {"const": "allow"},
+        "policyVersion": {"type": "string", "minLength": 1},
+        "targetDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "toolAuthorityPair": {
+      "type": "object", "additionalProperties": false,
+      "required": ["branch", "diff"],
+      "properties": {
+        "branch": {"$ref": "#/$defs/toolAuthorityBinding"},
+        "diff": {"$ref": "#/$defs/toolAuthorityBinding"}
+      }
+    },
+    "requestBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["idempotencyKey", "requestDigest"],
+      "properties": {
+        "idempotencyKey": {"$ref": "#/$defs/id"},
+        "requestDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "state", "proposalOnly", "humanPartialSelectionVerified",
+        "sourceWriterSentinelVerified", "derivedCandidateSentinelClaimed",
+        "separateAcceptedHeadDecisionRequired", "acceptedHeadMutationPerformed",
+        "manuscriptVersionCreated", "storyStateMutationPerformed", "canonMutationPerformed",
+        "cardExperienceMutationPerformed", "externalMutationPerformed",
+        "providerInvocationPerformed", "avatarParticipation"
+      ],
+      "properties": {
+        "state": {"const": "sealed-partial-derived-candidate"},
+        "proposalOnly": {"const": true},
+        "humanPartialSelectionVerified": {"const": true},
+        "sourceWriterSentinelVerified": {"const": true},
+        "derivedCandidateSentinelClaimed": {"const": false},
+        "separateAcceptedHeadDecisionRequired": {"const": true},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "manuscriptVersionCreated": {"const": false},
+        "storyStateMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "cardExperienceMutationPerformed": {"const": false},
+        "externalMutationPerformed": {"const": false},
+        "providerInvocationPerformed": {"const": false},
+        "avatarParticipation": {"const": "not-invoked"}
+      }
+    }
+  }
+}

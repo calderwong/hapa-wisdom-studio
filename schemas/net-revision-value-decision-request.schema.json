@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/net-revision-value-decision-request.schema.json",
+  "title": "Human Net Revision Value decision request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "requestId", "idempotencyKey", "decisionId", "projectId", "evaluationId", "evaluationRecordDigest", "expectedParentDecisionId", "expectedParentDecisionRecordDigest", "action", "outcome", "overriddenGateIds", "rationale", "authority", "actorId", "createdAt", "requestDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.net-revision-value-decision-request.v1"},
+    "requestId": {"$ref": "net-revision-value-common.schema.json#/$defs/identifier"},
+    "idempotencyKey": {"$ref": "net-revision-value-common.schema.json#/$defs/identifier"},
+    "decisionId": {"$ref": "net-revision-value-common.schema.json#/$defs/identifier"},
+    "projectId": {"$ref": "net-revision-value-common.schema.json#/$defs/identifier"},
+    "evaluationId": {"$ref": "net-revision-value-common.schema.json#/$defs/identifier"},
+    "evaluationRecordDigest": {"$ref": "net-revision-value-common.schema.json#/$defs/digest"},
+    "expectedParentDecisionId": {"$ref": "net-revision-value-common.schema.json#/$defs/nullableIdentifier"},
+    "expectedParentDecisionRecordDigest": {"$ref": "net-revision-value-common.schema.json#/$defs/nullableDigest"},
+    "action": {"enum": ["accept", "reject", "defer", "override"]},
+    "outcome": {"$ref": "net-revision-value-common.schema.json#/$defs/outcome"},
+    "overriddenGateIds": {"type": "array", "uniqueItems": true, "maxItems": 32, "items": {"$ref": "net-revision-value-common.schema.json#/$defs/identifier"}},
+    "rationale": {"$ref": "net-revision-value-common.schema.json#/$defs/text"},
+    "authority": {"$ref": "net-revision-value-common.schema.json#/$defs/decisionAuthority"},
+    "actorId": {"$ref": "net-revision-value-common.schema.json#/$defs/identifier"},
+    "createdAt": {"$ref": "net-revision-value-common.schema.json#/$defs/timestamp"},
+    "requestDigest": {"$ref": "net-revision-value-common.schema.json#/$defs/digest"}
+  }
+}

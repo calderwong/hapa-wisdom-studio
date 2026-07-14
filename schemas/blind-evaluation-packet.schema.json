@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/blind-evaluation-packet.schema.json",
+  "title": "Reviewer-safe randomized blind comparison packet",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "sessionId", "scopeLabel", "readerProfile", "requiredRoles",
+    "scoreDimensions", "samples", "blinding", "authority", "packetDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.blind-evaluation-packet.v1"},
+    "sessionId": {"type": "string", "minLength": 1},
+    "scopeLabel": {"type": "string", "minLength": 1, "maxLength": 400},
+    "readerProfile": {"$ref": "reader-profile.schema.json"},
+    "requiredRoles": {
+      "const": ["primary", "companion", "sentinel", "holistic"]
+    },
+    "scoreDimensions": {
+      "const": ["goalFit", "clarity", "engagement", "continuity", "voicePreservation"]
+    },
+    "samples": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        {"$ref": "#/$defs/sampleA"},
+        {"$ref": "#/$defs/sampleB"}
+      ]
+    },
+    "blinding": {"$ref": "#/$defs/blinding"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "packetDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slot", "sampleId", "content", "contentDigest"],
+      "properties": {
+        "slot": {"enum": ["A", "B"]},
+        "sampleId": {"type": "string", "minLength": 1},
+        "content": {"type": "string", "minLength": 1, "maxLength": 120000},
+        "contentDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "sampleA": {"allOf": [{"$ref": "#/$defs/sample"}, {"properties": {"slot": {"const": "A"}}}]},
+    "sampleB": {"allOf": [{"$ref": "#/$defs/sample"}, {"properties": {"slot": {"const": "B"}}}]},
+    "blinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "versionLabelsHidden", "branchNamesHidden", "changeSummariesHidden",
+        "advocatePreferencesHidden", "cardRecommendationsHidden", "sampleOrderRandomized"
+      ],
+      "properties": {
+        "versionLabelsHidden": {"const": true},
+        "branchNamesHidden": {"const": true},
+        "changeSummariesHidden": {"const": true},
+        "advocatePreferencesHidden": {"const": true},
+        "cardRecommendationsHidden": {"const": true},
+        "sampleOrderRandomized": {"const": true}
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evaluationOnly", "proposalOnly", "acceptanceAuthority",
+        "acceptedHeadMutationPerformed", "manuscriptMutationPerformed",
+        "canonMutationPerformed", "externalMutationPerformed"
+      ],
+      "properties": {
+        "evaluationOnly": {"const": true},
+        "proposalOnly": {"const": true},
+        "acceptanceAuthority": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "manuscriptMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "externalMutationPerformed": {"const": false}
+      }
+    }
+  }
+}

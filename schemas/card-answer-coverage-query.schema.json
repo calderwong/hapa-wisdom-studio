@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.card-answer-coverage-query.v1.json",
+  "title": "Hapa Card Answer Coverage Query",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "status", "resolvedStatuses", "view",
+    "activationBundleId", "deck", "subdeck", "tagId"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-answer-coverage-query.v1"},
+    "status": {
+      "type": ["string", "null"],
+      "enum": [
+        null, "supported", "conflicting", "insufficient-evidence", "unknown",
+        "not-applicable", "not-yet-evaluated"
+      ]
+    },
+    "resolvedStatuses": {
+      "type": "array",
+      "maxItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "supported", "conflicting", "insufficient-evidence",
+          "not-applicable", "not-yet-evaluated"
+        ]
+      }
+    },
+    "view": {"enum": ["all", "unknown", "coverage-debt", "exploration-priority"]},
+    "activationBundleId": {"type": ["string", "null"], "minLength": 1, "maxLength": 200},
+    "deck": {"type": ["string", "null"], "minLength": 1, "maxLength": 300},
+    "subdeck": {"type": ["string", "null"], "minLength": 1, "maxLength": 300},
+    "tagId": {
+      "type": ["string", "null"],
+      "pattern": "^wtag-[a-z0-9]+(?:-[a-z0-9]+)*$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "unknown"}}, "required": ["status"]},
+      "then": {"properties": {"resolvedStatuses": {"const": ["insufficient-evidence"]}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": null}}, "required": ["status"]},
+      "then": {"properties": {"resolvedStatuses": {"maxItems": 0}}}
+    }
+  ]
+}

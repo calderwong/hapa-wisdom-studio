@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.ai-job-submit-request.v1.json",
+  "title": "Hapa durable AI job submission",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "jobId", "projectId", "kind", "idempotencyKey", "input"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.ai-job-submit-request.v1"},
+    "jobId": {"$ref": "#/$defs/identifier"},
+    "projectId": {"$ref": "#/$defs/identifier"},
+    "kind": {"enum": ["semantic-distillation", "card-answers", "card-council", "storyboard-generation", "rewrite-generation"]},
+    "idempotencyKey": {"$ref": "#/$defs/identifier"},
+    "input": {"type": "object"}
+  },
+  "allOf": [
+    {"if": {"properties": {"kind": {"const": "semantic-distillation"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/semanticDistillationInput"}}}},
+    {"if": {"properties": {"kind": {"const": "card-answers"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/cardAnswerInput"}}}},
+    {"if": {"properties": {"kind": {"const": "card-council"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/cardCouncilInput"}}}},
+    {"if": {"properties": {"kind": {"const": "storyboard-generation"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/storyboardInput"}}}},
+    {"if": {"properties": {"kind": {"const": "rewrite-generation"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/rewriteInput"}}}}
+  ],
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,299}$"},
+    "identifierList": {
+      "type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/identifier"}
+    },
+    "semanticDistillationInput": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "manuscriptVersionId": {"type": ["string", "null"]},
+        "unitType": {"enum": ["book", "part", "chapter", "scene", "beat", "span"]},
+        "allowTest": {"type": "boolean"}
+      }
+    },
+    "cardAnswerInput": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "manuscriptVersionId": {"type": ["string", "null"]},
+        "hierarchyUnitIds": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/identifierList"}]},
+        "cardsPerRequest": {"type": "integer", "minimum": 1, "maximum": 40},
+        "allowTest": {"type": "boolean"}
+      }
+    },
+    "cardCouncilInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["contextPacket", "selections", "analysisRunId"],
+      "properties": {
+        "contextPacket": {"type": "object"},
+        "selections": {
+          "type": "array", "minItems": 1, "maxItems": 3,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["cardId", "role"],
+            "properties": {
+              "cardId": {"$ref": "#/$defs/identifier"},
+              "role": {"enum": ["primary", "companion", "sentinel"]},
+              "registryResolution": {"type": ["object", "null"]}
+            }
+          }
+        },
+        "analysisRunId": {"type": "string", "minLength": 1, "maxLength": 280, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},
+        "requesterActorId": {"$ref": "#/$defs/identifier"},
+        "mode": {"const": "evaluate"},
+        "timeoutSeconds": {"type": "number", "exclusiveMinimum": 0, "maximum": 600},
+        "allowTest": {"type": "boolean"}
+      }
+    },
+    "storyboardInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["generationKey", "sourceUnitIds", "semanticCandidateRevisionIds", "cardProtocolRunIds"],
+      "properties": {
+        "generationKey": {"$ref": "#/$defs/identifier"},
+        "sourceUnitIds": {"$ref": "#/$defs/identifierList"},
+        "semanticCandidateRevisionIds": {"$ref": "#/$defs/identifierList"},
+        "cardProtocolRunIds": {"$ref": "#/$defs/identifierList"},
+        "allowTest": {"type": "boolean"}
+      }
+    },
+    "rewriteInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["command"],
+      "properties": {
+        "command": {"type": "object"},
+        "allowTest": {"type": "boolean"}
+      }
+    }
+  }
+}

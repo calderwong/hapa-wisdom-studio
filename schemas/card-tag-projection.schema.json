@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.card-tag-projection.v1.json",
+  "title": "Hapa Card Tag Projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "registryId", "registryVersion", "registrySha256",
+    "sourceCatalogSha256", "sourceField", "sourceTags", "canonicalTagIds",
+    "references", "truthBoundary", "projectionSha256"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-tag-projection.v1"},
+    "registryId": {"const": "hapa-wisdom-tags"},
+    "registryVersion": {"const": "1.0.0"},
+    "registrySha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "sourceCatalogSha256": {"const": "ee629749684d290889165e2fcda94b96ac0a904b8b7882a8cc4a0147c445dd08"},
+    "sourceField": {"const": "Group Tags"},
+    "sourceTags": {"type": "array", "minItems": 1, "maxItems": 6, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "canonicalTagIds": {"type": "array", "minItems": 1, "maxItems": 6, "uniqueItems": true, "items": {"type": "string", "pattern": "^wtag-[a-z0-9]+(?:-[a-z0-9]+)*$"}},
+    "references": {"type": "array", "minItems": 1, "maxItems": 6, "items": {"$ref": "#/$defs/reference"}},
+    "truthBoundary": {"type": "string", "minLength": 1},
+    "projectionSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "$defs": {
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "tagId", "canonicalLabel", "sourceTagText",
+        "normalizedSourceKey", "sourceTagOrdinal", "locatorId", "citationUri",
+        "sourceTagSha256", "catalogRowNumber", "catalogRowSha256", "categoryId",
+        "familyId", "truthStatus"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.card-tag-reference.v1"},
+        "tagId": {"type": "string", "pattern": "^wtag-[a-z0-9]+(?:-[a-z0-9]+)*$"},
+        "canonicalLabel": {"type": "string", "minLength": 1},
+        "sourceTagText": {"type": "string", "minLength": 1},
+        "normalizedSourceKey": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+        "sourceTagOrdinal": {"type": "integer", "minimum": 1, "maximum": 6},
+        "locatorId": {"type": "string", "pattern": "^wtagloc-[a-z0-9-]+$"},
+        "citationUri": {"type": "string", "pattern": "^hapa-cite://wisdom-card-catalog/[a-z0-9-]+/group-tags/wtagloc-[a-z0-9-]+$"},
+        "sourceTagSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "catalogRowNumber": {"type": "integer", "minimum": 2, "maximum": 161},
+        "catalogRowSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "categoryId": {"type": "string", "pattern": "^wtagcat-[a-z0-9]+(?:-[a-z0-9]+)*$"},
+        "familyId": {"type": "string", "pattern": "^wtagfam-[a-z0-9]+(?:-[a-z0-9]+)*$"},
+        "truthStatus": {"const": "exact-source-form-resolved-by-frozen-v1-curation"}
+      }
+    }
+  }
+}

@@ -1,0 +1,380 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.temporal-model-append-request.v1.json",
+  "title": "Hapa Temporal Model Append Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "requestId", "idempotencyKey", "modelId", "revisionId",
+    "modelVersion", "changeClass", "projectId", "manuscriptVersionId",
+    "manuscriptDigest", "acceptedHead", "hierarchyManifestId",
+    "hierarchyProjectionDigest", "expectedParentRevisionId",
+    "expectedParentRecordDigest", "sourceBindings", "storyEvents",
+    "storyRelations", "discourseOccurrences", "discourseTransitions",
+    "compilerProvenance", "authority", "actorId", "createdAt", "requestDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.temporal-model-append-request.v1"},
+    "requestId": {"$ref": "#/$defs/id"},
+    "idempotencyKey": {"$ref": "#/$defs/id"},
+    "modelId": {"$ref": "#/$defs/id"},
+    "revisionId": {"$ref": "#/$defs/id"},
+    "modelVersion": {"$ref": "#/$defs/semver"},
+    "changeClass": {"enum": ["initial", "patch", "minor", "major"]},
+    "projectId": {"$ref": "#/$defs/id"},
+    "manuscriptVersionId": {"$ref": "#/$defs/id"},
+    "manuscriptDigest": {"$ref": "#/$defs/sha256"},
+    "acceptedHead": {"$ref": "#/$defs/acceptedHead"},
+    "hierarchyManifestId": {"$ref": "#/$defs/id"},
+    "hierarchyProjectionDigest": {"$ref": "#/$defs/sha256"},
+    "expectedParentRevisionId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "expectedParentRecordDigest": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "sourceBindings": {
+      "type": "array", "minItems": 1, "maxItems": 10000,
+      "items": {"$ref": "#/$defs/sourceBinding"}
+    },
+    "storyEvents": {
+      "type": "array", "minItems": 1, "maxItems": 10000,
+      "items": {"$ref": "#/$defs/storyEvent"}
+    },
+    "storyRelations": {
+      "type": "array", "maxItems": 50000,
+      "items": {"$ref": "#/$defs/storyRelation"}
+    },
+    "discourseOccurrences": {
+      "type": "array", "minItems": 1, "maxItems": 25000,
+      "items": {"$ref": "#/$defs/discourseOccurrence"}
+    },
+    "discourseTransitions": {
+      "type": "array", "maxItems": 25000,
+      "items": {"$ref": "#/$defs/discourseTransition"}
+    },
+    "compilerProvenance": {"$ref": "#/$defs/compilerProvenance"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "actorId": {"$ref": "#/$defs/id"},
+    "createdAt": {"type": "string", "format": "date-time", "maxLength": 100},
+    "requestDigest": {"$ref": "#/$defs/sha256"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"changeClass": {"const": "initial"}}, "required": ["changeClass"]},
+      "then": {
+        "properties": {
+          "modelVersion": {"const": "1.0.0"},
+          "expectedParentRevisionId": {"type": "null"},
+          "expectedParentRecordDigest": {"type": "null"}
+        }
+      },
+      "else": {
+        "properties": {
+          "expectedParentRevisionId": {"$ref": "#/$defs/id"},
+          "expectedParentRecordDigest": {"$ref": "#/$defs/sha256"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string", "minLength": 1, "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"
+    },
+    "stableKey": {
+      "type": "string", "minLength": 2, "maxLength": 200,
+      "pattern": "^[a-z0-9][a-z0-9._:/-]{1,199}$"
+    },
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "nullableText": {
+      "anyOf": [
+        {"type": "string", "minLength": 1, "maxLength": 200},
+        {"type": "null"}
+      ]
+    },
+    "idList": {
+      "type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/id"}
+    },
+    "optionalIdList": {
+      "type": "array", "maxItems": 256, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/id"}
+    },
+    "acceptedHead": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manuscriptVersionId", "manuscriptDigest"],
+      "properties": {
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layer", "canonStatus", "canonMutationRequested", "canonMutationPerformed",
+        "acceptedHeadMutationRequested", "acceptedHeadMutationPerformed",
+        "ticketReviewMayMutateTemporalModel", "promotionAllowed"
+      ],
+      "properties": {
+        "layer": {"const": "temporal-analysis-candidate"},
+        "canonStatus": {"const": "not-canon"},
+        "canonMutationRequested": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "acceptedHeadMutationRequested": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "ticketReviewMayMutateTemporalModel": {"const": false},
+        "promotionAllowed": {"const": false}
+      }
+    },
+    "sourceProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "actorId", "actorKind", "invocationId", "producerId",
+        "producerVersion", "modelId", "modelVersion", "adapterId",
+        "adapterVersion", "promptId", "promptVersion", "createdAt",
+        "provenanceDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.temporal-source-provenance.v1"},
+        "actorId": {"$ref": "#/$defs/id"},
+        "actorKind": {"enum": ["human", "system", "agent", "provider-model"]},
+        "invocationId": {"$ref": "#/$defs/id"},
+        "producerId": {"$ref": "#/$defs/nullableText"},
+        "producerVersion": {"$ref": "#/$defs/nullableText"},
+        "modelId": {"$ref": "#/$defs/nullableText"},
+        "modelVersion": {"$ref": "#/$defs/nullableText"},
+        "adapterId": {"$ref": "#/$defs/nullableText"},
+        "adapterVersion": {"$ref": "#/$defs/nullableText"},
+        "promptId": {"$ref": "#/$defs/nullableText"},
+        "promptVersion": {"$ref": "#/$defs/nullableText"},
+        "createdAt": {"type": "string", "format": "date-time", "maxLength": 100},
+        "provenanceDigest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "sourceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "sourceBindingId", "sourceType", "recordId",
+        "recordRevisionId", "recordDigest", "projectId", "manuscriptVersionId",
+        "manuscriptDigest", "hierarchyManifestId", "hierarchyProjectionDigest",
+        "hierarchyUnitId", "unitDigest", "truthStatus", "reviewStatus",
+        "provenance", "bindingDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.temporal-source-binding.v1"},
+        "sourceBindingId": {"$ref": "#/$defs/id"},
+        "sourceType": {"enum": ["hierarchy-unit-source", "semantic-distillation-candidate"]},
+        "recordId": {"$ref": "#/$defs/id"},
+        "recordRevisionId": {"$ref": "#/$defs/id"},
+        "recordDigest": {"$ref": "#/$defs/sha256"},
+        "projectId": {"$ref": "#/$defs/id"},
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/sha256"},
+        "hierarchyManifestId": {"$ref": "#/$defs/id"},
+        "hierarchyProjectionDigest": {"$ref": "#/$defs/sha256"},
+        "hierarchyUnitId": {"$ref": "#/$defs/id"},
+        "unitDigest": {"$ref": "#/$defs/sha256"},
+        "truthStatus": {"enum": ["source-text", "supported", "conflicting", "insufficient-evidence"]},
+        "reviewStatus": {
+          "enum": [
+            "exact-source-not-semantic-claim", "unreviewed-candidate-not-canon",
+            "confirmed-candidate-not-canon", "rejected-candidate-not-canon",
+            "deferred-candidate-not-canon", "needs-revision-candidate-not-canon"
+          ]
+        },
+        "provenance": {"$ref": "#/$defs/sourceProvenance"},
+        "bindingDigest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "duration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "kind", "minimum", "maximum", "unit", "sourceBindingIds", "durationDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.temporal-duration.v1"},
+        "kind": {"enum": ["exact", "bounded", "approximate", "unknown"]},
+        "minimum": {"anyOf": [{"type": "number", "minimum": 0}, {"type": "null"}]},
+        "maximum": {"anyOf": [{"type": "number", "minimum": 0}, {"type": "null"}]},
+        "unit": {
+          "enum": [
+            "milliseconds", "seconds", "minutes", "hours", "days", "weeks",
+            "months", "years", "story-beats", "words", "pages",
+            "discourse-units", "unknown"
+          ]
+        },
+        "sourceBindingIds": {"$ref": "#/$defs/idList"},
+        "durationDigest": {"$ref": "#/$defs/sha256"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"kind": {"const": "unknown"}}, "required": ["kind"]},
+          "then": {
+            "properties": {
+              "minimum": {"type": "null"}, "maximum": {"type": "null"},
+              "unit": {"const": "unknown"}
+            }
+          },
+          "else": {
+            "properties": {
+              "minimum": {"type": "number", "minimum": 0},
+              "maximum": {"type": "number", "minimum": 0},
+              "unit": {"not": {"const": "unknown"}}
+            }
+          }
+        }
+      ]
+    },
+    "storyPosition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "storyOrdinal", "calendarTime", "precision", "sourceBindingIds", "positionDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.temporal-story-position.v1"},
+        "storyOrdinal": {"anyOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]},
+        "calendarTime": {"anyOf": [{"type": "string", "format": "date-time", "maxLength": 100}, {"type": "null"}]},
+        "precision": {"enum": ["exact", "approximate", "relative", "unknown"]},
+        "sourceBindingIds": {"$ref": "#/$defs/idList"},
+        "positionDigest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "frequency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "frequencyMode", "repetitionMode", "storyOccurrenceCount",
+        "discoursePresentationCount", "sourceBindingIds", "frequencyDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.temporal-frequency.v1"},
+        "frequencyMode": {"enum": ["singulative", "repeating", "iterative", "multiple-singulative", "unknown"]},
+        "repetitionMode": {"enum": ["none", "recounted", "iterative", "multiple-instances", "unknown"]},
+        "storyOccurrenceCount": {"anyOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]},
+        "discoursePresentationCount": {"anyOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]},
+        "sourceBindingIds": {"$ref": "#/$defs/idList"},
+        "frequencyDigest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "elementTruth": {
+      "enum": [
+        "source-supported", "candidate-supported", "candidate-conflicting",
+        "candidate-insufficient-evidence", "human-hypothesis"
+      ]
+    },
+    "storyEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "eventId", "stableKey", "storyObjectIds", "storyPosition",
+        "storyDuration", "frequency", "sourceBindingIds", "truthStatus", "eventDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.temporal-story-event.v1"},
+        "eventId": {"$ref": "#/$defs/id"},
+        "stableKey": {"$ref": "#/$defs/stableKey"},
+        "storyObjectIds": {"$ref": "#/$defs/optionalIdList"},
+        "storyPosition": {"$ref": "#/$defs/storyPosition"},
+        "storyDuration": {"$ref": "#/$defs/duration"},
+        "frequency": {"$ref": "#/$defs/frequency"},
+        "sourceBindingIds": {"$ref": "#/$defs/idList"},
+        "truthStatus": {"$ref": "#/$defs/elementTruth"},
+        "eventDigest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "storyRelation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "relationId", "stableKey", "fromEventId", "toEventId",
+        "relationType", "sourceBindingIds", "truthStatus", "relationDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.temporal-story-relation.v1"},
+        "relationId": {"$ref": "#/$defs/id"},
+        "stableKey": {"$ref": "#/$defs/stableKey"},
+        "fromEventId": {"$ref": "#/$defs/id"},
+        "toEventId": {"$ref": "#/$defs/id"},
+        "relationType": {"enum": ["before", "after", "simultaneous", "overlaps", "contains", "during", "unknown"]},
+        "sourceBindingIds": {"$ref": "#/$defs/idList"},
+        "truthStatus": {"$ref": "#/$defs/elementTruth"},
+        "relationDigest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "discourseOccurrence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "occurrenceId", "eventId", "discourseOrdinal",
+        "presentationMode", "displacement", "referenceOccurrenceId",
+        "hierarchyUnitIds", "discourseDuration", "sourceBindingIds", "truthStatus",
+        "occurrenceDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.temporal-discourse-occurrence.v1"},
+        "occurrenceId": {"$ref": "#/$defs/id"},
+        "eventId": {"$ref": "#/$defs/id"},
+        "discourseOrdinal": {"type": "integer", "minimum": 1},
+        "presentationMode": {"enum": ["scene", "summary", "pause", "recap", "iterative-summary", "atemporal"]},
+        "displacement": {"enum": ["none", "flashback", "flashforward", "ambiguous"]},
+        "referenceOccurrenceId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "hierarchyUnitIds": {"$ref": "#/$defs/idList"},
+        "discourseDuration": {"$ref": "#/$defs/duration"},
+        "sourceBindingIds": {"$ref": "#/$defs/idList"},
+        "truthStatus": {"$ref": "#/$defs/elementTruth"},
+        "occurrenceDigest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "discourseTransition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "transitionId", "fromOccurrenceId", "toOccurrenceId",
+        "transitionType", "omittedDuration", "sourceBindingIds", "truthStatus",
+        "transitionDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.temporal-discourse-transition.v1"},
+        "transitionId": {"$ref": "#/$defs/id"},
+        "fromOccurrenceId": {"$ref": "#/$defs/id"},
+        "toOccurrenceId": {"$ref": "#/$defs/id"},
+        "transitionType": {"enum": ["continuous", "ellipsis", "scene-break", "summary-gap", "unknown"]},
+        "omittedDuration": {"$ref": "#/$defs/duration"},
+        "sourceBindingIds": {"$ref": "#/$defs/idList"},
+        "truthStatus": {"$ref": "#/$defs/elementTruth"},
+        "transitionDigest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "compilerProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "actorId", "actorKind", "invocationId", "producerId",
+        "producerVersion", "modelId", "modelVersion", "adapterId",
+        "adapterVersion", "promptId", "promptVersion", "createdAt",
+        "truthBoundary", "avatarParticipationClaimed", "provenanceDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.temporal-compiler-provenance.v1"},
+        "actorId": {"$ref": "#/$defs/id"},
+        "actorKind": {"enum": ["human", "system", "agent", "provider-model"]},
+        "invocationId": {"$ref": "#/$defs/id"},
+        "producerId": {"$ref": "#/$defs/nullableText"},
+        "producerVersion": {"$ref": "#/$defs/nullableText"},
+        "modelId": {"$ref": "#/$defs/nullableText"},
+        "modelVersion": {"$ref": "#/$defs/nullableText"},
+        "adapterId": {"$ref": "#/$defs/nullableText"},
+        "adapterVersion": {"$ref": "#/$defs/nullableText"},
+        "promptId": {"$ref": "#/$defs/nullableText"},
+        "promptVersion": {"$ref": "#/$defs/nullableText"},
+        "createdAt": {"type": "string", "format": "date-time", "maxLength": 100},
+        "truthBoundary": {"const": "temporal-analysis-candidate-not-canon"},
+        "avatarParticipationClaimed": {"const": false},
+        "provenanceDigest": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

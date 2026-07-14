@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.world-systems-revision.v1.json",
+  "title": "Hapa World Systems Revision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "modelId", "revisionId", "sequence", "modelVersion", "changeClass", "parentRevisionId", "parentRecordDigest", "projectId", "manuscriptVersionId", "manuscriptDigest", "acceptedHead", "temporalBinding", "evidenceBindings", "worldObjects", "assumptions", "worldClaims", "systemEdges", "stocks", "flows", "delays", "feedbackLoops", "mentalModels", "systemIndex", "conflicts", "compilerProvenance", "authority", "truthBoundary", "request", "actorId", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.world-systems-revision.v1"},
+    "storeVersion": {"const": "hapa-world-systems-store/1.0.0"},
+    "modelId": {"$ref": "#/$defs/id"}, "revisionId": {"$ref": "#/$defs/id"},
+    "sequence": {"type": "integer", "minimum": 1}, "modelVersion": {"$ref": "#/$defs/semver"},
+    "changeClass": {"enum": ["initial", "patch", "minor", "major"]},
+    "parentRevisionId": {"$ref": "#/$defs/nullableId"}, "parentRecordDigest": {"$ref": "#/$defs/nullableDigest"},
+    "projectId": {"$ref": "#/$defs/id"}, "manuscriptVersionId": {"$ref": "#/$defs/id"},
+    "manuscriptDigest": {"$ref": "#/$defs/sha256"},
+    "acceptedHead": {"$ref": "world-systems-append-request.schema.json#/$defs/acceptedHead"},
+    "temporalBinding": {"$ref": "world-systems-append-request.schema.json#/$defs/temporalBinding"},
+    "evidenceBindings": {"type": "array", "minItems": 1, "maxItems": 50000, "items": {"$ref": "world-systems-append-request.schema.json#/$defs/evidenceBinding"}},
+    "worldObjects": {"type": "array", "minItems": 1, "maxItems": 25000, "items": {"$ref": "world-systems-append-request.schema.json#/$defs/worldObject"}},
+    "assumptions": {"type": "array", "minItems": 1, "maxItems": 25000, "items": {"$ref": "world-systems-append-request.schema.json#/$defs/assumption"}},
+    "worldClaims": {"type": "array", "maxItems": 25000, "items": {"$ref": "world-systems-append-request.schema.json#/$defs/worldClaim"}},
+    "systemEdges": {"type": "array", "maxItems": 25000, "items": {"$ref": "world-systems-append-request.schema.json#/$defs/systemEdge"}},
+    "stocks": {"type": "array", "maxItems": 25000, "items": {"$ref": "world-systems-append-request.schema.json#/$defs/stock"}},
+    "flows": {"type": "array", "maxItems": 25000, "items": {"$ref": "world-systems-append-request.schema.json#/$defs/flow"}},
+    "delays": {"type": "array", "maxItems": 25000, "items": {"$ref": "world-systems-append-request.schema.json#/$defs/delay"}},
+    "feedbackLoops": {"type": "array", "maxItems": 25000, "items": {"$ref": "world-systems-append-request.schema.json#/$defs/feedbackLoop"}},
+    "mentalModels": {"type": "array", "maxItems": 25000, "items": {"$ref": "world-systems-append-request.schema.json#/$defs/mentalModel"}},
+    "systemIndex": {"$ref": "#/$defs/systemIndex"}, "conflicts": {"$ref": "#/$defs/conflictSet"},
+    "compilerProvenance": {"$ref": "world-systems-append-request.schema.json#/$defs/provenance"},
+    "authority": {"$ref": "world-systems-append-request.schema.json#/$defs/authority"},
+    "truthBoundary": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "request": {"$ref": "#/$defs/requestIdentity"}, "actorId": {"$ref": "#/$defs/id"},
+    "createdAt": {"type": "string", "format": "date-time", "maxLength": 100}, "recordDigest": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "semver": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
+    "nullableId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "nullableDigest": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "ids": {"type": "array", "maxItems": 25000, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "counts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["evidenceBindings", "worldObjects", "assumptions", "worldClaims", "systemEdges", "stocks", "flows", "delays", "feedbackLoops", "mentalModels"],
+      "properties": {
+        "evidenceBindings": {"type": "integer", "minimum": 0}, "worldObjects": {"type": "integer", "minimum": 0},
+        "assumptions": {"type": "integer", "minimum": 0}, "worldClaims": {"type": "integer", "minimum": 0},
+        "systemEdges": {"type": "integer", "minimum": 0}, "stocks": {"type": "integer", "minimum": 0},
+        "flows": {"type": "integer", "minimum": 0}, "delays": {"type": "integer", "minimum": 0},
+        "feedbackLoops": {"type": "integer", "minimum": 0}, "mentalModels": {"type": "integer", "minimum": 0}
+      }
+    },
+    "objectKindCounts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["place", "faction", "institution", "rule", "resource", "constraint", "pressure"],
+      "properties": {
+        "place": {"type": "integer", "minimum": 0}, "faction": {"type": "integer", "minimum": 0},
+        "institution": {"type": "integer", "minimum": 0}, "rule": {"type": "integer", "minimum": 0},
+        "resource": {"type": "integer", "minimum": 0}, "constraint": {"type": "integer", "minimum": 0},
+        "pressure": {"type": "integer", "minimum": 0}
+      }
+    },
+    "relevanceCounts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["structural", "decorative", "uncertain"],
+      "properties": {"structural": {"type": "integer", "minimum": 0}, "decorative": {"type": "integer", "minimum": 0}, "uncertain": {"type": "integer", "minimum": 0}}
+    },
+    "relevanceCollection": {
+      "type": "object", "additionalProperties": false,
+      "required": ["collection", "structuralIds", "decorativeIds", "uncertainIds"],
+      "properties": {"collection": {"type": "string", "minLength": 1, "maxLength": 100}, "structuralIds": {"$ref": "#/$defs/ids"}, "decorativeIds": {"$ref": "#/$defs/ids"}, "uncertainIds": {"$ref": "#/$defs/ids"}}
+    },
+    "systemIndex": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "counts", "objectKindCounts", "relevanceCounts", "relevanceByCollection", "indexDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.world-systems-index.v1"}, "counts": {"$ref": "#/$defs/counts"},
+        "objectKindCounts": {"$ref": "#/$defs/objectKindCounts"}, "relevanceCounts": {"$ref": "#/$defs/relevanceCounts"},
+        "relevanceByCollection": {"type": "array", "maxItems": 8, "items": {"$ref": "#/$defs/relevanceCollection"}},
+        "indexDigest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "conflictSet": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "ticketCount", "openAtCreationCount", "tickets", "conflictDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.world-system-conflict-set.v1"}, "ticketCount": {"type": "integer", "minimum": 0},
+        "openAtCreationCount": {"type": "integer", "minimum": 0},
+        "tickets": {"type": "array", "maxItems": 25000, "items": {"$ref": "world-system-conflict-ticket.schema.json"}},
+        "conflictDigest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "requestIdentity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "requestId", "idempotencyKey", "requestDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.world-systems-append-request.v1"}, "requestId": {"$ref": "#/$defs/id"},
+        "idempotencyKey": {"$ref": "#/$defs/id"}, "requestDigest": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

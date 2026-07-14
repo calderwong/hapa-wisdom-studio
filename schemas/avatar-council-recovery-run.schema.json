@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/avatar-council-recovery-run.schema.json",
+  "title": "Hapa Avatar Council interrupted local materialization recovery",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "councilId", "inspectedCommandCount", "recoveredCommandIds", "unchangedCommandIds", "failedCommands", "appendOnlyRecovery", "experienceMutationPerformed", "acceptedHeadMutationPerformed", "canonMutationPerformed", "storyStateMutationPerformed", "externalMutationPerformed", "recoveryDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.avatar-council-recovery-run.v1"},
+    "storeVersion": {"const": "hapa-avatar-council-recovery/1.0.0"},
+    "councilId": {"$ref": "#/$defs/id"},
+    "inspectedCommandCount": {"type": "integer", "minimum": 0},
+    "recoveredCommandIds": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+    "unchangedCommandIds": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+    "failedCommands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["recoveryCommandId", "code"],
+        "properties": {
+          "recoveryCommandId": {"$ref": "#/$defs/id"},
+          "code": {"type": "string", "minLength": 1, "maxLength": 120}
+        }
+      }
+    },
+    "appendOnlyRecovery": {"const": true},
+    "experienceMutationPerformed": {"const": false},
+    "acceptedHeadMutationPerformed": {"const": false},
+    "canonMutationPerformed": {"const": false},
+    "storyStateMutationPerformed": {"const": false},
+    "externalMutationPerformed": {"const": false},
+    "recoveryDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 300, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

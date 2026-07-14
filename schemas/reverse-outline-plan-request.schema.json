@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/reverse-outline-plan-request.schema.json",
+  "title": "Hapa Reverse Outline Reorder Plan Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "planId", "rationale", "expectedManuscriptVersionId", "expectedManuscriptDigest", "expectedHierarchyProjectionDigest", "groups"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.reverse-outline-plan-request.v1"},
+    "planId": {"$ref": "#/$defs/id"},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "expectedManuscriptVersionId": {"$ref": "#/$defs/id"},
+    "expectedManuscriptDigest": {"$ref": "#/$defs/digest"},
+    "expectedHierarchyProjectionDigest": {"$ref": "#/$defs/digest"},
+    "groups": {"type": "array", "minItems": 1, "maxItems": 32, "items": {"$ref": "#/$defs/group"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "ids": {"type": "array", "minItems": 1, "maxItems": 500, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parentUnitId", "unitType", "originalUnitIds", "proposedUnitIds"],
+      "properties": {
+        "parentUnitId": {"$ref": "#/$defs/id"},
+        "unitType": {"enum": ["scene", "beat"]},
+        "originalUnitIds": {"$ref": "#/$defs/ids"},
+        "proposedUnitIds": {"$ref": "#/$defs/ids"}
+      }
+    }
+  }
+}

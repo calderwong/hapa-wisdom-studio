@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/evidence-anchor-rebase-review.schema.json",
+  "title": "Hapa Evidence Anchor Rebase Review v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "reviewId", "projectId", "anchorId", "rebaseId",
+    "rebaseRecordDigest", "sequence", "parentReviewId", "parentReviewDigest",
+    "decision", "selectedCandidateId", "correction", "rationale",
+    "resolvedAnchor", "authority", "actorId", "createdAt", "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.evidence-anchor-rebase-review.v1"},
+    "reviewId": {"$ref": "#/$defs/id"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "anchorId": {"$ref": "#/$defs/id"},
+    "rebaseId": {"$ref": "#/$defs/id"},
+    "rebaseRecordDigest": {"$ref": "#/$defs/digest"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "parentReviewId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "parentReviewDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "decision": {"enum": ["accept-candidate", "supply-correction", "confirm-deleted", "reject-rebase"]},
+    "selectedCandidateId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "correction": {
+      "oneOf": [
+        {"$ref": "#/$defs/correction"},
+        {"type": "null"}
+      ]
+    },
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "resolvedAnchor": {
+      "oneOf": [
+        {"$ref": "evidence-anchor-projection.schema.json"},
+        {"type": "null"}
+      ]
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["humanReviewVerified", "originalAnchorMutationPerformed", "ownerMutationPerformed", "acceptedHeadMutationPerformed"],
+      "properties": {
+        "humanReviewVerified": {"const": true},
+        "originalAnchorMutationPerformed": {"const": false},
+        "ownerMutationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false}
+      }
+    },
+    "actorId": {"$ref": "#/$defs/id"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "correction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hierarchyUnitId", "expectedUnitDigest", "manuscriptStartOffset", "manuscriptEndOffset", "quote", "expectedQuoteDigest"],
+      "properties": {
+        "hierarchyUnitId": {"$ref": "#/$defs/id"},
+        "expectedUnitDigest": {"$ref": "#/$defs/digest"},
+        "manuscriptStartOffset": {"type": "integer", "minimum": 0},
+        "manuscriptEndOffset": {"type": "integer", "minimum": 1},
+        "quote": {"type": "string", "minLength": 1, "maxLength": 8000},
+        "expectedQuoteDigest": {"$ref": "#/$defs/digest"}
+      }
+    }
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/mode-orchestration-command.schema.json",
+  "title": "Hapa mode orchestration command",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "runId", "projectId", "mode", "idempotencyKey", "input"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.mode-orchestration-command.v1"},
+    "runId": {"$ref": "#/$defs/identifier"},
+    "projectId": {"$ref": "#/$defs/identifier"},
+    "mode": {"enum": ["evaluate", "recommend", "enhance", "storyboard", "generate", "update"]},
+    "idempotencyKey": {"$ref": "#/$defs/identifier"},
+    "input": {"type": "object"}
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "mode": {"const": "evaluate"},
+        "input": {"$ref": "#/$defs/evaluateInput"}
+      }
+    },
+    {
+      "properties": {
+        "mode": {"const": "recommend"},
+        "input": {"$ref": "#/$defs/recommendInput"}
+      }
+    },
+    {
+      "properties": {
+        "mode": {"const": "enhance"},
+        "input": {"$ref": "#/$defs/enhanceInput"}
+      }
+    },
+    {
+      "properties": {
+        "mode": {"const": "storyboard"},
+        "input": {"$ref": "#/$defs/storyboardInput"}
+      }
+    },
+    {
+      "properties": {
+        "mode": {"const": "generate"},
+        "input": {"$ref": "#/$defs/generateInput"}
+      }
+    },
+    {
+      "properties": {
+        "mode": {"const": "update"},
+        "input": {"$ref": "#/$defs/updateInput"}
+      }
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,299}$"
+    },
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "analysisRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "activationBundleIds": {"type": "array"},
+        "agentRoster": {"type": "array"},
+        "baselineMeasures": {"type": "object"},
+        "boundaryContext": {},
+        "cardAdvocateTimeoutSeconds": {"type": "number"},
+        "cardIds": {"type": "array"},
+        "changeBudget": {"type": "string"},
+        "context": {"type": "string"},
+        "developmentStage": {"type": "string"},
+        "evaluationUnitId": {"type": "string"},
+        "executionPath": {"enum": ["deterministic", "verified-provider"]},
+        "forbiddenOperations": {"type": "array"},
+        "genreContract": {},
+        "historyWindow": {},
+        "intentStatement": {"type": "string"},
+        "knownState": {},
+        "manuscriptVersionId": {"type": ["string", "null"]},
+        "mode": {"const": "evaluate"},
+        "observedSymptoms": {"type": "array"},
+        "projectId": {"type": "string"},
+        "protectedInvariants": {"type": "array"},
+        "satisfiedCardIds": {"type": "array"},
+        "targetId": {},
+        "unitType": {"type": "string"},
+        "writing": {"type": "string"}
+      }
+    },
+    "evaluateInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["analysisRequest"],
+      "properties": {"analysisRequest": {"$ref": "#/$defs/analysisRequest"}}
+    },
+    "recommendInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evaluationRunId"],
+      "properties": {"evaluationRunId": {"$ref": "#/$defs/identifier"}}
+    },
+    "enhanceInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evaluationRunId", "generationCommand", "allowTest"],
+      "properties": {
+        "evaluationRunId": {"$ref": "#/$defs/identifier"},
+        "generationCommand": {"$ref": "writer-generation-command.schema.json"},
+        "allowTest": {"type": "boolean"}
+      }
+    },
+    "storyboardInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["generationKey", "sourceUnitIds", "semanticCandidateRevisionIds", "cardProtocolRunIds", "allowTest"],
+      "properties": {
+        "generationKey": {"$ref": "#/$defs/identifier"},
+        "sourceUnitIds": {"type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}},
+        "semanticCandidateRevisionIds": {"type": "array", "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}},
+        "cardProtocolRunIds": {"type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}},
+        "allowTest": {"type": "boolean"}
+      }
+    },
+    "generateInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["generationCommand", "allowTest"],
+      "properties": {
+        "generationCommand": {"$ref": "writer-generation-command.schema.json"},
+        "allowTest": {"type": "boolean"}
+      }
+    },
+    "updateInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "partialMergeRequest"],
+      "properties": {
+        "target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["targetKind", "targetId", "targetRevisionId", "targetDigest"],
+          "properties": {
+            "targetKind": {"const": "patch-preview-revision"},
+            "targetId": {"$ref": "#/$defs/identifier"},
+            "targetRevisionId": {"$ref": "#/$defs/identifier"},
+            "targetDigest": {"$ref": "#/$defs/digest"}
+          }
+        },
+        "partialMergeRequest": {"$ref": "partial-merge-create-request.schema.json"}
+      }
+    }
+  }
+}

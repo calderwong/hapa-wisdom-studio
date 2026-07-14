@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.revision-pass-gate-request.v1.json",
+  "title": "Hapa Revision Pass Gate Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "evaluationId", "transactionId", "projectId", "baseVersionId",
+    "baseVersionDigest", "policyDigest", "currentPassId", "boundedAction",
+    "allowedOperations", "protectedInvariants", "rollbackReference", "owner", "status",
+    "evaluatedAt", "previousDecisionDigest", "suggestions"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.revision-pass-gate-request.v1"},
+    "evaluationId": {"type": "string", "minLength": 1},
+    "transactionId": {"type": "string", "minLength": 1},
+    "projectId": {"type": "string", "minLength": 1},
+    "baseVersionId": {"type": "string", "minLength": 1},
+    "baseVersionDigest": {"$ref": "#/$defs/digest"},
+    "policyDigest": {"$ref": "#/$defs/digest"},
+    "currentPassId": {"$ref": "#/$defs/passId"},
+    "boundedAction": {"type": "string", "minLength": 1},
+    "allowedOperations": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/operation"}},
+    "protectedInvariants": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "rollbackReference": {"type": "string", "minLength": 1},
+    "owner": {"type": "string", "minLength": 1},
+    "status": {"const": "proposed"},
+    "evaluatedAt": {"type": "string", "format": "date-time"},
+    "previousDecisionDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "suggestions": {"type": "array", "minItems": 1, "maxItems": 100, "items": {"$ref": "#/$defs/suggestion"}}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "passId": {"enum": ["macro-architecture", "story-sequence", "scene-design", "beat-dynamics", "prose-shaping", "line-proof"]},
+    "targetType": {
+      "enum": [
+        "ProjectConstitution", "Manuscript", "Book", "PlotArc", "CharacterArc", "GenreContract", "WorldSystem",
+        "Part", "Chapter", "Sequence", "PlotPoint", "TimelineEvent", "PromiseThread",
+        "Scene", "SceneCard", "CharacterState", "RelationshipState", "KnowledgeState",
+        "Beat", "Paragraph", "SourceSpan", "Sentence", "Phrase"
+      ]
+    },
+    "operation": {
+      "enum": [
+        "propose", "branch", "annotate", "architecture-proposal", "sequence-proposal", "scene-proposal",
+        "beat-proposal", "prose-proposal", "modular-patch", "copyedit-proposal", "proofread-proposal",
+        "resequence-proposal", "split-proposal", "merge-proposal", "accept", "partially-accept", "apply",
+        "merge-to-accepted-head", "overwrite", "delete-history", "promote-canon", "external-mutation", "invoke-avatar"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targetType", "targetId", "targetDigest"],
+      "properties": {
+        "targetType": {"$ref": "#/$defs/targetType"},
+        "targetId": {"type": "string", "minLength": 1},
+        "targetDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "exception": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "exceptionId", "experimentId", "hypothesis", "boundedTarget",
+        "operation", "expiresAt", "stopRule", "authorizedBy", "authorizedAt"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.revision-pass-exception.v1"},
+        "exceptionId": {"type": "string", "minLength": 1},
+        "experimentId": {"type": "string", "minLength": 1},
+        "hypothesis": {"type": "string", "minLength": 1},
+        "boundedTarget": {"$ref": "#/$defs/target"},
+        "operation": {"$ref": "#/$defs/operation"},
+        "expiresAt": {"type": "string", "format": "date-time"},
+        "stopRule": {"type": "string", "minLength": 1},
+        "authorizedBy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["actorId", "actorType"],
+          "properties": {
+            "actorId": {"type": "string", "minLength": 1},
+            "actorType": {"const": "human"}
+          }
+        },
+        "authorizedAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "suggestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actionId", "target", "operation", "summary", "exception"],
+      "properties": {
+        "actionId": {"type": "string", "minLength": 1},
+        "target": {"$ref": "#/$defs/target"},
+        "operation": {"$ref": "#/$defs/operation"},
+        "summary": {"type": "string", "minLength": 1},
+        "exception": {"oneOf": [{"$ref": "#/$defs/exception"}, {"type": "null"}]}
+      }
+    }
+  }
+}

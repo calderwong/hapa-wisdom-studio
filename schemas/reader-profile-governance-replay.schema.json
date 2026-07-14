@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/reader-profile-governance-replay.schema.json",
+  "title": "Reader-profile governance replay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "projectId", "profileId", "baseAudienceProfileId", "revisionCount", "revisions", "headRevisionId", "headRecordDigest", "useDecisionCount", "useDecisions", "activeGrants", "calibrationCaseCount", "calibrationCases", "healthy", "readOnly", "authority"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.reader-profile-governance-replay.v1"},
+    "storeVersion": {"const": "hapa-reader-profile-governance-store/1.0.0"},
+    "projectId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "profileId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "baseAudienceProfileId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "revisionCount": {"type": "integer", "minimum": 1},
+    "revisions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/revision"}},
+    "headRevisionId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "headRecordDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"},
+    "useDecisionCount": {"type": "integer", "minimum": 0},
+    "useDecisions": {"type": "array", "items": {"$ref": "#/$defs/useDecision"}},
+    "activeGrants": {"type": "array", "items": {"$ref": "#/$defs/activeGrant"}},
+    "calibrationCaseCount": {"type": "integer", "minimum": 0},
+    "calibrationCases": {"type": "array", "items": {"$ref": "#/$defs/calibrationCase"}},
+    "healthy": {"const": true},
+    "readOnly": {"const": true},
+    "authority": {"$ref": "#/$defs/aggregateAuthority"}
+  },
+  "$defs": {
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revisionId", "sequence", "parentRevisionId", "recordDigest", "baseAudienceProfileRevisionId", "blindEvaluationBindingPresent"],
+      "properties": {
+        "revisionId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+        "sequence": {"type": "integer", "minimum": 1},
+        "parentRevisionId": {"oneOf": [{"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"}, {"type": "null"}]},
+        "recordDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"},
+        "baseAudienceProfileRevisionId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+        "blindEvaluationBindingPresent": {"type": "boolean"}
+      }
+    },
+    "useDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decisionId", "sequence", "parentDecisionId", "profileRevisionId", "purpose", "decisionType", "recordDigest"],
+      "properties": {
+        "decisionId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+        "sequence": {"type": "integer", "minimum": 1},
+        "parentDecisionId": {"oneOf": [{"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"}, {"type": "null"}]},
+        "profileRevisionId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+        "purpose": {"enum": ["reader-effect-analysis", "blind-evaluation", "storyboard-review", "rewrite-review"]},
+        "decisionType": {"enum": ["grant", "revoke"]},
+        "recordDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"}
+      }
+    },
+    "activeGrant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profileRevisionId", "purpose", "grantDecisionId", "grantDecisionRecordDigest"],
+      "properties": {
+        "profileRevisionId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+        "purpose": {"enum": ["reader-effect-analysis", "blind-evaluation", "storyboard-review", "rewrite-review"]},
+        "grantDecisionId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+        "grantDecisionRecordDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"}
+      }
+    },
+    "calibrationCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["caseId", "sequence", "previousCaseId", "profileRevisionId", "caseKind", "supersedesCaseId", "recordDigest", "effective"],
+      "properties": {
+        "caseId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+        "sequence": {"type": "integer", "minimum": 1},
+        "previousCaseId": {"oneOf": [{"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"}, {"type": "null"}]},
+        "profileRevisionId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+        "caseKind": {"enum": ["genre-recognition", "cadence-response", "preference-match", "boundary-counterexample"]},
+        "supersedesCaseId": {"oneOf": [{"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"}, {"type": "null"}]},
+        "recordDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"},
+        "effective": {"type": "boolean"}
+      }
+    },
+    "aggregateAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profiles", "useDecisions", "calibrationCases"],
+      "properties": {
+        "profiles": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/profileAuthority"},
+        "useDecisions": {"$ref": "reader-profile-use-decision-request.schema.json#/$defs/useAuthority"},
+        "calibrationCases": {"$ref": "reader-profile-calibration-case-append-request.schema.json#/$defs/calibrationAuthority"}
+      }
+    }
+  }
+}

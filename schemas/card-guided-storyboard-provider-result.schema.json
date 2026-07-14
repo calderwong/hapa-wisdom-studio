@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/card-guided-storyboard-provider-result.schema.json",
+  "title": "Raw provider result for Card-guided storyboarding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "requestId", "proposals"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-guided-storyboard-provider-result.v1"},
+    "requestId": {"$ref": "#/$defs/id"},
+    "proposals": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {"$ref": "#/$defs/proposal"}
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 240},
+    "stableKey": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,119}$"},
+    "storyValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "text", "evidenceGap"],
+      "properties": {
+        "status": {"enum": ["grounded-proposal", "unknown"]},
+        "text": {"type": ["string", "null"], "maxLength": 4000},
+        "evidenceGap": {"type": ["string", "null"], "maxLength": 2000}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"const": "grounded-proposal"}}},
+          "then": {
+            "properties": {
+              "text": {"type": "string", "minLength": 1},
+              "evidenceGap": {"const": null}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"status": {"const": "unknown"}}},
+          "then": {
+            "properties": {
+              "text": {"const": null},
+              "evidenceGap": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      ]
+    },
+    "sourceCitation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unitId", "quote"],
+      "properties": {
+        "unitId": {"$ref": "#/$defs/id"},
+        "quote": {"type": "string", "minLength": 1, "maxLength": 4000}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceCitations", "semanticCandidateRevisionIds", "cardProtocolRunIds"],
+      "properties": {
+        "sourceCitations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {"$ref": "#/$defs/sourceCitation"}
+        },
+        "semanticCandidateRevisionIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/id"}
+        },
+        "cardProtocolRunIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/id"}
+        }
+      }
+    },
+    "sceneCausalLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relation", "targetSceneKey", "description"],
+      "properties": {
+        "relation": {"enum": ["causes", "enables", "complicates", "foreshadows", "pays-off", "echoes"]},
+        "targetSceneKey": {"$ref": "#/$defs/stableKey"},
+        "description": {"type": "string", "minLength": 1, "maxLength": 2000}
+      }
+    },
+    "beatCausalLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relation", "targetBeatKey", "description"],
+      "properties": {
+        "relation": {"enum": ["causes", "enables", "complicates", "foreshadows", "pays-off", "echoes"]},
+        "targetBeatKey": {"$ref": "#/$defs/stableKey"},
+        "description": {"type": "string", "minLength": 1, "maxLength": 2000}
+      }
+    },
+    "beatValues": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["goal", "pressure", "conflict", "purpose", "characterIntent", "action", "obstacle", "turn", "decision", "stateChange", "residue", "readerYield"],
+      "properties": {
+        "goal": {"$ref": "#/$defs/storyValue"},
+        "pressure": {"$ref": "#/$defs/storyValue"},
+        "conflict": {"$ref": "#/$defs/storyValue"},
+        "purpose": {"$ref": "#/$defs/storyValue"},
+        "characterIntent": {"$ref": "#/$defs/storyValue"},
+        "action": {"$ref": "#/$defs/storyValue"},
+        "obstacle": {"$ref": "#/$defs/storyValue"},
+        "turn": {"$ref": "#/$defs/storyValue"},
+        "decision": {"$ref": "#/$defs/storyValue"},
+        "stateChange": {"$ref": "#/$defs/storyValue"},
+        "residue": {"$ref": "#/$defs/storyValue"},
+        "readerYield": {"$ref": "#/$defs/storyValue"}
+      }
+    },
+    "beat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["beatKey", "title", "sourceUnitIds", "values", "involvedCharacterIds", "causalLinks", "provenance"],
+      "properties": {
+        "beatKey": {"$ref": "#/$defs/stableKey"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 500},
+        "sourceUnitIds": {"type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "values": {"$ref": "#/$defs/beatValues"},
+        "involvedCharacterIds": {"type": "array", "maxItems": 128, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "causalLinks": {"type": "array", "maxItems": 96, "items": {"$ref": "#/$defs/beatCausalLink"}},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    },
+    "sceneValues": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["goal", "pressure", "conflict", "decision", "stateChange", "residue", "readerYield"],
+      "properties": {
+        "goal": {"$ref": "#/$defs/storyValue"},
+        "pressure": {"$ref": "#/$defs/storyValue"},
+        "conflict": {"$ref": "#/$defs/storyValue"},
+        "decision": {"$ref": "#/$defs/storyValue"},
+        "stateChange": {"$ref": "#/$defs/storyValue"},
+        "residue": {"$ref": "#/$defs/storyValue"},
+        "readerYield": {"$ref": "#/$defs/storyValue"}
+      }
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sceneKey", "title", "sourceUnitIds", "values", "involvedCharacterIds", "causalLinks", "provenance", "beats"],
+      "properties": {
+        "sceneKey": {"$ref": "#/$defs/stableKey"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 500},
+        "sourceUnitIds": {"type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "values": {"$ref": "#/$defs/sceneValues"},
+        "involvedCharacterIds": {"type": "array", "maxItems": 128, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "causalLinks": {"type": "array", "maxItems": 24, "items": {"$ref": "#/$defs/sceneCausalLink"}},
+        "provenance": {"$ref": "#/$defs/provenance"},
+        "beats": {"type": "array", "minItems": 1, "maxItems": 96, "items": {"$ref": "#/$defs/beat"}}
+      }
+    },
+    "storyboard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "logline", "dramaticQuestion", "thematicThroughline", "sequenceStrategy", "endingPromise", "notes"],
+      "properties": {
+        "title": {"type": "string", "minLength": 1, "maxLength": 500},
+        "logline": {"$ref": "#/$defs/storyValue"},
+        "dramaticQuestion": {"$ref": "#/$defs/storyValue"},
+        "thematicThroughline": {"$ref": "#/$defs/storyValue"},
+        "sequenceStrategy": {"$ref": "#/$defs/storyValue"},
+        "endingPromise": {"$ref": "#/$defs/storyValue"},
+        "notes": {"$ref": "#/$defs/storyValue"}
+      }
+    },
+    "proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["proposalKey", "alternativeGroupKey", "storyboard", "scenes"],
+      "properties": {
+        "proposalKey": {"$ref": "#/$defs/stableKey"},
+        "alternativeGroupKey": {"$ref": "#/$defs/stableKey"},
+        "storyboard": {"$ref": "#/$defs/storyboard"},
+        "scenes": {"type": "array", "minItems": 1, "maxItems": 24, "items": {"$ref": "#/$defs/scene"}}
+      }
+    }
+  }
+}

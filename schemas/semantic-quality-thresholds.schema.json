@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.semantic-quality-thresholds.v1.json",
+  "title": "Hapa Semantic Quality Thresholds",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "profileId", "metricMinimums", "metricMaximums", "coverageMinimums"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.semantic-quality-thresholds.v1"},
+    "profileId": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"},
+    "metricMinimums": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objectPrecision", "objectRecall", "relationshipPrecision", "relationshipRecall", "aliasAccuracy", "anchorValidity", "confidenceCalibration", "claimRecall", "incrementalStability"],
+      "properties": {
+        "objectPrecision": {"$ref": "#/$defs/ratio"},
+        "objectRecall": {"$ref": "#/$defs/ratio"},
+        "relationshipPrecision": {"$ref": "#/$defs/ratio"},
+        "relationshipRecall": {"$ref": "#/$defs/ratio"},
+        "aliasAccuracy": {"$ref": "#/$defs/ratio"},
+        "anchorValidity": {"$ref": "#/$defs/ratio"},
+        "confidenceCalibration": {"$ref": "#/$defs/ratio"},
+        "claimRecall": {"$ref": "#/$defs/ratio"},
+        "incrementalStability": {"$ref": "#/$defs/ratio"}
+      }
+    },
+    "metricMaximums": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unsupportedClaimRate"],
+      "properties": {"unsupportedClaimRate": {"$ref": "#/$defs/ratio"}}
+    },
+    "coverageMinimums": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["caseCount", "oracleObjectCount", "oracleRelationshipCount", "oracleAliasCount", "oracleAnchorCount", "oracleClaimCount", "confidenceSampleCount", "incrementalItemCount"],
+      "properties": {
+        "caseCount": {"$ref": "#/$defs/count"},
+        "oracleObjectCount": {"$ref": "#/$defs/count"},
+        "oracleRelationshipCount": {"$ref": "#/$defs/count"},
+        "oracleAliasCount": {"$ref": "#/$defs/count"},
+        "oracleAnchorCount": {"$ref": "#/$defs/count"},
+        "oracleClaimCount": {"$ref": "#/$defs/count"},
+        "confidenceSampleCount": {"$ref": "#/$defs/count"},
+        "incrementalItemCount": {"$ref": "#/$defs/count"}
+      }
+    }
+  },
+  "$defs": {
+    "ratio": {"type": "number", "minimum": 0, "maximum": 1},
+    "count": {"type": "integer", "minimum": 0}
+  }
+}

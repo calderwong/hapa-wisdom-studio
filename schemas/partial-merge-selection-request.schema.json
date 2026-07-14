@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/partial-merge-selection-request.schema.json",
+  "title": "Hapa Partial Merge Explicit Selection Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "operationId", "disposition", "rationale"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-selection-request.v1"},
+    "operationId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+    "disposition": {"enum": ["accept", "discard"]},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 2000}
+  }
+}

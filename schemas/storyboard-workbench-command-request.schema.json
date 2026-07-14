@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/storyboard-workbench-command-request.schema.json",
+  "title": "Storyboard Workbench proposal command",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "commandId",
+    "operation",
+    "rationale",
+    "expectedManuscriptVersionId",
+    "expectedManuscriptDigest",
+    "expectedStoryboardProjectionDigest",
+    "operationPayload"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.storyboard-workbench-command-request.v1"},
+    "commandId": {"$ref": "#/$defs/identifier"},
+    "operation": {"enum": ["edit", "split", "merge"]},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "expectedManuscriptVersionId": {"$ref": "#/$defs/identifier"},
+    "expectedManuscriptDigest": {"$ref": "#/$defs/digest"},
+    "expectedStoryboardProjectionDigest": {"$ref": "#/$defs/digest"},
+    "operationPayload": {"type": "object"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"operation": {"const": "edit"}}},
+      "then": {"properties": {"operationPayload": {"$ref": "#/$defs/edit"}}}
+    },
+    {
+      "if": {"properties": {"operation": {"const": "split"}}},
+      "then": {"properties": {"operationPayload": {"$ref": "#/$defs/split"}}}
+    },
+    {
+      "if": {"properties": {"operation": {"const": "merge"}}},
+      "then": {"properties": {"operationPayload": {"$ref": "#/$defs/merge"}}}
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+    },
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "payload": {
+      "oneOf": [
+        {"$ref": "story-artifact.schema.json#/$defs/storyboardPayload"},
+        {"$ref": "story-artifact.schema.json#/$defs/sceneCardPayload"},
+        {"$ref": "story-artifact.schema.json#/$defs/beatPayload"}
+      ]
+    },
+    "edit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactId", "expectedRevisionId", "payload"],
+      "properties": {
+        "artifactId": {"$ref": "#/$defs/identifier"},
+        "expectedRevisionId": {"$ref": "#/$defs/identifier"},
+        "payload": {"$ref": "#/$defs/payload"}
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stableKey", "payload"],
+      "properties": {
+        "stableKey": {"type": "string", "minLength": 1, "maxLength": 200},
+        "payload": {"$ref": "#/$defs/payload"}
+      }
+    },
+    "split": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactId", "expectedRevisionId", "outputs"],
+      "properties": {
+        "artifactId": {"$ref": "#/$defs/identifier"},
+        "expectedRevisionId": {"$ref": "#/$defs/identifier"},
+        "outputs": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 16,
+          "items": {"$ref": "#/$defs/output"}
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactId", "expectedRevisionId"],
+      "properties": {
+        "artifactId": {"$ref": "#/$defs/identifier"},
+        "expectedRevisionId": {"$ref": "#/$defs/identifier"}
+      }
+    },
+    "merge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources", "output"],
+      "properties": {
+        "sources": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 16,
+          "items": {"$ref": "#/$defs/source"}
+        },
+        "output": {"$ref": "#/$defs/output"}
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/storyboard-workbench-replay.schema.json",
+  "title": "Storyboard Workbench replay report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ok", "schemaVersion", "storeVersion", "projectId", "commandId", "status",
+    "commandRecordDigest", "manifestDigest", "checkpointCount", "materializedStepCount",
+    "appendOnlyChainValid", "recordDigestsValid", "outputsValid", "failures",
+    "sourceStillCurrent", "manuscriptMutationPerformed", "acceptedHeadMutationPerformed",
+    "canonMutationPerformed", "deterministic", "authority"
+  ],
+  "properties": {
+    "ok": {"type": "boolean"},
+    "schemaVersion": {"const": "hapa.storyboard-workbench-replay.v1"},
+    "storeVersion": {"const": "hapa-storyboard-workbench/1.0.0"},
+    "projectId": {"type": "string", "minLength": 1},
+    "commandId": {"type": "string", "minLength": 1},
+    "status": {"enum": ["submitted", "step-materialized", "completed", "blocked"]},
+    "commandRecordDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "manifestDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "checkpointCount": {"type": "integer", "minimum": 1},
+    "materializedStepCount": {"type": "integer", "minimum": 0},
+    "appendOnlyChainValid": {"type": "boolean"},
+    "recordDigestsValid": {"type": "boolean"},
+    "outputsValid": {"type": "boolean"},
+    "failures": {"type": "array", "items": {"type": "string"}},
+    "sourceStillCurrent": {"type": "boolean"},
+    "manuscriptMutationPerformed": {"const": false},
+    "acceptedHeadMutationPerformed": {"const": false},
+    "canonMutationPerformed": {"const": false},
+    "deterministic": {"const": true},
+    "authority": {"type": "object"}
+  }
+}

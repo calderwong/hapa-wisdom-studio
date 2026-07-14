@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.rewrite-variant-create.v1.json",
+  "title": "Capture one sealed Writer variant for append-only editorial custody",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "rewriteVariantId", "sourceWriterVariantId",
+    "expectedWriterVariantRecordDigest", "expectedGenerationRecordDigest",
+    "modeReceipt", "idempotencyKey"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.rewrite-variant-create.v1"},
+    "rewriteVariantId": {"$ref": "#/$defs/id"},
+    "sourceWriterVariantId": {"$ref": "#/$defs/id"},
+    "expectedWriterVariantRecordDigest": {"$ref": "#/$defs/digest"},
+    "expectedGenerationRecordDigest": {"$ref": "#/$defs/digest"},
+    "modeReceipt": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["runId", "recordDigest"],
+          "properties": {
+            "runId": {"$ref": "#/$defs/id"},
+            "recordDigest": {"$ref": "#/$defs/digest"}
+          }
+        }
+      ]
+    },
+    "idempotencyKey": {"$ref": "#/$defs/id"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,239}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

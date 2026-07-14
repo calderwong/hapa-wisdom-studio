@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/avatar-council-recovery-replay.schema.json",
+  "title": "Hapa Avatar Council recovery replay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "councilId", "valid", "recoveryCommandIds", "councilReplays", "errors", "writePerformed", "experienceMutationPerformed", "externalMutationPerformed", "replayDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.avatar-council-recovery-replay.v1"},
+    "storeVersion": {"const": "hapa-avatar-council-recovery/1.0.0"},
+    "councilId": {"$ref": "#/$defs/id"},
+    "valid": {"type": "boolean"},
+    "recoveryCommandIds": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+    "councilReplays": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["councilId", "valid", "sealPresent"],
+        "properties": {
+          "councilId": {"$ref": "#/$defs/id"},
+          "valid": {"type": "boolean"},
+          "sealPresent": {"type": "boolean"}
+        }
+      }
+    },
+    "errors": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "writePerformed": {"const": false},
+    "experienceMutationPerformed": {"const": false},
+    "externalMutationPerformed": {"const": false},
+    "replayDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 300, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

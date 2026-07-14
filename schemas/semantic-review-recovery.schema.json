@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/semantic-review-recovery.schema.json",
+  "title": "Hapa Semantic Review Recovery",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "projectId",
+    "valid",
+    "writePerformed",
+    "reviewCount",
+    "candidateCount",
+    "projectionDigest",
+    "headReviewId",
+    "headRecordDigest",
+    "canonMutationPerformed",
+    "acceptedHeadMutationPerformed"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.semantic-review-recovery.v1"},
+    "projectId": {"$ref": "semantic-review-command.schema.json#/$defs/identifier"},
+    "valid": {"const": true},
+    "writePerformed": {"const": false},
+    "reviewCount": {"type": "integer", "minimum": 0},
+    "candidateCount": {"type": "integer", "minimum": 0},
+    "projectionDigest": {"$ref": "semantic-review-command.schema.json#/$defs/digest"},
+    "headReviewId": {"$ref": "semantic-review-command.schema.json#/$defs/nullableIdentifier"},
+    "headRecordDigest": {"$ref": "semantic-review-command.schema.json#/$defs/nullableDigest"},
+    "canonMutationPerformed": {"const": false},
+    "acceptedHeadMutationPerformed": {"const": false}
+  }
+}

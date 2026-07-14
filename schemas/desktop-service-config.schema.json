@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/desktop-service-config.schema.json",
+  "title": "Hapa Wisdom Studio private desktop service configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "label", "host", "port", "dataPath", "databasePath", "backupPath", "tokenFile", "currentReleasePath", "releaseId", "pythonExecutable", "storyboardTimeoutSeconds", "logPath", "createdAt", "updatedAt"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.wisdom-studio.desktop-service-config.v1"},
+    "label": {"const": "ai.hapa.wisdom-studio"},
+    "host": {"const": "127.0.0.1"},
+    "port": {"type": "integer", "minimum": 1024, "maximum": 65535},
+    "dataPath": {"$ref": "#/$defs/absolutePath"},
+    "databasePath": {"$ref": "#/$defs/absolutePath"},
+    "backupPath": {"$ref": "#/$defs/absolutePath"},
+    "tokenFile": {"$ref": "#/$defs/absolutePath"},
+    "currentReleasePath": {"$ref": "#/$defs/absolutePath"},
+    "releaseId": {"type": "string", "pattern": "^[A-Za-z0-9._+-]+-[a-f0-9]{16}$"},
+    "pythonExecutable": {"$ref": "#/$defs/absolutePath"},
+    "storyboardTimeoutSeconds": {"const": 300},
+    "logPath": {"$ref": "#/$defs/absolutePath"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "updatedAt": {"type": "string", "format": "date-time"}
+  },
+  "$defs": {
+    "absolutePath": {"type": "string", "minLength": 2, "pattern": "^/", "not": {"pattern": "[\\r\\n\\u0000]"}}
+  }
+}

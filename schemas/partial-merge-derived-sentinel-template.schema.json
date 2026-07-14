@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.partial-merge-derived-sentinel-template.v1.json",
+  "title": "Hapa partial-derived Continuity Sentinel template",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "projectId", "acceptanceId", "sourceBinding",
+    "expectedMaterializationRecordDigest", "expectedDerivedDiffId",
+    "expectedDerivedDiffRecordDigest", "expectedDerivedTargetDigest",
+    "expectedSourceSentinelRevisionId", "expectedSourceSentinelRecordDigest",
+    "expectedConstitutionDigest", "sourceOperationIds", "requiredDomains",
+    "requiredCanonConstraints", "latestRevision", "thresholdPolicy", "instructions",
+    "authority", "truthBoundary"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-derived-sentinel-template.v1"},
+    "storeVersion": {"const": "hapa-partial-merge-acceptance/1.0.0"},
+    "projectId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "acceptanceId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "sourceBinding": {"$ref": "partial-merge-derived-sentinel-revision.schema.json#/$defs/sourceBinding"},
+    "expectedMaterializationRecordDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+    "expectedDerivedDiffId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "expectedDerivedDiffRecordDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+    "expectedDerivedTargetDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+    "expectedSourceSentinelRevisionId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "expectedSourceSentinelRecordDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+    "expectedConstitutionDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+    "sourceOperationIds": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"}
+    },
+    "requiredDomains": {
+      "type": "array", "minItems": 11, "maxItems": 11, "uniqueItems": true,
+      "items": {"$ref": "continuity-sentinel-common.schema.json#/$defs/domain"}
+    },
+    "requiredCanonConstraints": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/requiredConstraint"}
+    },
+    "latestRevision": {
+      "oneOf": [{"type": "null"}, {"$ref": "#/$defs/latest"}]
+    },
+    "thresholdPolicy": {"$ref": "partial-merge-derived-sentinel-revision.schema.json#/$defs/thresholds"},
+    "instructions": {"$ref": "#/$defs/instructions"},
+    "authority": {"$ref": "partial-merge-derived-sentinel-revision.schema.json#/$defs/authority"},
+    "truthBoundary": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "requiredConstraint": {
+      "type": "object", "additionalProperties": false,
+      "required": ["constraintId", "statement", "criticality", "authority"],
+      "properties": {
+        "constraintId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+        "statement": {"type": "string", "minLength": 1},
+        "criticality": {"enum": ["critical", "high", "medium", "low"]},
+        "authority": {"$ref": "continuity-sentinel-common.schema.json#/$defs/constraintAuthority"}
+      }
+    },
+    "latest": {
+      "type": "object", "additionalProperties": false,
+      "required": ["revisionId", "recordDigest", "mergeEligible"],
+      "properties": {
+        "revisionId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+        "recordDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+        "mergeEligible": {"type": "boolean"}
+      }
+    },
+    "instructions": {
+      "type": "object", "additionalProperties": false,
+      "required": ["domainCoverage", "evidence", "operationCoverage", "authority"],
+      "properties": {
+        "domainCoverage": {"type": "string", "minLength": 1},
+        "evidence": {"type": "string", "minLength": 1},
+        "operationCoverage": {"type": "string", "minLength": 1},
+        "authority": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

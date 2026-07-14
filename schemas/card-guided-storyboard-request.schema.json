@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/card-guided-storyboard-request.schema.json",
+  "title": "Trusted request for Card-guided provider storyboarding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "generator", "requestId", "requestDigest", "generationKey", "project", "sourceUnits", "semanticCandidates", "cardFindings", "characters", "execution", "constraints", "authority"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-guided-storyboard-request.v1"},
+    "generator": {"const": {"id": "hapa-card-guided-storyboard-generator", "version": "1.0.0"}},
+    "requestId": {"$ref": "#/$defs/id"},
+    "requestDigest": {"$ref": "#/$defs/digest"},
+    "generationKey": {"$ref": "#/$defs/stableKey"},
+    "project": {"$ref": "#/$defs/project"},
+    "sourceUnits": {"type": "array", "minItems": 1, "maxItems": 16, "items": {"$ref": "#/$defs/sourceUnit"}},
+    "semanticCandidates": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/semanticCandidate"}},
+    "cardFindings": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"$ref": "#/$defs/cardFinding"}},
+    "characters": {"type": "array", "maxItems": 128, "items": {"$ref": "#/$defs/character"}},
+    "execution": {"$ref": "#/$defs/execution"},
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maximumProposals", "maximumScenesPerProposal", "maximumBeatsPerProposal", "exactSourceQuotesRequired", "explicitUnknownsRequired", "causalGraphRequired", "alternativesRemainSeparate"],
+      "properties": {
+        "maximumProposals": {"type": "integer", "minimum": 1, "maximum": 3},
+        "maximumScenesPerProposal": {"type": "integer", "minimum": 1, "maximum": 24},
+        "maximumBeatsPerProposal": {"type": "integer", "minimum": 1, "maximum": 96},
+        "exactSourceQuotesRequired": {"const": true},
+        "explicitUnknownsRequired": {"const": true},
+        "causalGraphRequired": {"const": true},
+        "alternativesRemainSeparate": {"const": true}
+      }
+    },
+    "authority": {"const": {"outputDisposition": "proposed-story-artifacts", "canonMutation": false, "acceptedHeadWrite": false, "externalMutation": false, "avatarParticipation": "not-invoked"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 240},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "stableKey": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{1,119}$"},
+    "project": {
+      "type": "object", "additionalProperties": false,
+      "required": ["projectId", "manuscriptVersionId", "manuscriptDigest", "hierarchyManifestId", "hierarchyProjectionDigest"],
+      "properties": {
+        "projectId": {"$ref": "#/$defs/id"}, "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"}, "hierarchyManifestId": {"$ref": "#/$defs/id"},
+        "hierarchyProjectionDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "sourceUnit": {
+      "type": "object", "additionalProperties": false,
+      "required": ["unitId", "unitType", "title", "startOffset", "endOffset", "unitDigest", "sourceChunkIds", "text"],
+      "properties": {
+        "unitId": {"$ref": "#/$defs/id"}, "unitType": {"$ref": "#/$defs/id"}, "title": {"type": "string"},
+        "startOffset": {"type": "integer", "minimum": 0}, "endOffset": {"type": "integer", "minimum": 1},
+        "unitDigest": {"$ref": "#/$defs/digest"},
+        "sourceChunkIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "text": {"type": "string", "minLength": 1, "maxLength": 24000}
+      }
+    },
+    "semanticCandidate": {
+      "type": "object", "additionalProperties": false,
+      "required": ["revisionId", "candidateId", "semanticKind", "statement", "status", "confidence", "reviewStatus", "canonStatus", "sourceBinding", "evidence", "counterevidence", "evidenceGap", "alternatives", "envelopeDigest"],
+      "properties": {
+        "revisionId": {"$ref": "#/$defs/id"}, "candidateId": {"$ref": "#/$defs/id"},
+        "semanticKind": {"enum": ["entity", "relationship", "causal", "chronology", "reader-effect", "world-system"]},
+        "statement": {"type": "string", "minLength": 1},
+        "status": {"enum": ["supported", "conflicting", "insufficient-evidence"]},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "reviewStatus": {"type": "string", "minLength": 1}, "canonStatus": {"const": "not-canon"},
+        "sourceBinding": {"type": "object"}, "evidence": {"type": "array"}, "counterevidence": {"type": "array"},
+        "evidenceGap": {"type": ["string", "null"]}, "alternatives": {"type": "array"},
+        "envelopeDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "cardFinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["protocolRunId", "analysisRunId", "cardId", "cardRevisionId", "role", "applicable", "diagnosis", "action", "preserve", "successTest", "evidence", "counterevidence", "recordDigest", "provider", "avatarParticipation"],
+      "properties": {
+        "protocolRunId": {"$ref": "#/$defs/id"}, "analysisRunId": {"$ref": "#/$defs/id"},
+        "cardId": {"$ref": "#/$defs/id"}, "cardRevisionId": {"$ref": "#/$defs/id"}, "role": {"type": "string"},
+        "applicable": {"type": "boolean"}, "diagnosis": {"type": "string"}, "action": {"type": "object"},
+        "preserve": {"type": "array"}, "successTest": {"type": "object"}, "evidence": {"type": "array"},
+        "counterevidence": {"type": "array"}, "recordDigest": {"$ref": "#/$defs/digest"},
+        "provider": {"type": "object"}, "avatarParticipation": {"const": "not-invoked"}
+      }
+    },
+    "character": {
+      "type": "object", "additionalProperties": false,
+      "required": ["storyObjectId", "stableKey", "truthStatus", "confidence", "payload", "sourceRefs"],
+      "properties": {
+        "storyObjectId": {"$ref": "#/$defs/id"}, "stableKey": {"type": "string"}, "truthStatus": {"type": "string"},
+        "confidence": {"type": ["number", "null"]}, "payload": {"type": "object"}, "sourceRefs": {"type": "array"}
+      }
+    },
+    "execution": {
+      "type": "object", "additionalProperties": false,
+      "required": ["invocationId", "providerId", "providerVersion", "adapterId", "adapterVersion", "modelId", "modelVersion", "promptTemplate", "requestedAt"],
+      "properties": {
+        "invocationId": {"$ref": "#/$defs/id"}, "providerId": {"$ref": "#/$defs/id"}, "providerVersion": {"$ref": "#/$defs/id"},
+        "adapterId": {"$ref": "#/$defs/id"}, "adapterVersion": {"$ref": "#/$defs/id"},
+        "modelId": {"$ref": "#/$defs/id"}, "modelVersion": {"$ref": "#/$defs/id"},
+        "promptTemplate": {
+          "type": "object", "additionalProperties": false, "required": ["id", "version", "digest"],
+          "properties": {"id": {"const": "wisdom-card-guided-storyboard"}, "version": {"const": "1.0.1"}, "digest": {"$ref": "#/$defs/digest"}}
+        },
+        "requestedAt": {"type": "string", "format": "date-time"}
+      }
+    }
+  }
+}

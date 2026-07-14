@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/mode-orchestration-result.schema.json",
+  "title": "Hapa mode execution result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "mode", "outputDisposition", "primaryReference", "references", "authority", "payload", "resultDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.mode-execution-result.v1"},
+    "mode": {"enum": ["evaluate", "recommend", "enhance", "storyboard", "generate", "update"]},
+    "outputDisposition": {"enum": ["card-analysis-and-revision-proposal", "bounded-recommendation", "inert-peer-branch-variants", "proposed-story-artifacts", "inert-partial-update-decision"]},
+    "primaryReference": {"$ref": "#/$defs/reference"},
+    "references": {"type": "array", "maxItems": 1000, "items": {"$ref": "#/$defs/reference"}},
+    "authority": {"$ref": "#/$defs/authority"},
+    "payload": {"type": "object"},
+    "resultDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,299}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "revisionId", "recordDigest"],
+      "properties": {
+        "kind": {"$ref": "#/$defs/identifier"},
+        "id": {"$ref": "#/$defs/identifier"},
+        "revisionId": {"oneOf": [{"$ref": "#/$defs/identifier"}, {"type": "null"}]},
+        "recordDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]}
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["proposalOnly", "mergeAllowed", "applyAllowed", "acceptedHeadMutationPerformed", "canonMutationPerformed", "storyStateMutationPerformed", "externalMutationPerformed", "humanDecisionRequired", "scope", "outputDisposition", "proseRewriteAllowed", "proseRewritePerformed", "exactTargetRequired"],
+      "properties": {
+        "proposalOnly": {"const": true},
+        "mergeAllowed": {"const": false},
+        "applyAllowed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "storyStateMutationPerformed": {"const": false},
+        "externalMutationPerformed": {"const": false},
+        "humanDecisionRequired": {"const": true},
+        "scope": {"type": "string", "minLength": 1},
+        "outputDisposition": {"type": "string", "minLength": 1},
+        "proseRewriteAllowed": {"type": "boolean"},
+        "proseRewritePerformed": {"type": "boolean"},
+        "exactTargetRequired": {"type": "boolean"}
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.card-dependency-gate.v1.json",
+  "title": "Hapa Wisdom Card Dependency Gate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "requestedCardIds", "satisfiedCardIds", "requiresClosureCardIds",
+    "autoScheduledPrerequisiteIds", "executionPlan", "runnableNowCardIds",
+    "requestedReadyNowCardIds", "blockedRequestedCards", "nonBlockingRelationshipCount",
+    "nonBlockingRelationships", "deadlock", "gateStatus", "requiresDag", "policy"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-dependency-gate.v1"},
+    "requestedCardIds": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "satisfiedCardIds": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "requiresClosureCardIds": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "autoScheduledPrerequisiteIds": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "executionPlan": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ordinal", "cardId", "requested", "status", "requires"],
+        "properties": {
+          "ordinal": {"type": "integer", "minimum": 1},
+          "cardId": {"type": "string"},
+          "requested": {"type": "boolean"},
+          "status": {"enum": ["satisfied", "pending"]},
+          "requires": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+        }
+      }
+    },
+    "runnableNowCardIds": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "requestedReadyNowCardIds": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "blockedRequestedCards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["cardId", "missingRequires", "requiredEdges", "resolution"],
+        "properties": {
+          "cardId": {"type": "string"},
+          "missingRequires": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+          "requiredEdges": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+          "resolution": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "nonBlockingRelationshipCount": {"type": "integer", "minimum": 0},
+    "nonBlockingRelationships": {"type": "array", "items": {"type": "object"}},
+    "deadlock": {"const": false},
+    "gateStatus": {"enum": ["ready", "prerequisites-scheduled"]},
+    "requiresDag": {"type": "object"},
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hardGateRelation", "nonBlockingRelations", "cyclePolicy", "emptyRequestPolicy"],
+      "properties": {
+        "hardGateRelation": {"const": "requires"},
+        "nonBlockingRelations": {"const": ["recommended_precheck", "informs", "protects", "related", "reciprocal_system"]},
+        "cyclePolicy": {"type": "string", "minLength": 1},
+        "emptyRequestPolicy": {"const": "valid-no-op"}
+      }
+    }
+  }
+}

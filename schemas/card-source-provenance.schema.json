@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.card-source-provenance.v1.json",
+  "title": "Hapa Wisdom Card Source Provenance",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "registryId", "registryVersion", "registrySha256",
+    "sourceReportRefs", "sourceSectionRefs", "sourceReportTokenStatus",
+    "sourceSectionStatus", "externalBibliographyStatus", "truthBoundary",
+    "provenanceSha256"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-source-provenance.v1"},
+    "registryId": {"const": "hapa-wisdom-research-sources"},
+    "registryVersion": {"const": "1.0.0"},
+    "registrySha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "sourceReportRefs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceId", "sourceUri", "title", "sourceSha256", "entrySha256",
+          "documentLocatorId", "documentCitationUri", "truthStatus",
+          "opaqueExternalCitationStatus"
+        ],
+        "properties": {
+          "sourceId": {"pattern": "^S[1-6]$"},
+          "sourceUri": {"pattern": "^hapa-source://wisdom-research/S[1-6]/sha256-[a-f0-9]{64}$"},
+          "title": {"type": "string", "minLength": 1},
+          "sourceSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "entrySha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "documentLocatorId": {"type": "string", "pattern": "^hsrc-s[1-6]-document-"},
+          "documentCitationUri": {"type": "string", "pattern": "^hapa-cite://wisdom-research/"},
+          "truthStatus": {"const": "catalog-token-resolved-to-pinned-source-entry"},
+          "opaqueExternalCitationStatus": {
+            "const": "unresolved-not-recoverable-from-pinned-corpus"
+          }
+        }
+      }
+    },
+    "sourceSectionRefs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "https://hapa.ai/schemas/hapa.opaque-source-citation.v1.json"}
+    },
+    "sourceReportTokenStatus": {"const": "resolved-to-six-class-pinned-registry"},
+    "sourceSectionStatus": {"const": "exact-catalog-labels-report-heading-pairing-unresolved"},
+    "externalBibliographyStatus": {"const": "unresolved-not-recoverable-from-pinned-corpus"},
+    "truthBoundary": {"type": "string", "minLength": 1},
+    "provenanceSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

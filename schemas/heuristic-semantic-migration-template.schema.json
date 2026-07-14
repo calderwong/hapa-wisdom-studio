@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.heuristic-semantic-migration-template.v1.json",
+  "title": "Hapa explicit heuristic-to-semantic mapping template",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "projectId", "expectedHead", "legacySources",
+    "semanticTargets", "diagnostics", "compatibility", "truthLabels", "authority", "truthBoundary"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.heuristic-semantic-migration-template.v1"},
+    "storeVersion": {"const": "hapa-heuristic-semantic-migration-store/1.0.0"},
+    "projectId": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/identifier"},
+    "expectedHead": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/headBinding"},
+    "legacySources": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/legacySource"}
+    },
+    "semanticTargets": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/semanticTarget"}
+    },
+    "diagnostics": {"$ref": "#/$defs/diagnostics"},
+    "compatibility": {"$ref": "#/$defs/compatibility"},
+    "truthLabels": {"$ref": "#/$defs/truthLabels"},
+    "authority": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/authority"},
+    "truthBoundary": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "sourceDiagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mappingKind", "sourceRecordId", "code"],
+      "properties": {
+        "mappingKind": {"enum": ["story-object", "card-answer"]},
+        "sourceRecordId": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/identifier"},
+        "code": {"type": "string", "pattern": "^heuristic_semantic_migration_[a-z0-9_]+$"}
+      }
+    },
+    "targetDiagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mappingKind", "targetRecordId", "code"],
+      "properties": {
+        "mappingKind": {"enum": ["story-object", "card-answer"]},
+        "targetRecordId": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/identifier"},
+        "code": {"type": "string", "pattern": "^heuristic_semantic_migration_[a-z0-9_]+$"}
+      }
+    },
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["legacySources", "semanticTargets", "failClosedCount"],
+      "properties": {
+        "legacySources": {"type": "array", "maxItems": 100000, "items": {"$ref": "#/$defs/sourceDiagnostic"}},
+        "semanticTargets": {"type": "array", "maxItems": 100000, "items": {"$ref": "#/$defs/targetDiagnostic"}},
+        "failClosedCount": {"type": "integer", "minimum": 0}
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["storyObjectKinds", "cardAnswerRule", "automaticTextMatchingPerformed", "humanMappingRequired"],
+      "properties": {
+        "storyObjectKinds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["character", "plot_point", "timeline_event"],
+          "properties": {
+            "character": {"const": ["entity"]},
+            "plot_point": {"const": ["causal"]},
+            "timeline_event": {"const": ["chronology"]}
+          }
+        },
+        "cardAnswerRule": {"const": "exact-same-current-Card-revision"},
+        "automaticTextMatchingPerformed": {"const": false},
+        "humanMappingRequired": {"const": true}
+      }
+    },
+    "truthLabels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["legacy", "provider", "active", "rolledBack"],
+      "properties": {
+        "legacy": {"const": "legacy-heuristic-preserved"},
+        "provider": {"const": "provider-semantic-successor"},
+        "active": {"const": "superseded-in-mixed-projection-but-recoverable"},
+        "rolledBack": {"const": "legacy-restored-as-preferred-provider-history-retained"}
+      }
+    }
+  }
+}

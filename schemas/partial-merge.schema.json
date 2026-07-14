@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/partial-merge.schema.json",
+  "title": "Hapa Partial Merge Read Model",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "projectId", "partialMergeId", "revision", "sourceStatus", "proseComparisons", "storyStateComparisons", "projectedCandidate", "followUpTickets", "derivedBranchReadiness", "authority", "truthBoundary"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge.v1"},
+    "storeVersion": {"const": "hapa-partial-merge-store/1.0.0"},
+    "projectId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+    "partialMergeId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+    "revision": {"$ref": "partial-merge-revision.schema.json"},
+    "sourceStatus": {"$ref": "partial-merge-common.schema.json#/$defs/sourceStatus"},
+    "proseComparisons": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/proseComparison"}},
+    "storyStateComparisons": {"type": "array", "items": {"$ref": "#/$defs/storyComparison"}},
+    "projectedCandidate": {"$ref": "#/$defs/projectedCandidate"},
+    "followUpTickets": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "partial-merge-common.schema.json#/$defs/followUpTicket"}},
+    "derivedBranchReadiness": {"$ref": "#/$defs/readiness"},
+    "authority": {"$ref": "partial-merge-common.schema.json#/$defs/authority"},
+    "truthBoundary": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "proseComparison": {
+      "type": "object", "additionalProperties": false,
+      "required": ["operationId", "spanId", "operation", "baseStartOffset", "baseEndOffset", "targetStartOffset", "targetEndOffset", "beforeDigest", "afterDigest", "beforeText", "afterText", "disposition", "rationale", "selectionDigest"],
+      "properties": {
+        "operationId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+        "spanId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+        "operation": {"enum": ["insert", "delete", "replace"]},
+        "baseStartOffset": {"type": "integer", "minimum": 0},
+        "baseEndOffset": {"type": "integer", "minimum": 0},
+        "targetStartOffset": {"type": "integer", "minimum": 0},
+        "targetEndOffset": {"type": "integer", "minimum": 0},
+        "beforeDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"},
+        "afterDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"},
+        "beforeText": {"type": "string"},
+        "afterText": {"type": "string"},
+        "disposition": {"enum": ["accept", "discard"]},
+        "rationale": {"type": "string", "minLength": 1},
+        "selectionDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"}
+      }
+    },
+    "storyComparison": {
+      "type": "object", "additionalProperties": false,
+      "required": ["operationId", "storyObjectBinding", "path", "currentValue", "proposedValue", "disposition", "rationale", "storyStateStale", "mutationPerformed"],
+      "properties": {
+        "operationId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+        "storyObjectBinding": {"$ref": "partial-merge-common.schema.json#/$defs/storyObjectBinding"},
+        "path": {"type": "string", "minLength": 1},
+        "currentValue": {},
+        "proposedValue": {},
+        "disposition": {"enum": ["accept", "discard"]},
+        "rationale": {"type": "string", "minLength": 1},
+        "storyStateStale": {"type": "boolean"},
+        "mutationPerformed": {"const": false}
+      }
+    },
+    "projectedCandidate": {
+      "type": "object", "additionalProperties": false,
+      "required": ["baselineText", "originalTargetText", "projectedTargetText", "projectedUnifiedDiff", "projectedTargetDigest", "projectedUnifiedDiffDigest", "projectionDigest", "materialization"],
+      "properties": {
+        "baselineText": {"type": "string"},
+        "originalTargetText": {"type": "string"},
+        "projectedTargetText": {"type": "string"},
+        "projectedUnifiedDiff": {"type": "string"},
+        "projectedTargetDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"},
+        "projectedUnifiedDiffDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"},
+        "projectionDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"},
+        "materialization": {"$ref": "partial-merge-common.schema.json#/$defs/materialization"}
+      }
+    },
+    "readiness": {
+      "type": "object", "additionalProperties": false,
+      "required": ["eligible", "state", "separateAcceptedHeadDecisionRequired", "acceptedHeadDecisionPerformed"],
+      "properties": {
+        "eligible": {"type": "boolean"},
+        "state": {"enum": ["eligible-for-separate-derived-branch-diff", "blocked-source-moved"]},
+        "separateAcceptedHeadDecisionRequired": {"const": true},
+        "acceptedHeadDecisionPerformed": {"const": false}
+      }
+    }
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/story-artifact.schema.json",
+  "title": "Hapa durable story artifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ok", "schemaVersion", "storeVersion", "artifactId", "projectId",
+    "artifactType", "stableKey", "alternativeGroupId", "currentRevisionId",
+    "createdAt", "updatedAt", "revision"
+  ],
+  "properties": {
+    "ok": {"const": true},
+    "schemaVersion": {"const": "hapa.story-artifact.v1"},
+    "storeVersion": {"const": "hapa-storyboard-store/1.0.0"},
+    "artifactId": {"type": "string", "minLength": 1},
+    "projectId": {"type": "string", "minLength": 1},
+    "artifactType": {"enum": ["storyboard", "scene-card", "beat"]},
+    "stableKey": {"type": "string", "minLength": 1, "maxLength": 200},
+    "alternativeGroupId": {"type": ["string", "null"]},
+    "currentRevisionId": {"type": "string", "minLength": 1},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "updatedAt": {"type": "string", "format": "date-time"},
+    "revision": {"$ref": "#/$defs/revision"},
+    "history": {"type": "array", "items": {"$ref": "#/$defs/revision"}},
+    "manuscriptHeadUnchanged": {"type": "boolean"},
+    "projectionDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "$defs": {
+    "causalLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relation", "artifactId", "description"],
+      "properties": {
+        "relation": {"enum": ["causes", "enables", "complicates", "foreshadows", "pays-off", "echoes"]},
+        "artifactId": {"type": "string", "minLength": 1},
+        "description": {"type": "string", "minLength": 1}
+      }
+    },
+    "storyboardPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "logline", "dramaticQuestion", "thematicThroughline", "sequenceStrategy", "endingPromise", "notes"],
+      "properties": {
+        "title": {"type": "string", "minLength": 1},
+        "logline": {"type": "string"},
+        "dramaticQuestion": {"type": "string"},
+        "thematicThroughline": {"type": "string"},
+        "sequenceStrategy": {"type": "string"},
+        "endingPromise": {"type": "string"},
+        "notes": {"type": "string"}
+      }
+    },
+    "sceneCardPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "goal", "pressure", "conflict", "decision", "stateChange", "residue", "readerYield", "causalLinks", "involvedCharacterIds"],
+      "properties": {
+        "title": {"type": "string", "minLength": 1},
+        "goal": {"type": "string"},
+        "pressure": {"type": "string"},
+        "conflict": {"type": "string"},
+        "decision": {"type": "string"},
+        "stateChange": {"type": "string"},
+        "residue": {"type": "string"},
+        "readerYield": {"type": "string"},
+        "causalLinks": {"type": "array", "items": {"$ref": "#/$defs/causalLink"}},
+        "involvedCharacterIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "beatPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "goal", "pressure", "conflict", "purpose", "characterIntent", "action", "obstacle", "turn", "decision", "stateChange", "residue", "readerYield", "causalLinks", "involvedCharacterIds"],
+      "properties": {
+        "title": {"type": "string", "minLength": 1},
+        "goal": {"type": "string", "minLength": 1},
+        "pressure": {"type": "string", "minLength": 1},
+        "conflict": {"type": "string", "minLength": 1},
+        "purpose": {"type": "string"},
+        "characterIntent": {"type": "string"},
+        "action": {"type": "string"},
+        "obstacle": {"type": "string"},
+        "turn": {"type": "string"},
+        "decision": {"type": "string"},
+        "stateChange": {"type": "string"},
+        "residue": {"type": "string"},
+        "readerYield": {"type": "string"},
+        "causalLinks": {"type": "array", "items": {"$ref": "#/$defs/causalLink"}},
+        "involvedCharacterIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "hierarchyLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manifestId", "manuscriptVersionId", "projectionDigest", "sourceUnitIds"],
+      "properties": {
+        "manifestId": {"type": ["string", "null"]},
+        "manuscriptVersionId": {"type": ["string", "null"]},
+        "projectionDigest": {"oneOf": [{"type": "null"}, {"type": "string", "pattern": "^[a-f0-9]{64}$"}]},
+        "sourceUnitIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "cardRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cardId", "cardRevisionId"],
+      "properties": {
+        "cardId": {"type": "string", "minLength": 1},
+        "cardRevisionId": {"type": "string", "minLength": 1}
+      }
+    },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "hierarchy", "storyObjectIds", "cardRefs", "runIds", "parentArtifactId", "alternativeArtifactIds"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.story-artifact-links.v1"},
+        "hierarchy": {"$ref": "#/$defs/hierarchyLink"},
+        "storyObjectIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "cardRefs": {"type": "array", "items": {"$ref": "#/$defs/cardRef"}},
+        "runIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "parentArtifactId": {"type": ["string", "null"]},
+        "alternativeArtifactIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "origin", "actorId", "method", "notes", "providerId", "modelId", "providerInvocationId"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.story-artifact-provenance.v1"},
+        "origin": {"enum": ["human", "verified-provider", "deterministic", "import"]},
+        "actorId": {"type": "string", "minLength": 1},
+        "method": {"type": "string", "minLength": 1},
+        "notes": {"type": "string"},
+        "providerId": {"type": ["string", "null"]},
+        "modelId": {"type": ["string", "null"]},
+        "providerInvocationId": {"type": ["string", "null"]}
+      }
+    },
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "revisionId", "artifactId", "revisionNumber", "parentRevisionId", "decisionState", "payload", "links", "provenance", "recordDigest", "actorId", "createdAt"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.story-artifact-revision.v1"},
+        "revisionId": {"type": "string", "minLength": 1},
+        "artifactId": {"type": "string", "minLength": 1},
+        "revisionNumber": {"type": "integer", "minimum": 1},
+        "parentRevisionId": {"type": ["string", "null"]},
+        "decisionState": {"enum": ["draft", "proposed", "accepted", "rejected", "deferred", "superseded"]},
+        "payload": {"oneOf": [{"$ref": "#/$defs/storyboardPayload"}, {"$ref": "#/$defs/sceneCardPayload"}, {"$ref": "#/$defs/beatPayload"}]},
+        "links": {"$ref": "#/$defs/links"},
+        "provenance": {"$ref": "#/$defs/provenance"},
+        "recordDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "actorId": {"type": "string", "minLength": 1},
+        "createdAt": {"type": "string", "format": "date-time"}
+      }
+    }
+  }
+}

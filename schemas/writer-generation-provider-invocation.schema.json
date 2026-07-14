@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.writer-generation-provider-invocation.v1.json",
+  "title": "Hapa bounded Writer provider invocation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "providerResult", "providerResultDigest", "executionProvenance", "verification", "authority"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.writer-generation-provider-invocation.v1"},
+    "providerResult": {"$ref": "writer-generation-provider-result.schema.json"},
+    "providerResultDigest": {"$ref": "#/$defs/digest"},
+    "executionProvenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["invocationId", "providerId", "providerVersion", "adapterId", "adapterVersion", "modelId", "modelVersion", "promptTemplate", "tools", "startedAt", "completedAt"],
+      "properties": {
+        "invocationId": {"type": "string"}, "providerId": {"type": "string"}, "providerVersion": {"type": "string"},
+        "adapterId": {"type": "string"}, "adapterVersion": {"type": "string"}, "modelId": {"type": "string"},
+        "modelVersion": {"type": "string"}, "promptTemplate": {"$ref": "#/$defs/prompt"},
+        "tools": {"type": "array", "maxItems": 0},
+        "startedAt": {"type": "string", "format": "date-time"}, "completedAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "verification": {
+      "type": "object", "additionalProperties": false,
+      "required": ["verified", "probeId", "providerId", "providerVersion", "adapterId", "adapterVersion", "modelId", "modelVersion", "capability", "verifiedAt", "expiresAt", "verificationDigest", "testOnly", "productionEligible"],
+      "properties": {
+        "verified": {"const": true}, "probeId": {"type": "string"}, "providerId": {"type": "string"},
+        "providerVersion": {"type": "string"}, "adapterId": {"type": "string"}, "adapterVersion": {"type": "string"},
+        "modelId": {"type": "string"}, "modelVersion": {"type": "string"},
+        "capability": {
+          "type": "object", "additionalProperties": false, "required": ["id", "version"],
+          "properties": {"id": {"const": "wisdom.writer.generate-bounded-variants"}, "version": {"const": "1.0.0"}}
+        },
+        "verifiedAt": {"type": "string", "format": "date-time"}, "expiresAt": {"type": "string", "format": "date-time"},
+        "verificationDigest": {"$ref": "#/$defs/digest"}, "testOnly": {"type": "boolean"}, "productionEligible": {"type": "boolean"}
+      }
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["outputDisposition", "acceptedHeadMutationPerformed", "canonMutationPerformed", "externalMutationPerformed", "avatarParticipation"],
+      "properties": {
+        "outputDisposition": {"const": "bounded-prose-proposal"},
+        "acceptedHeadMutationPerformed": {"const": false}, "canonMutationPerformed": {"const": false},
+        "externalMutationPerformed": {"const": false}, "avatarParticipation": {"const": "not-invoked"}
+      }
+    }
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "prompt": {
+      "type": "object", "additionalProperties": false, "required": ["id", "version", "digest"],
+      "properties": {"id": {"type": "string"}, "version": {"type": "string"}, "digest": {"$ref": "#/$defs/digest"}}
+    }
+  }
+}

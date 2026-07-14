@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b13">
+  <title>Hapa Wisdom Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/ai-jobs.css">
+  <link rel="stylesheet" href="/mode-studio.css">
+  <link rel="stylesheet" href="/rewrite-variants.css">
+  <link rel="stylesheet" href="/partial-acceptance.css">
+  <link rel="stylesheet" href="/tool-authority.css">
+  <link rel="stylesheet" href="/avatar-councils.css">
+  <link rel="stylesheet" href="/avatar-council-recovery.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to studio workspace</a>
+  <div class="visually-hidden" id="assertive-announcer" role="alert" aria-live="assertive" aria-atomic="true"></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <span class="brand-sigil" aria-hidden="true">W</span>
+        <div>
+          <p class="eyebrow">HAPA WRITER'S STUDIO</p>
+          <h1>Wisdom Studio</h1>
+        </div>
+      </div>
+      <div class="truth-chip" role="status" aria-live="polite" aria-atomic="true"><span class="pulse" aria-hidden="true"></span><span id="health-label">Connecting to local studio…</span></div>
+      <button class="ghost compact" id="refresh-button" type="button">Refresh</button>
+    </header>
+
+    <nav class="rail" aria-label="Studio spaces">
+      <button class="nav-item active" type="button" data-view="studio" aria-controls="view-studio" aria-current="page"><span aria-hidden="true">01</span>Studio</button>
+      <button class="nav-item" type="button" data-view="manuscript" aria-controls="view-manuscript"><span aria-hidden="true">02</span>Manuscript</button>
+      <button class="nav-item" type="button" data-view="story" aria-controls="view-story"><span aria-hidden="true">03</span>Story World</button>
+      <button class="nav-item" type="button" data-view="storyboard" aria-controls="view-storyboard"><span aria-hidden="true">04</span>Storyboard</button>
+      <button class="nav-item" type="button" data-view="cards" aria-controls="view-cards"><span aria-hidden="true">05</span>Wisdom Cards</button>
+      <button class="nav-item" type="button" data-view="distillation" aria-controls="view-distillation"><span aria-hidden="true">06</span>Distill</button>
+      <button class="nav-item" type="button" data-view="council" aria-controls="view-council"><span aria-hidden="true">07</span>Card Lab</button>
+      <button class="nav-item" type="button" data-view="changes" aria-controls="view-changes"><span aria-hidden="true">08</span>Changes</button>
+      <button class="nav-item" type="button" data-view="blind-review" aria-controls="view-blind-review"><span aria-hidden="true">09</span>Blind Review</button>
+      <button class="nav-item" type="button" data-view="mode-studio" aria-controls="view-mode-studio"><span aria-hidden="true">10</span>Mode Studio</button>
+      <button class="nav-item" type="button" data-view="lineage" aria-controls="view-lineage"><span aria-hidden="true">11</span>Experience</button>
+      <div class="rail-note">
+        <span class="kicker">ACTIVE PROJECT</span>
+        <strong id="active-project-name">No project selected</strong>
+        <small id="active-project-kind">Create or choose a writing project</small>
+      </div>
+    </nav>
+
+    <main class="workspace" id="main-content" tabindex="-1">
+      <section class="readiness-banner is-loading" id="ai-readiness" role="status" aria-live="polite" aria-atomic="true">
+        <div><span class="readiness-state" id="readiness-state">CHECKING AI READINESS</span><strong id="readiness-title">Checking available execution modes…</strong></div>
+        <p id="readiness-message">The Studio is asking the server which work is deterministic and which work has a verified provider.</p>
+      </section>
+      <section class="view active" id="view-studio" aria-labelledby="view-studio-title">
+        <div class="hero">
+          <div>
+            <p class="eyebrow">HOLD · ACTIVATE · PATCH · ASSESS</p>
+            <h2 id="view-studio-title" tabindex="-1">A living narrative system,<br>guided by 160 Wisdom Cards.</h2>
+            <p class="hero-copy">Import a novel, extract source-labeled story candidates, route bounded passages through Wisdom Card evidence protocols, and preserve every proposal and decision in append-only lineage. Provider-backed reasoning and Avatars activate only after verification.</p>
+          </div>
+          <div class="orbit" aria-hidden="true"><span></span><span></span><span></span><b>W</b></div>
+        </div>
+        <article class="provider-panel" aria-labelledby="provider-panel-title">
+          <div class="provider-heading">
+            <div>
+              <p class="kicker">AI PROVIDER RUNTIME</p>
+              <h3 id="provider-panel-title">Connect a local reasoning provider</h3>
+            </div>
+            <span class="provider-summary is-unknown" id="provider-summary" role="status" aria-live="polite">Status not checked</span>
+          </div>
+          <form id="provider-form" class="provider-form">
+            <div class="provider-fields">
+              <label for="provider-select"><span>Provider</span><select id="provider-select" name="providerId" aria-describedby="provider-runtime-note"><option value="">Loading providers…</option></select></label>
+              <label for="provider-model-select"><span>Model</span><select id="provider-model-select" name="modelId" disabled><option value="">Check connection to discover models</option></select></label>
+            </div>
+            <div class="provider-actions">
+              <button class="secondary" id="provider-save-button" type="submit" disabled>Use this provider</button>
+              <button class="ghost" id="provider-check-button" type="button" disabled>Check connection</button>
+              <button class="primary" id="provider-verify-button" type="button" disabled>Verify for Studio</button>
+            </div>
+          </form>
+          <div class="provider-stages" role="list" aria-label="Provider verification stages">
+            <div class="provider-stage is-unknown" data-provider-stage="configured" role="listitem"><span aria-hidden="true"></span><b>Configured</b><small>Not checked</small></div>
+            <div class="provider-stage is-unknown" data-provider-stage="reachable" role="listitem"><span aria-hidden="true"></span><b>Reachable</b><small>Not checked</small></div>
+            <div class="provider-stage is-unknown" data-provider-stage="compatible" role="listitem"><span aria-hidden="true"></span><b>Compatible</b><small>Not checked</small></div>
+            <div class="provider-stage is-unknown" data-provider-stage="verified" role="listitem"><span aria-hidden="true"></span><b>Verified</b><small>Not checked</small></div>
+          </div>
+          <p class="form-error" id="provider-error" role="alert" hidden></p>
+          <p class="provider-runtime-note" id="provider-runtime-note">Provider checks do not send credentials through this page. A current dual verification unlocks genuine Card evaluation and semantic Card routing; every other AI writing behavior stays disabled until its own implementation gate passes.</p>
+        </article>
+        <div class="metrics" id="studio-metrics" role="list" aria-label="Studio totals"></div>
+        <div class="two-column">
+          <article class="panel">
+            <div class="panel-heading"><div><p class="kicker">PROJECT BAY</p><h3 id="project-list-title">Your writing worlds</h3></div><button class="ghost" id="seed-cards-button" type="button">Load Wisdom set</button></div>
+            <form id="project-form" class="inline-form">
+              <label><span>Project name</span><input name="name" required placeholder="The City Beyond Morning"></label>
+              <label><span>Form</span><select name="kind"><option value="novel">Novel</option><option value="serial">Serial</option><option value="screenplay">Screenplay</option><option value="story-world">Story world</option></select></label>
+              <button class="primary" type="submit">Create studio</button>
+            </form>
+            <div class="project-list" id="project-list" aria-labelledby="project-list-title" aria-live="polite"></div>
+          </article>
+          <article class="panel accent-panel">
+            <div class="panel-heading"><div><p class="kicker">FIRST PASS</p><h3>Ingest and extract candidates</h3></div><span class="status-dot amber">Heuristic · review required</span></div>
+            <form id="ingest-form" class="stack-form">
+              <label><span>Source name</span><input name="sourceName" value="manuscript.md"></label>
+              <label><span>Paste writing</span><textarea name="content" rows="8" placeholder="Paste a chapter, outline, scene, or complete Markdown manuscript…"></textarea></label>
+              <div class="button-row"><button class="primary" type="submit">Import writing</button><button class="secondary" id="distill-button" type="button">Extract heuristic baseline</button></div>
+            </form>
+            <p class="fine-print">Deterministic extraction creates source-labeled candidates. It never promotes an inference to canon without review.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-manuscript" aria-labelledby="view-manuscript-title" hidden>
+        <div class="section-header"><div><p class="eyebrow">PLAIN TEXT · STABLE UNITS</p><h2 id="view-manuscript-title" tabindex="-1">Manuscript</h2></div><div class="section-actions"><span id="manuscript-meta" class="mono" role="status" aria-live="polite"></span></div></div>
+        <div class="manuscript-layout"><nav class="chapter-list" id="chapter-list" aria-label="Manuscript units"></nav><article class="reader" id="reader" tabindex="-1" aria-live="polite"><div class="empty-state">Choose a project with imported writing.</div></article></div>
+      </section>
+
+      <section class="view" id="view-story" aria-labelledby="view-story-title" hidden>
+        <div class="section-header"><div><p class="eyebrow">ONE SOURCE · MANY PROJECTIONS</p><h2 id="view-story-title" tabindex="-1">Story World</h2></div><div class="segmented" id="story-tabs" role="group" aria-label="Story World projection"><button class="active" type="button" data-type="scene" aria-pressed="true">Scenes</button><button type="button" data-type="character" aria-pressed="false">Characters</button><button type="button" data-type="plot_point" aria-pressed="false">Plot</button><button type="button" data-type="timeline_event" aria-pressed="false">Timeline</button></div></div>
+        <section class="panel causality-panel" id="causality-panel" aria-labelledby="causality-title" aria-describedby="causality-scope">
+          <div class="panel-heading causality-heading">
+            <div><p class="kicker">SEALED CAUSAL ANALYSIS · READ ONLY</p><h3 id="causality-title">Causality graph</h3></div>
+            <div class="causality-controls">
+              <span class="status-dot amber" id="causality-status" role="status" aria-live="polite">Loading graphs…</span>
+              <label for="causality-graph-select"><span>Graph revision head</span><select id="causality-graph-select" disabled><option value="">No graph loaded</option></select></label>
+              <button class="ghost compact" id="causality-refresh" type="button">Refresh graphs</button>
+              <button class="secondary compact" id="causality-replay" type="button" disabled>Verify replay</button>
+            </div>
+          </div>
+          <p class="causality-scope" id="causality-scope"><strong>Candidate analysis, not canon.</strong> Strong and qualified causal claims stay separate from weak <code>and-then</code> adjacency. This view exposes only sealed IDs, truth states, authority, digests, and references—never raw manuscript prose.</p>
+          <div class="causality-result" id="causality-result" aria-live="polite" aria-busy="true">
+            <div class="causality-summary" id="causality-summary"></div>
+            <div class="causality-workspace" id="causality-workspace">
+              <div class="causality-explorer">
+                <section class="causality-nodes"><h4>Stable causal objects</h4><div id="causality-node-list"><div class="causality-loading">Loading body-free graph references…</div></div></section>
+                <div class="causality-edge-lanes">
+                  <section class="causality-lane is-causal"><h4>Strong / qualified causal edges</h4><div id="causality-causal-edges"></div></section>
+                  <section class="causality-lane is-weak"><h4>Weak / unsupported hypotheses</h4><div id="causality-weak-edges"></div></section>
+                  <section class="causality-lane is-adjacency"><h4>Adjacency only · not causal</h4><div id="causality-adjacency-edges"></div></section>
+                </div>
+              </div>
+              <aside class="causality-detail" id="causality-detail" tabindex="-1" aria-live="polite"><div class="empty-state">Select a stable node or edge to inspect its references and synchronized story selection.</div></aside>
+            </div>
+            <div class="causality-diagnostics" id="causality-diagnostics"></div>
+          </div>
+          <p class="causality-replay-status" id="causality-replay-status" role="status" aria-live="polite">Replay has not been verified in this session.</p>
+        </section>
+        <div class="story-grid" id="story-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="view" id="view-storyboard" aria-labelledby="view-storyboard-title" hidden>
+        <div class="section-header"><div><p class="eyebrow">STABLE CARDS · APPEND-ONLY REVISIONS</p><h2 id="view-storyboard-title" tabindex="-1">Storyboard</h2></div><div class="section-actions"><label class="compact-control" for="storyboard-type-filter"><span>Filter artifacts</span><select id="storyboard-type-filter"><option value="">All artifacts</option><option value="storyboard">Storyboards</option><option value="scene-card">Scene Cards</option><option value="beat">Beats</option></select></label><button class="secondary compact" id="storyboard-recover" type="button">Verify & recover</button></div></div>
+        <div class="truth-warning">Storyboard work is durable and versioned, but remains separate from manuscript prose. Creating or revising a card never changes the accepted manuscript head.</div>
+        <section class="panel hapa-panel reverse-outline-panel" id="reverse-outline-panel" data-variant="notch" aria-labelledby="reverse-outline-title">
+          <div class="panel-heading reverse-outline-heading">
+            <div><p class="kicker">SOURCE-SYNCHRONIZED · PROPOSAL ONLY</p><h3 id="reverse-outline-title">Reverse outline board</h3></div>
+            <span class="status-dot amber" id="reverse-outline-status" role="status" aria-live="polite">Load a manuscript to map Scene and Beat cards</span>
+          </div>
+          <p class="reverse-outline-boundary"><strong>Order changes are inert branch plans.</strong> Dragging or using the keyboard stages an order proposal; it never moves source prose. Creating the plan records both orders and exact hierarchy/version/offset lineage. Undo and cancel append events.</p>
+          <details class="reverse-outline-contract"><summary>Contract & lineage reference</summary><p>Every source card shows goal, conflict/pressure, decision/change, residue, and reader yield, with explicit Unknowns when no exact current artifact establishes a value. Source synchronization requires one accepted manuscript version/digest, hierarchy manifest/projection/revision, stable unit and parent IDs, Unicode offsets, and content digest. The machine contracts are the five <code>reverse-outline-*.schema.json</code> files registered by <code>hapa-node.json</code>.</p></details>
+          <div class="reverse-outline-controls">
+            <label for="reverse-outline-scale"><span>Card scale</span><select id="reverse-outline-scale"><option value="scene">Scenes</option><option value="beat">Beats</option></select></label>
+            <label for="reverse-outline-group"><span>Source container</span><select id="reverse-outline-group"><option value="">No source groups loaded</option></select></label>
+            <button class="ghost compact" id="reverse-outline-refresh" type="button">Refresh exact source</button>
+            <button class="ghost compact" id="reverse-outline-local-undo" type="button" disabled>Undo staged move</button>
+            <button class="ghost compact" id="reverse-outline-local-cancel" type="button" disabled>Cancel staged order</button>
+          </div>
+          <div class="reverse-outline-proposal-bar" id="reverse-outline-proposal-bar" data-state="clean">
+            <div><span class="truth-label" id="reverse-outline-draft-state">SOURCE ORDER · NO PROPOSAL STAGED</span><p id="reverse-outline-draft-summary">Move a card with drag and drop, its Up/Down controls, or Alt+Arrow keys.</p></div>
+            <label for="reverse-outline-rationale"><span>Why consider this order?</span><input id="reverse-outline-rationale" placeholder="Describe the intended narrative effect"></label>
+            <button class="primary" id="reverse-outline-create-plan" type="button" disabled>Create reversible branch plan</button>
+          </div>
+          <div class="reverse-outline-layout">
+            <div>
+              <ol class="reverse-outline-board" id="reverse-outline-board" aria-label="Source-synchronized reverse outline cards" aria-describedby="reverse-outline-keyboard-help" aria-live="polite"><li class="empty-state">◇ Import writing to build the reverse outline.</li></ol>
+              <p class="fine-print" id="reverse-outline-keyboard-help">Keyboard: focus a card and press Alt+Arrow Up or Alt+Arrow Down, or use its labeled Move buttons. Reordering stages a proposal only.</p>
+            </div>
+            <aside class="reverse-outline-detail" id="reverse-outline-detail" tabindex="-1" aria-live="polite"><div class="empty-state">Select a Scene or Beat card to inspect exact source and artifact lineage.</div></aside>
+          </div>
+          <details class="reverse-outline-planning-only" id="reverse-outline-planning-only"><summary>Planning cards without one exact active source unit <span id="reverse-outline-planning-count">0</span></summary><div id="reverse-outline-planning-cards"><div class="empty-state">No planning-only cards.</div></div></details>
+          <section class="reverse-outline-plan-history" aria-labelledby="reverse-outline-plan-history-title"><div class="panel-heading"><div><p class="kicker">APPEND-ONLY PLAN LINEAGE</p><h4 id="reverse-outline-plan-history-title">Reorder proposals</h4></div></div><div id="reverse-outline-plans"><div class="empty-state">No reverse-outline reorder plans yet.</div></div></section>
+        </section>
+        <section class="panel storyboard-focus-panel" id="storyboard-focus-panel" aria-labelledby="storyboard-focus-title">
+          <div class="panel-heading storyboard-focus-heading">
+            <div><p class="kicker">ONE BEAT · EXACT CURRENT PROJECTIONS</p><h3 id="storyboard-focus-title">Selected Beat focus</h3></div>
+            <span class="status-dot amber" id="storyboard-focus-status" role="status" aria-live="polite">Select an exact Beat in the reverse outline</span>
+          </div>
+          <p class="storyboard-focus-boundary"><strong>Synchronization follows stored IDs, never guessed similarity.</strong> The inspector shows the exact manuscript span, current Story Artifact links, Story Objects, causal targets, semantic candidates, and sealed Card findings available for the selected Beat. A missing exact link stays visibly Unknown.</p>
+          <div class="storyboard-focus-actions" id="storyboard-focus-actions" role="group" aria-label="Open the selected Beat in another Studio view"></div>
+          <div class="storyboard-focus-grid" id="storyboard-focus-grid" aria-live="polite"><div class="empty-state">Choose a source-synchronized Beat card to gather its exact current projections.</div></div>
+        </section>
+        <section class="panel storyboard-workbench-panel" id="storyboard-workbench-panel" aria-labelledby="storyboard-workbench-title" aria-describedby="storyboard-workbench-boundary storyboard-workbench-keyboard" tabindex="-1" aria-keyshortcuts="Control+Z Meta+Z Escape">
+          <div class="panel-heading storyboard-workbench-heading">
+            <div><p class="kicker">DURABLE COMMANDS · CHECKPOINT RECOVERY</p><h3 id="storyboard-workbench-title">Proposal workbench</h3></div>
+            <div class="button-row"><span class="status-dot amber" id="storyboard-workbench-status" role="status" aria-live="polite">Loading exact command bindings…</span><button class="secondary compact" id="storyboard-workbench-recover" type="button">Recover incomplete proposals</button></div>
+          </div>
+          <p class="storyboard-workbench-boundary" id="storyboard-workbench-boundary"><strong>Edit, split, and merge materialize proposed Story Artifacts only.</strong> Source revisions remain immutable. This workbench cannot edit hierarchy or manuscript prose, move the accepted head, change canon, invoke a provider, or claim Avatar participation.</p>
+          <div class="storyboard-workbench-layout">
+            <form class="storyboard-workbench-form" id="storyboard-workbench-form">
+              <fieldset class="storyboard-workbench-operations"><legend>Operation</legend><label><input type="radio" name="storyboardWorkbenchOperation" value="edit" checked> <span><strong>Edit</strong><small>Append one proposed revision.</small></span></label><label><input type="radio" name="storyboardWorkbenchOperation" value="split"> <span><strong>Split</strong><small>Create two or more proposals.</small></span></label><label><input type="radio" name="storyboardWorkbenchOperation" value="merge"> <span><strong>Merge</strong><small>Combine compatible exact revisions.</small></span></label></fieldset>
+              <div class="storyboard-workbench-source" id="storyboard-workbench-source"><div class="empty-state">Select an artifact-backed Scene Card or Beat.</div></div>
+              <div class="storyboard-workbench-editor" id="storyboard-workbench-editor"></div>
+              <label><span>Proposal rationale</span><textarea id="storyboard-workbench-rationale" rows="4" maxlength="4000" required placeholder="Explain the narrative purpose of this bounded architecture proposal."></textarea></label>
+              <button class="primary" id="storyboard-workbench-stage" type="submit" disabled>Stage proposal for review</button>
+              <p class="fine-print" id="storyboard-workbench-keyboard">Operation choices support arrow keys. From the staged review area, Control/Command+Z undoes a staged proposal and Escape cancels staged proposals. Text fields retain native editing undo.</p>
+            </form>
+            <aside class="storyboard-workbench-stage" id="storyboard-workbench-stage-panel" tabindex="0" aria-live="polite">
+              <div id="storyboard-workbench-stage-preview"><div class="empty-state">Nothing staged. Review an operation here before creating its durable command.</div></div>
+              <div class="storyboard-workbench-stage-actions"><button class="ghost compact" id="storyboard-workbench-undo" type="button" disabled>Undo staged proposal</button><button class="ghost compact" id="storyboard-workbench-cancel" type="button" disabled>Cancel staged proposals</button><button class="primary" id="storyboard-workbench-commit" type="button" disabled>Create durable proposal</button></div>
+            </aside>
+          </div>
+          <section class="storyboard-workbench-history" aria-labelledby="storyboard-workbench-history-title"><div class="panel-heading"><div><p class="kicker">APPEND-ONLY COMMAND LINEAGE</p><h4 id="storyboard-workbench-history-title">Proposal command history</h4></div></div><div id="storyboard-workbench-history"><div class="empty-state">No durable workbench commands yet.</div></div></section>
+        </section>
+        <section class="panel storyboard-generator-panel" aria-labelledby="storyboard-generator-title">
+          <div class="panel-heading"><div><p class="kicker">VERIFIED CARDS + SEMANTIC STATE</p><h3 id="storyboard-generator-title">Generate a meaningful causal storyboard</h3></div><span class="status-dot amber" id="storyboard-generation-status" role="status" aria-live="polite">Distinct provider verification required</span></div>
+          <form id="storyboard-generator-form" class="stack-form">
+            <div class="form-grid"><label><span>Proposal key (optional)</span><input name="generationKey" placeholder="harbor-return-architecture"></label><label><span>Bounded source unit</span><select id="storyboard-generation-source" name="sourceUnitId"><option value="">Load a manuscript to choose a unit</option></select></label></div>
+            <div class="generation-input-grid">
+              <fieldset><legend>Semantic candidates</legend><div class="generation-choices" id="storyboard-generation-candidates"><div class="empty-state">Distill a source unit first.</div></div></fieldset>
+              <fieldset><legend>Sealed Card findings</legend><div class="generation-choices" id="storyboard-generation-card-runs"><div class="empty-state">Run genuine Card evaluation first.</div></div></fieldset>
+            </div>
+            <div class="button-row"><button class="primary" id="storyboard-generate-button" type="submit">Generate proposed Storyboard, Scene Cards & Beats</button><button class="secondary" id="storyboard-generation-refresh" type="button">Refresh eligible inputs</button></div>
+            <p class="fine-print">The selected provider must pass the distinct Storyboard canary. Unknowns remain explicit, alternatives remain separate, and generated artifacts never change manuscript prose or canon.</p>
+          </form>
+        </section>
+        <div class="storyboard-layout">
+          <section class="panel storyboard-create">
+            <div class="panel-heading"><div><p class="kicker">NEW STORY ARTIFACT</p><h3>Shape a modular piece of the narrative</h3></div><span class="status-dot">Human-authored</span></div>
+            <form id="storyboard-form" class="stack-form">
+              <div class="form-grid"><label><span>Artifact kind</span><select name="artifactType" id="storyboard-artifact-type"><option value="storyboard">Storyboard</option><option value="scene-card">Scene Card</option><option value="beat">Beat</option></select></label><label><span>Decision state</span><select name="decisionState"><option value="draft">Draft</option><option value="proposed">Proposed</option><option value="deferred">Deferred</option></select></label></div>
+              <label><span>Title</span><input name="title" required placeholder="The harbor return"></label>
+              <label><span>Stable key (optional)</span><input name="stableKey" placeholder="Generated from the title"></label>
+              <label id="storyboard-parent-field" hidden><span>Place inside</span><select name="parentArtifactId" id="storyboard-parent-artifact"><option value="">No parent artifact</option></select></label>
+              <label><span>Ground in manuscript unit</span><select name="sourceUnitId" id="storyboard-source-unit"><option value="">No source unit</option></select></label>
+              <label><span>Goal / throughline</span><textarea name="intention" rows="2" placeholder="What this structure or unit is trying to accomplish"></textarea></label>
+              <label><span>Pressure / dramatic question</span><textarea name="pressure" rows="2" placeholder="What closes options or keeps the question alive"></textarea></label>
+              <label><span>Conflict / action</span><textarea name="conflict" rows="2" placeholder="What happens against the intention"></textarea></label>
+              <label><span>Turn / decision</span><textarea name="turn" rows="2" placeholder="The consequential choice or reversal"></textarea></label>
+              <label><span>State change</span><textarea name="stateChange" rows="2" placeholder="What is different afterward"></textarea></label>
+              <label><span>Residue / ending promise</span><textarea name="residue" rows="2" placeholder="What pressure survives into the next unit"></textarea></label>
+              <label><span>Reader yield / notes</span><textarea name="readerYield" rows="2" placeholder="What the reader can understand, feel, or anticipate"></textarea></label>
+              <button class="primary" type="submit">Create versioned artifact</button>
+            </form>
+          </section>
+          <div class="storyboard-workspace"><nav class="storyboard-list" id="storyboard-list" aria-label="Versioned story artifacts"><div class="empty-state">Create a Storyboard, Scene Card, or Beat.</div></nav><aside class="storyboard-detail" id="storyboard-detail" tabindex="-1" aria-live="polite"><div class="empty-state">Select an artifact to inspect its current revision and lineage.</div></aside></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-cards" aria-labelledby="view-cards-title" hidden>
+        <div class="section-header"><div><p class="eyebrow">ATOMIC QUALITY HYPOTHESES</p><h2 id="view-cards-title" tabindex="-1">Wisdom Library</h2></div><div class="search-row"><label for="card-search"><span>Search Wisdom Cards</span><input id="card-search" type="search" placeholder="Search cards, mechanics, and original tags…"></label></div></div>
+        <div class="truth-warning" id="card-topology-audit">Loading source-backed Card topology…</div>
+        <section class="panel learning-paths-panel" aria-labelledby="learning-paths-title">
+          <div class="panel-heading learning-paths-heading"><div><p class="kicker">CURATED LEARNING NAVIGATION · SOURCE LABELS UNCHANGED</p><h3 id="learning-paths-title">Learning paths</h3></div><span class="status-dot amber" id="learning-paths-status" role="status" aria-live="polite">Loading learning paths…</span></div>
+          <p class="learning-paths-intro">Explore the Wisdom Cards as a practical curriculum. Start with a broad Track, narrow to a Family, and optionally add one cross-cutting Facet.</p>
+          <div class="learning-path-audit" id="learning-path-audit" aria-live="polite"></div>
+          <div class="learning-path-controls" aria-describedby="learning-path-truth">
+            <label><span>1 · Learning Track</span><select id="learning-track-filter"><option value="">All learning Tracks</option></select></label>
+            <label><span>2 · Learning Family</span><select id="learning-family-filter" disabled><option value="">Choose a Track first</option></select></label>
+            <label><span>Optional · Secondary Facet</span><select id="learning-facet-filter"><option value="">All secondary Facets</option></select></label>
+            <button class="ghost compact" id="learning-path-reset" type="button">Reset learning path</button>
+          </div>
+          <div class="learning-path-detail" id="learning-path-detail" aria-live="polite"><div class="empty-state">Loading the curated learning map without guessing from source labels.</div></div>
+          <div class="learning-path-truth" id="learning-path-truth"><strong>Curated navigation, not source facts.</strong><p>Tracks, Families, Facets, descriptions, and learning questions are a separate Studio-authored map. Exact source Deck, Subdeck, and tag text remain unchanged and visible.</p></div>
+        </section>
+        <section class="panel tag-registry-panel" aria-labelledby="tag-registry-title">
+          <div class="panel-heading tag-registry-heading"><div><p class="kicker">CANONICAL FACETS · ORIGINAL LABELS PRESERVED</p><h3 id="tag-registry-title">Wisdom Tag Registry</h3></div><div class="tag-registry-actions"><span class="status-dot amber" id="tag-registry-status" role="status" aria-live="polite">Loading registry audit…</span><button class="ghost compact" id="tag-registry-replay" type="button">Verify replay</button></div></div>
+          <div class="tag-registry-audit" id="tag-registry-audit" aria-live="polite"></div>
+          <div class="tag-facet-controls">
+            <label><span>Canonical category</span><select id="tag-category-filter"><option value="">All category facets</option></select></label>
+            <label><span>Canonical family</span><select id="tag-family-filter"><option value="">All family facets</option></select></label>
+            <label><span>Canonical tag</span><select id="tag-filter"><option value="">All canonical tags</option></select></label>
+            <button class="ghost compact" id="tag-registry-clear" type="button">Clear facets</button>
+          </div>
+          <div class="tag-registry-query-row"><label><span>Resolve an exact source label or curated acronym alias</span><input id="tag-registry-query" placeholder="Try point of view, POV, clues, or voice"></label><div class="button-row"><button class="secondary compact" id="tag-registry-resolve" type="button">Resolve exact label</button><button class="ghost compact" id="tag-registry-search" type="button">Search tags</button></div></div>
+          <div class="tag-registry-result" id="tag-registry-result" tabindex="-1" aria-live="polite"><div class="empty-state">Choose a canonical facet, resolve an exact label, or search the frozen tag registry.</div></div>
+          <p class="fine-print">The catalog contains 387 exact Group Tags labels. V1 merges only four audited inflection pairs into 383 canonical tag IDs. Acronym long forms are curator lookup aliases. Categories and families project exact Deck and Subdeck labels; they are not a claimed learning taxonomy.</p>
+        </section>
+        <div class="card-workspace"><div class="card-grid" id="card-grid" aria-live="polite"></div><aside class="card-dossier" id="card-dossier" tabindex="-1" aria-live="polite"><div class="empty-state">Select a Wisdom Card to inspect its source labels, curated learning path, trigger, evidence protocol, guardrail, lineage, and experience.</div></aside></div>
+      </section>
+
+      <section class="view" id="view-distillation" aria-labelledby="view-distillation-title" hidden>
+        <div class="section-header"><div><p class="eyebrow">VERIFIED MODEL · EXACT SOURCE SPANS · HUMAN REVIEW</p><h2 id="view-distillation-title" tabindex="-1">Semantic Distillation</h2></div><span class="status-dot amber" id="semantic-distillation-status" role="status" aria-live="polite">Provider verification required</span></div>
+        <div class="truth-warning"><strong>Candidate layer only.</strong> The model may identify entities, relationships, causes, chronology, reader effects, and world systems. Trusted code validates every quoted span. Confirming a candidate still does not make it canon.</div>
+        <section class="panel semantic-quality-panel" id="semantic-quality-panel" aria-labelledby="semantic-quality-title" aria-describedby="semantic-quality-scope">
+          <div class="panel-heading semantic-quality-heading">
+            <div><p class="kicker">REVIEWED GOLDEN CASES · BODY-FREE REPORT</p><h3 id="semantic-quality-title">Semantic extraction quality</h3></div>
+            <div class="semantic-quality-actions">
+              <span class="status-dot amber" id="semantic-quality-status" role="status" aria-live="polite">Loading reference…</span>
+              <button class="ghost compact" id="semantic-quality-refresh" type="button">Refresh reference</button>
+              <button class="secondary compact" id="semantic-quality-replay" type="button" disabled>Verify replay</button>
+            </div>
+          </div>
+          <p class="semantic-quality-scope" id="semantic-quality-scope"><strong>Scope:</strong> this deterministic report summarizes reviewed synthetic/public golden cases. It does not certify the current manuscript, current extraction results, or the currently selected provider or model.</p>
+          <div class="semantic-quality-result" id="semantic-quality-result" aria-live="polite" aria-busy="true">
+            <div class="semantic-quality-loading" role="status">Loading the authenticated reference report. No fallback metrics are shown.</div>
+          </div>
+          <p class="semantic-quality-replay-status" id="semantic-quality-replay-status" role="status" aria-live="polite">Replay has not been verified in this session.</p>
+        </section>
+        <div class="distillation-controls panel">
+          <div class="form-grid semantic-planning-grid"><label><span>Plan at</span><select id="semantic-unit-type"><option value="scene">Scene scale</option><option value="chapter">Chapter scale</option><option value="beat">Beat scale</option><option value="part">Part scale</option><option value="book">Whole-book scale</option><option value="span">Smallest source spans</option></select></label><label><span>Bounded manuscript unit</span><select id="semantic-unit-select"><option value="">Load a manuscript to plan units</option></select></label><label><span>Show candidates</span><select id="semantic-kind-filter"><option value="">All semantic kinds</option><option value="entity">Entities</option><option value="relationship">Relationships</option><option value="causal">Causality</option><option value="chronology">Chronology</option><option value="reader-effect">Reader effects</option><option value="world-system">World systems</option></select></label></div>
+          <div class="button-row"><button class="primary" id="semantic-run-button" type="button">Distill selected unit with verified provider</button><button class="secondary" id="semantic-refresh-button" type="button">Refresh review queue</button><button class="ghost" id="semantic-recover-button" type="button">Verify stored lineage</button></div>
+          <p class="fine-print" id="semantic-plan-note">Each invocation is bounded to one stable hierarchy unit and has no deterministic fallback.</p>
+          <p class="mode-readiness semantic-integrity-note" id="semantic-integrity-note" role="status">Replay and recovery checks are read-only. They never promote candidates or modify canon.</p>
+        </div>
+        <section class="panel incremental-distillation-panel" id="incremental-distillation-panel" aria-labelledby="incremental-distillation-title" aria-describedby="incremental-distillation-scope incremental-provider-note">
+          <div class="panel-heading incremental-distillation-heading">
+            <div><p class="kicker">IMMUTABLE TARGET · BOUNDED RADIUS-1 WORK</p><h3 id="incremental-distillation-title">Incremental semantic distillation</h3></div>
+            <span class="status-dot amber" id="incremental-distillation-status" role="status" aria-live="polite">Read-only plan not loaded</span>
+          </div>
+          <p class="incremental-distillation-scope" id="incremental-distillation-scope"><strong>Candidate layer · canon unchanged.</strong> Preview which stable units can reuse replay-verified sealed results and which units require fresh semantic computation. A run occurs only after the separate explicit action below. It never changes the accepted manuscript head, transfers prior human review decisions, or invokes an Avatar.</p>
+          <div class="incremental-distillation-controls">
+            <label for="incremental-unit-type"><span>Plan immutable target at</span><select id="incremental-unit-type"><option value="scene">Scene scale</option><option value="chapter">Chapter scale</option><option value="beat">Beat scale</option><option value="part">Part scale</option><option value="book">Whole-book scale</option><option value="span">Smallest source spans</option></select></label>
+            <div class="button-row incremental-distillation-actions">
+              <button class="secondary" id="incremental-plan-button" type="button">Preview incremental work</button>
+              <button class="primary" id="incremental-run-button" type="button" aria-describedby="incremental-distillation-scope incremental-provider-note" disabled>Run explicit incremental distillation</button>
+            </div>
+          </div>
+          <p class="mode-readiness" id="incremental-provider-note" role="status" aria-live="polite">A current semantic-distillation provider verification is required before the explicit run.</p>
+          <div class="incremental-distillation-result" id="incremental-distillation-result" tabindex="-1" aria-busy="false"><div class="empty-state">Preview the current immutable target and its parent version to see exact reuse and recomputation work. The preview performs no write or provider invocation.</div></div>
+          <div class="button-row incremental-integrity-actions" aria-label="Incremental run integrity actions">
+            <button class="ghost compact" id="incremental-status-button" type="button" disabled>Reload run status</button>
+            <button class="secondary compact" id="incremental-replay-button" type="button" disabled>Verify run replay</button>
+            <button class="ghost compact" id="incremental-recover-button" type="button" disabled>Verify all incremental lineage</button>
+          </div>
+          <p class="semantic-quality-replay-status" id="incremental-integrity-note" role="status" aria-live="polite">Status, replay, and recovery are body-free integrity views. Replay and recovery perform no write.</p>
+        </section>
+        <section class="panel semantic-review-workbench" id="semantic-review-workbench" aria-labelledby="semantic-review-workbench-title" aria-describedby="semantic-review-workbench-boundary">
+          <div class="panel-heading semantic-review-workbench-heading">
+            <div><p class="kicker">ALL STORY OBJECTS · RELATIONSHIPS · CARD ANSWERS</p><h3 id="semantic-review-workbench-title">Semantic review workbench</h3></div>
+            <div class="semantic-review-workbench-actions">
+              <span class="status-dot amber" id="semantic-review-workbench-status" role="status" aria-live="polite">Loading candidate projection…</span>
+              <button class="ghost compact" id="semantic-review-workbench-refresh" type="button">Refresh queue</button>
+              <button class="secondary compact" id="semantic-review-workbench-recover" type="button">Verify all lineage</button>
+            </div>
+          </div>
+          <p class="semantic-review-workbench-boundary" id="semantic-review-workbench-boundary"><strong>Human decision layer · candidate history preserved.</strong> Accept, reject, correct, merge, split, or supersede exact immutable revisions. Every decision appends lineage; no action here changes Story Objects, semantic sources, Card answers, canon, or the accepted manuscript head.</p>
+          <div class="semantic-review-workbench-filters" aria-label="Semantic candidate filters">
+            <label><span>Candidate class</span><select id="semantic-review-class-filter"><option value="">All classes</option><option value="story-object">Story Objects</option><option value="relationship">Relationships</option><option value="card-answer">Card answers</option></select></label>
+            <label><span>Object or relationship type</span><select id="semantic-review-type-filter"><option value="">All exact types</option></select></label>
+            <label><span>Review status</span><select id="semantic-review-status-filter"><option value="">All statuses</option><option value="pending-human-review">Pending human review</option><option value="accepted-non-canon">Accepted · non-canon</option><option value="rejected">Rejected</option><option value="corrected">Corrected</option><option value="merged">Merged</option><option value="split">Split</option><option value="superseded">Superseded</option></select></label>
+            <label class="semantic-review-current-filter"><input id="semantic-review-current-only" type="checkbox"> <span>Current manuscript version only</span></label>
+          </div>
+          <div class="semantic-review-workbench-summary" id="semantic-review-workbench-summary" aria-live="polite"><div><b>0</b><span>Candidates</span></div><div><b>0</b><span>Pending</span></div><div><b>0</b><span>Reviewed</span></div><div><b>0</b><span>Canon writes</span></div></div>
+          <div class="semantic-review-workbench-layout">
+            <div class="semantic-review-workbench-queue" id="semantic-review-workbench-queue" role="listbox" aria-label="Semantic candidates. Use Enter or Space to select; arrow keys move between candidates." aria-multiselectable="true" aria-live="polite"><div class="empty-state">No semantic candidates are available for this project.</div></div>
+            <form class="semantic-review-decision" id="semantic-review-decision-form" aria-labelledby="semantic-review-decision-title">
+              <div class="semantic-review-decision-heading"><div><p class="kicker">APPEND-ONLY HUMAN DECISION</p><h4 id="semantic-review-decision-title">Compose review</h4></div><strong id="semantic-review-selected-count" role="status" aria-live="polite">0 selected</strong></div>
+              <label><span>Operation</span><select id="semantic-review-operation"><option value="accept">Accept as non-canon candidate</option><option value="reject">Reject candidate</option><option value="correct">Correct into a new candidate</option><option value="merge">Merge selected candidates</option><option value="split">Split into new candidates</option><option value="supersede">Supersede with a new candidate</option></select></label>
+              <p class="fine-print" id="semantic-review-operation-help">Select exactly one candidate. Acceptance preserves it as non-canon.</p>
+              <div class="semantic-review-output-fields" id="semantic-review-output-fields" hidden>
+                <label><span>Output label or exact type</span><input id="semantic-review-output-label" maxlength="500" placeholder="Keep the source label/type unless changed"></label>
+                <label><span>Corrected output statement(s)</span><textarea id="semantic-review-output-statements" rows="6" maxlength="20000" placeholder="One corrected statement. For Split, place each new statement on its own line."></textarea></label>
+                <label><span>Output confidence · 0 to 1</span><input id="semantic-review-output-confidence" type="number" min="0" max="1" step="0.01" value="0.8"></label>
+              </div>
+              <label><span>Human rationale</span><textarea id="semantic-review-rationale" rows="5" maxlength="4000" required placeholder="Explain why this exact candidate revision should receive this decision."></textarea></label>
+              <button class="primary" id="semantic-review-append" type="submit">Append human decision</button>
+              <p class="semantic-review-workbench-integrity" id="semantic-review-workbench-integrity" role="status" aria-live="polite">Queue projection is read-only. Replay and recovery never write or promote candidates.</p>
+            </form>
+          </div>
+        </section>
+        <div class="semantic-summary" id="semantic-summary" aria-live="polite"></div>
+        <div class="semantic-queue" id="semantic-queue" aria-live="polite"><div class="empty-state">No provider-backed semantic candidates are waiting for review.</div></div>
+      </section>
+
+      <section class="view" id="view-council" aria-labelledby="view-council-title" hidden>
+        <div class="section-header"><div><p class="eyebrow">CARD EVIDENCE · BOUNDED HANDOFFS</p><h2 id="view-council-title" tabindex="-1">Card Reasoning Lab</h2></div><span class="status-dot amber">Human final authority</span></div>
+        <section class="panel card-answer-panel" aria-labelledby="card-answer-title">
+          <div class="panel-heading"><div><p class="kicker">ALL 160 WISDOM CARDS</p><h3 id="card-answer-title">Evidence-grounded answer coverage</h3></div><span class="status-dot amber" id="card-answer-status" role="status" aria-live="polite">Distinct provider verification required</span></div>
+          <div class="card-answer-controls card-answer-run-controls"><label><span>Bounded manuscript unit</span><select id="card-answer-unit"><option value="">Load a manuscript to choose a unit</option></select></label><button class="primary" id="card-answer-run" type="button">Answer all 160 current revisions</button></div>
+          <div class="card-answer-explorer-controls" aria-label="Card answer coverage filters">
+            <label><span>Coverage view</span><select id="card-answer-view"><option value="all">All current Cards</option><option value="unknown">Unknown · insufficient evidence</option><option value="coverage-debt">Coverage debt</option><option value="exploration-priority">Exploration priority · urgent defects first</option></select></label>
+            <label><span>Answer status</span><select id="card-answer-filter"><option value="">All statuses</option><option value="supported">Supported</option><option value="conflicting">Conflicting</option><option value="insufficient-evidence">Insufficient evidence · unknown</option><option value="not-applicable">Not applicable</option><option value="not-yet-evaluated">Not yet evaluated</option></select></label>
+            <label><span>Activation bundle</span><select id="card-answer-bundle"><option value="">All exact bundle memberships</option></select></label>
+            <label><span>Deck</span><select id="card-answer-deck"><option value="">All exact Decks</option></select></label>
+            <label><span>Subdeck</span><select id="card-answer-subdeck"><option value="">All exact Subdecks</option></select></label>
+            <label><span>Canonical tag</span><select id="card-answer-tag"><option value="">All frozen canonical tags</option></select></label>
+            <button class="ghost compact" id="card-answer-clear" type="button">Clear coverage filters</button>
+          </div>
+          <p class="card-answer-coverage-note" id="card-answer-coverage-note" role="status" aria-live="polite">Loading the exact current Card revision set. Unknown and not-yet-evaluated are distinct.</p>
+          <div class="card-answer-metrics" id="card-answer-metrics" aria-live="polite"></div>
+          <div class="card-answer-list" id="card-answer-list" tabindex="-1" aria-busy="false"><div class="empty-state">No complete provider-backed Card coverage is stored for this manuscript head.</div></div>
+          <p class="fine-print">Counts come only from the exact current 160-Card revision set. A stale answer is identified but never counted as current. Accepted evidence may be shown; rejected provider text is never stored or displayed. This read-only dashboard cannot change canon, the accepted manuscript head, external state, or claim Avatar participation.</p>
+        </section>
+        <div class="council-layout">
+          <div>
+            <p class="mode-readiness" id="avatar-registry-note" role="status" aria-live="polite">Checking Hapa Agent Registry identity discovery…</p>
+            <div class="avatar-roster" id="avatar-roster"></div>
+            <section class="avatar-executor-panel panel" aria-labelledby="avatar-executor-title">
+              <div class="avatar-executor-heading">
+                <div><p class="kicker">EXPLICIT AVATAR EXECUTION</p><h3 id="avatar-executor-title">Hardened Hermes bindings</h3></div>
+                <button class="secondary compact" id="avatar-executor-verify" type="button">Verify Avatar runtime</button>
+              </div>
+              <p class="mode-readiness" id="avatar-executor-status" role="status">Checking explicit runtime bindings…</p>
+              <div class="avatar-executor-bindings" id="avatar-executor-bindings"><div class="empty-state">No binding status loaded.</div></div>
+              <p class="fine-print">Identity discovery and a profile binding establish eligibility only. Participation is recorded only after a bounded remote run completes and its exact-source result passes the sealed provider contract. Fallback is explicit-only.</p>
+            </section>
+            <section class="avatar-council-panel panel" aria-labelledby="avatar-council-roster-title">
+              <div class="avatar-council-heading">
+                <div><p class="kicker">OBSERVABLE COUNCIL ROSTER</p><h3 id="avatar-council-roster-title">Executed Avatar seats</h3></div>
+                <button class="secondary compact" id="avatar-council-refresh" type="button">Refresh roster</button>
+              </div>
+              <p class="avatar-council-boundary"><strong>Evidence only.</strong> Each seat must carry its own Registry actor, logical role, provider/model, capability, lifecycle status, Tool Authority receipt, duration, and immutable result seal. Failures and dissent stay visible; partial output never becomes a Council verdict.</p>
+              <div class="avatar-council-roster" id="avatar-council-roster" aria-live="polite"><div class="empty-state">Loading append-only Avatar Council records…</div></div>
+            </section>
+            <section class="avatar-council-recovery-panel panel" aria-labelledby="avatar-council-recovery-title">
+              <div class="avatar-council-recovery-heading">
+                <div><p class="kicker">FAIL-CLOSED COUNCIL RECOVERY</p><h3 id="avatar-council-recovery-title">Preserve attempts; link successors</h3></div>
+                <button class="secondary compact" id="avatar-council-recovery-refresh" type="button">Refresh recovery</button>
+              </div>
+              <p class="avatar-council-recovery-boundary"><strong>Local lineage only.</strong> After every original seat is terminal, link exact already-recorded replacement jobs into a separate append-only successor. This does not launch or cancel Hermes, accept partial output, duplicate Card Experience, change Story state, promote canon, or move the accepted head.</p>
+              <div class="avatar-council-recovery-roster" id="avatar-council-recovery-roster" aria-live="polite"><div class="empty-state">Loading recovery choices and preserved attempt evidence…</div></div>
+            </section>
+            <form id="council-form" class="panel stack-form council-form">
+              <p class="mode-readiness" id="council-readiness" role="status">Checking which modes are available…</p>
+              <p class="form-error" id="council-error" role="alert" hidden></p>
+              <div class="form-grid">
+                <label><span>Mode</span><select name="mode" id="council-mode"><option value="evaluate">Prepare Card evidence brief</option><option value="enhance">Enhance writing</option><option value="recommend">Recommend revisions</option><option value="storyboard">Generate storyboard</option><option value="generate">Generate prose</option><option value="update">Update narrative state</option><option value="comparative">Compare variants</option><option value="retrospective">Synthesize Experience</option></select></label>
+                <label><span>Reasoning</span><select name="executionPath" id="council-execution"><option value="deterministic">Deterministic evidence brief</option><option value="verified-provider" disabled>Verified provider · run Card protocol</option></select></label>
+                <label><span>Scale</span><select name="unitType"><option>scene</option><option>chapter</option><option>arc</option><option>manuscript</option><option>character</option><option>world-system</option></select></label>
+                <label><span>Development stage</span><select name="developmentStage"><option value="discovery">Discovery</option><option value="outline">Outline</option><option value="draft" selected>Draft</option><option value="structural-revision">Structural revision</option><option value="scene-revision">Scene revision</option><option value="line-revision">Line revision</option><option value="proof">Proof</option><option value="live-serial">Live serial</option></select></label>
+                <label><span>Change budget</span><select name="changeBudget"><option>local</option><option>micro</option><option>meso</option><option>macro</option></select></label>
+                <label><span>Specific cards (optional)</span><input name="cardIds" placeholder="NAR-009, REV-023"></label>
+                <label><span>Satisfied Card prerequisites</span><input name="satisfiedCardIds" placeholder="REV-002, REV-004"></label>
+                <label><span>Activation bundle IDs</span><input name="activationBundleIds" placeholder="Source-backed bundles only"></label>
+              </div>
+              <label><span>Intent</span><input name="intentStatement" placeholder="What should the reader understand, feel, anticipate, or choose?"></label>
+              <label><span>Observed symptoms</span><input name="observedSymptoms" placeholder="The chapter feels vivid but does not start"></label>
+              <label><span>Protected invariants</span><input name="protectedInvariants" placeholder="Spare maritime voice; the floodgate cause stays ambiguous"></label>
+              <label><span>Boundary context</span><textarea name="context" rows="4" placeholder="Relevant setup, adjacent state, canon, audience, or genre contract…"></textarea></label>
+              <label><span>Writing (leave blank to use the project's first unit)</span><textarea name="writing" rows="9" placeholder="Paste the bounded passage to prepare for Card-guided evaluation…"></textarea></label>
+              <div class="council-actions">
+                <button class="secondary large route-preview-button" id="route-preview-button" type="button">Preview Card route</button>
+                <button class="primary large" id="convene-button" type="submit">Prepare deterministic brief</button>
+              </div>
+            </form>
+          </div>
+          <aside class="council-result" id="council-result" aria-live="polite"><div class="empty-state">Choose a deterministic evidence brief or, after verification, run the Cards through the selected provider. Provider participation is recorded separately from Avatar identity.</div></aside>
+        </div>
+        <section class="quality-panel panel" aria-labelledby="card-quality-title">
+          <div class="panel-heading quality-heading">
+            <div><p class="kicker">REFERENCE QUALITY GATE</p><h3 id="card-quality-title">Is Card reasoning genuinely grounded?</h3></div>
+            <button class="secondary compact" id="card-quality-refresh" type="button">Run reference suite</button>
+          </div>
+          <div id="card-quality-result" aria-live="polite"><div class="empty-state quality-empty">Loading the adversarial Card-reasoning reference suite…</div></div>
+          <p class="fine-print">This gate measures the built-in reviewed cases. It does not certify a newly selected model until that model's own results are evaluated and attributed.</p>
+        </section>
+      </section>
+
+      <section class="view" id="view-changes" aria-labelledby="view-changes-title" hidden>
+        <div class="section-header"><div><p class="eyebrow">OBSERVE · QUEUE · TRIAL · VALIDATE</p><h2 id="view-changes-title" tabindex="-1">Changes</h2></div><span class="mono">WIP limit: 1 active transaction per unit</span></div>
+        <section class="panel revision-pass-panel" aria-labelledby="revision-pass-title">
+          <div class="panel-heading revision-pass-heading">
+            <div><p class="kicker">MACRO → MICRO SAFETY GATE</p><h3 id="revision-pass-title">Work at one narrative scale at a time</h3></div>
+            <div class="button-row"><button class="secondary compact" id="revision-pass-recover" type="button">Verify pass lineage</button><button class="primary compact" id="revision-pass-start" type="button">Start revision track</button></div>
+          </div>
+          <div id="revision-pass-status" class="mode-readiness" role="status">Choose a project with imported writing.</div>
+          <div class="revision-pass-steps" id="revision-pass-steps" aria-label="Ordered revision passes"></div>
+          <div class="revision-pass-workbench" id="revision-pass-workbench" hidden>
+            <form id="revision-pass-proposal-form" class="stack-form">
+              <div class="form-grid"><label><span>Proposal scale</span><select id="revision-pass-target-pass" name="targetPassId"></select></label><label><span>Bounded target</span><select id="revision-pass-target" name="target"><option value="">Choose a target</option></select></label></div>
+              <div class="form-grid"><label><span>Allowed proposal operation</span><select id="revision-pass-operation" name="operation"></select></label><label><span>Proposal summary</span><input name="summary" required placeholder="What bounded change should be considered?"></label></div>
+              <label><span>Protected invariants (one per line)</span><textarea name="protectedInvariants" rows="3" placeholder="Accepted prose remains immutable&#10;Preserve the protagonist's governing choice"></textarea></label>
+              <label class="experiment-toggle"><input id="revision-pass-experiment" name="experiment" type="checkbox"><span>Authorize this as one bounded human experiment when it crosses the current pass</span></label>
+              <div class="revision-experiment-fields" id="revision-experiment-fields" hidden>
+                <div class="form-grid"><label><span>Experiment hypothesis</span><input name="hypothesis" placeholder="What will this one proposal teach us?"></label><label><span>Stop rule</span><input name="stopRule" placeholder="Stop after one proposal or any regression"></label></div>
+              </div>
+              <button class="primary" id="revision-pass-evaluate" type="submit">Evaluate and append proposal decision</button>
+              <p class="fine-print">Eligible work remains a proposal. Finer work is preserved for its later pass. Coarser or dangerous work is blocked. Nothing here applies prose, moves canon, or changes the accepted manuscript head.</p>
+            </form>
+            <aside class="revision-pass-history"><div class="panel-heading"><div><p class="kicker">APPEND-ONLY GATE HISTORY</p><h3>Decisions & pass movement</h3></div></div><div id="revision-pass-decisions"><div class="empty-state">No pass decisions yet.</div></div><label><span>Reason to move or revisit a pass</span><input id="revision-pass-move-reason" placeholder="Why is the current scale ready to advance or revisit?"></label><div class="button-row"><button class="ghost compact" id="revision-pass-previous" type="button">Previous pass</button><button class="secondary compact" id="revision-pass-next" type="button">Next pass</button><button class="ghost compact" id="revision-pass-rebase" type="button" hidden>Rebase to accepted head</button></div></aside>
+          </div>
+        </section>
+        <section class="panel patch-preview-panel" id="patch-preview-panel" aria-labelledby="patch-preview-title" aria-busy="false">
+          <div class="panel-heading patch-preview-heading">
+            <div><p class="kicker">EXACT DIFF · DEPENDENCY IMPACT · PROPOSAL ONLY</p><h3 id="patch-preview-title">Preview a bounded patch before trial</h3></div>
+            <button class="secondary compact" id="patch-preview-refresh" type="button">Refresh impact previews</button>
+          </div>
+          <p class="mode-readiness" id="patch-preview-status" role="status" aria-live="polite">Choose a proposed branch diff below, then create its exact impact preview.</p>
+          <div class="patch-preview-workspace">
+            <nav class="patch-preview-list" id="patch-preview-list" aria-label="Append-only patch impact previews"><div class="empty-state">No patch impact previews yet.</div></nav>
+            <article class="patch-preview-detail" id="patch-preview-detail" tabindex="-1" aria-live="polite"><div class="empty-state">A preview will show exact prose spans and every independently linked Character, Scene, Thread, Timeline, Knowledge, World, and Continuity record. It never applies or accepts a change.</div></article>
+          </div>
+          <p class="fine-print"><strong>Continuity boundary:</strong> existing state records show baseline dependency risk only. The unaccepted candidate remains unknown until separately analyzed. The declared BranchDiff effects remain declared-only evidence. Editing here appends a proposal revision; it never changes source prose, Story Objects, canon, a trial, or the accepted manuscript head.</p>
+        </section>
+        <section class="panel partial-merge-panel" id="partial-merge-panel" aria-labelledby="partial-merge-title" aria-busy="false">
+          <div class="panel-heading partial-merge-heading">
+            <div><p class="kicker">EXPLICIT HUMAN SELECTION · ACCEPT + DISCARD · INERT PROJECTION</p><h3 id="partial-merge-title">Compose a partial change without losing lineage</h3></div>
+            <div class="button-row"><button class="ghost compact" id="partial-merge-recover" type="button">Verify selection lineage</button><button class="secondary compact" id="partial-merge-refresh" type="button">Refresh partial decisions</button></div>
+          </div>
+          <div class="truth-warning"><strong>Selection is final only for the bound preview.</strong> Every exact operation must be accepted or discarded, and every discard remains visible in one bounded follow-up record. The projected candidate is read-only until a separate derived BranchDiff and a separate human accepted-head decision are created.</div>
+          <p class="mode-readiness" id="partial-merge-status" role="status" aria-live="polite">Choose a current Patch Preview containing at least two exact prose spans.</p>
+          <div class="partial-merge-workspace">
+            <nav class="partial-merge-list" id="partial-merge-list" aria-label="Append-only partial-change decisions"><div class="empty-state">No partial decisions yet.</div></nav>
+            <article class="partial-merge-detail" id="partial-merge-detail" tabindex="-1" aria-live="polite"><div class="empty-state">Open a Patch Preview above and record an explicit disposition for every exact operation. Nothing is applied, merged, sent to an Avatar, or accepted as canon here.</div></article>
+          </div>
+          <p class="fine-print"><strong>Authority boundary:</strong> this workspace records authenticated human selection and a deterministic comparison only. It cannot silently splice prose, mutate Story Objects, dispatch follow-up tickets, invoke a provider or Avatar, create a branch, or move the accepted manuscript head.</p>
+        </section>
+        <section class="panel writer-generation-panel" id="writer-generation-panel" aria-labelledby="writer-generation-title" aria-busy="false">
+          <div class="panel-heading writer-generation-heading">
+            <div><p class="kicker">ACCEPTED CARD PLAN · EXACT SPAN PERMISSION · INERT VARIANTS</p><h3 id="writer-generation-title">Generate bounded prose alternatives</h3></div>
+            <div class="button-row"><button class="ghost compact" id="writer-generation-recover" type="button">Verify generation lineage</button><button class="secondary compact" id="writer-generation-refresh" type="button">Refresh variants</button></div>
+          </div>
+          <div class="truth-warning"><strong>A provider model implements; no Avatar participates.</strong> The Studio reconstructs each result inside the exact selected spans, mechanically preserves your verbatim guard quotes, and stores every alternative on a separate proposal-only branch. Quality, continuity, acceptance, and canon still require independent human review.</div>
+          <p class="mode-readiness" id="writer-generation-status" role="status" aria-live="polite">Choose an accepted Card plan and a current exact Patch Preview.</p>
+          <div class="writer-generation-layout">
+            <form id="writer-generation-source-form" class="stack-form writer-generation-source">
+              <label><span>Accepted Card revision plan</span><select id="writer-generation-plan" name="plan"><option value="">No accepted Card plan available</option></select></label>
+              <label><span>Exact Patch Preview</span><select id="writer-generation-preview" name="preview"><option value="">No current Patch Preview available</option></select></label>
+              <button class="secondary" id="writer-generation-load" type="submit">Load exact writing boundaries</button>
+              <p class="fine-print">The plan supplies sealed Wisdom Card guidance. The Patch Preview supplies the only prose spans the model may replace. Selected story-state operations block this writer step.</p>
+            </form>
+            <article class="writer-generation-workbench" id="writer-generation-workbench" tabindex="-1" aria-live="polite"><div class="empty-state">Load exact boundaries to review editable spans and bind every protected invariant to a verbatim quote from the accepted manuscript.</div></article>
+          </div>
+          <section class="writer-generation-history" aria-labelledby="writer-generation-history-title">
+            <div class="writer-generation-history-heading"><div><p class="kicker">APPEND-ONLY VARIANT HISTORY</p><h4 id="writer-generation-history-title">Proposal branches awaiting independent review</h4></div><span class="status-dot amber" id="writer-generation-count">0 generations</span></div>
+            <div id="writer-generation-list"><div class="empty-state">No bounded prose variants have been generated.</div></div>
+          </section>
+        </section>
+        <section class="panel rewrite-variant-panel" id="rewrite-variant-panel" aria-labelledby="rewrite-variant-title" aria-busy="false">
+          <div class="panel-heading rewrite-variant-heading">
+            <div><p class="kicker">SEALED WRITER SOURCE · APPEND-ONLY EDITS · PEER BRANCHES</p><h3 id="rewrite-variant-title">Shape durable rewrite proposals</h3></div>
+            <div class="button-row"><button class="ghost compact" id="rewrite-variant-recover" type="button">Verify proposal custody</button><button class="secondary compact" id="rewrite-variant-refresh" type="button">Refresh proposals</button></div>
+          </div>
+          <div class="truth-warning"><strong>Editing here never replaces accepted prose.</strong> Capture one exact provider-generated Writer alternative, then append changes only inside its original source slots. Each edit becomes a separate inert peer branch. Rollback is another visible history record; merge, apply, accepted-head, canon, Story state, Card Experience, Avatar, and external-write authority remain false.</div>
+          <div class="rewrite-variant-source-row">
+            <label><span>Sealed Writer alternative</span><select id="rewrite-variant-source"><option value="">Generate a bounded Writer variant first</option></select></label>
+            <label id="rewrite-variant-mode-wrap" hidden><span>Exact Mode receipt</span><select id="rewrite-variant-mode-receipt"><option value="">Select the Enhance or Generate receipt</option></select></label>
+            <button class="secondary" id="rewrite-variant-capture" type="button" disabled>Keep as editable proposal</button>
+          </div>
+          <p class="mode-readiness" id="rewrite-variant-status" role="status" aria-live="polite">Choose a sealed Writer alternative.</p>
+          <div class="rewrite-variant-layout">
+            <nav class="rewrite-variant-list" id="rewrite-variant-list" aria-label="Append-only rewrite proposals"><div class="empty-state">No editable rewrite proposal has been captured.</div></nav>
+            <article class="rewrite-variant-detail" id="rewrite-variant-detail" tabindex="-1" aria-live="polite"><div class="empty-state">Select a proposal to inspect exact Card, protocol, semantic, provider, Mode, source-span, branch, and rollback lineage.</div></article>
+          </div>
+          <section class="rewrite-review-shell" aria-labelledby="rewrite-review-title">
+            <div class="rewrite-review-shell-heading"><div><p class="kicker">JOINED REWRITE REVIEW · SERVER TRUTH ONLY</p><h4 id="rewrite-review-title">Review the exact candidate before any separate human decision</h4></div><span class="status-dot amber" id="rewrite-review-status" role="status" aria-live="polite">NO CANDIDATE SELECTED</span></div>
+            <article class="rewrite-variant-review" id="rewrite-variant-review" tabindex="-1" aria-live="polite" aria-busy="false"><div class="empty-state">Select a rewrite proposal to load its trusted, server-derived review. No eligibility is inferred in the browser.</div></article>
+          </section>
+          <p class="fine-print"><strong>Continuity boundary:</strong> the original sealed Writer variant retains its exact WIS096 lineage. Human-edited and rollback projections remain explicitly ineligible for Continuity Sentinel until a future, separately reviewed Writer-lineage adapter exists.</p>
+        </section>
+        <section class="panel continuity-sentinel-panel" id="continuity-sentinel-panel" aria-labelledby="continuity-sentinel-title" aria-busy="false">
+          <div class="panel-heading continuity-sentinel-heading">
+            <div><p class="kicker">EXACT VARIANT · MODULAR STORY STATE · INDEPENDENT GATE</p><h3 id="continuity-sentinel-title">Trace what the new prose would change</h3></div>
+            <div class="button-row"><button class="ghost compact" id="continuity-sentinel-recover" type="button">Verify Sentinel lineage</button><button class="secondary compact" id="continuity-sentinel-refresh" type="button">Refresh assessments</button></div>
+          </div>
+          <div class="truth-warning"><strong>A Sentinel pass is not a merge.</strong> Review every Character, relationship, world, timeline, possession, injury, ability, knowledge, promise, causal, and canon consequence. The Studio records candidate state proposals and blocks critical defects; it never silently updates story state, canon, or the accepted manuscript.</div>
+          <div class="continuity-sentinel-source-row">
+            <label><span>Generated writing variant</span><select id="continuity-sentinel-variant"><option value="">Generate a bounded writing variant first</option></select></label>
+            <button class="secondary" id="continuity-sentinel-load" type="button" disabled>Start exact continuity review</button>
+            <p class="mode-readiness" id="continuity-sentinel-status" role="status" aria-live="polite">Choose one proposal-only Writer variant.</p>
+          </div>
+          <article class="continuity-sentinel-workbench" id="continuity-sentinel-workbench" tabindex="-1" aria-live="polite"><div class="empty-state">The workbench will bind the exact Writer variant, BranchDiff, Patch Preview, accepted Card transaction, selected Card runs, accepted base, and constitution before asking for an assessment.</div></article>
+          <section class="continuity-sentinel-history" aria-labelledby="continuity-sentinel-history-title">
+            <div class="continuity-sentinel-history-heading"><div><p class="kicker">APPEND-ONLY SENTINEL HISTORY</p><h4 id="continuity-sentinel-history-title">Eligibility records for separate human review</h4></div><span class="status-dot amber" id="continuity-sentinel-count">0 assessments</span></div>
+            <div id="continuity-sentinel-list"><div class="empty-state">No Writer variant has completed an explicit Sentinel assessment.</div></div>
+          </section>
+          <p class="fine-print"><strong>Truth boundary:</strong> explicit evidence-backed coverage reduces silent continuity drift but cannot prove no omitted defect. Provider and Avatar participation are not claimed here. Only a later, separately authenticated human decision can accept an eligible BranchDiff.</p>
+        </section>
+        <section class="panel hapa-panel partial-acceptance-panel" id="partial-acceptance-panel" data-variant="notch" aria-labelledby="partial-acceptance-title" aria-busy="false">
+          <div class="panel-heading partial-acceptance-heading">
+            <div><p class="kicker">EXACT SUBSET · INDEPENDENT REASSESSMENT · SEALED HUMAN DECISION</p><h3 id="partial-acceptance-title">Complete a trusted partial change</h3></div>
+            <div class="button-row"><button class="ghost compact" id="partial-acceptance-recover" type="button">Verify all acceptance records</button><button class="secondary compact" id="partial-acceptance-refresh" type="button">Refresh workbench</button></div>
+          </div>
+          <div class="truth-warning"><strong>Three separate acts are required.</strong> First materialize only the exact accepted spans. Then independently reassess that derived candidate across every continuity domain. Only an exact retry of the already sealed human decision may create a new accepted manuscript version. Story state, canon, Card Experience, providers, Avatars, and external systems remain unchanged.</div>
+          <p class="mode-readiness blocked" id="partial-acceptance-status" role="status" aria-live="polite">Select a current partial decision and its matching passing Rewrite review.</p>
+          <div class="partial-acceptance-layout">
+            <nav class="partial-acceptance-list" id="partial-acceptance-list" aria-label="Append-only trusted partial acceptance records"><div class="empty-state">No trusted partial acceptance has been materialized.</div></nav>
+            <article class="partial-acceptance-workbench" id="partial-acceptance-workbench" tabindex="-1" aria-live="polite"><div class="empty-state">Choose the exact Partial Decision, Rewrite proposal, and passing source Sentinel above. This workbench will refuse mismatched identities instead of guessing.</div></article>
+          </div>
+          <section class="partial-orphan-section" aria-labelledby="partial-orphan-title">
+            <div class="partial-orphan-heading"><div><p class="kicker">DETERMINISTIC CRASH DISCOVERY · PRESERVE, NEVER DELETE</p><h4 id="partial-orphan-title">Unattached inert materializations</h4></div><span class="status-dot amber" id="partial-orphan-status" role="status" aria-live="polite">Not scanned</span></div>
+            <div class="partial-orphan-list" id="partial-orphan-list"><div class="empty-state">Run verification to scan for inert pre-record artifacts, branches, and diffs.</div></div>
+          </section>
+          <p class="fine-print"><strong>Append-only boundary:</strong> materialization, derived Sentinel reassessment, accepted-head decision, replay, recovery, and preserve-inert disposition use the same authenticated API/CLI records. This page verifies exact project, acceptance, diff, target, current-head, digest, and authority identities before showing success.</p>
+        </section>
+        <section class="panel revision-control-panel" aria-labelledby="revision-control-title">
+          <div class="panel-heading revision-control-heading">
+            <div><p class="kicker">IMMUTABLE BASELINE · REVIEWABLE PATCHES</p><h3 id="revision-control-title">Branches, semantic diffs & accepted head</h3></div>
+            <button class="secondary compact" id="revision-control-recover" type="button">Verify revision lineage</button>
+          </div>
+          <div id="revision-head-summary" class="mode-readiness" role="status">Choose a project with imported writing.</div>
+          <div class="revision-control-workspace">
+            <nav class="revision-branch-list" id="revision-branch-list" aria-label="Revision branches"><div class="empty-state">Generated rewrite variants will appear as immutable branches.</div></nav>
+            <article class="revision-branch-detail" id="revision-branch-detail" aria-live="polite"><div class="empty-state">Select a branch to inspect its semantic summary, affected story objects, exact changed spans, and human decisions.</div></article>
+          </div>
+          <p class="fine-print">Creating a branch or diff never changes the accepted manuscript. Only a fresh, explicit human accept decision can append a new accepted version; rejection preserves the complete proposal lineage.</p>
+        </section>
+        <div class="kanban" id="change-board"></div>
+      </section>
+
+      <section class="view" id="view-blind-review" aria-labelledby="view-blind-review-title" hidden>
+        <div class="section-header">
+          <div><p class="eyebrow">AUDIENCE-MATCHED · RANDOMIZED A/B · DELAYED UNBLINDING</p><h2 id="view-blind-review-title" tabindex="-1">Blind Review</h2></div>
+          <div class="section-actions"><button class="secondary compact" id="blind-refresh" type="button">Refresh review records</button></div>
+        </div>
+        <div class="truth-warning"><strong>Evaluation is not acceptance.</strong> Creating a profile, comparing samples, submitting reader roles, sealing, or replaying never changes the accepted manuscript head. Before seal, the review surface never shows version IDs, branch names, change summaries, Advocate preferences, Card recommendations, or the A/B mapping.</div>
+
+        <div class="blind-setup-grid">
+          <section class="panel blind-profile-panel" aria-labelledby="blind-profile-title">
+            <div class="panel-heading"><div><p class="kicker">1 · PIN THE INTENDED READER</p><h3 id="blind-profile-title">Create and human-approve a reader profile</h3></div><span class="status-dot">Append-only revisions</span></div>
+            <form class="stack-form" id="blind-profile-form">
+              <label><span>Profile name</span><input name="name" required placeholder="Character-led suspense reader"></label>
+              <label><span>Who this reader is</span><textarea name="description" rows="2" required placeholder="Reads for momentum without sacrificing a spare narrative voice."></textarea></label>
+              <div class="form-grid">
+                <label><span>Audience signals (one per line)</span><textarea name="audienceSignals" rows="3" placeholder="adult suspense&#10;character-led"></textarea></label>
+                <label><span>Intended experience (one per line)</span><textarea name="intendedReaderExperience" rows="3" placeholder="curiosity&#10;mounting unease"></textarea></label>
+                <label><span>Genre expectations (one per line)</span><textarea name="genreExpectations" rows="3" placeholder="clear local stakes&#10;earned escalation"></textarea></label>
+                <label><span>Sensitivities (one per line)</span><textarea name="sensitivities" rows="3" placeholder="avoid flattening ambiguity"></textarea></label>
+              </div>
+              <label><span>Reader priorities (one per line: label | weight 0–1)</span><textarea name="priorities" rows="3" required placeholder="Forward momentum | 1&#10;Voice preservation | 0.9"></textarea></label>
+              <label><span>Approval reason</span><textarea name="reason" rows="2" required placeholder="Why this is the right audience lens for this evaluation."></textarea></label>
+              <label class="blind-confirm"><input id="blind-profile-approval" name="approval" type="checkbox" required><span>I am the human author/director and approve this exact reader profile for future evaluations.</span></label>
+              <div class="button-row"><button class="primary" id="blind-profile-create" type="submit" data-profile-action="create">Create & approve profile</button><button class="secondary" id="blind-profile-revise" type="submit" data-profile-action="revise" disabled>Append revised profile</button></div>
+            </form>
+            <label for="blind-profile-select"><span>Approved reader profiles</span><select id="blind-profile-select"><option value="">No reader profile yet</option></select></label>
+            <div class="mode-readiness" id="blind-profile-summary" role="status" aria-live="polite">Create a project and approve one audience profile.</div>
+          </section>
+
+          <section class="panel blind-session-panel" aria-labelledby="blind-session-create-title">
+            <div class="panel-heading"><div><p class="kicker">2 · BOUND THE COMPARISON</p><h3 id="blind-session-create-title">Randomize two manuscript versions</h3></div><span class="status-dot amber">Author setup only</span></div>
+            <form class="stack-form" id="blind-session-form">
+              <label><span>Reader profile revision</span><select id="blind-session-profile" name="audienceProfileRevisionId" required><option value="">Approve a profile first</option></select></label>
+              <div class="form-grid">
+                <label><span>First version</span><select id="blind-baseline-version" name="baselineVersionId" required><option value="">No eligible version</option></select></label>
+                <label><span>Version to evaluate</span><select id="blind-candidate-version" name="candidateVersionId" required><option value="">No unaccepted candidate</option></select></label>
+              </div>
+              <fieldset class="blind-scope-fields">
+                <legend>Bounded scope for long work</legend>
+                <label><span>Scope label</span><input name="scopeLabel" placeholder="Chapter 12 · confrontation"></label>
+                <div class="form-grid">
+                  <label><span>First version start</span><input name="baselineStart" type="number" min="0" step="1" placeholder="0"></label>
+                  <label><span>First version end</span><input name="baselineEnd" type="number" min="1" step="1" placeholder="12000"></label>
+                  <label><span>Candidate start</span><input name="candidateStart" type="number" min="0" step="1" placeholder="0"></label>
+                  <label><span>Candidate end</span><input name="candidateEnd" type="number" min="1" step="1" placeholder="12000"></label>
+                </div>
+              </fieldset>
+              <button class="primary" id="blind-session-create" type="submit">Create randomized blind review</button>
+              <p class="fine-print" id="blind-version-privacy-note">Version choices are visible only during author setup. The created session and reviewer packet omit those IDs and all branch/recommendation labels until the explicit seal.</p>
+            </form>
+            <nav class="blind-session-list" id="blind-session-list" aria-label="Blind review sessions"><div class="empty-state">No blind review sessions yet.</div></nav>
+          </section>
+        </div>
+
+        <section class="panel blind-reader-workbench" id="blind-reader-workbench" aria-labelledby="blind-reader-title" aria-busy="false">
+          <div class="panel-heading blind-reader-heading"><div><p class="kicker">3 · REVIEW OPAQUE SAMPLES</p><h3 id="blind-reader-title">Reader-role workbench</h3></div><span class="status-dot amber" id="blind-session-status" role="status" aria-live="polite">Choose a session</span></div>
+          <p class="blind-review-boundary" id="blind-review-boundary">Samples A and B remain opaque until all four roles submit and a human explicitly seals the session. A provider-model appears only with verified invocation provenance and is never labeled an Avatar.</p>
+          <div class="blind-samples" id="blind-samples"><div class="empty-state">Create or select a blind session to load its reviewer-safe packet.</div></div>
+
+          <form class="stack-form blind-result-form" id="blind-result-form">
+            <div class="form-grid">
+              <label><span>Reader role</span><select id="blind-role" name="role" required><option value="primary">Primary · intended reader</option><option value="companion">Companion · adjacent reader</option><option value="sentinel">Sentinel · continuity & preserve</option><option value="holistic">Holistic · whole experience</option></select></label>
+              <label><span>Participant kind</span><select id="blind-participant-type" name="participantType"><option value="human">Human reader</option></select></label>
+              <label><span>Reader identity</span><input name="actorId" required value="human:reader" placeholder="human:reader-1"></label>
+              <label><span>Audience-match rationale</span><textarea name="audienceMatchRationale" rows="2" required placeholder="Why this reader can evaluate against the pinned profile."></textarea></label>
+            </div>
+            <p class="fine-print">Provider-model submissions are unavailable until the Studio has a trusted sealed blind-reader invocation ledger. Typed provider/model IDs cannot create a participation claim, and provider-model is never Avatar identity.</p>
+            <div class="blind-score-grid" id="blind-score-grid">
+              <fieldset data-blind-score-slot="A"><legend>Sample A scores · 0 to 4</legend><div class="blind-score-fields"><label><span>Goal fit</span><input name="A-goalFit" type="number" min="0" max="4" step="0.1" required value="2"></label><label><span>Clarity</span><input name="A-clarity" type="number" min="0" max="4" step="0.1" required value="2"></label><label><span>Engagement</span><input name="A-engagement" type="number" min="0" max="4" step="0.1" required value="2"></label><label><span>Continuity</span><input name="A-continuity" type="number" min="0" max="4" step="0.1" required value="2"></label><label><span>Voice preservation</span><input name="A-voicePreservation" type="number" min="0" max="4" step="0.1" required value="2"></label></div><label><span>Sample A notes</span><textarea name="A-notes" rows="2" required></textarea></label></fieldset>
+              <fieldset data-blind-score-slot="B"><legend>Sample B scores · 0 to 4</legend><div class="blind-score-fields"><label><span>Goal fit</span><input name="B-goalFit" type="number" min="0" max="4" step="0.1" required value="2"></label><label><span>Clarity</span><input name="B-clarity" type="number" min="0" max="4" step="0.1" required value="2"></label><label><span>Engagement</span><input name="B-engagement" type="number" min="0" max="4" step="0.1" required value="2"></label><label><span>Continuity</span><input name="B-continuity" type="number" min="0" max="4" step="0.1" required value="2"></label><label><span>Voice preservation</span><input name="B-voicePreservation" type="number" min="0" max="4" step="0.1" required value="2"></label></div><label><span>Sample B notes</span><textarea name="B-notes" rows="2" required></textarea></label></fieldset>
+            </div>
+            <div class="form-grid">
+              <label><span>Preferred blind sample</span><select name="preferredSample"><option value="A">Sample A</option><option value="B">Sample B</option><option value="tie">Tie</option></select></label>
+              <label><span>Confidence · 0 to 1</span><input name="confidence" type="number" min="0" max="1" step="0.05" required value="0.7"></label>
+            </div>
+            <label><span>Reader rationale</span><textarea name="rationale" rows="3" required placeholder="Compare the experience without guessing which version is which."></textarea></label>
+            <label><span>Tradeoffs (one per line)</span><textarea name="tradeoffs" rows="2" placeholder="A sharper image makes one implication more explicit."></textarea></label>
+            <fieldset class="blind-evidence-fields"><legend>Exact-quote evidence</legend><div class="form-grid"><label><span>Sample</span><select name="evidenceSlot"><option value="A">Sample A</option><option value="B">Sample B</option></select></label><label><span>Exact start offset</span><input name="evidenceStart" type="number" min="0" step="1" required value="0"></label></div><label><span>Exact quote copied from that sample</span><textarea name="evidenceQuote" rows="2" required></textarea></label></fieldset>
+            <button class="primary" id="blind-result-submit" type="submit" disabled>Submit immutable role assessment</button>
+          </form>
+
+          <div class="blind-seal-controls">
+            <label class="blind-confirm"><input id="blind-seal-confirm" type="checkbox"><span>All four perspectives are complete. Unblind now, understanding that this evaluates only and does not accept either version.</span></label>
+            <div class="button-row"><button class="primary" id="blind-seal" type="button" disabled>Seal & unblind evaluation</button><button class="secondary" id="blind-replay" type="button" disabled>Verify immutable replay</button></div>
+          </div>
+          <div class="blind-seal-result" id="blind-seal-result" aria-live="polite"><div class="empty-state">The A/B mapping remains hidden.</div></div>
+        </section>
+      </section>
+
+      <section class="view mode-studio" id="view-mode-studio" aria-labelledby="view-mode-studio-title" hidden>
+        <div class="section-header">
+          <div><p class="eyebrow">SIX CONTRACTS · ONE HONEST AUTHORITY BOUNDARY</p><h2 id="view-mode-studio-title" tabindex="-1">Mode Studio</h2></div>
+          <div class="section-actions"><button class="secondary compact" id="mode-studio-refresh" type="button">Refresh receipts</button><button class="ghost compact" id="mode-studio-recover" type="button">Verify all receipts</button></div>
+        </div>
+        <p class="mode-studio-intro">Choose exactly what the Studio may do. Evaluate and Recommend cannot rewrite. Storyboard cannot alter manuscript prose. Enhance and Generate create separate inert variants. Update requires one exact Patch Preview revision and never silently applies it.</p>
+
+        <div class="mode-studio-contracts" id="mode-studio-contracts" role="radiogroup" aria-label="Creative work contract">
+          <button type="button" data-mode-contract="evaluate" role="radio" aria-checked="true" class="is-selected"><span>01</span><strong>Evaluate</strong><small>Use Cards to diagnose; no rewrite</small></button>
+          <button type="button" data-mode-contract="recommend" role="radio" aria-checked="false"><span>02</span><strong>Recommend</strong><small>Project sealed Card actions</small></button>
+          <button type="button" data-mode-contract="enhance" role="radio" aria-checked="false"><span>03</span><strong>Enhance</strong><small>Improve exact existing spans</small></button>
+          <button type="button" data-mode-contract="storyboard" role="radio" aria-checked="false"><span>04</span><strong>Storyboard</strong><small>Propose Scenes and Beats</small></button>
+          <button type="button" data-mode-contract="generate" role="radio" aria-checked="false"><span>05</span><strong>Generate</strong><small>Create variants; never merge</small></button>
+          <button type="button" data-mode-contract="update" role="radio" aria-checked="false"><span>06</span><strong>Update</strong><small>Select one exact target</small></button>
+        </div>
+
+        <div class="mode-studio-layout">
+          <section class="panel mode-studio-composer" aria-labelledby="mode-studio-composer-title">
+            <div class="panel-heading"><div><p class="kicker">CLOSED REQUEST</p><h3 id="mode-studio-composer-title">Prepare an Evaluate request</h3></div><span class="mode-authority-chip" id="mode-studio-authority">NO PROSE REWRITE</span></div>
+            <p id="mode-studio-description">Run selected Wisdom Cards against bounded writing and record their evidence, diagnosis, action, preserve rule, and success test.</p>
+            <form class="stack-form" id="mode-studio-form">
+              <label><span>Retry-safe request name</span><input id="mode-studio-key" name="idempotencyKey" required autocomplete="off" placeholder="evaluate-opening-scene-v1"></label>
+              <label><span>Exact mode input</span><textarea id="mode-studio-input" name="input" rows="18" spellcheck="false" aria-describedby="mode-studio-input-help"></textarea></label>
+              <p class="fine-print" id="mode-studio-input-help">This editor contains only the selected mode's input object. Unsupported fields are rejected before any work begins.</p>
+              <div class="button-row"><button class="secondary" id="mode-studio-template" type="button">Load a safe starting template</button><button class="primary" id="mode-studio-run" type="submit">Run Evaluate</button></div>
+            </form>
+            <details class="mode-studio-boundary"><summary>What this contract may and may not change</summary><dl id="mode-studio-boundary-list"></dl></details>
+          </section>
+
+          <section class="panel mode-studio-history" aria-labelledby="mode-studio-history-title">
+            <div class="panel-heading"><div><p class="kicker">APPEND-ONLY RECEIPTS</p><h3 id="mode-studio-history-title">Mode history</h3></div><label class="compact-control" for="mode-studio-filter"><span>Show</span><select id="mode-studio-filter"><option value="">All modes</option><option value="evaluate">Evaluate</option><option value="recommend">Recommend</option><option value="enhance">Enhance</option><option value="storyboard">Storyboard</option><option value="generate">Generate</option><option value="update">Update</option></select></label></div>
+            <nav class="mode-studio-run-list" id="mode-studio-run-list" aria-label="Mode execution receipts"><div class="empty-state">Choose a Studio to inspect mode receipts.</div></nav>
+            <article class="mode-studio-detail" id="mode-studio-detail" tabindex="-1" aria-live="polite"><div class="empty-state">Select a receipt to inspect its exact result reference and authority.</div></article>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-lineage" aria-labelledby="view-lineage-title" hidden>
+        <div class="section-header"><div><p class="eyebrow">APPEND-ONLY CASE MEMORY</p><h2 id="view-lineage-title" tabindex="-1">Experience</h2></div><span class="status-dot">History preserved</span></div>
+        <div class="timeline" id="event-timeline" aria-live="polite"></div>
+        <section class="panel tool-authority-panel" data-tool-authority-panel aria-labelledby="tool-authority-title">
+          <div class="panel-heading tool-authority-heading">
+            <div><p class="kicker">CLOSED POLICY · EXACT TARGET · BODY-FREE AUDIT</p><h3 id="tool-authority-title">Tool Authority decisions</h3></div>
+            <div class="tool-authority-heading-actions"><span class="status-dot amber" id="tool-authority-status" role="status" aria-live="polite">Choose a Studio</span><button class="ghost compact" id="tool-authority-recover" type="button">Verify authority history</button><button class="secondary compact" id="tool-authority-refresh" type="button">Refresh decisions</button></div>
+          </div>
+          <p class="tool-authority-boundary"><strong>Default deny.</strong> Allow means a resolved role may attempt one exact read, proposal, branch, merge, publication, or external mutation. It never proves the downstream action occurred. Request bodies and manuscript prose are never stored in this ledger.</p>
+          <div class="tool-authority-policy-summary" id="tool-authority-policy-summary"><div class="empty-state">Loading the closed authority policy…</div></div>
+          <div class="tool-authority-controls">
+            <label for="tool-authority-role-filter"><span>Role</span><input id="tool-authority-role-filter" type="search" autocomplete="off" placeholder="All resolved roles"></label>
+            <label for="tool-authority-action-filter"><span>Action</span><select id="tool-authority-action-filter"><option value="">All actions</option><option value="read">Read</option><option value="propose">Propose</option><option value="branch">Branch</option><option value="merge">Merge</option><option value="publish">Publish</option><option value="external-mutation">External mutation</option></select></label>
+            <label for="tool-authority-decision-filter"><span>Decision</span><select id="tool-authority-decision-filter"><option value="">Allow and deny</option><option value="allow">Allow</option><option value="deny">Deny</option></select></label>
+          </div>
+          <div class="tool-authority-layout">
+            <nav class="tool-authority-record-list" id="tool-authority-record-list" aria-label="Body-free Tool Authority decisions"><div class="empty-state">Choose a Studio to inspect its authority decisions.</div></nav>
+            <article class="tool-authority-detail" id="tool-authority-detail" tabindex="-1" aria-live="polite"><div class="empty-state">Select an allow or deny record to inspect its exact body-free target.</div></article>
+          </div>
+        </section>
+      </section>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  </div>
+  <script src="/app.js" defer></script>
+  <script src="/ai-jobs.js" defer></script>
+  <script src="/mode-studio.js" defer></script>
+  <script src="/rewrite-variants.js" defer></script>
+  <script src="/tool-authority.js" defer></script>
+  <script src="/semantic-migration.js" defer></script>
+  <script src="/avatar-councils.js" defer></script>
+  <script src="/avatar-council-recovery.js" defer></script>
+  <script src="/partial-acceptance.js" defer></script>
+</body>
+</html>

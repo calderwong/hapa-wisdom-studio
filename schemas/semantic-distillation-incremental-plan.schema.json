@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.semantic-distillation-incremental-plan.v1.json",
+  "title": "Hapa Incremental Semantic Distillation Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "plannerVersion", "serviceVersion", "planId", "projectId", "baseManuscriptVersionId", "targetManuscriptVersionId", "baseHierarchyProjectionDigest", "targetHierarchyProjectionDigest", "requestedUnitType", "units", "hierarchy", "summary", "authority", "planDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.semantic-distillation-incremental-plan.v1"},
+    "plannerVersion": {"const": "hapa-incremental-semantic-distiller/1.0.0"},
+    "serviceVersion": {"type": "string", "minLength": 1},
+    "planId": {"type": "string", "minLength": 1},
+    "projectId": {"type": "string", "minLength": 1},
+    "baseManuscriptVersionId": {"type": ["string", "null"]},
+    "targetManuscriptVersionId": {"type": "string", "minLength": 1},
+    "baseHierarchyProjectionDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "targetHierarchyProjectionDigest": {"$ref": "#/$defs/digest"},
+    "requestedUnitType": {"enum": ["book", "part", "chapter", "scene", "beat", "span"]},
+    "units": {"type": "array", "items": {"$ref": "#/$defs/plannedUnit"}},
+    "hierarchy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["baseManifestId", "baseProjectionDigest", "targetManifestId", "targetProjectionDigest"],
+      "properties": {
+        "baseManifestId": {"type": ["string", "null"]},
+        "baseProjectionDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+        "targetManifestId": {"type": "string", "minLength": 1},
+        "targetProjectionDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "summary": {"$ref": "#/$defs/planSummary"},
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["writePerformed", "providerInvocationPerformed", "candidateLayer", "canonLayer", "acceptedHeadMutation", "avatarParticipation"],
+      "properties": {
+        "writePerformed": {"const": false},
+        "providerInvocationPerformed": {"const": false},
+        "candidateLayer": {"const": "append-only-current-version-revisions"},
+        "canonLayer": {"const": "unchanged"},
+        "acceptedHeadMutation": {"const": false},
+        "avatarParticipation": {"const": "not-invoked"}
+      }
+    },
+    "planDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "contextUnit": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "object", "additionalProperties": false, "required": ["unitType", "title", "unitDigest"], "properties": {"unitType": {"enum": ["book", "part", "chapter", "scene", "beat", "span"]}, "title": {"type": "string"}, "unitDigest": {"$ref": "#/$defs/digest"}}}
+      ]
+    },
+    "neighborhood": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "radius", "ancestorContext", "predecessor", "unit", "successor", "neighborhoodDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.semantic-distillation-dependency-neighborhood.v1"},
+        "radius": {"const": 1},
+        "ancestorContext": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["unitType", "title"], "properties": {"unitType": {"enum": ["book", "part", "chapter", "scene", "beat", "span"]}, "title": {"type": "string"}}}},
+        "predecessor": {"$ref": "#/$defs/contextUnit"},
+        "unit": {"$ref": "#/$defs/contextUnit"},
+        "successor": {"$ref": "#/$defs/contextUnit"},
+        "neighborhoodDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "targetUnit": {
+      "type": "object", "additionalProperties": false,
+      "required": ["unitId", "unitType", "title", "startOffset", "endOffset", "wordCount", "unitDigest", "neighborhoodDigest"],
+      "properties": {
+        "unitId": {"type": "string", "minLength": 1}, "unitType": {"enum": ["book", "part", "chapter", "scene", "beat", "span"]}, "title": {"type": "string"},
+        "startOffset": {"type": "integer", "minimum": 0}, "endOffset": {"type": "integer", "minimum": 1}, "wordCount": {"type": "integer", "minimum": 0},
+        "unitDigest": {"$ref": "#/$defs/digest"}, "neighborhoodDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "reuseSource": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "object", "additionalProperties": false, "required": ["batchId", "payloadDigest", "replayDigest", "providerResultDigest", "candidateCount", "quarantinedCandidateCount", "priorBatchReplayVerified", "unitId", "unitType", "unitDigest", "neighborhoodDigest"], "properties": {
+          "batchId": {"type": "string", "minLength": 1}, "payloadDigest": {"$ref": "#/$defs/digest"}, "replayDigest": {"$ref": "#/$defs/digest"}, "providerResultDigest": {"$ref": "#/$defs/digest"},
+          "candidateCount": {"type": "integer", "minimum": 0}, "quarantinedCandidateCount": {"type": "integer", "minimum": 0}, "priorBatchReplayVerified": {"const": true},
+          "unitId": {"type": "string", "minLength": 1}, "unitType": {"enum": ["book", "part", "chapter", "scene", "beat", "span"]}, "unitDigest": {"$ref": "#/$defs/digest"}, "neighborhoodDigest": {"$ref": "#/$defs/digest"}
+        }}
+      ]
+    },
+    "plannedUnit": {
+      "type": "object", "additionalProperties": false,
+      "required": ["targetUnit", "action", "reasonCode", "dependencyNeighborhood", "reuseSource"],
+      "properties": {"targetUnit": {"$ref": "#/$defs/targetUnit"}, "action": {"enum": ["reuse", "recompute"]}, "reasonCode": {"enum": ["exact-unit-and-neighborhood-digest-reuse", "prior-sealed-result-unavailable", "reuse-source-ambiguous", "dependency-neighborhood-changed", "unit-content-changed-or-new"]}, "dependencyNeighborhood": {"$ref": "#/$defs/neighborhood"}, "reuseSource": {"$ref": "#/$defs/reuseSource"}}
+    },
+    "planSummary": {
+      "type": "object", "additionalProperties": false,
+      "required": ["eligibleUnitCount", "reusedUnitCount", "recomputedUnitCount", "providerInvocationUpperBound", "totalCharacterCount", "recomputedCharacterCount", "boundedWorkFraction", "dependencyRadius"],
+      "properties": {"eligibleUnitCount": {"type": "integer", "minimum": 0}, "reusedUnitCount": {"type": "integer", "minimum": 0}, "recomputedUnitCount": {"type": "integer", "minimum": 0}, "providerInvocationUpperBound": {"type": "integer", "minimum": 0}, "totalCharacterCount": {"type": "integer", "minimum": 0}, "recomputedCharacterCount": {"type": "integer", "minimum": 0}, "boundedWorkFraction": {"type": "number", "minimum": 0, "maximum": 1}, "dependencyRadius": {"const": 1}}
+    }
+  }
+}

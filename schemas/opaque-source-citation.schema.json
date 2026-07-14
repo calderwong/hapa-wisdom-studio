@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.opaque-source-citation.v1.json",
+  "title": "Hapa Opaque Source Citation",
+  "type": "object",
+  "required": [
+    "schemaVersion", "locatorId", "citationUri", "sourceId", "sourceUri",
+    "locatorKind", "truthStatus"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.opaque-source-citation.v1"},
+    "locatorId": {"type": "string", "pattern": "^hsrc-[a-z0-9-]+$"},
+    "citationUri": {"type": "string", "pattern": "^hapa-cite://"},
+    "sourceId": {"type": "string", "minLength": 1},
+    "sourceUri": {"type": "string", "pattern": "^hapa-source://"},
+    "locatorKind": {
+      "enum": [
+        "whole-document", "markdown-section",
+        "report-local-opaque-citation-marker", "csv-field-item"
+      ]
+    },
+    "lineStart": {"type": "integer", "minimum": 1},
+    "lineEnd": {"type": "integer", "minimum": 1},
+    "columnStart": {"type": "integer", "minimum": 1},
+    "columnEnd": {"type": "integer", "minimum": 1},
+    "spanSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "headingLevel": {"type": "integer", "minimum": 1, "maximum": 6},
+    "headingText": {"type": "string", "minLength": 1},
+    "headingLineSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "markerText": {"type": "string", "minLength": 1},
+    "markerSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "opaqueTokens": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "pattern": "^turn[0-9]+(view|search|academia)[0-9]+$"}
+    },
+    "externalResolutionStatus": {
+      "const": "unresolved-not-recoverable-from-pinned-corpus"
+    },
+    "cardId": {"type": "string", "pattern": "^[A-Z]{3}-[0-9]{3}$"},
+    "catalogRowNumber": {"type": "integer", "minimum": 2},
+    "catalogField": {"const": "Source Sections"},
+    "sourceSectionOrdinal": {"type": "integer", "minimum": 1},
+    "sourceSectionLabel": {"type": "string", "minLength": 1},
+    "sourceSectionLabelSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "catalogRowSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "catalogSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "reportSectionResolution": {
+      "const": "unresolved-source-does-not-pair-report-tokens-to-section-labels"
+    },
+    "truthStatus": {
+      "enum": [
+        "exact-pinned-source-span",
+        "exact-marker-unresolved-external-reference",
+        "exact-catalog-source-section-label"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"locatorKind": {"const": "report-local-opaque-citation-marker"}}},
+      "then": {
+        "required": [
+          "lineStart", "lineEnd", "columnStart", "columnEnd", "markerText",
+          "markerSha256", "opaqueTokens", "externalResolutionStatus"
+        ]
+      }
+    },
+    {
+      "if": {"properties": {"locatorKind": {"const": "csv-field-item"}}},
+      "then": {
+        "required": [
+          "cardId", "catalogRowNumber", "catalogField", "sourceSectionOrdinal",
+          "sourceSectionLabel", "sourceSectionLabelSha256", "catalogRowSha256",
+          "catalogSha256", "reportSectionResolution"
+        ]
+      }
+    }
+  ],
+  "additionalProperties": false
+}

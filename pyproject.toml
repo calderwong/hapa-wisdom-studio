@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hapa-wisdom-studio"
+version = "0.1.0"
+description = "A local-first, card-guided Hapa Writer's Studio"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "Hapa.ai / Calder Wong"}]
+dependencies = []
+
+[project.scripts]
+hapa-wisdom = "hapa_wisdom_studio.cli:main"
+hapa-wisdom-desktop = "hapa_wisdom_studio.desktop_cli:main"
+
+[tool.setuptools]
+packages = ["hapa_wisdom_studio"]

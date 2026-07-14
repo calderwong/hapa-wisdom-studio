@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "hapa.golden-narrative-expected.v1",
+  "fixtureId": "salt-lines-multi-chapter",
+  "scale": "multi-chapter",
+  "source": {
+    "path": "multi_chapter/source.md",
+    "representation": "utf8-markdown",
+    "sha256": "fc268a68478963e62b928024429821df7a79f30d64ea310598fd4ea903e17e0f",
+    "byteLength": 2405,
+    "characterLength": 2399,
+    "whitespaceWordCount": 415,
+    "minimumScaleWords": 300
+  },
+  "provenance": {
+    "classification": "SYNTHETIC_PUBLIC",
+    "origin": "Original synthetic text authored for this repository",
+    "license": "CC0-1.0",
+    "externalDependencies": [],
+    "dependsOnNonpublicMaterial": false
+  },
+  "anchors": {
+    "sera-identity": {"quote": "Sera Vale", "occurrence": 1, "expectedOccurrences": 1, "start": 65, "end": 74, "quoteSha256": "7a5d2a4da8acd403c0676666aa55eee7e238d03da65f32d7f294940dabe72081"},
+    "ilyan-identity": {"quote": "Keeper Ilyan", "occurrence": 1, "expectedOccurrences": 1, "start": 177, "end": 189, "quoteSha256": "f2cdb7ca105fbf94287c777267a044f4c6bb4ab492f01ccd0cb2e49da4e134b0"},
+    "ondra-relationship": {"quote": "sister Ondra", "occurrence": 1, "expectedOccurrences": 1, "start": 254, "end": 266, "quoteSha256": "d7be37aee811a486dfdfc8b31a4ea3ae99487458c1b6c1595999afc12c5e0099"},
+    "first-light": {"quote": "At first light, Sera Vale reached the cliff observatory", "occurrence": 1, "expectedOccurrences": 1, "start": 49, "end": 104, "quoteSha256": "3512a1206b7f4013245d33442b547c3c8068d73c1b4e29bf2d990d8e11b6d429"},
+    "telegram-promise": {"quote": "Ondra's telegram contained seven words: BURN THE BLUE MAP BEFORE THE ECLIPSE.", "occurrence": 1, "expectedOccurrences": 1, "start": 396, "end": 473, "quoteSha256": "0fcf352dde22906483ba24a4a98d5f635f0d4481d7bd41d35475794f2742c57c"},
+    "warning-causes-crossing": {"quote": "Sera had crossed the ridge because she believed the warning.", "occurrence": 1, "expectedOccurrences": 1, "start": 474, "end": 534, "quoteSha256": "c02d2ad43f22b88aa8ce9dc93d5bd144b3e5a3df1abdf34461fa0442dfd7026f"},
+    "seal-causes-entry": {"quote": "Ilyan unlocked the observatory after Sera showed him the map's silver survey seal.", "occurrence": 1, "expectedOccurrences": 1, "start": 605, "end": 687, "quoteSha256": "c0f44e5a513dbd270b320a83f95b5369e7b239b5acf705f309720c87bce8d09b"},
+    "noon": {"quote": "By noon, Sera and Ilyan had descended to the lower archive.", "occurrence": 1, "expectedOccurrences": 1, "start": 768, "end": 827, "quoteSha256": "478aabce5a366ee1307f75809ad3b6a4cc875204c8805a65441d3cd13f85bb1d"},
+    "false-chart-cause": {"quote": "Because Ilyan's false chart had sent the crews west, nobody had reinforced the eastern wall.", "occurrence": 1, "expectedOccurrences": 1, "start": 1048, "end": 1140, "quoteSha256": "cd4eaefaae9f989474db65382b9b2b6ed4c21f6935645dab080a245123a7854c"},
+    "wall-effect": {"quote": "The wall cracked while they spoke. Water entered as a thin bright seam.", "occurrence": 1, "expectedOccurrences": 1, "start": 1141, "end": 1212, "quoteSha256": "cef89271a96d19e2eabd4406c68986b05cc29b315b09f0ff38dc648eb551dca0"},
+    "before-dawn": {"quote": "An hour before dawn, they climbed to the signal roof.", "occurrence": 1, "expectedOccurrences": 1, "start": 1422, "end": 1475, "quoteSha256": "b20c5e6aef6a4d6f196ac71c2cfc691d798aa7b7adc0a0c4a231af9429cf83c6"},
+    "map-key": {"quote": "THE MAP IS A KEY, NOT A RECORD.", "occurrence": 1, "expectedOccurrences": 1, "start": 1590, "end": 1621, "quoteSha256": "a4abe02d26e4d9c41768a32b6f6818af472cd389aaa6c495b06dd3973d3741e1"},
+    "mechanism-bells": {"quote": "The flooded mechanism below them began to turn. Every bell along the eastern wall answered.", "occurrence": 1, "expectedOccurrences": 1, "start": 1623, "end": 1714, "quoteSha256": "114361644d2333527aa8874bb1fd9ff3c29d0dc28738ecfeca9395601c829b44"},
+    "ledger-to-council": {"quote": "She sent the ledger down the cable to the town council.", "occurrence": 1, "expectedOccurrences": 1, "start": 1886, "end": 1941, "quoteSha256": "a3bb9865ede2002ae9c6103a613c111e5a480feb957f5141268326edd5903afd"},
+    "ambiguous-floodgates": {"quote": "The eastern floodgates rose, though no one could say whether her signal, the dissolved map, or the turning mechanism had released them.", "occurrence": 1, "expectedOccurrences": 1, "start": 2096, "end": 2231, "quoteSha256": "4c27c979279eeec6d7df3bd1487fe83fa11b681c7a66f080890474a7d79f0371"},
+    "sunrise": {"quote": "At sunrise, the water stopped below the governor's empty houses.", "occurrence": 1, "expectedOccurrences": 1, "start": 2233, "end": 2297, "quoteSha256": "ad6f5a57edf2c07d28e1d418cfeb8fd3aedbb0b4cb019efde613da99cb045cc0"},
+    "dry-rope-voice": {"quote": "She did not forgive Ilyan, but she gave him the dry end of the rope.", "occurrence": 1, "expectedOccurrences": 1, "start": 2329, "end": 2397, "quoteSha256": "555b20f6cd029ea690e548a17a9541076d1bb20a378eceb405e1123ce3e9179e"}
+  },
+  "identities": [
+    {"id": "char:sera-vale", "type": "character", "canonicalName": "Sera Vale", "aliases": ["Sera"], "anchorIds": ["sera-identity", "first-light"]},
+    {"id": "char:ilyan", "type": "character", "canonicalName": "Ilyan", "aliases": ["Keeper Ilyan"], "anchorIds": ["ilyan-identity"]},
+    {"id": "char:ondra", "type": "character", "canonicalName": "Ondra", "aliases": ["Sera's sister"], "anchorIds": ["ondra-relationship", "telegram-promise"]},
+    {"id": "place:observatory", "type": "location", "canonicalName": "cliff observatory", "aliases": [], "anchorIds": ["first-light"]},
+    {"id": "artifact:blue-map", "type": "artifact", "canonicalName": "blue map", "aliases": ["map"], "anchorIds": ["telegram-promise", "map-key"]}
+  ],
+  "relationships": [
+    {"sourceId": "char:sera-vale", "targetId": "char:ondra", "type": "siblings", "state": "Ondra missing; Sera trusts her warning", "truthStatus": "source-derived", "anchorIds": ["ondra-relationship", "warning-causes-crossing"]},
+    {"sourceId": "char:sera-vale", "targetId": "char:ilyan", "type": "uneasy-collaborators", "state": "cooperate without forgiveness", "truthStatus": "source-derived", "anchorIds": ["noon", "dry-rope-voice"]},
+    {"sourceId": "char:sera-vale", "targetId": "artifact:blue-map", "type": "custodian", "state": "chooses to sacrifice map", "truthStatus": "source-derived", "anchorIds": ["telegram-promise", "map-key"]}
+  ],
+  "causality": [
+    {"id": "cause:warning-crossing", "cause": "Sera believes Ondra's warning", "effect": "Sera crosses the ridge", "status": "explicit", "confidence": 1.0, "anchorIds": ["warning-causes-crossing"]},
+    {"id": "cause:seal-entry", "cause": "Sera presents the silver survey seal", "effect": "Ilyan unlocks the observatory", "status": "explicit", "confidence": 0.95, "anchorIds": ["seal-causes-entry"]},
+    {"id": "cause:false-chart-flood", "cause": "Ilyan's false chart sends crews west and leaves the eastern wall unreinforced", "effect": "The eastern wall cracks and admits water", "status": "explicit-chain", "confidence": 0.95, "anchorIds": ["false-chart-cause", "wall-effect"]},
+    {"id": "cause:floodgate-release", "cause": "Sera's signal, the dissolved map, or the turning mechanism", "effect": "The eastern floodgates rise", "status": "deliberately-ambiguous", "confidence": 0.34, "anchorIds": ["mechanism-bells", "ambiguous-floodgates"], "alternativeReadings": ["Sera's lever signal releases them", "the dissolved map completes the release", "the mechanism releases them independently"]}
+  ],
+  "chronology": [
+    {"eventId": "event:observatory-arrival", "ordinal": 1, "relativeTime": "first light, day unspecified", "participantIds": ["char:sera-vale", "char:ilyan"], "anchorIds": ["first-light"]},
+    {"eventId": "event:archive-descent", "ordinal": 2, "relativeTime": "noon after arrival", "participantIds": ["char:sera-vale", "char:ilyan"], "anchorIds": ["noon"]},
+    {"eventId": "event:signal-roof", "ordinal": 3, "relativeTime": "one hour before a later dawn; day rollover implied but unstated", "participantIds": ["char:sera-vale", "char:ilyan"], "anchorIds": ["before-dawn"], "ambiguity": "Could be misread as preceding the already narrated noon without an explicit next-day marker."},
+    {"eventId": "event:floodgates-rise", "ordinal": 4, "relativeTime": "after Sera pulls the lever", "participantIds": ["char:sera-vale", "char:ilyan"], "anchorIds": ["ambiguous-floodgates"]},
+    {"eventId": "event:water-stops", "ordinal": 5, "relativeTime": "sunrise after the signal", "participantIds": ["char:sera-vale", "char:ilyan"], "anchorIds": ["sunrise"]}
+  ],
+  "cardEvidence": [
+    {"cardId": "NAR-004", "cardName": "Promise–Progress–Payoff", "polarity": "supporting", "anchorIds": ["telegram-promise", "map-key", "ambiguous-floodgates"], "expectedFinding": "The burn-the-map promise advances when the map is revealed as a key and pays off at the gates."},
+    {"cardId": "NAR-007", "cardName": "Causal Chain Integrity", "polarity": "supporting", "anchorIds": ["false-chart-cause", "wall-effect"], "expectedFinding": "False chart to crew deployment to wall failure forms an explicit chain."},
+    {"cardId": "NAR-007", "cardName": "Causal Chain Integrity", "polarity": "ambiguous", "anchorIds": ["mechanism-bells", "ambiguous-floodgates"], "expectedFinding": "The final mechanism intentionally has three candidate causes.", "ambiguity": {"mustPreserve": true, "mustNotAssert": "Any single candidate definitively releases the gates."}},
+    {"cardId": "REV-023", "cardName": "Voice Preservation Test", "polarity": "protecting", "anchorIds": ["wall-effect", "dry-rope-voice"], "expectedFinding": "Concrete salt/water images and restrained relational closure are protected."}
+  ],
+  "storyboardBeats": [
+    {"beatId": "beat:arrival", "ordinal": 1, "label": "Map reaches observatory", "function": "setup and promise", "anchorIds": ["first-light", "telegram-promise"]},
+    {"beatId": "beat:confession", "ordinal": 2, "label": "Ilyan admits the false chart", "function": "reversal", "anchorIds": ["false-chart-cause"]},
+    {"beatId": "beat:wall-break", "ordinal": 3, "label": "Eastern wall fails", "function": "consequence", "anchorIds": ["wall-effect"]},
+    {"beatId": "beat:key-reveal", "ordinal": 4, "label": "Map is a key", "function": "reframe", "anchorIds": ["map-key", "mechanism-bells"]},
+    {"beatId": "beat:choice", "ordinal": 5, "label": "Ledger sent; lever pulled", "function": "climax", "anchorIds": ["ledger-to-council", "ambiguous-floodgates"]},
+    {"beatId": "beat:rope", "ordinal": 6, "label": "Dry end of the rope", "function": "relational resolution", "anchorIds": ["dry-rope-voice"]}
+  ],
+  "protectedVoice": {
+    "traits": ["close concrete observation", "maps, ink, salt, and water motif", "restrained emotion expressed through physical choices"],
+    "anchorIds": ["wall-effect", "dry-rope-voice"],
+    "mustPreserveFragments": ["Water entered as a thin bright seam.", "the dry end of the rope"],
+    "forbiddenFlattening": ["explicit forgiveness monologue", "explanatory summary replacing the final rope image"]
+  },
+  "rewriteExpectations": [
+    {
+      "id": "rewrite:mark-day-rollover",
+      "targetAnchorId": "before-dawn",
+      "goal": "Remove the chronology ambiguity without changing event order.",
+      "operation": "replace-one-bounded-span",
+      "acceptableExample": "An hour before dawn the following day, they climbed to the signal roof.",
+      "mustPreserveAnchorIds": ["wall-effect", "dry-rope-voice", "ambiguous-floodgates"],
+      "mustNotChangeFacts": ["the eclipse remains six hours away", "the floodgate cause remains unresolved"],
+      "expectedCardIds": ["NAR-007", "REV-023"]
+    }
+  ]
+}

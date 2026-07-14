@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/semantic-review-record.schema.json",
+  "title": "Hapa Semantic Review Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "projectId",
+    "recordNumber",
+    "parentReviewId",
+    "parentRecordDigest",
+    "commandDigest",
+    "command",
+    "actorId",
+    "resolvedSourceCandidates",
+    "derivedCandidates",
+    "authority",
+    "createdAt",
+    "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.semantic-review-record.v1"},
+    "projectId": {"$ref": "semantic-review-command.schema.json#/$defs/identifier"},
+    "recordNumber": {"type": "integer", "minimum": 1},
+    "parentReviewId": {"$ref": "semantic-review-command.schema.json#/$defs/nullableIdentifier"},
+    "parentRecordDigest": {"$ref": "semantic-review-command.schema.json#/$defs/nullableDigest"},
+    "commandDigest": {"$ref": "semantic-review-command.schema.json#/$defs/digest"},
+    "command": {"$ref": "semantic-review-command.schema.json"},
+    "actorId": {
+      "allOf": [
+        {"$ref": "semantic-review-command.schema.json#/$defs/identifier"},
+        {"pattern": "^human:"}
+      ]
+    },
+    "resolvedSourceCandidates": {
+      "type": "array",
+      "maxItems": 32768,
+      "items": {"$ref": "#/$defs/candidate"}
+    },
+    "derivedCandidates": {
+      "type": "array",
+      "maxItems": 32768,
+      "items": {"$ref": "#/$defs/candidate"}
+    },
+    "authority": {"$ref": "#/$defs/authority"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "semantic-review-command.schema.json#/$defs/digest"}
+  },
+  "$defs": {
+    "nullableText": {
+      "oneOf": [
+        {"type": "string", "minLength": 1, "maxLength": 240},
+        {"type": "null"}
+      ]
+    },
+    "sourceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "projectId",
+        "manuscriptVersionId",
+        "manuscriptDigest",
+        "hierarchyManifestId",
+        "hierarchyProjectionDigest",
+        "hierarchyUnitId",
+        "hierarchyUnitDigest",
+        "bindingStatus"
+      ],
+      "properties": {
+        "projectId": {"$ref": "semantic-review-command.schema.json#/$defs/identifier"},
+        "manuscriptVersionId": {"$ref": "semantic-review-command.schema.json#/$defs/nullableIdentifier"},
+        "manuscriptDigest": {"$ref": "semantic-review-command.schema.json#/$defs/nullableDigest"},
+        "hierarchyManifestId": {"$ref": "#/$defs/nullableText"},
+        "hierarchyProjectionDigest": {"$ref": "semantic-review-command.schema.json#/$defs/nullableDigest"},
+        "hierarchyUnitId": {"$ref": "#/$defs/nullableText"},
+        "hierarchyUnitDigest": {"$ref": "semantic-review-command.schema.json#/$defs/nullableDigest"},
+        "bindingStatus": {"enum": ["exact-manuscript-version", "revision-only"]}
+      }
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "reviewId", "operationId", "sourceRevisionIds"],
+      "properties": {
+        "type": {
+          "enum": [
+            "story-object-revision",
+            "semantic-assertion-revision",
+            "semantic-distillation-candidate",
+            "review-derived-candidate"
+          ]
+        },
+        "reviewId": {"$ref": "semantic-review-command.schema.json#/$defs/nullableIdentifier"},
+        "operationId": {"$ref": "semantic-review-command.schema.json#/$defs/nullableIdentifier"},
+        "sourceRevisionIds": {
+          "type": "array",
+          "maxItems": 256,
+          "uniqueItems": true,
+          "items": {"$ref": "semantic-review-command.schema.json#/$defs/identifier"}
+        }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layer",
+        "humanDecisionRequired",
+        "candidateHistoryPreserved",
+        "storyObjectMutationPerformed",
+        "semanticSourceMutationPerformed",
+        "cardAnswerMutationPerformed",
+        "canonMutationPerformed",
+        "acceptedHeadMutationPerformed",
+        "externalMutationPerformed"
+      ],
+      "properties": {
+        "layer": {"const": "semantic-candidate-review"},
+        "humanDecisionRequired": {"const": true},
+        "candidateHistoryPreserved": {"const": true},
+        "storyObjectMutationPerformed": {"const": false},
+        "semanticSourceMutationPerformed": {"const": false},
+        "cardAnswerMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "externalMutationPerformed": {"const": false}
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidateId",
+        "revisionId",
+        "revisionDigest",
+        "sourceKind",
+        "projectId",
+        "candidateClass",
+        "details",
+        "statement",
+        "confidence",
+        "truthStatus",
+        "sourceAnchorDigests",
+        "sourceBindings",
+        "origin",
+        "authority"
+      ],
+      "properties": {
+        "candidateId": {"$ref": "semantic-review-command.schema.json#/$defs/identifier"},
+        "revisionId": {"$ref": "semantic-review-command.schema.json#/$defs/identifier"},
+        "revisionDigest": {"$ref": "semantic-review-command.schema.json#/$defs/digest"},
+        "sourceKind": {
+          "enum": [
+            "story-object-revision",
+            "semantic-assertion-revision",
+            "semantic-distillation-candidate",
+            "review-derived-candidate"
+          ]
+        },
+        "projectId": {"$ref": "semantic-review-command.schema.json#/$defs/identifier"},
+        "candidateClass": {"enum": ["story-object", "relationship", "card-answer"]},
+        "details": {"$ref": "semantic-review-command.schema.json#/$defs/details"},
+        "statement": {"type": "string", "minLength": 1, "maxLength": 20000},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "truthStatus": {"type": "string", "minLength": 1, "maxLength": 240},
+        "sourceAnchorDigests": {
+          "type": "array",
+          "maxItems": 4096,
+          "uniqueItems": true,
+          "items": {"$ref": "semantic-review-command.schema.json#/$defs/digest"}
+        },
+        "sourceBindings": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {"$ref": "#/$defs/sourceBinding"}
+        },
+        "origin": {"$ref": "#/$defs/origin"},
+        "authority": {"$ref": "#/$defs/authority"}
+      }
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/patch-preview-impact-graph.schema.json",
+  "title": "Hapa Exact Patch Dependency Impact Graph",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "projectId", "proposalId", "diffId", "diffRecordDigest", "baselineHierarchy", "targetHierarchy", "impacts", "coverage", "graph", "declaredEffects", "candidateContinuityValidation", "truthBoundary", "impactDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.patch-preview-impact-graph.v1"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "proposalId": {"$ref": "#/$defs/id"},
+    "diffId": {"$ref": "#/$defs/id"},
+    "diffRecordDigest": {"$ref": "#/$defs/digest"},
+    "baselineHierarchy": {"$ref": "#/$defs/hierarchy"},
+    "targetHierarchy": {"$ref": "#/$defs/hierarchy"},
+    "impacts": {"$ref": "#/$defs/impacts"},
+    "coverage": {"$ref": "#/$defs/coverage"},
+    "graph": {"$ref": "#/$defs/graph"},
+    "declaredEffects": {"$ref": "#/$defs/declaredEffects"},
+    "candidateContinuityValidation": {"const": "not-performed"},
+    "truthBoundary": {"type": "string", "minLength": 1},
+    "impactDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "maxLength": 240}},
+    "unit": {
+      "type": "object", "additionalProperties": false,
+      "required": ["unitId", "unitType", "title", "startOffset", "endOffset", "contentDigest", "sourceChunkIds", "spanIds"],
+      "properties": {
+        "unitId": {"$ref": "#/$defs/id"}, "unitType": {"type": "string"}, "title": {"type": "string"},
+        "startOffset": {"type": "integer", "minimum": 0}, "endOffset": {"type": "integer", "minimum": 0},
+        "contentDigest": {"$ref": "#/$defs/digest"}, "sourceChunkIds": {"$ref": "#/$defs/ids"}, "spanIds": {"$ref": "#/$defs/ids"}
+      }
+    },
+    "hierarchy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manuscriptVersionId", "manifestId", "projectionDigest", "impactedUnits"],
+      "properties": {
+        "manuscriptVersionId": {"$ref": "#/$defs/id"}, "manifestId": {"$ref": "#/$defs/id"},
+        "projectionDigest": {"$ref": "#/$defs/digest"},
+        "impactedUnits": {"type": "array", "items": {"$ref": "#/$defs/unit"}}
+      }
+    },
+    "reasonSpan": {
+      "type": "object", "additionalProperties": false,
+      "required": ["spanId", "startOffset", "endOffset"],
+      "properties": {"spanId": {"$ref": "#/$defs/id"}, "startOffset": {"type": "integer", "minimum": 0}, "endOffset": {"type": "integer", "minimum": 0}}
+    },
+    "reason": {
+      "type": "object", "additionalProperties": false, "required": ["code"],
+      "properties": {
+        "code": {"type": "string"}, "evidenceClass": {"type": "string"}, "detail": {"type": "string"},
+        "ids": {"$ref": "#/$defs/ids"}, "chunkIds": {"$ref": "#/$defs/ids"},
+        "spans": {"type": "array", "items": {"$ref": "#/$defs/reasonSpan"}},
+        "edgeId": {"$ref": "#/$defs/id"}, "relationship": {"type": "string"},
+        "fromStoryObjectId": {"$ref": "#/$defs/id"}, "sceneId": {"$ref": "#/$defs/id"},
+        "modelRevisionId": {"$ref": "#/$defs/id"}
+      }
+    },
+    "impact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["itemId", "itemType", "label", "recordId", "recordDigest", "reasons"],
+      "properties": {
+        "itemId": {"$ref": "#/$defs/id"}, "itemType": {"type": "string"}, "label": {"type": "string"},
+        "recordId": {"$ref": "#/$defs/id"}, "recordDigest": {"$ref": "#/$defs/digest"},
+        "truthStatus": {"type": "string"}, "modelId": {"$ref": "#/$defs/id"},
+        "manuscriptVersionId": {"$ref": "#/$defs/id"}, "impactClass": {"type": "string"},
+        "state": {"type": "string"}, "sceneId": {"$ref": "#/$defs/id"},
+        "reasons": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/reason"}}
+      }
+    },
+    "impactList": {"type": "array", "items": {"$ref": "#/$defs/impact"}},
+    "impacts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["characters", "scenes", "threads", "storyObjects", "timelineStates", "knowledgeStates", "worldStates", "continuityStates"],
+      "properties": {
+        "characters": {"$ref": "#/$defs/impactList"}, "scenes": {"$ref": "#/$defs/impactList"},
+        "threads": {"$ref": "#/$defs/impactList"}, "storyObjects": {"$ref": "#/$defs/impactList"},
+        "timelineStates": {"$ref": "#/$defs/impactList"}, "knowledgeStates": {"$ref": "#/$defs/impactList"},
+        "worldStates": {"$ref": "#/$defs/impactList"}, "continuityStates": {"$ref": "#/$defs/impactList"}
+      }
+    },
+    "coverageItem": {
+      "type": "object", "additionalProperties": false, "required": ["category", "status"],
+      "properties": {
+        "category": {"type": "string"}, "status": {"type": "string"}, "detail": {"type": "string"},
+        "candidateValidation": {"const": "not-performed"}, "boundManuscriptVersionId": {"$ref": "#/$defs/id"},
+        "revisionCount": {"type": "integer", "minimum": 0}, "impactedCount": {"type": "integer", "minimum": 0},
+        "sourceStoryObjectCount": {"type": "integer", "minimum": 0}, "headRecordId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "headRecordDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+        "projectionDigest": {"$ref": "#/$defs/digest"}, "threadCount": {"type": "integer", "minimum": 0}
+      }
+    },
+    "coverage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["characters", "scenes", "threads", "timelineStates", "knowledgeStates", "worldStates", "continuityStates"],
+      "properties": {
+        "characters": {"$ref": "#/$defs/coverageItem"}, "scenes": {"$ref": "#/$defs/coverageItem"},
+        "threads": {"$ref": "#/$defs/coverageItem"}, "timelineStates": {"$ref": "#/$defs/coverageItem"},
+        "knowledgeStates": {"$ref": "#/$defs/coverageItem"}, "worldStates": {"$ref": "#/$defs/coverageItem"},
+        "continuityStates": {"$ref": "#/$defs/coverageItem"}
+      }
+    },
+    "node": {
+      "type": "object", "additionalProperties": false, "required": ["nodeId", "nodeType", "label"],
+      "properties": {"nodeId": {"type": "string"}, "nodeType": {"type": "string"}, "label": {"type": "string"}}
+    },
+    "edge": {
+      "type": "object", "additionalProperties": false, "required": ["edgeId", "sourceNodeId", "targetNodeId", "relationship"],
+      "properties": {"edgeId": {"type": "string"}, "sourceNodeId": {"type": "string"}, "targetNodeId": {"type": "string"}, "relationship": {"const": "requires-impact-review"}}
+    },
+    "graph": {
+      "type": "object", "additionalProperties": false, "required": ["nodes", "edges"],
+      "properties": {"nodes": {"type": "array", "items": {"$ref": "#/$defs/node"}}, "edges": {"type": "array", "items": {"$ref": "#/$defs/edge"}}}
+    },
+    "declaredEffects": {
+      "type": "object", "additionalProperties": false,
+      "required": ["affectedStoryObjectIds", "semanticSummary", "evidenceClass"],
+      "properties": {
+        "affectedStoryObjectIds": {"$ref": "#/$defs/ids"},
+        "semanticSummary": {"$ref": "revision-semantic-diff-summary.schema.json"},
+        "evidenceClass": {"const": "declared-only"}
+      }
+    }
+  }
+}

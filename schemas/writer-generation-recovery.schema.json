@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.writer-generation-recovery.v1.json",
+  "title": "Hapa Writer generation recovery audit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "projectId", "items", "validCount", "incompleteOrInvalidCount", "mutationPerformed", "authority"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.writer-generation-recovery.v1"},
+    "storeVersion": {"const": "hapa-writer-generation-store/1.0.0"},
+    "projectId": {"type": "string"},
+    "items": {"type": "array", "items": {"$ref": "writer-generation-replay.schema.json"}},
+    "validCount": {"type": "integer", "minimum": 0}, "incompleteOrInvalidCount": {"type": "integer", "minimum": 0},
+    "mutationPerformed": {"const": false},
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["outputDisposition", "proposalOnly", "mergeAllowed", "applyAllowed", "acceptedHeadMutationPerformed", "canonMutationPerformed", "storyStateMutationPerformed", "externalMutationPerformed", "humanDecisionRequired", "independentEvaluationRequired", "avatarParticipation"],
+      "properties": {
+        "outputDisposition": {"const": "inert-peer-branch-variants"}, "proposalOnly": {"const": true},
+        "mergeAllowed": {"const": false}, "applyAllowed": {"const": false}, "acceptedHeadMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false}, "storyStateMutationPerformed": {"const": false}, "externalMutationPerformed": {"const": false},
+        "humanDecisionRequired": {"const": true}, "independentEvaluationRequired": {"const": true}, "avatarParticipation": {"const": "not-invoked"}
+      }
+    }
+  }
+}

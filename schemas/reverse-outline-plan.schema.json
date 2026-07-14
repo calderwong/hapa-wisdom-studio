@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/reverse-outline-plan.schema.json",
+  "title": "Hapa Reversible Reverse Outline Branch Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ok", "schemaVersion", "storeVersion", "plan", "state", "authority"],
+  "properties": {
+    "ok": {"const": true},
+    "schemaVersion": {"const": "hapa.reverse-outline-plan.v1"},
+    "storeVersion": {"const": "hapa-reverse-outline-store/1.0.0"},
+    "plan": {"$ref": "#/$defs/plan"},
+    "state": {"$ref": "#/$defs/state"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "events": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"$ref": "#/$defs/event"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 240},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "idList": {"type": "array", "minItems": 1, "maxItems": 500, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manuscriptVersionId", "manuscriptDigest", "hierarchyManifestId",
+        "hierarchyProjectionDigest", "hierarchyRevisionNumber",
+        "hierarchyCurrentCorrectionId", "offsetBasis"
+      ],
+      "properties": {
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"},
+        "hierarchyManifestId": {"$ref": "#/$defs/id"},
+        "hierarchyProjectionDigest": {"$ref": "#/$defs/digest"},
+        "hierarchyRevisionNumber": {"type": "integer", "minimum": 1},
+        "hierarchyCurrentCorrectionId": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]},
+        "offsetBasis": {"const": "unicode-code-points-from-manuscript-start"}
+      }
+    },
+    "sourceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "projectId", "manuscriptVersionId", "manuscriptDigest",
+        "hierarchyManifestId", "hierarchyProjectionDigest", "hierarchyRevisionNumber",
+        "hierarchyCurrentCorrectionId", "unitId", "unitType", "parentUnitId",
+        "ordinal", "title", "startOffset", "endOffset", "contentDigest", "sourceChunkIds"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reverse-outline-source-binding.v1"},
+        "projectId": {"$ref": "#/$defs/id"},
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"},
+        "hierarchyManifestId": {"$ref": "#/$defs/id"},
+        "hierarchyProjectionDigest": {"$ref": "#/$defs/digest"},
+        "hierarchyRevisionNumber": {"type": "integer", "minimum": 1},
+        "hierarchyCurrentCorrectionId": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]},
+        "unitId": {"$ref": "#/$defs/id"},
+        "unitType": {"enum": ["scene", "beat"]},
+        "parentUnitId": {"$ref": "#/$defs/id"},
+        "ordinal": {"type": "integer", "minimum": 1},
+        "title": {"type": "string", "minLength": 1},
+        "startOffset": {"type": "integer", "minimum": 0},
+        "endOffset": {"type": "integer", "minimum": 1},
+        "contentDigest": {"$ref": "#/$defs/digest"},
+        "sourceChunkIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "branchPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["branchKey", "initialStatus", "applicationStatus", "reversibleBy"],
+      "properties": {
+        "branchKey": {"$ref": "#/$defs/id"},
+        "initialStatus": {"const": "proposed"},
+        "applicationStatus": {"const": "not-applied"},
+        "reversibleBy": {
+          "type": "array",
+          "prefixItems": [{"const": "undo"}, {"const": "cancel"}],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parentUnitId", "unitType", "originalUnitIds", "proposedUnitIds",
+        "groupId", "parentTitle", "sourceBindings"
+      ],
+      "properties": {
+        "parentUnitId": {"$ref": "#/$defs/id"},
+        "unitType": {"enum": ["scene", "beat"]},
+        "originalUnitIds": {"$ref": "#/$defs/idList"},
+        "proposedUnitIds": {"$ref": "#/$defs/idList"},
+        "groupId": {"$ref": "#/$defs/id"},
+        "parentTitle": {"type": "string", "minLength": 1},
+        "sourceBindings": {"type": "array", "minItems": 1, "maxItems": 500, "items": {"$ref": "#/$defs/sourceBinding"}}
+      }
+    },
+    "move": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unitId", "unitType", "parentUnitId", "fromPosition", "toPosition",
+        "startOffset", "endOffset", "contentDigest"
+      ],
+      "properties": {
+        "unitId": {"$ref": "#/$defs/id"},
+        "unitType": {"enum": ["scene", "beat"]},
+        "parentUnitId": {"$ref": "#/$defs/id"},
+        "fromPosition": {"type": "integer", "minimum": 1},
+        "toPosition": {"type": "integer", "minimum": 1},
+        "startOffset": {"type": "integer", "minimum": 0},
+        "endOffset": {"type": "integer", "minimum": 1},
+        "contentDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layer", "proposalOnly", "sourceHierarchyMutationRequested",
+        "sourceHierarchyMutationPerformed", "manuscriptMutationRequested",
+        "manuscriptMutationPerformed", "acceptedHeadMutationRequested",
+        "acceptedHeadMutationPerformed", "canonMutationRequested",
+        "canonMutationPerformed", "providerInvocation", "avatarParticipation",
+        "applicationBoundary"
+      ],
+      "properties": {
+        "layer": {"const": "reverse-outline-proposal"},
+        "proposalOnly": {"const": true},
+        "sourceHierarchyMutationRequested": {"const": false},
+        "sourceHierarchyMutationPerformed": {"const": false},
+        "manuscriptMutationRequested": {"const": false},
+        "manuscriptMutationPerformed": {"const": false},
+        "acceptedHeadMutationRequested": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "canonMutationRequested": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "providerInvocation": {"const": "not-invoked"},
+        "avatarParticipation": {"const": "not-invoked"},
+        "applicationBoundary": {"type": "string", "minLength": 1}
+      }
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "storeVersion", "planId", "projectId", "branchPlan",
+        "rationale", "source", "groups", "moves", "projectionDigest",
+        "authority", "actorId", "createdAt", "recordDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reverse-outline-plan.v1"},
+        "storeVersion": {"const": "hapa-reverse-outline-store/1.0.0"},
+        "planId": {"$ref": "#/$defs/id"},
+        "projectId": {"$ref": "#/$defs/id"},
+        "branchPlan": {"$ref": "#/$defs/branchPlan"},
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "source": {"$ref": "#/$defs/source"},
+        "groups": {"type": "array", "minItems": 1, "maxItems": 32, "items": {"$ref": "#/$defs/group"}},
+        "moves": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/move"}},
+        "projectionDigest": {"$ref": "#/$defs/digest"},
+        "authority": {"$ref": "#/$defs/authority"},
+        "actorId": {"$ref": "#/$defs/id"},
+        "createdAt": {"type": "string", "minLength": 1},
+        "recordDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "currentEventId", "currentEventDigest", "eventCount", "reversible"],
+      "properties": {
+        "status": {"enum": ["proposed", "undone", "cancelled", "invalid-no-events"]},
+        "currentEventId": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]},
+        "currentEventDigest": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/digest"}]},
+        "eventCount": {"type": "integer", "minimum": 0, "maximum": 2},
+        "reversible": {"type": "boolean"}
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "eventId", "planId", "eventNumber", "parentEventId",
+        "parentEventDigest", "eventType", "priorStatus", "status", "rationale",
+        "planRecordDigest", "authority", "actorId", "createdAt", "recordDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reverse-outline-plan-event.v1"},
+        "eventId": {"$ref": "#/$defs/id"},
+        "planId": {"$ref": "#/$defs/id"},
+        "eventNumber": {"type": "integer", "minimum": 1, "maximum": 2},
+        "parentEventId": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]},
+        "parentEventDigest": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/digest"}]},
+        "eventType": {"enum": ["proposed", "undone", "cancelled"]},
+        "priorStatus": {"type": ["string", "null"]},
+        "status": {"enum": ["proposed", "undone", "cancelled"]},
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "planRecordDigest": {"$ref": "#/$defs/digest"},
+        "authority": {"$ref": "#/$defs/authority"},
+        "actorId": {"$ref": "#/$defs/id"},
+        "createdAt": {"type": "string", "minLength": 1},
+        "recordDigest": {"$ref": "#/$defs/digest"}
+      }
+    }
+  }
+}

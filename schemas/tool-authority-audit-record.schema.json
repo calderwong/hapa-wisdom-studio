@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/tool-authority-audit-record.schema.json",
+  "title": "Hapa Body-free Tool Authority Audit Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "recordId", "sequence", "idempotencyKey", "requestDigest", "actorId", "resolvedIdentity", "role", "scope", "action", "decision", "reasonCode", "policyVersion", "policyDigest", "exactTarget", "targetDigest", "humanAuthorization", "previousRecordDigest", "bodyPersisted", "externalMutationPerformed", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.tool-authority-audit-record.v1"},
+    "storeVersion": {"const": "hapa-tool-authority/1.0.0"},
+    "recordId": {"type": "string", "pattern": "^authaudit-[a-f0-9]{24}$"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "idempotencyKey": {"$ref": "#/$defs/id"},
+    "requestDigest": {"$ref": "#/$defs/digest"},
+    "actorId": {"$ref": "#/$defs/id"},
+    "resolvedIdentity": {"$ref": "tool-authority-resolved-identity.schema.json"},
+    "role": {"type": "string", "minLength": 1, "maxLength": 80},
+    "scope": {"type": "string", "minLength": 1, "maxLength": 80},
+    "action": {"type": "string", "minLength": 1, "maxLength": 80},
+    "decision": {"enum": ["allow", "deny"]},
+    "reasonCode": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,99}$"},
+    "policyVersion": {"const": "hapa.tool-authority-policy.v1"},
+    "policyDigest": {"$ref": "#/$defs/digest"},
+    "exactTarget": {"$ref": "tool-authority-target.schema.json"},
+    "targetDigest": {"$ref": "#/$defs/digest"},
+    "humanAuthorization": {"oneOf": [{"$ref": "tool-authority-human-authorization.schema.json"}, {"type": "null"}]},
+    "previousRecordDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "bodyPersisted": {"const": false},
+    "externalMutationPerformed": {"const": false},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,299}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

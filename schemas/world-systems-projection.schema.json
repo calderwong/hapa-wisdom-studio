@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.world-systems-projection.v1.json",
+  "title": "Hapa World Systems Projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "projectId", "modelId", "revisionId", "recordDigest", "filters", "worldObjects", "worldClaims", "systemEdges", "stocks", "flows", "delays", "feedbackLoops", "mentalModels", "assumptions", "relevanceCounts", "authority", "projectionDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.world-systems-projection.v1"},
+    "projectId": {"$ref": "#/$defs/id"}, "modelId": {"$ref": "#/$defs/id"}, "revisionId": {"$ref": "#/$defs/id"},
+    "recordDigest": {"$ref": "#/$defs/sha256"}, "filters": {"$ref": "#/$defs/filters"},
+    "worldObjects": {"type": "array", "maxItems": 25000, "items": {"$ref": "world-systems-append-request.schema.json#/$defs/worldObject"}},
+    "worldClaims": {"type": "array", "maxItems": 25000, "items": {"$ref": "world-systems-append-request.schema.json#/$defs/worldClaim"}},
+    "systemEdges": {"type": "array", "maxItems": 25000, "items": {"$ref": "world-systems-append-request.schema.json#/$defs/systemEdge"}},
+    "stocks": {"type": "array", "maxItems": 25000, "items": {"$ref": "world-systems-append-request.schema.json#/$defs/stock"}},
+    "flows": {"type": "array", "maxItems": 25000, "items": {"$ref": "world-systems-append-request.schema.json#/$defs/flow"}},
+    "delays": {"type": "array", "maxItems": 25000, "items": {"$ref": "world-systems-append-request.schema.json#/$defs/delay"}},
+    "feedbackLoops": {"type": "array", "maxItems": 25000, "items": {"$ref": "world-systems-append-request.schema.json#/$defs/feedbackLoop"}},
+    "mentalModels": {"type": "array", "maxItems": 25000, "items": {"$ref": "world-systems-append-request.schema.json#/$defs/mentalModel"}},
+    "assumptions": {"type": "array", "maxItems": 25000, "items": {"$ref": "world-systems-append-request.schema.json#/$defs/assumption"}},
+    "relevanceCounts": {"$ref": "world-systems-revision.schema.json#/$defs/relevanceCounts"},
+    "authority": {"$ref": "world-systems-append-request.schema.json#/$defs/authority"},
+    "projectionDigest": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "filters": {
+      "type": "object", "additionalProperties": false, "required": ["relevance", "objectKind"],
+      "properties": {
+        "relevance": {"anyOf": [{"enum": ["structural", "decorative", "uncertain"]}, {"type": "null"}]},
+        "objectKind": {"anyOf": [{"enum": ["place", "faction", "institution", "rule", "resource", "constraint", "pressure"]}, {"type": "null"}]}
+      }
+    }
+  }
+}

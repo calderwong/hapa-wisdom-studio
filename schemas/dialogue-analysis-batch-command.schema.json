@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/dialogue-analysis-batch-command.schema.json",
+  "title": "Hapa Dialogue Analysis Batch Command v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "batchId", "expectedParentBatchId", "expectedParentRecordDigest", "expectedParentProjectionDigest", "entries", "rationale", "provenance"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.dialogue-analysis-batch-command.v1"},
+    "batchId": {"$ref": "#/$defs/id"},
+    "expectedParentBatchId": {"$ref": "#/$defs/nullableId"},
+    "expectedParentRecordDigest": {"$ref": "#/$defs/nullableDigest"},
+    "expectedParentProjectionDigest": {"$ref": "#/$defs/nullableDigest"},
+    "entries": {"type": "array", "minItems": 1, "maxItems": 1000, "items": {"$ref": "#/$defs/entry"}},
+    "rationale": {"$ref": "#/$defs/rationale"},
+    "provenance": {"$ref": "#/$defs/provenance"}
+  },
+  "allOf": [{
+    "oneOf": [
+      {"properties": {"expectedParentBatchId": {"type": "null"}, "expectedParentRecordDigest": {"type": "null"}, "expectedParentProjectionDigest": {"type": "null"}}},
+      {"properties": {"expectedParentBatchId": {"$ref": "#/$defs/id"}, "expectedParentRecordDigest": {"$ref": "#/$defs/digest"}, "expectedParentProjectionDigest": {"$ref": "#/$defs/digest"}}}
+    ]
+  }],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "nullableId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "nullableDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "idArray": {"type": "array", "minItems": 1, "maxItems": 128, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "provenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["actorId", "actorType", "executionId", "runId", "providerId", "modelId", "invocationId", "method", "methodVersion", "truthStatus"],
+      "properties": {
+        "actorId": {"$ref": "#/$defs/id"}, "actorType": {"enum": ["human", "provider-model", "deterministic-extractor"]},
+        "executionId": {"$ref": "#/$defs/nullableId"}, "runId": {"$ref": "#/$defs/nullableId"},
+        "providerId": {"$ref": "#/$defs/nullableId"}, "modelId": {"$ref": "#/$defs/nullableId"},
+        "invocationId": {"$ref": "#/$defs/nullableId"}, "method": {"$ref": "#/$defs/id"},
+        "methodVersion": {"$ref": "#/$defs/id"},
+        "truthStatus": {"enum": ["human-decision", "provider-hypothesis", "deterministic-candidate"]}
+      }
+    },
+    "span": {
+      "type": "object", "additionalProperties": false,
+      "required": ["spanId", "role", "projectId", "sourceDocumentId", "sourceDocumentDigest", "manuscriptVersionId", "manuscriptDigest", "chunkId", "chunkDigest", "startOffset", "endOffset", "quote", "quoteDigest", "truthStatus", "recordDigest"],
+      "properties": {
+        "spanId": {"$ref": "#/$defs/id"}, "role": {"enum": ["utterance", "speaker-attribution", "subtext-signal", "status-signal"]},
+        "projectId": {"$ref": "#/$defs/id"}, "sourceDocumentId": {"$ref": "#/$defs/id"},
+        "sourceDocumentDigest": {"$ref": "#/$defs/digest"}, "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"}, "chunkId": {"$ref": "#/$defs/id"},
+        "chunkDigest": {"$ref": "#/$defs/digest"}, "startOffset": {"type": "integer", "minimum": 0},
+        "endOffset": {"type": "integer", "minimum": 1}, "quote": {"type": "string", "minLength": 1, "maxLength": 8000},
+        "quoteDigest": {"$ref": "#/$defs/digest"}, "truthStatus": {"const": "source-text"}, "recordDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "identity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["characterObjectId", "aliasId", "aliasDigest", "coreferenceHeadResolutionId", "coreferenceHeadRecordDigest", "coreferenceProjectionDigest", "bindingDigest"],
+      "properties": {
+        "characterObjectId": {"$ref": "#/$defs/nullableId"}, "aliasId": {"$ref": "#/$defs/nullableId"},
+        "aliasDigest": {"$ref": "#/$defs/nullableDigest"}, "coreferenceHeadResolutionId": {"$ref": "#/$defs/nullableId"},
+        "coreferenceHeadRecordDigest": {"$ref": "#/$defs/nullableDigest"}, "coreferenceProjectionDigest": {"$ref": "#/$defs/nullableDigest"},
+        "bindingDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "candidate": {
+      "type": "object", "additionalProperties": false,
+      "required": ["candidateId", "speakerLabel", "status", "confidence", "basis", "identityBinding", "evidenceSpanIds", "truthStatus", "provenance", "recordDigest"],
+      "properties": {
+        "candidateId": {"$ref": "#/$defs/id"}, "speakerLabel": {"type": "string", "minLength": 1, "maxLength": 240},
+        "status": {"enum": ["possible", "excluded", "confirmed"]}, "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "basis": {"enum": ["unknown", "dialogue-tag", "turn-taking", "name-address", "stage-direction", "human-reading"]},
+        "identityBinding": {"oneOf": [{"$ref": "#/$defs/identity"}, {"type": "null"}]},
+        "evidenceSpanIds": {"$ref": "#/$defs/idArray"},
+        "truthStatus": {"enum": ["human-hypothesis", "human-excluded", "human-confirmed", "provider-hypothesis", "deterministic-candidate"]},
+        "provenance": {"$ref": "#/$defs/provenance"}, "recordDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "subtext": {
+      "type": "object", "additionalProperties": false,
+      "required": ["claimId", "statement", "confidence", "evidenceSpanIds", "truthStatus", "provenance", "recordDigest"],
+      "properties": {
+        "claimId": {"$ref": "#/$defs/id"}, "statement": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1}, "evidenceSpanIds": {"$ref": "#/$defs/idArray"},
+        "truthStatus": {"enum": ["human-interpretation", "provider-inference", "deterministic-signal"]},
+        "provenance": {"$ref": "#/$defs/provenance"}, "recordDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "statusMove": {
+      "type": "object", "additionalProperties": false,
+      "required": ["claimId", "statement", "confidence", "evidenceSpanIds", "truthStatus", "provenance", "recordDigest", "actorCandidateId", "targetCandidateId", "dimension", "direction"],
+      "properties": {
+        "claimId": {"$ref": "#/$defs/id"}, "statement": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1}, "evidenceSpanIds": {"$ref": "#/$defs/idArray"},
+        "truthStatus": {"enum": ["human-interpretation", "provider-inference", "deterministic-signal"]},
+        "provenance": {"$ref": "#/$defs/provenance"}, "recordDigest": {"$ref": "#/$defs/digest"},
+        "actorCandidateId": {"$ref": "#/$defs/nullableId"}, "targetCandidateId": {"$ref": "#/$defs/nullableId"},
+        "dimension": {"type": "string", "minLength": 1, "maxLength": 120},
+        "direction": {"enum": ["gain", "loss", "challenge", "yield", "equalize", "unclear"]}
+      }
+    },
+    "entry": {
+      "type": "object", "additionalProperties": false,
+      "required": ["revisionId", "dialogueId", "expectedParentRevisionId", "expectedParentRecordDigest", "operation", "utteranceSpanId", "evidenceSpans", "speakerCandidates", "subtextClaims", "statusMoves", "rationale", "provenance"],
+      "properties": {
+        "revisionId": {"$ref": "#/$defs/id"}, "dialogueId": {"$ref": "#/$defs/id"},
+        "expectedParentRevisionId": {"$ref": "#/$defs/nullableId"}, "expectedParentRecordDigest": {"$ref": "#/$defs/nullableDigest"},
+        "operation": {"enum": ["extract", "reanalyze"]}, "utteranceSpanId": {"$ref": "#/$defs/id"},
+        "evidenceSpans": {"type": "array", "minItems": 1, "maxItems": 128, "items": {"$ref": "#/$defs/span"}},
+        "speakerCandidates": {"type": "array", "minItems": 1, "maxItems": 32, "items": {"$ref": "#/$defs/candidate"}},
+        "subtextClaims": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/subtext"}},
+        "statusMoves": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/statusMove"}},
+        "rationale": {"$ref": "#/$defs/rationale"}, "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.revision-pass-transition.v1.json",
+  "title": "Hapa Revision Pass Transition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "transitionId", "trackId", "projectId", "branchName", "sequence",
+    "parentTransitionId", "parentTransitionDigest", "fromPassId", "toPassId",
+    "policySnapshotId", "policyDigest", "baseVersionId", "baseVersionDigest",
+    "reason", "actorId", "createdAt", "authority", "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.revision-pass-transition.v1"},
+    "transitionId": {"type": "string", "minLength": 1},
+    "trackId": {"type": "string", "minLength": 1},
+    "projectId": {"type": "string", "minLength": 1},
+    "branchName": {"type": "string", "minLength": 1},
+    "sequence": {"type": "integer", "minimum": 1},
+    "parentTransitionId": {"oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
+    "parentTransitionDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "fromPassId": {"oneOf": [{"$ref": "#/$defs/passId"}, {"type": "null"}]},
+    "toPassId": {"$ref": "#/$defs/passId"},
+    "policySnapshotId": {"type": "string", "minLength": 1},
+    "policyDigest": {"$ref": "#/$defs/digest"},
+    "baseVersionId": {"type": "string", "minLength": 1},
+    "baseVersionDigest": {"$ref": "#/$defs/digest"},
+    "reason": {"type": "string", "minLength": 1},
+    "actorId": {"type": "string", "minLength": 1},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "passId": {
+      "enum": [
+        "macro-architecture", "story-sequence", "scene-design",
+        "beat-dynamics", "prose-shaping", "line-proof"
+      ]
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "proposalOnly", "acceptanceAuthority", "canonMutationPerformed",
+        "acceptedHeadMutationPerformed", "manuscriptMutationPerformed",
+        "externalMutationPerformed", "providerInference", "avatarParticipation"
+      ],
+      "properties": {
+        "proposalOnly": {"const": true},
+        "acceptanceAuthority": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "manuscriptMutationPerformed": {"const": false},
+        "externalMutationPerformed": {"const": false},
+        "providerInference": {"const": "not-invoked"},
+        "avatarParticipation": {"const": "not-invoked"}
+      }
+    }
+  }
+}

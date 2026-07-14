@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/mode-orchestration-recovery.schema.json",
+  "title": "Hapa mode orchestration recovery report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "projectId", "receiptCount", "validCount", "invalidRunIds", "recoverableIncompleteCount", "recoveryNote", "mutationPerformed", "truthBoundary"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.mode-orchestration-recovery.v1"},
+    "storeVersion": {"const": "hapa-mode-orchestrator/1.0.0"},
+    "projectId": {"type": "string"},
+    "receiptCount": {"type": "integer", "minimum": 0},
+    "validCount": {"type": "integer", "minimum": 0},
+    "invalidRunIds": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "recoverableIncompleteCount": {"const": 0},
+    "recoveryNote": {"type": "string", "minLength": 1},
+    "mutationPerformed": {"const": false},
+    "truthBoundary": {"type": "string", "minLength": 1}
+  }
+}

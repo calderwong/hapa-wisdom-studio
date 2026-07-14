@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/net-revision-value-decision.schema.json",
+  "title": "Immutable human Net Revision Value decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "decisionId", "sequence", "projectId", "evaluationId", "evaluationRecordDigest", "parentDecisionId", "parentDecisionRecordDigest", "computedRecommendation", "action", "outcome", "overriddenGateIds", "rationale", "rationaleDigest", "policyMemoryCandidateId", "request", "authority", "actorId", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.net-revision-value-decision.v1"},
+    "storeVersion": {"const": "hapa-revision-acceptance-gate-store/2.0.0"},
+    "decisionId": {"$ref": "net-revision-value-common.schema.json#/$defs/identifier"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "projectId": {"$ref": "net-revision-value-common.schema.json#/$defs/identifier"},
+    "evaluationId": {"$ref": "net-revision-value-common.schema.json#/$defs/identifier"},
+    "evaluationRecordDigest": {"$ref": "net-revision-value-common.schema.json#/$defs/digest"},
+    "parentDecisionId": {"$ref": "net-revision-value-common.schema.json#/$defs/nullableIdentifier"},
+    "parentDecisionRecordDigest": {"$ref": "net-revision-value-common.schema.json#/$defs/nullableDigest"},
+    "computedRecommendation": {"$ref": "net-revision-value-common.schema.json#/$defs/recommendation"},
+    "action": {"enum": ["accept", "reject", "defer", "override"]},
+    "outcome": {"$ref": "net-revision-value-common.schema.json#/$defs/outcome"},
+    "overriddenGateIds": {"type": "array", "uniqueItems": true, "maxItems": 32, "items": {"$ref": "net-revision-value-common.schema.json#/$defs/identifier"}},
+    "rationale": {"$ref": "net-revision-value-common.schema.json#/$defs/text"},
+    "rationaleDigest": {"$ref": "net-revision-value-common.schema.json#/$defs/digest"},
+    "policyMemoryCandidateId": {"$ref": "net-revision-value-common.schema.json#/$defs/nullableIdentifier"},
+    "request": {"$ref": "net-revision-value-common.schema.json#/$defs/requestIdentity"},
+    "authority": {"$ref": "net-revision-value-common.schema.json#/$defs/decisionAuthority"},
+    "actorId": {"$ref": "net-revision-value-common.schema.json#/$defs/identifier"},
+    "createdAt": {"$ref": "net-revision-value-common.schema.json#/$defs/timestamp"},
+    "recordDigest": {"$ref": "net-revision-value-common.schema.json#/$defs/digest"}
+  }
+}

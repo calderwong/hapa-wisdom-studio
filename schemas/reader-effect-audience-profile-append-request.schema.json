@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/reader-effect-audience-profile-append-request.schema.json",
+  "title": "Reader-effect audience-profile append request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "requestId", "idempotencyKey", "profileId", "revisionId", "projectId", "expectedParentRevisionId", "expectedParentRecordDigest", "name", "description", "profileBasis", "audienceSignals", "readingContexts", "relevantExperience", "accessNeeds", "interpretiveFrames", "limitations", "authority", "actorId", "createdAt", "requestDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.reader-effect-audience-profile-append-request.v1"},
+    "requestId": {"$ref": "#/$defs/identifier"},
+    "idempotencyKey": {"$ref": "#/$defs/identifier"},
+    "profileId": {"$ref": "#/$defs/identifier"},
+    "revisionId": {"$ref": "#/$defs/identifier"},
+    "projectId": {"$ref": "#/$defs/identifier"},
+    "expectedParentRevisionId": {"oneOf": [{"$ref": "#/$defs/identifier"}, {"type": "null"}]},
+    "expectedParentRecordDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "name": {"type": "string", "minLength": 1, "maxLength": 200},
+    "description": {"$ref": "#/$defs/text"},
+    "profileBasis": {"enum": ["author-defined", "self-described-cohort", "research-informed"]},
+    "audienceSignals": {"$ref": "#/$defs/textList"},
+    "readingContexts": {"$ref": "#/$defs/textList"},
+    "relevantExperience": {"$ref": "#/$defs/textList"},
+    "accessNeeds": {"$ref": "#/$defs/textList"},
+    "interpretiveFrames": {"$ref": "#/$defs/textList"},
+    "limitations": {"$ref": "#/$defs/nonEmptyTextList"},
+    "authority": {"$ref": "#/$defs/profileAuthority"},
+    "actorId": {"$ref": "#/$defs/identifier"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "requestDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "text": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "textList": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 500}
+    },
+    "nonEmptyTextList": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 500}
+    },
+    "profileAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layer", "decisionState", "canonStatus", "projectUseApproval", "stereotypeInferenceAllowed", "preferenceInferenceAllowed", "canonMutationPerformed", "manuscriptMutationPerformed", "acceptedHeadMutationPerformed", "promotionAllowed", "humanReviewRequired"],
+      "properties": {
+        "layer": {"const": "audience-profile-proposal"},
+        "decisionState": {"const": "proposed"},
+        "canonStatus": {"const": "not-canon"},
+        "projectUseApproval": {"const": "not-granted-by-profile-record"},
+        "stereotypeInferenceAllowed": {"const": false},
+        "preferenceInferenceAllowed": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "manuscriptMutationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "promotionAllowed": {"const": false},
+        "humanReviewRequired": {"const": true}
+      }
+    }
+  }
+}

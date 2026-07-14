@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/partial-merge-acceptance-recovery.schema.json",
+  "title": "Hapa partial-derived acceptance recovery audit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "projectId", "items", "count", "valid",
+    "incompleteAcceptanceIds", "repairPerformed", "writePerformed"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-acceptance-recovery.v1"},
+    "storeVersion": {"const": "hapa-partial-merge-acceptance/1.0.0"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "items": {"type": "array", "items": {"$ref": "#/$defs/item"}},
+    "count": {"type": "integer", "minimum": 0},
+    "valid": {"type": "boolean"},
+    "incompleteAcceptanceIds": {
+      "type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}
+    },
+    "repairPerformed": {"const": false},
+    "writePerformed": {"const": false}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,239}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "nullableId": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]},
+    "nullableDigest": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/digest"}]},
+    "item": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "acceptanceId", "state", "valid", "materializationRecordDigest", "decisionId"
+      ],
+      "properties": {
+        "acceptanceId": {"$ref": "#/$defs/id"},
+        "state": {
+          "enum": [
+            "materialized-awaiting-decision",
+            "accepted-head-recorded-awaiting-result",
+            "accepted",
+            "invalid"
+          ]
+        },
+        "valid": {"type": "boolean"},
+        "materializationRecordDigest": {"$ref": "#/$defs/nullableDigest"},
+        "decisionId": {"$ref": "#/$defs/nullableId"},
+        "reasonCode": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

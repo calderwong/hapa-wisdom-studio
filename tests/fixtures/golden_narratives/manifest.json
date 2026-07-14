@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "hapa.golden-narrative-fixture-set.v1",
+  "fixtureSetId": "hapa-wisdom-golden-narratives",
+  "version": "1.0.0",
+  "classification": "SYNTHETIC_PUBLIC",
+  "license": "CC0-1.0",
+  "authorship": "Original synthetic text authored for Hapa Wisdom Studio tests; no private manuscript material was used.",
+  "normalization": "UTF-8, LF, Unicode code-point half-open offsets; no implicit normalization",
+  "consumers": ["python-unit", "http-api", "json-cli", "browser-esm", "semantic-quality", "card-reasoning", "storyboard", "rewrite"],
+  "fixtures": [
+    {
+      "fixtureId": "third-bell-short-scene",
+      "scale": "short-scene",
+      "sourcePath": "short_scene/source.md",
+      "expectedPath": "short_scene/expected.json",
+      "expectedSha256": "238fd76afa7d24ed1e427810de4e77183d32c43f21d816f5985a0ef3ade39d60",
+      "generated": false
+    },
+    {
+      "fixtureId": "salt-lines-multi-chapter",
+      "scale": "multi-chapter",
+      "sourcePath": "multi_chapter/source.md",
+      "expectedPath": "multi_chapter/expected.json",
+      "expectedSha256": "8feaeeb91d3fabee016720b9d1292c5fb07720902656422e92fa6d2b22ea796e",
+      "generated": false
+    },
+    {
+      "fixtureId": "glass-orchard-novel-scale",
+      "scale": "novel-scale-synthetic",
+      "sourcePath": "novel_scale/source.recipe.json",
+      "expectedPath": "novel_scale/expected.json",
+      "expectedSha256": "cbb9d59351f6067583dce7dadc63b15584e6b88ab048e7c8fed9273153a5d121",
+      "generated": true,
+      "generator": {"id": "hapa.synthetic-numbered-recipe", "version": "1.0.0", "deterministic": true}
+    }
+  ],
+  "review": {
+    "status": "approved-test-oracle",
+    "reviewedAt": "2026-07-12T00:00:00Z",
+    "criteria": ["source anchors", "identity", "relationships", "causality", "chronology", "Card evidence", "ambiguity", "storyboard beats", "protected voice", "bounded rewrite"]
+  },
+  "privacy": {
+    "status": "synthetic-only",
+    "rejectAbsolutePaths": true,
+    "rejectCredentialPatterns": true,
+    "rejectContactDetails": true
+  }
+}

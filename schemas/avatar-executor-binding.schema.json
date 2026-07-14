@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.avatar-executor-binding.v1.json",
+  "title": "Hapa Registry to Hermes Avatar Executor Binding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "bindingId", "bindingKey", "revisionNumber",
+    "parentRevisionId", "registryAgentId", "role", "executor",
+    "registryBinding", "toolPolicy", "profileAttestation", "status",
+    "actorId", "createdAt"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.avatar-executor-binding.v1"},
+    "bindingId": {"type": "string", "minLength": 1},
+    "bindingKey": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "revisionNumber": {"type": "integer", "minimum": 1},
+    "parentRevisionId": {"type": ["string", "null"]},
+    "registryAgentId": {
+      "type": "string",
+      "minLength": 1,
+      "not": {"pattern": "^role-template:"}
+    },
+    "role": {"type": "string", "minLength": 1},
+    "executor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind", "profileId", "endpoint", "expectedModelId",
+        "providerVersion", "modelVersion"
+      ],
+      "properties": {
+        "kind": {"const": "hermes-api-server-profile"},
+        "profileId": {"type": "string", "minLength": 1},
+        "endpoint": {"type": "string", "pattern": "^http://(127\\.0\\.0\\.1|localhost|\\[::1\\]):[0-9]+$"},
+        "expectedModelId": {"type": "string", "minLength": 1},
+        "providerVersion": {"$ref": "#/$defs/concreteVersion"},
+        "modelVersion": {"$ref": "#/$defs/concreteVersion"}
+      }
+    },
+    "registryBinding": {"$ref": "avatar-provider-request.schema.json#/$defs/registryBinding"},
+    "toolPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default", "allowedToolsets", "forbiddenToolsets", "externalMutation"],
+      "properties": {
+        "default": {"const": "deny"},
+        "allowedToolsets": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"enum": ["clarify", "session_search"]}
+        },
+        "forbiddenToolsets": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "externalMutation": {"const": false}
+      }
+    },
+    "profileAttestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dedicatedProfile", "noMcp", "pluginSuppression", "configurationDigest"],
+      "properties": {
+        "dedicatedProfile": {"const": true},
+        "noMcp": {"const": true},
+        "pluginSuppression": {"const": "verified"},
+        "configurationDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "status": {"enum": ["active", "disabled"]},
+    "actorId": {"type": "string", "minLength": 1},
+    "createdAt": {"type": "string", "format": "date-time"}
+  },
+  "$defs": {
+    "concreteVersion": {
+      "type": "string",
+      "minLength": 1,
+      "not": {"enum": ["unknown", "latest", "unversioned", "n/a", "none"]}
+    }
+  }
+}

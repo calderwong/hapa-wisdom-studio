@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/reverse-outline-projection.schema.json",
+  "title": "Hapa Source-Synchronized Reverse Outline Projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ok", "schemaVersion", "storeVersion", "projectId", "source", "counts",
+    "groups", "cards", "planningOnlyCards", "authority", "projectionDigest"
+  ],
+  "properties": {
+    "ok": {"const": true},
+    "schemaVersion": {"const": "hapa.reverse-outline-projection.v1"},
+    "storeVersion": {"const": "hapa-reverse-outline-store/1.0.0"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "source": {"$ref": "#/$defs/source"},
+    "counts": {"$ref": "#/$defs/counts"},
+    "groups": {"type": "array", "items": {"$ref": "#/$defs/group"}},
+    "cards": {"type": "array", "items": {"$ref": "#/$defs/card"}},
+    "planningOnlyCards": {"type": "array", "items": {"$ref": "#/$defs/planningCard"}},
+    "authority": {"$ref": "#/$defs/authority"},
+    "projectionDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 240},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "idList": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/id"}
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manuscriptVersionId", "manuscriptDigest", "hierarchyManifestId",
+        "hierarchyProjectionDigest", "hierarchyRevisionNumber",
+        "hierarchyCurrentCorrectionId", "offsetBasis"
+      ],
+      "properties": {
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"},
+        "hierarchyManifestId": {"$ref": "#/$defs/id"},
+        "hierarchyProjectionDigest": {"$ref": "#/$defs/digest"},
+        "hierarchyRevisionNumber": {"type": "integer", "minimum": 1},
+        "hierarchyCurrentCorrectionId": {
+          "oneOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]
+        },
+        "offsetBasis": {"const": "unicode-code-points-from-manuscript-start"}
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sceneCards", "beatCards", "artifactBackedCards", "explicitUnknownCards",
+        "planningOnlyCards", "orderGroups"
+      ],
+      "properties": {
+        "sceneCards": {"type": "integer", "minimum": 0},
+        "beatCards": {"type": "integer", "minimum": 0},
+        "artifactBackedCards": {"type": "integer", "minimum": 0},
+        "explicitUnknownCards": {"type": "integer", "minimum": 0},
+        "planningOnlyCards": {"type": "integer", "minimum": 0},
+        "orderGroups": {"type": "integer", "minimum": 0}
+      }
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["goal", "conflictPressure", "decisionChange", "residue", "readerYield"],
+      "properties": {
+        "goal": {"type": "string", "minLength": 1},
+        "conflictPressure": {"type": "string", "minLength": 1},
+        "decisionChange": {"type": "string", "minLength": 1},
+        "residue": {"type": "string", "minLength": 1},
+        "readerYield": {"type": "string", "minLength": 1}
+      }
+    },
+    "sourceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "projectId", "manuscriptVersionId", "manuscriptDigest",
+        "hierarchyManifestId", "hierarchyProjectionDigest", "hierarchyRevisionNumber",
+        "hierarchyCurrentCorrectionId", "unitId", "unitType", "parentUnitId",
+        "ordinal", "title", "startOffset", "endOffset", "contentDigest", "sourceChunkIds"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reverse-outline-source-binding.v1"},
+        "projectId": {"$ref": "#/$defs/id"},
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"},
+        "hierarchyManifestId": {"$ref": "#/$defs/id"},
+        "hierarchyProjectionDigest": {"$ref": "#/$defs/digest"},
+        "hierarchyRevisionNumber": {"type": "integer", "minimum": 1},
+        "hierarchyCurrentCorrectionId": {
+          "oneOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]
+        },
+        "unitId": {"$ref": "#/$defs/id"},
+        "unitType": {"enum": ["book", "part", "chapter", "scene", "beat", "span"]},
+        "parentUnitId": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]},
+        "ordinal": {"type": "integer", "minimum": 1},
+        "title": {"type": "string", "minLength": 1},
+        "startOffset": {"type": "integer", "minimum": 0},
+        "endOffset": {"type": "integer", "minimum": 1},
+        "contentDigest": {"$ref": "#/$defs/digest"},
+        "sourceChunkIds": {"$ref": "#/$defs/idList"}
+      }
+    },
+    "artifactLineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifactId", "artifactType", "stableKey", "currentRevisionId",
+        "revisionNumber", "decisionState", "recordDigest", "actorId", "createdAt",
+        "origin", "method", "sourceUnitIds", "sourceManuscriptVersionId",
+        "sourceHierarchyProjectionDigest", "cardRefs", "runIds"
+      ],
+      "properties": {
+        "artifactId": {"$ref": "#/$defs/id"},
+        "artifactType": {"enum": ["scene-card", "beat"]},
+        "stableKey": {"$ref": "#/$defs/id"},
+        "currentRevisionId": {"$ref": "#/$defs/id"},
+        "revisionNumber": {"type": "integer", "minimum": 1},
+        "decisionState": {"enum": ["draft", "proposed", "accepted", "rejected", "deferred", "superseded"]},
+        "recordDigest": {"$ref": "#/$defs/digest"},
+        "actorId": {"$ref": "#/$defs/id"},
+        "createdAt": {"type": "string", "minLength": 1},
+        "origin": {"enum": ["human", "verified-provider", "deterministic", "import"]},
+        "method": {"type": "string", "minLength": 1},
+        "sourceUnitIds": {"$ref": "#/$defs/idList"},
+        "sourceManuscriptVersionId": {
+          "oneOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]
+        },
+        "sourceHierarchyProjectionDigest": {
+          "oneOf": [{"type": "null"}, {"$ref": "#/$defs/digest"}]
+        },
+        "cardRefs": {"type": "array", "items": {"type": "object"}},
+        "runIds": {"$ref": "#/$defs/idList"}
+      }
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "cardId", "cardType", "granularity", "title", "sourceOrder",
+        "reorderEligible", "analysisStatus", "fields", "sourceBinding",
+        "artifactLineage", "alternativeArtifactLineage", "cardDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reverse-outline-card.v1"},
+        "cardId": {"$ref": "#/$defs/id"},
+        "cardType": {"enum": ["scene-card", "beat"]},
+        "granularity": {"enum": ["scene", "beat"]},
+        "title": {"type": "string", "minLength": 1},
+        "sourceOrder": {"type": "integer", "minimum": 1},
+        "reorderEligible": {"const": true},
+        "analysisStatus": {"enum": ["artifact-backed", "explicit-unknowns"]},
+        "fields": {"$ref": "#/$defs/fields"},
+        "sourceBinding": {"$ref": "#/$defs/sourceBinding"},
+        "artifactLineage": {
+          "oneOf": [{"type": "null"}, {"$ref": "#/$defs/artifactLineage"}]
+        },
+        "alternativeArtifactLineage": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/artifactLineage"}
+        },
+        "cardDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "planningCard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "cardId", "cardType", "granularity", "title",
+        "reorderEligible", "analysisStatus", "fields", "sourceBindings",
+        "artifactLineage", "cardDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reverse-outline-card.v1"},
+        "cardId": {"$ref": "#/$defs/id"},
+        "cardType": {"enum": ["scene-card", "beat"]},
+        "granularity": {"const": "planning-artifact"},
+        "title": {"type": "string", "minLength": 1},
+        "reorderEligible": {"const": false},
+        "analysisStatus": {"const": "planning-only-not-exactly-one-active-source-unit"},
+        "fields": {"$ref": "#/$defs/fields"},
+        "sourceBindings": {"type": "array", "items": {"$ref": "#/$defs/sourceBinding"}},
+        "artifactLineage": {"$ref": "#/$defs/artifactLineage"},
+        "cardDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "groupId", "parentUnitId", "parentTitle", "unitType", "cardType",
+        "sourceOrderUnitIds", "cardIds", "startOffset", "endOffset"
+      ],
+      "properties": {
+        "groupId": {"$ref": "#/$defs/id"},
+        "parentUnitId": {"$ref": "#/$defs/id"},
+        "parentTitle": {"type": "string", "minLength": 1},
+        "unitType": {"enum": ["scene", "beat"]},
+        "cardType": {"enum": ["scene-card", "beat"]},
+        "sourceOrderUnitIds": {"$ref": "#/$defs/idList"},
+        "cardIds": {"$ref": "#/$defs/idList"},
+        "startOffset": {"type": "integer", "minimum": 0},
+        "endOffset": {"type": "integer", "minimum": 1}
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layer", "proposalOnly", "sourceHierarchyMutationRequested",
+        "sourceHierarchyMutationPerformed", "manuscriptMutationRequested",
+        "manuscriptMutationPerformed", "acceptedHeadMutationRequested",
+        "acceptedHeadMutationPerformed", "canonMutationRequested",
+        "canonMutationPerformed", "providerInvocation", "avatarParticipation",
+        "applicationBoundary"
+      ],
+      "properties": {
+        "layer": {"const": "reverse-outline-proposal"},
+        "proposalOnly": {"const": true},
+        "sourceHierarchyMutationRequested": {"const": false},
+        "sourceHierarchyMutationPerformed": {"const": false},
+        "manuscriptMutationRequested": {"const": false},
+        "manuscriptMutationPerformed": {"const": false},
+        "acceptedHeadMutationRequested": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "canonMutationRequested": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "providerInvocation": {"const": "not-invoked"},
+        "avatarParticipation": {"const": "not-invoked"},
+        "applicationBoundary": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

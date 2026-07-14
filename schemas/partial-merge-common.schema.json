@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/partial-merge-common.schema.json",
+  "title": "Hapa Partial Merge Common Contracts",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {},
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "headBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manuscriptVersionId", "manuscriptDigest"],
+      "properties": {
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "branchBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["branchId", "branchRecordDigest"],
+      "properties": {
+        "branchId": {"$ref": "#/$defs/id"},
+        "branchRecordDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "diffBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["diffId", "diffRecordDigest"],
+      "properties": {
+        "diffId": {"$ref": "#/$defs/id"},
+        "diffRecordDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "previewBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["proposalId", "revisionId", "recordDigest", "impactDigest"],
+      "properties": {
+        "proposalId": {"$ref": "#/$defs/id"},
+        "revisionId": {"$ref": "#/$defs/id"},
+        "recordDigest": {"$ref": "#/$defs/digest"},
+        "impactDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "sourceBindings": {
+      "type": "object", "additionalProperties": false,
+      "required": ["acceptedHead", "branch", "diff", "preview"],
+      "properties": {
+        "acceptedHead": {"$ref": "#/$defs/headBinding"},
+        "branch": {"$ref": "#/$defs/branchBinding"},
+        "diff": {"$ref": "#/$defs/diffBinding"},
+        "preview": {"$ref": "#/$defs/previewBinding"}
+      }
+    },
+    "sourceBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["spanId", "operation", "baseStartOffset", "baseEndOffset", "targetStartOffset", "targetEndOffset", "beforeDigest", "afterDigest", "scopeIds"],
+      "properties": {
+        "spanId": {"$ref": "#/$defs/id"},
+        "operation": {"enum": ["insert", "delete", "replace"]},
+        "baseStartOffset": {"type": "integer", "minimum": 0},
+        "baseEndOffset": {"type": "integer", "minimum": 0},
+        "targetStartOffset": {"type": "integer", "minimum": 0},
+        "targetEndOffset": {"type": "integer", "minimum": 0},
+        "beforeDigest": {"$ref": "#/$defs/digest"},
+        "afterDigest": {"$ref": "#/$defs/digest"},
+        "scopeIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "storyObjectBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["storyObjectId", "objectType", "revisionId", "revisionNumber", "revisionDigest"],
+      "properties": {
+        "storyObjectId": {"$ref": "#/$defs/id"},
+        "objectType": {"type": "string", "minLength": 1},
+        "revisionId": {"$ref": "#/$defs/id"},
+        "revisionNumber": {"type": "integer", "minimum": 1},
+        "revisionDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "proseSelection": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "operationId", "kind", "disposition", "rationale", "previewSelected", "operationRecordDigest", "sourceBinding", "selectionDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.partial-merge-selection.v1"},
+        "operationId": {"$ref": "#/$defs/id"},
+        "kind": {"const": "prose-span"},
+        "disposition": {"enum": ["accept", "discard"]},
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "previewSelected": {"type": "boolean"},
+        "operationRecordDigest": {"$ref": "#/$defs/digest"},
+        "sourceBinding": {"$ref": "#/$defs/sourceBinding"},
+        "selectionDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "storySelection": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "operationId", "kind", "disposition", "rationale", "previewSelected", "operationRecordDigest", "storyObjectBinding", "path", "currentValueDigest", "proposedValueDigest", "selectionDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.partial-merge-selection.v1"},
+        "operationId": {"$ref": "#/$defs/id"},
+        "kind": {"const": "story-state"},
+        "disposition": {"enum": ["accept", "discard"]},
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "previewSelected": {"type": "boolean"},
+        "operationRecordDigest": {"$ref": "#/$defs/digest"},
+        "storyObjectBinding": {"$ref": "#/$defs/storyObjectBinding"},
+        "path": {"type": "string", "minLength": 1},
+        "currentValueDigest": {"$ref": "#/$defs/digest"},
+        "proposedValueDigest": {"$ref": "#/$defs/digest"},
+        "selectionDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "selection": {"oneOf": [{"$ref": "#/$defs/proseSelection"}, {"$ref": "#/$defs/storySelection"}]},
+    "selectionDigestBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["operationId", "selectionDigest"],
+      "properties": {
+        "operationId": {"$ref": "#/$defs/id"},
+        "selectionDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "followUpTicket": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "ticketId", "title", "action", "owner", "operationIds", "operationSelectionDigests", "reason", "completionCriteria", "status", "externalTicketMutationPerformed", "ticketDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.partial-merge-follow-up-ticket.v1"},
+        "ticketId": {"$ref": "#/$defs/id"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 500},
+        "action": {"enum": ["revise", "reconsider", "retire"]},
+        "owner": {"$ref": "#/$defs/id"},
+        "operationIds": {"type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "operationSelectionDigests": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/selectionDigestBinding"}},
+        "reason": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "completionCriteria": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "status": {"const": "recorded-not-dispatched"},
+        "externalTicketMutationPerformed": {"const": false},
+        "ticketDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "materialization": {
+      "type": "object", "additionalProperties": false,
+      "required": ["state", "candidateSnapshotReferenceId", "candidateBranchId", "candidateDiffId", "originalDiffDirectAcceptanceAllowed", "separateDerivedBranchDiffRequired", "separateAcceptedHeadDecisionRequired", "acceptedHeadDecisionPerformed", "manuscriptMutationPerformed", "storyStateMutationPerformed"],
+      "properties": {
+        "state": {"const": "inert-not-materialized"},
+        "candidateSnapshotReferenceId": {"type": "null"},
+        "candidateBranchId": {"type": "null"},
+        "candidateDiffId": {"type": "null"},
+        "originalDiffDirectAcceptanceAllowed": {"const": false},
+        "separateDerivedBranchDiffRequired": {"const": true},
+        "separateAcceptedHeadDecisionRequired": {"const": true},
+        "acceptedHeadDecisionPerformed": {"const": false},
+        "manuscriptMutationPerformed": {"const": false},
+        "storyStateMutationPerformed": {"const": false}
+      }
+    },
+    "snapshotBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["referenceId", "digest"],
+      "properties": {"referenceId": {"$ref": "#/$defs/id"}, "digest": {"$ref": "#/$defs/digest"}}
+    },
+    "projection": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "mode", "baselineSnapshot", "originalTargetSnapshot", "acceptedOperationIds", "discardedOperationIds", "acceptedSpanIds", "discardedSpanIds", "acceptedStoryStateOperationIds", "discardedStoryStateOperationIds", "projectedTargetDigest", "projectedUnifiedDiffDigest", "materialization", "projectionDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.partial-merge-projection.v1"},
+        "mode": {"const": "deterministic-read-only-exact-span-projection"},
+        "baselineSnapshot": {"$ref": "#/$defs/snapshotBinding"},
+        "originalTargetSnapshot": {"$ref": "#/$defs/snapshotBinding"},
+        "acceptedOperationIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "discardedOperationIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "acceptedSpanIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "discardedSpanIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "acceptedStoryStateOperationIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "discardedStoryStateOperationIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "projectedTargetDigest": {"$ref": "#/$defs/digest"},
+        "projectedUnifiedDiffDigest": {"$ref": "#/$defs/digest"},
+        "materialization": {"$ref": "#/$defs/materialization"},
+        "projectionDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "sourceStatus": {
+      "type": "object", "additionalProperties": false,
+      "required": ["acceptedHeadMoved", "branchTailMoved", "previewTailMoved", "storyStateMoved", "current"],
+      "properties": {
+        "acceptedHeadMoved": {"type": "boolean"},
+        "branchTailMoved": {"type": "boolean"},
+        "previewTailMoved": {"type": "boolean"},
+        "storyStateMoved": {"type": "boolean"},
+        "current": {"type": "boolean"}
+      }
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["scope", "humanSelectionRequired", "humanSelectionVerified", "selectionIsFinalForBoundPreview", "selectionAppendOnly", "separateDerivedBranchDiffRequired", "separateAcceptedHeadDecisionRequired", "originalDiffAcceptanceBlocked", "applyAllowed", "derivedBranchCreated", "derivedDiffCreated", "manuscriptMutationPerformed", "storyStateMutationPerformed", "canonMutationPerformed", "acceptedHeadMutationPerformed", "externalTicketMutationPerformed", "externalMutationPerformed", "providerInference", "avatarParticipation"],
+      "properties": {
+        "scope": {"const": "human-partial-selection-and-derived-branch-handoff-only"},
+        "humanSelectionRequired": {"const": true},
+        "humanSelectionVerified": {"const": true},
+        "selectionIsFinalForBoundPreview": {"const": true},
+        "selectionAppendOnly": {"const": true},
+        "separateDerivedBranchDiffRequired": {"const": true},
+        "separateAcceptedHeadDecisionRequired": {"const": true},
+        "originalDiffAcceptanceBlocked": {"const": true},
+        "applyAllowed": {"const": false},
+        "derivedBranchCreated": {"const": false},
+        "derivedDiffCreated": {"const": false},
+        "manuscriptMutationPerformed": {"const": false},
+        "storyStateMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "externalTicketMutationPerformed": {"const": false},
+        "externalMutationPerformed": {"const": false},
+        "providerInference": {"const": "not-invoked"},
+        "avatarParticipation": {"const": "not-invoked"}
+      }
+    }
+  }
+}

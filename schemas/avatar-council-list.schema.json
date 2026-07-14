@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.avatar-council-list.v1.json",
+  "title": "Hapa Avatar Council List",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "projectId", "count", "items", "writePerformed"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.avatar-council-list.v1"},
+    "projectId": {"type": ["string", "null"]},
+    "count": {"type": "integer", "minimum": 0},
+    "items": {"type": "array", "items": {"$ref": "avatar-council.schema.json"}},
+    "writePerformed": {"const": false}
+  }
+}

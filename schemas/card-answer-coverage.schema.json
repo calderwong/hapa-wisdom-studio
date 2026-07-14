@@ -1,0 +1,418 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.card-answer-coverage.v2.json",
+  "title": "Hapa Current-Revision Card Answer Coverage",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "projectId", "manuscriptVersionId", "acceptedHeadDigest",
+    "catalogDigest", "cardRevisionSetDigest", "currentCardRevisions",
+    "expectedCardCount", "catalogCardCount", "currentAnswerCount",
+    "notYetEvaluatedCount", "unknownCount", "coverageDebtCount", "complete",
+    "missingCardIds", "stale", "statusCounts", "coverageStatusCounts",
+    "filteredStatusCounts", "evidenceValidation", "filter", "facetOptions",
+    "activationBundleDiagnostic", "priorityPolicy", "filteredCount",
+    "coverageItems", "items", "participants", "avatarParticipation",
+    "canonStatus", "canonMutationPerformed", "acceptedHeadMutationPerformed",
+    "externalMutationPerformed", "authority", "truthBoundary"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-answer-coverage.v2"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "manuscriptVersionId": {"$ref": "#/$defs/id"},
+    "acceptedHeadDigest": {"$ref": "#/$defs/digest"},
+    "catalogDigest": {"$ref": "#/$defs/digest"},
+    "cardRevisionSetDigest": {"$ref": "#/$defs/digest"},
+    "currentCardRevisions": {
+      "type": "array", "minItems": 160, "maxItems": 160,
+      "items": {"$ref": "#/$defs/cardRevision"}
+    },
+    "expectedCardCount": {"const": 160},
+    "catalogCardCount": {"const": 160},
+    "currentAnswerCount": {"type": "integer", "minimum": 0, "maximum": 160},
+    "notYetEvaluatedCount": {"type": "integer", "minimum": 0, "maximum": 160},
+    "unknownCount": {"type": "integer", "minimum": 0, "maximum": 160},
+    "coverageDebtCount": {"type": "integer", "minimum": 0, "maximum": 160},
+    "complete": {"type": "boolean"},
+    "missingCardIds": {
+      "type": "array", "maxItems": 160, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/id"}
+    },
+    "stale": {
+      "type": "array", "maxItems": 160,
+      "items": {"$ref": "#/$defs/staleAnswer"}
+    },
+    "statusCounts": {"$ref": "#/$defs/providerStatusCounts"},
+    "coverageStatusCounts": {"$ref": "#/$defs/coverageStatusCounts"},
+    "filteredStatusCounts": {"$ref": "#/$defs/coverageStatusCounts"},
+    "evidenceValidation": {"$ref": "#/$defs/evidenceSummary"},
+    "filter": {"$ref": "card-answer-coverage-query.schema.json"},
+    "facetOptions": {"$ref": "#/$defs/facetOptions"},
+    "activationBundleDiagnostic": {
+      "oneOf": [{"type": "null"}, {"$ref": "#/$defs/activationBundleDiagnostic"}]
+    },
+    "priorityPolicy": {"$ref": "#/$defs/priorityPolicy"},
+    "filteredCount": {"type": "integer", "minimum": 0, "maximum": 160},
+    "coverageItems": {
+      "type": "array", "maxItems": 160,
+      "items": {"$ref": "#/$defs/coverageItem"}
+    },
+    "items": {
+      "type": "array", "maxItems": 160,
+      "items": {"$ref": "#/$defs/legacyCurrentAnswer"}
+    },
+    "participants": {"type": "array", "maxItems": 0},
+    "avatarParticipation": {"const": "not-invoked"},
+    "canonStatus": {"const": "not-canon"},
+    "canonMutationPerformed": {"const": false},
+    "acceptedHeadMutationPerformed": {"const": false},
+    "externalMutationPerformed": {"const": false},
+    "authority": {"$ref": "#/$defs/authority"},
+    "truthBoundary": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 300},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "nullableText": {"type": ["string", "null"], "minLength": 1},
+    "cardRevision": {
+      "type": "object", "additionalProperties": false,
+      "required": ["cardId", "cardRevisionId"],
+      "properties": {
+        "cardId": {"$ref": "#/$defs/id"},
+        "cardRevisionId": {"$ref": "#/$defs/id"}
+      }
+    },
+    "providerStatusCounts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["supported", "conflicting", "insufficient-evidence", "not-applicable"],
+      "properties": {
+        "supported": {"type": "integer", "minimum": 0, "maximum": 160},
+        "conflicting": {"type": "integer", "minimum": 0, "maximum": 160},
+        "insufficient-evidence": {"type": "integer", "minimum": 0, "maximum": 160},
+        "not-applicable": {"type": "integer", "minimum": 0, "maximum": 160}
+      }
+    },
+    "coverageStatusCounts": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "supported", "conflicting", "insufficient-evidence",
+        "not-applicable", "not-yet-evaluated"
+      ],
+      "properties": {
+        "supported": {"type": "integer", "minimum": 0, "maximum": 160},
+        "conflicting": {"type": "integer", "minimum": 0, "maximum": 160},
+        "insufficient-evidence": {"type": "integer", "minimum": 0, "maximum": 160},
+        "not-applicable": {"type": "integer", "minimum": 0, "maximum": 160},
+        "not-yet-evaluated": {"type": "integer", "minimum": 0, "maximum": 160}
+      }
+    },
+    "evidenceAudit": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "disposition", "providerAnswerDigest", "answerAuditDigest",
+        "rejectedEvidenceCount", "reasonCodes", "rejectionReasonCounts"
+      ],
+      "properties": {
+        "disposition": {"enum": ["accepted", "quarantined"]},
+        "providerAnswerDigest": {"$ref": "#/$defs/digest"},
+        "answerAuditDigest": {"$ref": "#/$defs/digest"},
+        "rejectedEvidenceCount": {"type": "integer", "minimum": 0},
+        "reasonCodes": {
+          "type": "array", "uniqueItems": true,
+          "items": {"$ref": "#/$defs/id"}
+        },
+        "rejectionReasonCounts": {
+          "type": "object",
+          "propertyNames": {"minLength": 1, "maxLength": 200},
+          "additionalProperties": {"type": "integer", "minimum": 1}
+        }
+      }
+    },
+    "evidenceSummary": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "trackedAnswerCount", "acceptedAnswerCount", "quarantinedAnswerCount",
+        "untrackedLegacyAnswerCount", "rejectedEvidenceCount", "rejectionReasonCounts"
+      ],
+      "properties": {
+        "trackedAnswerCount": {"type": "integer", "minimum": 0, "maximum": 160},
+        "acceptedAnswerCount": {"type": "integer", "minimum": 0, "maximum": 160},
+        "quarantinedAnswerCount": {"type": "integer", "minimum": 0, "maximum": 160},
+        "untrackedLegacyAnswerCount": {"type": "integer", "minimum": 0, "maximum": 160},
+        "rejectedEvidenceCount": {"type": "integer", "minimum": 0},
+        "rejectionReasonCounts": {
+          "type": "object",
+          "propertyNames": {"minLength": 1, "maxLength": 200},
+          "additionalProperties": {"type": "integer", "minimum": 1}
+        }
+      }
+    },
+    "staleAnswer": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "cardId", "currentCardRevisionId", "semanticRevisionId",
+        "answerManuscriptVersionId", "answerCardRevisionId", "reason", "reasonCodes"
+      ],
+      "properties": {
+        "cardId": {"$ref": "#/$defs/id"},
+        "currentCardRevisionId": {"$ref": "#/$defs/id"},
+        "semanticRevisionId": {"$ref": "#/$defs/id"},
+        "answerManuscriptVersionId": {"$ref": "#/$defs/id"},
+        "answerCardRevisionId": {"$ref": "#/$defs/id"},
+        "reason": {"enum": ["manuscript-version", "card-revision", "manuscript-version+card-revision"]},
+        "reasonCodes": {
+          "type": "array", "minItems": 1, "maxItems": 2, "uniqueItems": true,
+          "items": {"enum": ["manuscript-version", "card-revision"]}
+        }
+      }
+    },
+    "providerProvenance": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "invocationId", "registryAgentId", "providerId", "providerVersion",
+        "adapterId", "adapterVersion", "modelId", "modelVersion",
+        "promptTemplate", "toolPolicy", "toolInvocationCount"
+      ],
+      "properties": {
+        "invocationId": {"$ref": "#/$defs/id"},
+        "registryAgentId": {"$ref": "#/$defs/id"},
+        "providerId": {"$ref": "#/$defs/id"},
+        "providerVersion": {"$ref": "#/$defs/id"},
+        "adapterId": {"$ref": "#/$defs/id"},
+        "adapterVersion": {"$ref": "#/$defs/id"},
+        "modelId": {"$ref": "#/$defs/id"},
+        "modelVersion": {"$ref": "#/$defs/id"},
+        "promptTemplate": {"$ref": "semantic-output-batch.schema.json#/$defs/versionedDigest"},
+        "toolPolicy": {"$ref": "semantic-output-batch.schema.json#/$defs/versionedDigest"},
+        "toolInvocationCount": {"type": "integer", "minimum": 0}
+      }
+    },
+    "priority": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "lane", "reason", "rank", "urgentDefect",
+        "explorationCandidate", "mayDisplaceUrgentDefects"
+      ],
+      "properties": {
+        "lane": {"enum": ["urgent-defect", "unknown-exploration", "coverage-debt", "resolved"]},
+        "reason": {
+          "enum": [
+            "conflicting-evidence", "quarantined-evidence", "evidence-unknown",
+            "current-revision-not-evaluated", "no-exploration-debt"
+          ]
+        },
+        "rank": {"type": "integer", "minimum": 1, "maximum": 3160},
+        "urgentDefect": {"type": "boolean"},
+        "explorationCandidate": {"type": "boolean"},
+        "mayDisplaceUrgentDefects": {"const": false}
+      }
+    },
+    "coverageItem": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "cardId", "cardRevisionId", "cardName", "deck", "subdeck",
+        "canonicalTagIds", "sourceTags", "activationBundleIds", "coverageStatus",
+        "evaluationState", "currentAnswer", "unknown", "quarantined",
+        "semanticRevisionId", "staleAnswer", "answerOrigin", "answer", "confidence",
+        "applicabilityRationale", "evidenceGap", "alternatives", "evidence",
+        "counterevidence", "evidenceValidation", "providerProvenance",
+        "explorationPriority", "truthStatus", "canonStatus", "avatarParticipation"
+      ],
+      "properties": {
+        "cardId": {"$ref": "#/$defs/id"},
+        "cardRevisionId": {"$ref": "#/$defs/id"},
+        "cardName": {"type": "string", "minLength": 1},
+        "deck": {"type": "string", "minLength": 1},
+        "subdeck": {"type": "string"},
+        "canonicalTagIds": {
+          "type": "array", "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^wtag-[a-z0-9]+(?:-[a-z0-9]+)*$"}
+        },
+        "sourceTags": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "activationBundleIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "coverageStatus": {
+          "enum": [
+            "supported", "conflicting", "insufficient-evidence",
+            "not-applicable", "not-yet-evaluated"
+          ]
+        },
+        "evaluationState": {"enum": ["current", "missing", "stale"]},
+        "currentAnswer": {"type": "boolean"},
+        "unknown": {"type": "boolean"},
+        "quarantined": {"type": "boolean"},
+        "semanticRevisionId": {"type": ["string", "null"], "minLength": 1},
+        "staleAnswer": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/staleAnswer"}]},
+        "answerOrigin": {"type": ["string", "null"], "enum": [null, "provider-output", "trusted-evidence-quarantine"]},
+        "answer": {"$ref": "#/$defs/nullableText"},
+        "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "applicabilityRationale": {"$ref": "#/$defs/nullableText"},
+        "evidenceGap": {"$ref": "#/$defs/nullableText"},
+        "alternatives": {"type": "array", "items": {"$ref": "semantic-output-batch.schema.json#/$defs/alternative"}},
+        "evidence": {"type": "array", "items": {"$ref": "semantic-output-batch.schema.json#/$defs/anchor"}},
+        "counterevidence": {"type": "array", "items": {"$ref": "semantic-output-batch.schema.json#/$defs/anchor"}},
+        "evidenceValidation": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/evidenceAudit"}]},
+        "providerProvenance": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/providerProvenance"}]},
+        "explorationPriority": {"$ref": "#/$defs/priority"},
+        "truthStatus": {"type": ["string", "null"], "enum": [null, "provider-inference"]},
+        "canonStatus": {"const": "not-canon"},
+        "avatarParticipation": {"const": "not-invoked"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"currentAnswer": {"const": false}}, "required": ["currentAnswer"]},
+          "then": {
+            "properties": {
+              "coverageStatus": {"const": "not-yet-evaluated"},
+              "semanticRevisionId": {"const": null},
+              "answerOrigin": {"const": null},
+              "answer": {"const": null},
+              "confidence": {"const": null},
+              "providerProvenance": {"const": null},
+              "truthStatus": {"const": null}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"evaluationState": {"const": "stale"}}, "required": ["evaluationState"]},
+          "then": {"properties": {"staleAnswer": {"$ref": "#/$defs/staleAnswer"}}}
+        }
+      ]
+    },
+    "legacyCurrentAnswer": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "schemaVersion", "semanticId", "assertionType", "parentRevisionId",
+        "subject", "predicate", "statement", "details", "truthStatus", "confidence",
+        "alternatives", "evidence", "counterevidence", "providerProvenance",
+        "revisionId", "revisionNumber", "batchId", "manuscriptVersionId",
+        "payloadDigest", "actorId", "createdAt", "cardName", "deck", "subdeck",
+        "canonStatus", "avatarParticipation"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.semantic-assertion-revision.v1"},
+        "semanticId": {"$ref": "#/$defs/id"},
+        "assertionType": {"const": "card-answer"},
+        "parentRevisionId": {"type": ["string", "null"], "minLength": 1},
+        "subject": {"$ref": "semantic-output-batch.schema.json#/$defs/subject"},
+        "predicate": {"$ref": "#/$defs/id"},
+        "statement": {"type": "string", "minLength": 1},
+        "details": {"$ref": "semantic-output-batch.schema.json#/$defs/cardAnswerDetails"},
+        "truthStatus": {"const": "provider-inference"},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "alternatives": {"type": "array", "items": {"$ref": "semantic-output-batch.schema.json#/$defs/alternative"}},
+        "evidence": {"type": "array", "items": {"$ref": "semantic-output-batch.schema.json#/$defs/anchor"}},
+        "counterevidence": {"type": "array", "items": {"$ref": "semantic-output-batch.schema.json#/$defs/anchor"}},
+        "providerProvenance": {"$ref": "semantic-output-batch.schema.json#/$defs/providerProvenance"},
+        "revisionId": {"$ref": "#/$defs/id"},
+        "revisionNumber": {"type": "integer", "minimum": 1},
+        "batchId": {"$ref": "#/$defs/id"},
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "payloadDigest": {"$ref": "#/$defs/digest"},
+        "actorId": {"$ref": "#/$defs/id"},
+        "createdAt": {"type": "string", "format": "date-time"},
+        "cardName": {"type": "string", "minLength": 1},
+        "deck": {"type": "string", "minLength": 1},
+        "subdeck": {"type": "string"},
+        "canonStatus": {"const": "not-canon"},
+        "avatarParticipation": {"const": "not-invoked"}
+      }
+    },
+    "facetOptions": {
+      "type": "object", "additionalProperties": false,
+      "required": ["activationBundles", "decks", "subdecks", "tags"],
+      "properties": {
+        "activationBundles": {"type": "array", "items": {"$ref": "#/$defs/bundleFacet"}},
+        "decks": {"type": "array", "items": {"$ref": "#/$defs/deckFacet"}},
+        "subdecks": {"type": "array", "items": {"$ref": "#/$defs/subdeckFacet"}},
+        "tags": {"type": "array", "items": {"$ref": "#/$defs/tagFacet"}}
+      }
+    },
+    "bundleFacet": {
+      "type": "object", "additionalProperties": false,
+      "required": ["bundleId", "name", "status", "operational", "exactCurrentMembershipCount"],
+      "properties": {
+        "bundleId": {"$ref": "#/$defs/id"},
+        "name": {"type": "string", "minLength": 1},
+        "status": {"$ref": "#/$defs/id"},
+        "operational": {"type": "boolean"},
+        "exactCurrentMembershipCount": {"type": "integer", "minimum": 0, "maximum": 160}
+      }
+    },
+    "deckFacet": {
+      "type": "object", "additionalProperties": false,
+      "required": ["deck", "cardCount"],
+      "properties": {
+        "deck": {"type": "string", "minLength": 1},
+        "cardCount": {"type": "integer", "minimum": 1, "maximum": 160}
+      }
+    },
+    "subdeckFacet": {
+      "type": "object", "additionalProperties": false,
+      "required": ["deck", "subdeck", "cardCount"],
+      "properties": {
+        "deck": {"type": "string", "minLength": 1},
+        "subdeck": {"type": "string", "minLength": 1},
+        "cardCount": {"type": "integer", "minimum": 1, "maximum": 160}
+      }
+    },
+    "tagFacet": {
+      "type": "object", "additionalProperties": false,
+      "required": ["tagId", "canonicalLabel", "cardCount"],
+      "properties": {
+        "tagId": {"type": "string", "pattern": "^wtag-[a-z0-9]+(?:-[a-z0-9]+)*$"},
+        "canonicalLabel": {"type": "string", "minLength": 1},
+        "cardCount": {"type": "integer", "minimum": 1, "maximum": 160}
+      }
+    },
+    "activationBundleDiagnostic": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "bundleId", "name", "status", "operational", "exactCurrentMembershipCount",
+        "membershipInference", "fallbackUsed", "code", "message"
+      ],
+      "properties": {
+        "bundleId": {"$ref": "#/$defs/id"},
+        "name": {"type": "string", "minLength": 1},
+        "status": {"$ref": "#/$defs/id"},
+        "operational": {"type": "boolean"},
+        "exactCurrentMembershipCount": {"type": "integer", "minimum": 0, "maximum": 160},
+        "membershipInference": {"const": "forbidden"},
+        "fallbackUsed": {"const": false},
+        "code": {"enum": ["ok", "bundle_not_operational"]},
+        "message": {"type": "string", "minLength": 1}
+      }
+    },
+    "priorityPolicy": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "urgentDefectRules", "explorationRules", "urgentDefectCount",
+        "explorationCandidateCount", "urgentDefectsFirst",
+        "explorationMayDisplaceUrgentDefects", "ordering"
+      ],
+      "properties": {
+        "urgentDefectRules": {"const": ["conflicting-evidence", "quarantined-evidence"]},
+        "explorationRules": {"const": ["insufficient-evidence", "not-yet-evaluated"]},
+        "urgentDefectCount": {"type": "integer", "minimum": 0, "maximum": 160},
+        "explorationCandidateCount": {"type": "integer", "minimum": 0, "maximum": 160},
+        "urgentDefectsFirst": {"const": true},
+        "explorationMayDisplaceUrgentDefects": {"const": false},
+        "ordering": {"const": "urgent-defects-then-unknown-then-not-yet-evaluated-by-current-card-order"}
+      }
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "projectionRead", "semanticLedgerWriteAllowed", "canonWriteAllowed",
+        "acceptedHeadWriteAllowed", "externalMutationAllowed", "avatarParticipation"
+      ],
+      "properties": {
+        "projectionRead": {"const": "current-revision-derived-read-only"},
+        "semanticLedgerWriteAllowed": {"const": false},
+        "canonWriteAllowed": {"const": false},
+        "acceptedHeadWriteAllowed": {"const": false},
+        "externalMutationAllowed": {"const": false},
+        "avatarParticipation": {"const": "not-invoked"}
+      }
+    }
+  }
+}

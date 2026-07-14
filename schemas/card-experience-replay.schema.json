@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/card-experience-replay.schema.json",
+  "title": "Hapa Card Experience replay report",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "chainId", "projectId", "cardId", "fromCheckpointId", "legacyBoundaryDigest", "tailSequence", "tailEventDigest", "projectionDigest", "healthDigest", "projectionMatches", "deterministic", "writePerformed"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-experience-replay.v1"}, "chainId": {"type": "string"},
+    "projectId": {"type": ["string", "null"]}, "cardId": {"type": "string"}, "fromCheckpointId": {"type": ["string", "null"]},
+    "legacyBoundaryDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "tailSequence": {"type": "integer", "minimum": 0},
+    "tailEventDigest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"}, "projectionDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "healthDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "projectionMatches": {"type": "boolean"},
+    "deterministic": {"type": "boolean"}, "writePerformed": {"const": false}
+  }
+}

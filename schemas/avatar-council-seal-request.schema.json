@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.avatar-council-seal-request.v1.json",
+  "title": "Hapa Avatar Council Seal Request",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "actorId": {"type": "string", "minLength": 1, "maxLength": 300}
+  }
+}

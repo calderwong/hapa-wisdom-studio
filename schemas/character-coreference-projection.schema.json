@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/character-coreference-projection.schema.json",
+  "title": "Hapa Character Coreference Projection v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "projectId", "headResolutionId", "headRecordDigest",
+    "resolutionCount", "evidenceSpanCount", "aliases", "clusters",
+    "singletonAliasIds", "separationConstraints", "uncertainCollisions",
+    "reversedMerges", "authority", "truthBoundary", "projectionDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.character-coreference-projection.v1"},
+    "projectId": {"$ref": "character-coreference-command.schema.json#/$defs/id"},
+    "headResolutionId": {"$ref": "character-coreference-command.schema.json#/$defs/nullableId"},
+    "headRecordDigest": {"$ref": "character-coreference-command.schema.json#/$defs/nullableDigest"},
+    "resolutionCount": {"type": "integer", "minimum": 0},
+    "evidenceSpanCount": {"type": "integer", "minimum": 0},
+    "aliases": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "character-coreference-command.schema.json#/$defs/alias"}
+    },
+    "clusters": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/cluster"}
+    },
+    "singletonAliasIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "character-coreference-command.schema.json#/$defs/id"}
+    },
+    "separationConstraints": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/separationConstraint"}
+    },
+    "uncertainCollisions": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/uncertainCollision"}
+    },
+    "reversedMerges": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/reversedMerge"}
+    },
+    "authority": {"$ref": "character-coreference-resolution.schema.json#/$defs/authority"},
+    "truthBoundary": {"$ref": "character-coreference-resolution.schema.json#/$defs/truthBoundary"},
+    "projectionDigest": {"$ref": "character-coreference-command.schema.json#/$defs/digest"}
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "headResolutionId": {"type": "null"},
+        "headRecordDigest": {"type": "null"},
+        "resolutionCount": {"const": 0}
+      }
+    },
+    {
+      "properties": {
+        "headResolutionId": {"$ref": "character-coreference-command.schema.json#/$defs/id"},
+        "headRecordDigest": {"$ref": "character-coreference-command.schema.json#/$defs/digest"},
+        "resolutionCount": {"type": "integer", "minimum": 1}
+      }
+    }
+  ],
+  "$defs": {
+    "idArrayAtLeastTwo": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {"$ref": "character-coreference-command.schema.json#/$defs/id"}
+    },
+    "digestArray": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "character-coreference-command.schema.json#/$defs/digest"}
+    },
+    "cluster": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clusterId", "canonicalAliasId", "canonicalSelectionResolutionId",
+        "aliasIds", "mergeResolutionIds", "status"
+      ],
+      "properties": {
+        "clusterId": {"$ref": "character-coreference-command.schema.json#/$defs/id"},
+        "canonicalAliasId": {"$ref": "character-coreference-command.schema.json#/$defs/id"},
+        "canonicalSelectionResolutionId": {"$ref": "character-coreference-command.schema.json#/$defs/id"},
+        "aliasIds": {"$ref": "#/$defs/idArrayAtLeastTwo"},
+        "mergeResolutionIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "character-coreference-command.schema.json#/$defs/id"}
+        },
+        "status": {"const": "resolved-merge-not-canon"}
+      }
+    },
+    "constraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resolutionId", "collisionKey", "aliasIds", "confidence",
+        "evidenceRecordDigests", "resolutionRecordDigest", "status"
+      ],
+      "properties": {
+        "resolutionId": {"$ref": "character-coreference-command.schema.json#/$defs/id"},
+        "collisionKey": {"$ref": "character-coreference-command.schema.json#/$defs/id"},
+        "aliasIds": {"$ref": "#/$defs/idArrayAtLeastTwo"},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "evidenceRecordDigests": {"$ref": "#/$defs/digestArray"},
+        "resolutionRecordDigest": {"$ref": "character-coreference-command.schema.json#/$defs/digest"},
+        "status": {"enum": ["separate-confirmed", "separate-unresolved"]}
+      }
+    },
+    "separationConstraint": {
+      "allOf": [
+        {"$ref": "#/$defs/constraint"},
+        {"properties": {"status": {"const": "separate-confirmed"}}}
+      ]
+    },
+    "uncertainCollision": {
+      "allOf": [
+        {"$ref": "#/$defs/constraint"},
+        {"properties": {"status": {"const": "separate-unresolved"}}}
+      ]
+    },
+    "reversedMerge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mergeResolutionId", "reversalResolutionId", "aliasIds",
+        "mergeRecordDigest", "reversalRecordDigest"
+      ],
+      "properties": {
+        "mergeResolutionId": {"$ref": "character-coreference-command.schema.json#/$defs/id"},
+        "reversalResolutionId": {"$ref": "character-coreference-command.schema.json#/$defs/id"},
+        "aliasIds": {"$ref": "#/$defs/idArrayAtLeastTwo"},
+        "mergeRecordDigest": {"$ref": "character-coreference-command.schema.json#/$defs/digest"},
+        "reversalRecordDigest": {"$ref": "character-coreference-command.schema.json#/$defs/digest"}
+      }
+    }
+  }
+}

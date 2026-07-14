@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.heuristic-semantic-migration-list.v1.json",
+  "title": "Hapa heuristic-to-semantic migration list",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "projectId", "items", "count", "activeCount", "rolledBackCount", "authority"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.heuristic-semantic-migration-list.v1"},
+    "storeVersion": {"const": "hapa-heuristic-semantic-migration-store/1.0.0"},
+    "projectId": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/identifier"},
+    "items": {"type": "array", "maxItems": 100000, "items": {"$ref": "#/$defs/item"}},
+    "count": {"type": "integer", "minimum": 0},
+    "activeCount": {"type": "integer", "minimum": 0},
+    "rolledBackCount": {"type": "integer", "minimum": 0},
+    "authority": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/authority"}
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "migrationId", "latestRevisionId", "revisionNumber", "recordDigest", "action", "state",
+        "active", "mappingCount", "headBinding", "rationale", "createdAt", "latestRevisionAt"
+      ],
+      "properties": {
+        "migrationId": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/identifier"},
+        "latestRevisionId": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/identifier"},
+        "revisionNumber": {"type": "integer", "minimum": 1},
+        "recordDigest": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/digest"},
+        "action": {"enum": ["apply", "rollback"]},
+        "state": {"enum": ["active-provider-semantic-supersession", "rolled-back-legacy-preferred"]},
+        "active": {"type": "boolean"},
+        "mappingCount": {"type": "integer", "minimum": 1, "maximum": 1000},
+        "headBinding": {"$ref": "heuristic-semantic-migration-common.schema.json#/$defs/headBinding"},
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "createdAt": {"type": "string", "format": "date-time"},
+        "latestRevisionAt": {"type": "string", "format": "date-time"}
+      }
+    }
+  }
+}

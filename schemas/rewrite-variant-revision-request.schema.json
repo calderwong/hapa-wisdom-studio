@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.rewrite-variant-revision-request.v1.json",
+  "title": "Append one bounded edit or explicit rollback proposal revision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "revisionId", "parentRevisionId", "expectedParentRecordDigest",
+    "idempotencyKey", "action", "title", "summary", "slotEdits", "rollbackTarget"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.rewrite-variant-revision-request.v1"},
+    "revisionId": {"$ref": "#/$defs/id"},
+    "parentRevisionId": {"$ref": "#/$defs/id"},
+    "expectedParentRecordDigest": {"$ref": "#/$defs/digest"},
+    "idempotencyKey": {"$ref": "#/$defs/id"},
+    "action": {"enum": ["edit", "rollback"]},
+    "title": {"type": "string", "minLength": 1, "maxLength": 500},
+    "summary": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "slotEdits": {
+      "type": "array",
+      "maxItems": 512,
+      "items": {"$ref": "#/$defs/slotEdit"}
+    },
+    "rollbackTarget": {
+      "oneOf": [{"type": "null"}, {"$ref": "#/$defs/revisionBinding"}]
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"action": {"const": "edit"}}},
+      "then": {
+        "properties": {
+          "slotEdits": {"minItems": 1},
+          "rollbackTarget": {"type": "null"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"action": {"const": "rollback"}}},
+      "then": {
+        "properties": {
+          "slotEdits": {"maxItems": 0},
+          "rollbackTarget": {"$ref": "#/$defs/revisionBinding"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,239}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "revisionBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revisionId", "recordDigest"],
+      "properties": {
+        "revisionId": {"$ref": "#/$defs/id"},
+        "recordDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "slotEdit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spanOrdinal", "operationId", "replacementText", "rationale"],
+      "properties": {
+        "spanOrdinal": {"type": "integer", "minimum": 1, "maximum": 512},
+        "operationId": {"$ref": "#/$defs/id"},
+        "replacementText": {"type": "string", "maxLength": 500000},
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 4000}
+      }
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.knowledge-state-conflict-ticket.v1.json",
+  "title": "Hapa Knowledge-State Conflict Ticket",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "ticketId", "modelId", "modelRevisionId", "projectId",
+    "manuscriptVersionId", "conflictType", "severity", "summaryCode", "facts",
+    "statusAtCreation", "reviewRequired", "reviewRoute", "autoResolutionAllowed",
+    "authority", "ticketDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.knowledge-state-conflict-ticket.v1"},
+    "ticketId": {"$ref": "#/$defs/id"},
+    "modelId": {"$ref": "#/$defs/id"},
+    "modelRevisionId": {"$ref": "#/$defs/id"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "manuscriptVersionId": {"$ref": "#/$defs/id"},
+    "conflictType": {"$ref": "#/$defs/conflictType"},
+    "severity": {"enum": ["warning", "error"]},
+    "summaryCode": {"$ref": "#/$defs/conflictType"},
+    "facts": {"$ref": "#/$defs/facts"},
+    "statusAtCreation": {"const": "open"},
+    "reviewRequired": {"const": true},
+    "reviewRoute": {"const": "human:creative-director"},
+    "autoResolutionAllowed": {"const": false},
+    "authority": {"$ref": "#/$defs/reviewAuthority"},
+    "ticketDigest": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "id": {
+      "type": "string", "minLength": 1, "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"
+    },
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "conflictType": {
+      "enum": [
+        "simultaneous-state-contradiction", "knowledge-truth-conflict",
+        "memory-continuity-conflict", "knowledge-regression-conflict",
+        "secret-access-conflict", "source-evidence-conflict"
+      ]
+    },
+    "optionalIds": {
+      "type": "array", "maxItems": 256, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/id"}
+    },
+    "observations": {
+      "type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/id"}
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claimIds", "accessIds", "identityBindingIds", "eventIds",
+        "sourceBindingIds", "observationCodes"
+      ],
+      "properties": {
+        "claimIds": {"$ref": "#/$defs/optionalIds"},
+        "accessIds": {"$ref": "#/$defs/optionalIds"},
+        "identityBindingIds": {"$ref": "#/$defs/optionalIds"},
+        "eventIds": {"$ref": "#/$defs/optionalIds"},
+        "sourceBindingIds": {"$ref": "#/$defs/optionalIds"},
+        "observationCodes": {"$ref": "#/$defs/observations"}
+      }
+    },
+    "reviewAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope", "stateMutationPerformed", "canonMutationPerformed",
+        "acceptedHeadMutationPerformed", "resolutionIsStoryTruth"
+      ],
+      "properties": {
+        "scope": {"const": "knowledge-state-conflict-ticket-only"},
+        "stateMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "resolutionIsStoryTruth": {"const": false}
+      }
+    }
+  }
+}

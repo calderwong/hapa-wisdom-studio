@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/desktop-service-status.schema.json",
+  "title": "Hapa Wisdom Studio desktop lifecycle status",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "ok", "installed", "state", "releaseId", "service", "port", "runtimeSettings", "releaseIntegrity", "packageSignatureState", "credential", "paths", "dataPolicy", "lastLifecycleEvent"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.wisdom-studio.desktop-service-status.v1"},
+    "ok": {"const": true},
+    "installed": {"type": "boolean"},
+    "state": {"enum": ["healthy", "stopped", "needs-attention"]},
+    "releaseId": {"type": ["string", "null"]},
+    "service": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["loaded", "running", "pid", "healthy", "url"],
+      "properties": {
+        "loaded": {"type": "boolean"}, "running": {"type": "boolean"},
+        "pid": {"type": ["integer", "null"], "minimum": 1}, "healthy": {"type": "boolean"},
+        "url": {"type": ["string", "null"], "pattern": "^http://127\\.0\\.0\\.1:[0-9]+/$"}
+      }
+    },
+    "port": {
+      "type": "object", "additionalProperties": false, "required": ["number", "state"],
+      "properties": {
+        "number": {"type": ["integer", "null"], "minimum": 1024, "maximum": 65535},
+        "state": {"enum": ["available", "wisdom-studio", "occupied-by-another-service", "not-configured"]}
+      }
+    },
+    "runtimeSettings": {
+      "type": "object", "additionalProperties": false,
+      "required": ["storyboardTimeoutSeconds", "storyboardTimeoutEnvironment", "credentialValue"],
+      "properties": {
+        "storyboardTimeoutSeconds": {"const": 300},
+        "storyboardTimeoutEnvironment": {"const": "HAPA_WISDOM_STUDIO_STORYBOARD_TIMEOUT_SECONDS"},
+        "credentialValue": {"const": false}
+      }
+    },
+    "releaseIntegrity": {
+      "type": "object", "additionalProperties": false, "required": ["verified", "errorCode"],
+      "properties": {"verified": {"type": "boolean"}, "errorCode": {"type": ["string", "null"]}}
+    },
+    "packageSignatureState": {"type": ["string", "null"], "enum": ["unsigned-local", null]},
+    "credential": {
+      "type": "object", "additionalProperties": false,
+      "required": ["configured", "privatePermissions", "valueExposed", "presentInProcessArguments", "presentInLaunchAgent"],
+      "properties": {
+        "configured": {"type": "boolean"}, "privatePermissions": {"type": "boolean"},
+        "valueExposed": {"const": false}, "presentInProcessArguments": {"const": false},
+        "presentInLaunchAgent": {"const": false}
+      }
+    },
+    "paths": {
+      "type": "object", "additionalProperties": false,
+      "required": ["support", "data", "database", "backups", "logs", "releases", "currentRelease", "launchAgent", "desktopControl"],
+      "properties": {
+        "support": {"type": "string"}, "data": {"type": "string"}, "database": {"type": "string"},
+        "backups": {"type": "string"}, "logs": {"type": "string"}, "releases": {"type": "string"},
+        "currentRelease": {"type": "string"}, "launchAgent": {"type": "string"}, "desktopControl": {"type": "string"}
+      }
+    },
+    "dataPolicy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["databaseBundled", "databaseReplacedByLifecycle", "automaticBackupRestore", "appendOnlyStoresPreserved"],
+      "properties": {
+        "databaseBundled": {"const": false}, "databaseReplacedByLifecycle": {"const": false},
+        "automaticBackupRestore": {"const": false}, "appendOnlyStoresPreserved": {"const": true}
+      }
+    },
+    "lastLifecycleEvent": {"type": ["object", "null"]}
+  }
+}

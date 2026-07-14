@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/reader-profile-governance-append-request.schema.json",
+  "title": "Reader-profile governance append request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "requestId", "idempotencyKey", "profileId", "revisionId", "projectId", "baseAudienceProfileId", "baseAudienceProfileRevisionId", "baseAudienceProfileRecordDigest", "blindEvaluationProfileBinding", "expectedParentRevisionId", "expectedParentRecordDigest", "name", "description", "genrePreferences", "cadencePreferences", "otherPreferences", "nonStereotypingConstraints", "limitations", "authority", "actorId", "createdAt", "requestDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.reader-profile-governance-append-request.v1"},
+    "requestId": {"$ref": "#/$defs/identifier"},
+    "idempotencyKey": {"$ref": "#/$defs/identifier"},
+    "profileId": {"$ref": "#/$defs/identifier"},
+    "revisionId": {"$ref": "#/$defs/identifier"},
+    "projectId": {"$ref": "#/$defs/identifier"},
+    "baseAudienceProfileId": {"$ref": "#/$defs/identifier"},
+    "baseAudienceProfileRevisionId": {"$ref": "#/$defs/identifier"},
+    "baseAudienceProfileRecordDigest": {"$ref": "#/$defs/digest"},
+    "blindEvaluationProfileBinding": {"oneOf": [{"$ref": "#/$defs/blindBinding"}, {"type": "null"}]},
+    "expectedParentRevisionId": {"oneOf": [{"$ref": "#/$defs/identifier"}, {"type": "null"}]},
+    "expectedParentRecordDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "name": {"type": "string", "minLength": 1, "maxLength": 200},
+    "description": {"$ref": "#/$defs/text"},
+    "genrePreferences": {"type": "array", "minItems": 1, "maxItems": 32, "items": {"$ref": "#/$defs/preference"}},
+    "cadencePreferences": {"type": "array", "minItems": 1, "maxItems": 32, "items": {"$ref": "#/$defs/preference"}},
+    "otherPreferences": {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/preference"}},
+    "nonStereotypingConstraints": {"$ref": "#/$defs/nonStereotypingConstraints"},
+    "limitations": {"$ref": "#/$defs/nonEmptyTextList"},
+    "authority": {"$ref": "#/$defs/profileAuthority"},
+    "actorId": {"$ref": "#/$defs/humanActor"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "requestDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"},
+    "humanActor": {"type": "string", "pattern": "^human(?::[A-Za-z0-9][A-Za-z0-9._:/-]{0,193})?$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "text": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "nonEmptyTextList": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 800}
+    },
+    "preference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "preferenceId", "statement", "applicabilityContext", "basis", "truthStatus", "sourceActorId", "sourceStatement", "sourceStatementDigest", "limitations"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reader-profile-explicit-preference.v1"},
+        "preferenceId": {"$ref": "#/$defs/identifier"},
+        "statement": {"$ref": "#/$defs/text"},
+        "applicabilityContext": {"$ref": "#/$defs/text"},
+        "basis": {"enum": ["human-self-described", "author-defined-project-goal"]},
+        "truthStatus": {"enum": ["human-attributed-self-described-preference-not-representative-audience-truth", "human-authored-project-preference-target-not-reader-fact"]},
+        "sourceActorId": {"$ref": "#/$defs/humanActor"},
+        "sourceStatement": {"$ref": "#/$defs/text"},
+        "sourceStatementDigest": {"$ref": "#/$defs/digest"},
+        "limitations": {"$ref": "#/$defs/nonEmptyTextList"}
+      }
+    },
+    "blindBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "profileId", "revisionId", "payloadDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reader-profile-blind-evaluation-binding.v1"},
+        "profileId": {"$ref": "#/$defs/identifier"},
+        "revisionId": {"$ref": "#/$defs/identifier"},
+        "payloadDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "nonStereotypingConstraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protectedTraitInferenceAllowed", "demographicProxyInferenceAllowed", "stereotypeGeneralizationAllowed", "representativeAudienceClaimAllowed", "individualPreferencePredictionAllowed", "unattributedPreferenceAllowed", "humanApprovalRequiredForProjectUse"],
+      "properties": {
+        "protectedTraitInferenceAllowed": {"const": false},
+        "demographicProxyInferenceAllowed": {"const": false},
+        "stereotypeGeneralizationAllowed": {"const": false},
+        "representativeAudienceClaimAllowed": {"const": false},
+        "individualPreferencePredictionAllowed": {"const": false},
+        "unattributedPreferenceAllowed": {"const": false},
+        "humanApprovalRequiredForProjectUse": {"const": true}
+      }
+    },
+    "profileAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layer", "decisionState", "projectUseApproved", "protectedTraitInferenceAllowed", "stereotypeGeneralizationAllowed", "representativeAudienceClaimAllowed", "providerParticipationAllowed", "avatarParticipation", "canonMutationPerformed", "manuscriptMutationPerformed", "acceptedHeadMutationPerformed", "promotionAllowed", "humanReviewRequired"],
+      "properties": {
+        "layer": {"const": "reader-profile-governance-proposal"},
+        "decisionState": {"const": "proposed"},
+        "projectUseApproved": {"const": false},
+        "protectedTraitInferenceAllowed": {"const": false},
+        "stereotypeGeneralizationAllowed": {"const": false},
+        "representativeAudienceClaimAllowed": {"const": false},
+        "providerParticipationAllowed": {"const": false},
+        "avatarParticipation": {"const": "not-established"},
+        "canonMutationPerformed": {"const": false},
+        "manuscriptMutationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "promotionAllowed": {"const": false},
+        "humanReviewRequired": {"const": true}
+      }
+    }
+  }
+}

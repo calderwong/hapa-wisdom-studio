@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.world-system-ticket-review.v1.json",
+  "title": "Hapa World System Ticket Review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "reviewId", "ticketId", "modelId", "modelRevisionId", "sequence", "parentReviewId", "parentReviewDigest", "decision", "resultingStatus", "rationale", "request", "actorId", "createdAt", "authority", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.world-system-ticket-review.v1"},
+    "reviewId": {"$ref": "#/$defs/id"}, "ticketId": {"$ref": "#/$defs/id"},
+    "modelId": {"$ref": "#/$defs/id"}, "modelRevisionId": {"$ref": "#/$defs/id"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "parentReviewId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "parentReviewDigest": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "decision": {"enum": ["acknowledge", "resolve", "dismiss", "reopen"]},
+    "resultingStatus": {"enum": ["open", "acknowledged", "resolved", "dismissed"]},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "request": {"$ref": "#/$defs/requestIdentity"},
+    "actorId": {"allOf": [{"$ref": "#/$defs/id"}, {"pattern": "^human:"}]},
+    "createdAt": {"type": "string", "format": "date-time", "maxLength": 100},
+    "authority": {"$ref": "world-system-conflict-ticket.schema.json#/$defs/authority"},
+    "recordDigest": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "requestIdentity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "requestId", "idempotencyKey", "requestDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.world-system-ticket-review-request.v1"},
+        "requestId": {"$ref": "#/$defs/id"}, "idempotencyKey": {"$ref": "#/$defs/id"},
+        "requestDigest": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

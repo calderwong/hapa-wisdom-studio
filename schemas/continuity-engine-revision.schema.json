@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/continuity-engine-revision.schema.json",
+  "title": "Hapa Continuity Engine Revision",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "modelId", "revisionId", "sequence", "modelVersion", "changeClass", "parentRevisionId", "parentRecordDigest", "projectId", "manuscriptVersionId", "manuscriptDigest", "bindingBundle", "sourceSpans", "upstreamRefs", "canonAttestations", "assertions", "tickets", "continuityIndex", "compilerProvenance", "authority", "truthBoundary", "request", "actorId", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.continuity-engine-revision.v1"}, "storeVersion": {"const": "hapa-continuity-engine-store/1.0.0"},
+    "modelId": {"type": "string"}, "revisionId": {"type": "string"}, "sequence": {"type": "integer", "minimum": 1},
+    "modelVersion": {"type": "string"}, "changeClass": {"enum": ["initial", "patch", "minor", "major"]},
+    "parentRevisionId": {"type": ["string", "null"]}, "parentRecordDigest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "projectId": {"type": "string"}, "manuscriptVersionId": {"type": "string"}, "manuscriptDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "bindingBundle": {"$ref": "continuity-engine-common.schema.json#/$defs/bindingBundle"},
+    "sourceSpans": {"type": "array", "minItems": 2, "items": {"$ref": "continuity-engine-common.schema.json#/$defs/sourceSpan"}},
+    "upstreamRefs": {"type": "array", "minItems": 1, "items": {"$ref": "continuity-engine-common.schema.json#/$defs/upstreamRef"}},
+    "canonAttestations": {"type": "array", "items": {"$ref": "continuity-engine-common.schema.json#/$defs/canonAttestation"}},
+    "assertions": {"type": "array", "minItems": 2, "items": {"$ref": "continuity-engine-common.schema.json#/$defs/assertion"}},
+    "tickets": {"type": "array", "items": {"$ref": "continuity-engine-common.schema.json#/$defs/ticket"}},
+    "continuityIndex": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "assertionCount", "ticketCount", "domainCounts", "findingClassCounts", "severityCounts", "stateKeys", "indexDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.continuity-engine-index.v1"}, "assertionCount": {"type": "integer", "minimum": 2}, "ticketCount": {"type": "integer", "minimum": 0},
+        "domainCounts": {"type": "object", "additionalProperties": false, "required": ["inventory", "injury", "ability", "relationship", "knowledge", "timeline", "place", "travel", "world-rule"], "properties": {"inventory": {"type": "integer", "minimum": 0}, "injury": {"type": "integer", "minimum": 0}, "ability": {"type": "integer", "minimum": 0}, "relationship": {"type": "integer", "minimum": 0}, "knowledge": {"type": "integer", "minimum": 0}, "timeline": {"type": "integer", "minimum": 0}, "place": {"type": "integer", "minimum": 0}, "travel": {"type": "integer", "minimum": 0}, "world-rule": {"type": "integer", "minimum": 0}}},
+        "findingClassCounts": {"type": "object", "additionalProperties": false, "required": ["contradiction", "uncertainty", "intentional-change"], "properties": {"contradiction": {"type": "integer", "minimum": 0}, "uncertainty": {"type": "integer", "minimum": 0}, "intentional-change": {"type": "integer", "minimum": 0}}},
+        "severityCounts": {"type": "object", "additionalProperties": false, "required": ["critical", "high", "medium", "low"], "properties": {"critical": {"type": "integer", "minimum": 0}, "high": {"type": "integer", "minimum": 0}, "medium": {"type": "integer", "minimum": 0}, "low": {"type": "integer", "minimum": 0}}},
+        "stateKeys": {"type": "array", "items": {"type": "string"}}, "indexDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "compilerProvenance": {"$ref": "continuity-engine-common.schema.json#/$defs/provenance"}, "authority": {"$ref": "continuity-engine-common.schema.json#/$defs/authority"}, "truthBoundary": {"type": "string"},
+    "request": {"type": "object", "additionalProperties": false, "required": ["schemaVersion", "requestId", "idempotencyKey", "requestDigest"], "properties": {"schemaVersion": {"const": "hapa.continuity-engine-append-request.v1"}, "requestId": {"type": "string"}, "idempotencyKey": {"type": "string"}, "requestDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}},
+    "actorId": {"type": "string"}, "createdAt": {"type": "string", "format": "date-time"}, "recordDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

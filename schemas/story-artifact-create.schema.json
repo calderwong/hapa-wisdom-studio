@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/story-artifact-create.schema.json",
+  "title": "Create a durable story artifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["artifactType", "stableKey", "payload"],
+  "properties": {
+    "actorId": {"type": "string", "minLength": 1},
+    "artifactType": {"enum": ["storyboard", "scene-card", "beat"]},
+    "stableKey": {"type": "string", "minLength": 1, "maxLength": 200},
+    "payload": {"type": "object"},
+    "decisionState": {"enum": ["draft", "proposed", "accepted", "rejected", "deferred", "superseded"]},
+    "sourceUnitIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "manuscriptVersionId": {"type": "string", "minLength": 1},
+    "hierarchyProjectionDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "storyObjectIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "cardRefs": {"type": "array", "items": {"$ref": "story-artifact.schema.json#/$defs/cardRef"}},
+    "runIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "parentArtifactId": {"type": "string", "minLength": 1},
+    "alternativeArtifactIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "alternativeGroupKey": {"type": "string", "minLength": 1},
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "origin": {"enum": ["human", "verified-provider", "deterministic", "import"]},
+        "method": {"type": "string", "minLength": 1},
+        "notes": {"type": "string"},
+        "providerId": {"type": "string"},
+        "modelId": {"type": "string"},
+        "providerInvocationId": {"type": "string"}
+      }
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"artifactType": {"const": "storyboard"}}}, "then": {"properties": {"payload": {"$ref": "story-artifact.schema.json#/$defs/storyboardPayload"}}}},
+    {"if": {"properties": {"artifactType": {"const": "scene-card"}}}, "then": {"properties": {"payload": {"$ref": "story-artifact.schema.json#/$defs/sceneCardPayload"}}}},
+    {"if": {"properties": {"artifactType": {"const": "beat"}}}, "then": {"properties": {"payload": {"$ref": "story-artifact.schema.json#/$defs/beatPayload"}}}}
+  ]
+}

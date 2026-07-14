@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.semantic-quality-reference-replay.v1.json",
+  "title": "Hapa Semantic Quality Reference Replay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "valid",
+    "scope",
+    "activeModelCertified",
+    "reportDigest",
+    "report"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.semantic-quality-reference-replay.v1"},
+    "valid": {"const": true},
+    "scope": {"const": "repository-owned-synthetic-self-check-only"},
+    "activeModelCertified": {"const": false},
+    "reportDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "report": {"$ref": "semantic-quality-report.schema.json"}
+  }
+}

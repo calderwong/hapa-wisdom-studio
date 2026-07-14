@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/patch-preview-replay.schema.json",
+  "title": "Hapa Patch Preview Deterministic Replay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "projectId", "proposalId", "revisionCount", "revisionDigests", "diffId", "diffRecordDigest", "latestExactDiffDigest", "latestImpactDigest", "staleHead", "valid", "headMutationPerformed", "trialCreated", "authority", "truthBoundary", "replayDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.patch-preview-replay.v1"}, "storeVersion": {"const": "hapa-patch-preview-store/1.0.0"},
+    "projectId": {"$ref": "#/$defs/id"}, "proposalId": {"$ref": "#/$defs/id"}, "revisionCount": {"type": "integer", "minimum": 1},
+    "revisionDigests": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/revisionDigest"}},
+    "diffId": {"$ref": "#/$defs/id"}, "diffRecordDigest": {"$ref": "#/$defs/digest"},
+    "latestExactDiffDigest": {"$ref": "#/$defs/digest"}, "latestImpactDigest": {"$ref": "#/$defs/digest"},
+    "staleHead": {"type": "boolean"}, "valid": {"const": true}, "headMutationPerformed": {"const": false}, "trialCreated": {"const": false},
+    "authority": {"$ref": "patch-preview-revision.schema.json#/$defs/authority"}, "truthBoundary": {"type": "string", "minLength": 1},
+    "replayDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "revisionDigest": {"type": "object", "additionalProperties": false, "required": ["revisionId", "recordDigest"], "properties": {"revisionId": {"$ref": "#/$defs/id"}, "recordDigest": {"$ref": "#/$defs/digest"}}}
+  }
+}

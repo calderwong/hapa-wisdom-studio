@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/storyboard-workbench-recovery.schema.json",
+  "title": "Storyboard Workbench recovery report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ok", "schemaVersion", "storeVersion", "projectId", "commandCount",
+    "recoveredCommandIds", "completedCommandIds", "blockedCommandIds",
+    "corruptCommandIds", "checkpointWritesPerformed", "writePerformed", "repairScope",
+    "manuscriptMutationPerformed", "acceptedHeadMutationPerformed", "canonMutationPerformed",
+    "authority"
+  ],
+  "properties": {
+    "ok": {"type": "boolean"},
+    "schemaVersion": {"const": "hapa.storyboard-workbench-recovery.v1"},
+    "storeVersion": {"const": "hapa-storyboard-workbench/1.0.0"},
+    "projectId": {"type": "string", "minLength": 1},
+    "commandCount": {"type": "integer", "minimum": 0},
+    "recoveredCommandIds": {"$ref": "#/$defs/ids"},
+    "completedCommandIds": {"$ref": "#/$defs/ids"},
+    "blockedCommandIds": {"$ref": "#/$defs/ids"},
+    "corruptCommandIds": {"$ref": "#/$defs/ids"},
+    "checkpointWritesPerformed": {"type": "integer", "minimum": 0},
+    "writePerformed": {"type": "boolean"},
+    "repairScope": {"const": "missing-workbench-checkpoints-and-unmaterialized-proposal-steps-only"},
+    "manuscriptMutationPerformed": {"const": false},
+    "acceptedHeadMutationPerformed": {"const": false},
+    "canonMutationPerformed": {"const": false},
+    "authority": {"type": "object"}
+  },
+  "$defs": {
+    "ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    }
+  }
+}

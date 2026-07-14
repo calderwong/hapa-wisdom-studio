@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/continuity-engine-common.schema.json",
+  "title": "Hapa Continuity Engine Common Contracts",
+  "$defs": {
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layer", "canonStatus", "canonMutationPerformed", "manuscriptMutationPerformed", "acceptedHeadMutationPerformed", "coreferenceMutationPerformed", "temporalMutationPerformed", "knowledgeStateMutationPerformed", "worldSystemMutationPerformed", "semanticCandidateMutationPerformed", "automaticResolutionAllowed"],
+      "properties": {
+        "layer": {"const": "continuity-analysis-and-human-resolution-overlay"},
+        "canonStatus": {"const": "reference-only-no-promotion"},
+        "canonMutationPerformed": {"const": false},
+        "manuscriptMutationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "coreferenceMutationPerformed": {"const": false},
+        "temporalMutationPerformed": {"const": false},
+        "knowledgeStateMutationPerformed": {"const": false},
+        "worldSystemMutationPerformed": {"const": false},
+        "semanticCandidateMutationPerformed": {"const": false},
+        "automaticResolutionAllowed": {"const": false}
+      }
+    },
+    "reviewAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "humanDecisionRequired", "upstreamMutationPerformed", "canonMutationPerformed", "manuscriptMutationPerformed", "acceptedHeadMutationPerformed"],
+      "properties": {
+        "scope": {"const": "continuity-ticket-and-dependent-overlay-only"},
+        "humanDecisionRequired": {"const": true},
+        "upstreamMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "manuscriptMutationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false}
+      }
+    },
+    "semanticBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "candidateId", "candidateRevisionId", "candidateDigest", "semanticKind", "evidenceStatus", "reviewStatus", "projectId", "manuscriptVersionId", "hierarchyUnitId", "unitDigest", "batchId", "requestId", "requestDigest", "providerId", "providerVersion", "modelId", "modelVersion", "adapterId", "adapterVersion", "promptId", "promptVersion", "actorId", "createdAt", "bindingDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.continuity-semantic-candidate-binding.v1"},
+        "candidateId": {"type": "string"}, "candidateRevisionId": {"type": "string"},
+        "candidateDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "semanticKind": {"type": "string"}, "evidenceStatus": {"type": "string"}, "reviewStatus": {"type": "string"},
+        "projectId": {"type": "string"}, "manuscriptVersionId": {"type": "string"}, "hierarchyUnitId": {"type": "string"},
+        "unitDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "batchId": {"type": "string"},
+        "requestId": {"type": "string"}, "requestDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "providerId": {"type": "string"}, "providerVersion": {"type": "string"}, "modelId": {"type": "string"},
+        "modelVersion": {"type": "string"}, "adapterId": {"type": "string"}, "adapterVersion": {"type": "string"},
+        "promptId": {"type": "string"}, "promptVersion": {"type": "string"}, "actorId": {"type": "string"},
+        "createdAt": {"type": "string", "format": "date-time"}, "bindingDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "identityRecord": {
+      "type": "object", "additionalProperties": false,
+      "required": ["modelId", "revisionId", "modelVersion", "recordDigest", "indexDigest"],
+      "properties": {
+        "modelId": {"type": "string"}, "revisionId": {"type": "string"}, "modelVersion": {"type": "string"},
+        "recordDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "indexDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "bindingBundle": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "project", "acceptedHead", "hierarchy", "coreference", "temporal", "knowledge", "world", "storyObjectProjectionDigest", "semanticCandidates", "bindingDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.continuity-upstream-binding-bundle.v1"},
+        "project": {
+          "type": "object", "additionalProperties": false,
+          "required": ["projectId", "name", "kind", "status", "constitutionDigest", "projectRecordDigest"],
+          "properties": {"projectId": {"type": "string"}, "name": {"type": "string"}, "kind": {"type": "string"}, "status": {"type": "string"}, "constitutionDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "projectRecordDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+        },
+        "acceptedHead": {
+          "type": "object", "additionalProperties": false,
+          "required": ["manuscriptVersionId", "manuscriptDigest", "sourceDocumentId", "sourceDocumentDigest"],
+          "properties": {"manuscriptVersionId": {"type": "string"}, "manuscriptDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "sourceDocumentId": {"type": "string"}, "sourceDocumentDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+        },
+        "hierarchy": {
+          "type": "object", "additionalProperties": false,
+          "required": ["manifestId", "projectionDigest", "manuscriptVersionId", "manuscriptDigest", "unitCount"],
+          "properties": {"manifestId": {"type": "string"}, "projectionDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "manuscriptVersionId": {"type": "string"}, "manuscriptDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "unitCount": {"type": "integer", "minimum": 0}}
+        },
+        "coreference": {
+          "type": "object", "additionalProperties": false,
+          "required": ["projectId", "projectionDigest", "headResolutionId", "headRecordDigest", "resolutionCount"],
+          "properties": {"projectId": {"type": "string"}, "projectionDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "headResolutionId": {"type": ["string", "null"]}, "headRecordDigest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"}, "resolutionCount": {"type": "integer", "minimum": 0}}
+        },
+        "temporal": {
+          "type": "object", "additionalProperties": false,
+          "required": ["modelId", "revisionId", "modelVersion", "recordDigest", "temporalIndexDigest"],
+          "properties": {"modelId": {"type": "string"}, "revisionId": {"type": "string"}, "modelVersion": {"type": "string"}, "recordDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "temporalIndexDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+        },
+        "knowledge": {
+          "type": "object", "additionalProperties": false,
+          "required": ["modelId", "revisionId", "modelVersion", "recordDigest", "knowledgeIndexDigest"],
+          "properties": {"modelId": {"type": "string"}, "revisionId": {"type": "string"}, "modelVersion": {"type": "string"}, "recordDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "knowledgeIndexDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+        },
+        "world": {
+          "type": "object", "additionalProperties": false,
+          "required": ["modelId", "revisionId", "modelVersion", "recordDigest", "systemIndexDigest"],
+          "properties": {"modelId": {"type": "string"}, "revisionId": {"type": "string"}, "modelVersion": {"type": "string"}, "recordDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "systemIndexDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+        },
+        "storyObjectProjectionDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "semanticCandidates": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/semanticBinding"}},
+        "bindingDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "sourceSpan": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "spanId", "projectId", "sourceDocumentId", "sourceDocumentDigest", "manuscriptVersionId", "manuscriptDigest", "hierarchyManifestId", "hierarchyProjectionDigest", "hierarchyUnitId", "unitDigest", "unitStartOffset", "unitEndOffset", "spanStartOffset", "spanEndOffset", "quote", "quoteDigest", "sourceChunkIds", "sourceChunkDigests", "evidenceRole", "spanDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.continuity-source-span.v1"}, "spanId": {"type": "string"}, "projectId": {"type": "string"}, "sourceDocumentId": {"type": "string"},
+        "sourceDocumentDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "manuscriptVersionId": {"type": "string"}, "manuscriptDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "hierarchyManifestId": {"type": "string"}, "hierarchyProjectionDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "hierarchyUnitId": {"type": "string"}, "unitDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "unitStartOffset": {"type": "integer", "minimum": 0}, "unitEndOffset": {"type": "integer", "minimum": 1}, "spanStartOffset": {"type": "integer", "minimum": 0}, "spanEndOffset": {"type": "integer", "minimum": 1},
+        "quote": {"type": "string", "minLength": 1}, "quoteDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "sourceChunkIds": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "sourceChunkDigests": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}, "evidenceRole": {"enum": ["earlier-state", "later-state", "counterevidence", "context"]},
+        "spanDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "upstreamRef": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "refId", "refType", "itemId", "itemDigest", "bindingDigest", "truthStatus", "refDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.continuity-upstream-item-ref.v1"}, "refId": {"type": "string"}, "refType": {"type": "string"}, "itemId": {"type": "string"},
+        "itemDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "bindingDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "truthStatus": {"type": "string"}, "refDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "stateValue": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "kind", "textValue", "numberValue", "booleanValue", "referenceIds", "minimum", "maximum", "unit", "valueDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.continuity-state-value.v1"}, "kind": {"enum": ["text", "number", "boolean", "reference", "reference-set", "range", "status", "unknown"]},
+        "textValue": {"type": ["string", "null"]}, "numberValue": {"type": ["number", "null"]}, "booleanValue": {"type": ["boolean", "null"]},
+        "referenceIds": {"type": "array", "items": {"type": "string"}}, "minimum": {"type": ["number", "null"]}, "maximum": {"type": ["number", "null"]},
+        "unit": {"type": ["string", "null"]}, "valueDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "temporalPoint": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "temporalRevisionId", "temporalRecordDigest", "eventId", "eventDigest", "storyOrdinal", "occurrenceId", "occurrenceDigest", "discourseOrdinal", "hierarchyUnitIds", "pointDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.continuity-temporal-point.v1"}, "temporalRevisionId": {"type": "string"}, "temporalRecordDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "eventId": {"type": "string"}, "eventDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "storyOrdinal": {"type": "integer", "minimum": 1},
+        "occurrenceId": {"type": ["string", "null"]}, "occurrenceDigest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"}, "discourseOrdinal": {"type": ["integer", "null"], "minimum": 1},
+        "hierarchyUnitIds": {"type": "array", "items": {"type": "string"}}, "pointDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "provenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "actorId", "actorKind", "invocationId", "providerId", "providerVersion", "modelId", "modelVersion", "adapterId", "adapterVersion", "promptId", "promptVersion", "methodId", "methodVersion", "createdAt", "truthBoundary", "canonPromotionClaimed", "upstreamMutationClaimed", "avatarParticipationClaimed", "provenanceDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.continuity-provenance.v1"}, "actorId": {"type": "string"}, "actorKind": {"enum": ["human", "system", "agent", "provider-model"]}, "invocationId": {"type": ["string", "null"]},
+        "providerId": {"type": ["string", "null"]}, "providerVersion": {"type": ["string", "null"]}, "modelId": {"type": ["string", "null"]}, "modelVersion": {"type": ["string", "null"]},
+        "adapterId": {"type": ["string", "null"]}, "adapterVersion": {"type": ["string", "null"]}, "promptId": {"type": ["string", "null"]}, "promptVersion": {"type": ["string", "null"]},
+        "methodId": {"type": "string"}, "methodVersion": {"type": "string"}, "createdAt": {"type": "string", "format": "date-time"},
+        "truthBoundary": {"const": "continuity-assertion-or-analysis-not-engine-canon-promotion"}, "canonPromotionClaimed": {"const": false}, "upstreamMutationClaimed": {"const": false}, "avatarParticipationClaimed": {"const": false},
+        "provenanceDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "canonAttestation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "attestationId", "decisionId", "assertionIds", "actorId", "rationale", "createdAt", "attestationStatus", "authorityScope", "attestationDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.continuity-canon-attestation.v1"}, "attestationId": {"type": "string"}, "decisionId": {"type": "string"}, "assertionIds": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "actorId": {"type": "string", "pattern": "^human:"}, "rationale": {"type": "string"}, "createdAt": {"type": "string", "format": "date-time"},
+        "attestationStatus": {"const": "human-declared-project-canon-reference"}, "authorityScope": {"const": "continuity-reference-only-no-promotion"}, "attestationDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "assertion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "assertionId", "stableKey", "domain", "subjectRefId", "relatedRefId", "predicate", "stateKey", "value", "effectiveAt", "endsAt", "assertionMode", "certainty", "changeIntent", "evidenceSpanIds", "upstreamRefIds", "canonAttestationId", "confidence", "provenance", "assertionDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.continuity-state-assertion.v1"}, "assertionId": {"type": "string"}, "stableKey": {"type": "string"},
+        "domain": {"enum": ["inventory", "injury", "ability", "relationship", "knowledge", "timeline", "place", "travel", "world-rule"]},
+        "subjectRefId": {"type": "string"}, "relatedRefId": {"type": ["string", "null"]}, "predicate": {"type": "string"}, "stateKey": {"type": "string"},
+        "value": {"$ref": "#/$defs/stateValue"}, "effectiveAt": {"$ref": "#/$defs/temporalPoint"}, "endsAt": {"oneOf": [{"$ref": "#/$defs/temporalPoint"}, {"type": "null"}]},
+        "assertionMode": {"enum": ["human-canon-reference", "source-observation-not-canon", "upstream-candidate-not-canon"]}, "certainty": {"enum": ["certain", "probable", "uncertain", "unknown"]},
+        "changeIntent": {"enum": ["continuity", "explicit-intentional-change", "unknown"]}, "evidenceSpanIds": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "upstreamRefIds": {"type": "array", "minItems": 1, "items": {"type": "string"}}, "canonAttestationId": {"type": ["string", "null"]}, "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "provenance": {"$ref": "#/$defs/provenance"}, "assertionDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "resolution": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "resolutionId", "resolutionKind", "sourceAssertionIds", "targetStateKey", "value", "effectiveAt", "dependentStateKeys", "evidenceSpanIds", "rationale", "resolutionDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.continuity-resolution.v1"}, "resolutionId": {"type": "string"},
+        "resolutionKind": {"enum": ["intentional-change", "retain-earlier", "retain-later", "replacement", "mark-uncertain"]},
+        "sourceAssertionIds": {"type": "array", "minItems": 2, "items": {"type": "string"}}, "targetStateKey": {"type": "string"},
+        "value": {"$ref": "#/$defs/stateValue"}, "effectiveAt": {"$ref": "#/$defs/temporalPoint"},
+        "dependentStateKeys": {"type": "array", "minItems": 1, "items": {"type": "string"}}, "evidenceSpanIds": {"type": "array", "minItems": 2, "items": {"type": "string"}},
+        "rationale": {"type": "string"}, "resolutionDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "ticket": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "ticketId", "modelId", "modelRevisionId", "projectId", "manuscriptVersionId", "findingClass", "defectType", "domain", "severity", "assertionIds", "stateKey", "conflictingSpanPairs", "spanCitations", "impact", "statusAtCreation", "reviewRequired", "reviewRoute", "autoResolutionAllowed", "authority", "ticketDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.continuity-defect-ticket.v1"}, "ticketId": {"type": "string"}, "modelId": {"type": "string"}, "modelRevisionId": {"type": "string"}, "projectId": {"type": "string"}, "manuscriptVersionId": {"type": "string"},
+        "findingClass": {"enum": ["contradiction", "uncertainty", "intentional-change"]}, "defectType": {"type": "string"}, "domain": {"type": "string"}, "severity": {"enum": ["critical", "high", "medium", "low"]},
+        "assertionIds": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string"}}, "stateKey": {"type": "string"},
+        "conflictingSpanPairs": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": false, "required": ["earlierSpanId", "laterSpanId"], "properties": {"earlierSpanId": {"type": "string"}, "laterSpanId": {"type": "string"}}}},
+        "spanCitations": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/sourceSpan"}},
+        "impact": {"type": "object", "additionalProperties": false, "required": ["subjectRefIds", "relatedRefIds", "temporalEventIds", "hierarchyUnitIds", "dependentStateKeys", "summary"], "properties": {"subjectRefIds": {"type": "array", "minItems": 1, "items": {"type": "string"}}, "relatedRefIds": {"type": "array", "items": {"type": "string"}}, "temporalEventIds": {"type": "array", "minItems": 1, "items": {"type": "string"}}, "hierarchyUnitIds": {"type": "array", "minItems": 1, "items": {"type": "string"}}, "dependentStateKeys": {"type": "array", "minItems": 1, "items": {"type": "string"}}, "summary": {"type": "string"}}},
+        "statusAtCreation": {"const": "open"}, "reviewRequired": {"const": true}, "reviewRoute": {"const": "human:creative-director"}, "autoResolutionAllowed": {"const": false},
+        "authority": {"$ref": "#/$defs/reviewAuthority"}, "ticketDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    }
+  }
+}

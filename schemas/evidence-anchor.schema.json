@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/evidence-anchor.schema.json",
+  "title": "Hapa Evidence Anchor v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "anchorId", "anchorKey", "projectId", "owner",
+    "manuscript", "hierarchy", "offsetUnit", "offsets", "quote",
+    "sourceChunkRefs", "truthStatus", "immutable", "actorId", "createdAt",
+    "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.evidence-anchor.v1"},
+    "anchorId": {"$ref": "#/$defs/id"},
+    "anchorKey": {"$ref": "#/$defs/id"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "owner": {"$ref": "#/$defs/owner"},
+    "manuscript": {"$ref": "#/$defs/manuscript"},
+    "hierarchy": {"$ref": "#/$defs/hierarchy"},
+    "offsetUnit": {"const": "unicode-code-point"},
+    "offsets": {"$ref": "#/$defs/offsets"},
+    "quote": {"$ref": "#/$defs/quote"},
+    "sourceChunkRefs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/chunkRef"}
+    },
+    "truthStatus": {"const": "source-text"},
+    "immutable": {"const": true},
+    "actorId": {"$ref": "#/$defs/id"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ownerType", "recordId", "revisionId"],
+      "properties": {
+        "ownerType": {
+          "enum": [
+            "semantic-assertion", "semantic-distillation-candidate",
+            "card-run-record", "story-object", "story-artifact",
+            "wisdom-answer", "card-revision"
+          ]
+        },
+        "recordId": {"$ref": "#/$defs/id"},
+        "revisionId": {"$ref": "#/$defs/id"}
+      }
+    },
+    "manuscript": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manuscriptVersionId", "manuscriptDigest", "snapshotReferenceId", "snapshotDigest"],
+      "properties": {
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"},
+        "snapshotReferenceId": {"$ref": "#/$defs/id"},
+        "snapshotDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "structuralPathItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unitType", "ordinal", "titleKey"],
+      "properties": {
+        "unitType": {"enum": ["book", "part", "chapter", "scene", "beat", "span"]},
+        "ordinal": {"type": "integer", "minimum": 1},
+        "titleKey": {"type": "string"}
+      }
+    },
+    "hierarchy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manifestId", "projectionDigest", "hierarchyUnitId", "unitType", "unitDigest", "structuralPath"],
+      "properties": {
+        "manifestId": {"$ref": "#/$defs/id"},
+        "projectionDigest": {"$ref": "#/$defs/digest"},
+        "hierarchyUnitId": {"$ref": "#/$defs/id"},
+        "unitType": {"enum": ["book", "part", "chapter", "scene", "beat", "span"]},
+        "unitDigest": {"$ref": "#/$defs/digest"},
+        "structuralPath": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/structuralPathItem"}
+        }
+      }
+    },
+    "offsets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manuscriptStartOffset", "manuscriptEndOffset", "unitStartOffset", "unitEndOffset"],
+      "properties": {
+        "manuscriptStartOffset": {"type": "integer", "minimum": 0},
+        "manuscriptEndOffset": {"type": "integer", "minimum": 1},
+        "unitStartOffset": {"type": "integer", "minimum": 0},
+        "unitEndOffset": {"type": "integer", "minimum": 1}
+      }
+    },
+    "quote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "quoteDigest"],
+      "properties": {
+        "text": {"type": "string", "minLength": 1, "maxLength": 8000},
+        "quoteDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "chunkRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chunkId", "chunkDigest", "chunkStartOffset", "chunkEndOffset", "intersectionStartOffset", "intersectionEndOffset"],
+      "properties": {
+        "chunkId": {"$ref": "#/$defs/id"},
+        "chunkDigest": {"$ref": "#/$defs/digest"},
+        "chunkStartOffset": {"type": "integer", "minimum": 0},
+        "chunkEndOffset": {"type": "integer", "minimum": 1},
+        "intersectionStartOffset": {"type": "integer", "minimum": 0},
+        "intersectionEndOffset": {"type": "integer", "minimum": 1}
+      }
+    }
+  }
+}

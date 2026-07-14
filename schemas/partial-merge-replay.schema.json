@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/partial-merge-replay.schema.json",
+  "title": "Hapa Partial Merge Deterministic Replay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "projectId", "partialMergeId", "revisionCount", "revisionDigests", "sourceBindings", "latestSelectionDigest", "latestFollowUpDigest", "latestProjectionDigest", "latestCausalTailDigest", "sourceStatus", "valid", "readOnly", "acceptedHeadMutationPerformed", "authority", "truthBoundary", "replayDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-replay.v1"},
+    "storeVersion": {"const": "hapa-partial-merge-store/1.0.0"},
+    "projectId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+    "partialMergeId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+    "revisionCount": {"type": "integer", "minimum": 1},
+    "revisionDigests": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/revisionDigest"}},
+    "sourceBindings": {"$ref": "partial-merge-common.schema.json#/$defs/sourceBindings"},
+    "latestSelectionDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"},
+    "latestFollowUpDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"},
+    "latestProjectionDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"},
+    "latestCausalTailDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"},
+    "sourceStatus": {"$ref": "partial-merge-common.schema.json#/$defs/sourceStatus"},
+    "valid": {"const": true},
+    "readOnly": {"const": true},
+    "acceptedHeadMutationPerformed": {"const": false},
+    "authority": {"$ref": "partial-merge-common.schema.json#/$defs/authority"},
+    "truthBoundary": {"type": "string", "minLength": 1},
+    "replayDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"}
+  },
+  "$defs": {
+    "revisionDigest": {
+      "type": "object", "additionalProperties": false,
+      "required": ["revisionId", "recordDigest"],
+      "properties": {
+        "revisionId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+        "recordDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"}
+      }
+    }
+  }
+}

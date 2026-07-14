@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.temporal-conflict-ticket.v1.json",
+  "title": "Hapa Temporal Conflict Ticket",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "ticketId", "modelId", "modelRevisionId", "projectId",
+    "manuscriptVersionId", "conflictType", "severity", "summaryCode",
+    "facts", "statusAtCreation", "reviewRequired", "reviewRoute",
+    "autoResolutionAllowed", "authority", "ticketDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.temporal-conflict-ticket.v1"},
+    "ticketId": {"$ref": "#/$defs/id"},
+    "modelId": {"$ref": "#/$defs/id"},
+    "modelRevisionId": {"$ref": "#/$defs/id"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "manuscriptVersionId": {"$ref": "#/$defs/id"},
+    "conflictType": {"$ref": "#/$defs/conflictType"},
+    "severity": {"enum": ["warning", "error"]},
+    "summaryCode": {"$ref": "#/$defs/conflictType"},
+    "facts": {"$ref": "#/$defs/facts"},
+    "statusAtCreation": {"const": "open"},
+    "reviewRequired": {"const": true},
+    "reviewRoute": {"const": "human:creative-director"},
+    "autoResolutionAllowed": {"const": false},
+    "authority": {"$ref": "#/$defs/reviewAuthority"},
+    "ticketDigest": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "id": {
+      "type": "string", "minLength": 1, "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"
+    },
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "conflictType": {
+      "enum": [
+        "chronology-cycle", "relation-order-conflict", "story-order-collision",
+        "discourse-order-collision", "flashback-direction-conflict",
+        "flashback-unverifiable", "flashforward-direction-conflict",
+        "flashforward-unverifiable", "unmarked-temporal-displacement",
+        "frequency-count-conflict", "repetition-declaration-conflict",
+        "ellipsis-order-conflict", "ellipsis-duration-conflict",
+        "implicit-ellipsis-gap", "duration-order-conflict",
+        "source-evidence-conflict"
+      ]
+    },
+    "optionalIdList": {
+      "type": "array", "maxItems": 256, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/id"}
+    },
+    "observationCodes": {
+      "type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/id"}
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventIds", "occurrenceIds", "relationIds", "transitionIds",
+        "sourceBindingIds", "observationCodes"
+      ],
+      "properties": {
+        "eventIds": {"$ref": "#/$defs/optionalIdList"},
+        "occurrenceIds": {"$ref": "#/$defs/optionalIdList"},
+        "relationIds": {"$ref": "#/$defs/optionalIdList"},
+        "transitionIds": {"$ref": "#/$defs/optionalIdList"},
+        "sourceBindingIds": {"$ref": "#/$defs/optionalIdList"},
+        "observationCodes": {"$ref": "#/$defs/observationCodes"}
+      }
+    },
+    "reviewAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope", "modelMutationPerformed", "canonMutationPerformed",
+        "acceptedHeadMutationPerformed", "resolutionIsStoryTruth"
+      ],
+      "properties": {
+        "scope": {"const": "temporal-conflict-ticket-only"},
+        "modelMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "resolutionIsStoryTruth": {"const": false}
+      }
+    }
+  }
+}

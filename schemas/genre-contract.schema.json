@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/genre-contract.schema.json",
+  "title": "Hapa Genre Contract Revision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "storeVersion",
+    "contractId",
+    "revisionId",
+    "sequence",
+    "parentRevisionId",
+    "parentRecordDigest",
+    "projectId",
+    "manuscriptVersionId",
+    "manuscriptDigest",
+    "label",
+    "genres",
+    "readerExpectations",
+    "dangers",
+    "intentionalSubversions",
+    "evidence",
+    "provenanceAttestations",
+    "diagnostics",
+    "decisionState",
+    "authority",
+    "request",
+    "actorId",
+    "createdAt",
+    "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.genre-contract.v1"},
+    "storeVersion": {"const": "hapa-genre-contract-store/1.0.0"},
+    "contractId": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+    "revisionId": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "parentRevisionId": {
+      "oneOf": [
+        {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+        {"type": "null"}
+      ]
+    },
+    "parentRecordDigest": {
+      "oneOf": [
+        {"$ref": "genre-contract-append-request.schema.json#/$defs/digest"},
+        {"type": "null"}
+      ]
+    },
+    "projectId": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+    "manuscriptVersionId": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+    "manuscriptDigest": {"$ref": "genre-contract-append-request.schema.json#/$defs/digest"},
+    "label": {"type": "string", "minLength": 1, "maxLength": 300},
+    "genres": {"$ref": "genre-contract-append-request.schema.json#/$defs/genres"},
+    "readerExpectations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {"$ref": "genre-contract-append-request.schema.json#/$defs/expectation"}
+    },
+    "dangers": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {"$ref": "genre-contract-append-request.schema.json#/$defs/danger"}
+    },
+    "intentionalSubversions": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {"$ref": "genre-contract-append-request.schema.json#/$defs/subversion"}
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {"$ref": "genre-contract-append-request.schema.json#/$defs/evidence"}
+    },
+    "provenanceAttestations": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {"$ref": "#/$defs/provenanceAttestation"}
+    },
+    "diagnostics": {"$ref": "#/$defs/diagnostics"},
+    "decisionState": {"const": "proposed"},
+    "authority": {"$ref": "genre-contract-append-request.schema.json#/$defs/authority"},
+    "request": {"$ref": "#/$defs/requestBinding"},
+    "actorId": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "genre-contract-append-request.schema.json#/$defs/digest"}
+  },
+  "$defs": {
+    "providerAttestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "verified", "sealed", "purpose", "projectId", "manuscriptVersionId", "evidenceId", "observationId", "actorId", "providerId", "providerVersion", "modelId", "modelVersion", "invocationId", "sourceDigest", "quoteDigest", "evidenceDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.genre-evidence-provider-attestation.v1"},
+        "verified": {"const": true},
+        "sealed": {"const": true},
+        "purpose": {"const": "genre-reader-expectation-evidence"},
+        "projectId": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+        "manuscriptVersionId": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+        "evidenceId": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+        "observationId": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+        "actorId": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+        "providerId": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+        "providerVersion": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+        "modelId": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+        "modelVersion": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+        "invocationId": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+        "sourceDigest": {"$ref": "genre-contract-append-request.schema.json#/$defs/digest"},
+        "quoteDigest": {"$ref": "genre-contract-append-request.schema.json#/$defs/digest"},
+        "evidenceDigest": {"$ref": "genre-contract-append-request.schema.json#/$defs/digest"}
+      }
+    },
+    "provenanceAttestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidenceId", "participantType", "status", "attestation", "attestationDigest"],
+      "properties": {
+        "evidenceId": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+        "participantType": {"enum": ["human", "provider-model"]},
+        "status": {"enum": ["human-attributed-not-independently-verified", "trusted-sealed-provider-attestation"]},
+        "attestation": {"oneOf": [{"$ref": "#/$defs/providerAttestation"}, {"type": "null"}]},
+        "attestationDigest": {
+          "oneOf": [
+            {"$ref": "genre-contract-append-request.schema.json#/$defs/digest"},
+            {"type": "null"}
+          ]
+        }
+      }
+    },
+    "countSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["supported", "conflicting", "insufficient-evidence"],
+      "properties": {
+        "supported": {"type": "integer", "minimum": 0},
+        "conflicting": {"type": "integer", "minimum": 0},
+        "insufficient-evidence": {"type": "integer", "minimum": 0}
+      }
+    },
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expectationCount", "dangerCount", "intentionalSubversionCount", "evidenceCount", "treatmentCounts", "expectationEvidenceStateCounts", "dangerEvidenceStateCounts", "explicitEvidenceGapCount", "subversionPolicy"],
+      "properties": {
+        "expectationCount": {"type": "integer", "minimum": 1},
+        "dangerCount": {"type": "integer", "minimum": 0},
+        "intentionalSubversionCount": {"type": "integer", "minimum": 0},
+        "evidenceCount": {"type": "integer", "minimum": 0},
+        "treatmentCounts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fulfill", "transform", "subvert", "defer", "unknown"],
+          "properties": {
+            "fulfill": {"type": "integer", "minimum": 0},
+            "transform": {"type": "integer", "minimum": 0},
+            "subvert": {"type": "integer", "minimum": 0},
+            "defer": {"type": "integer", "minimum": 0},
+            "unknown": {"type": "integer", "minimum": 0}
+          }
+        },
+        "expectationEvidenceStateCounts": {"$ref": "#/$defs/countSet"},
+        "dangerEvidenceStateCounts": {"$ref": "#/$defs/countSet"},
+        "explicitEvidenceGapCount": {"type": "integer", "minimum": 0},
+        "subversionPolicy": {"const": "intentional-subversion-is-a-distinct-treatment-evaluated-against-its-alternative-promise-never-an-automatic-failure"}
+      }
+    },
+    "requestBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "requestId", "idempotencyKey", "requestDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.genre-contract-append-request.v1"},
+        "requestId": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+        "idempotencyKey": {"$ref": "genre-contract-append-request.schema.json#/$defs/identifier"},
+        "requestDigest": {"$ref": "genre-contract-append-request.schema.json#/$defs/digest"}
+      }
+    }
+  }
+}

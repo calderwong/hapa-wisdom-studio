@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/reverse-outline-plan-replay.schema.json",
+  "title": "Hapa Reverse Outline Plan Replay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ok", "schemaVersion", "storeVersion", "projectId", "planId",
+    "planRecordDigest", "eventCount", "currentStatus", "appendOnlyChainValid",
+    "recordDigestsValid", "failures", "sourceStillCurrent",
+    "historicalPlansRemainReadableWhenSourceAdvances", "manuscriptMutationPerformed",
+    "acceptedHeadMutationPerformed", "canonMutationPerformed", "deterministic",
+    "authority"
+  ],
+  "properties": {
+    "ok": {"type": "boolean"},
+    "schemaVersion": {"const": "hapa.reverse-outline-plan-replay.v1"},
+    "storeVersion": {"const": "hapa-reverse-outline-store/1.0.0"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "planId": {"$ref": "#/$defs/id"},
+    "planRecordDigest": {"$ref": "#/$defs/digest"},
+    "eventCount": {"type": "integer", "minimum": 0},
+    "currentStatus": {"enum": ["proposed", "undone", "cancelled", "invalid-no-events"]},
+    "appendOnlyChainValid": {"type": "boolean"},
+    "recordDigestsValid": {"type": "boolean"},
+    "failures": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "sourceStillCurrent": {"type": "boolean"},
+    "historicalPlansRemainReadableWhenSourceAdvances": {"const": true},
+    "manuscriptMutationPerformed": {"const": false},
+    "acceptedHeadMutationPerformed": {"const": false},
+    "canonMutationPerformed": {"const": false},
+    "deterministic": {"const": true},
+    "authority": {"$ref": "#/$defs/authority"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 240},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layer", "proposalOnly", "sourceHierarchyMutationRequested",
+        "sourceHierarchyMutationPerformed", "manuscriptMutationRequested",
+        "manuscriptMutationPerformed", "acceptedHeadMutationRequested",
+        "acceptedHeadMutationPerformed", "canonMutationRequested",
+        "canonMutationPerformed", "providerInvocation", "avatarParticipation",
+        "applicationBoundary"
+      ],
+      "properties": {
+        "layer": {"const": "reverse-outline-proposal"},
+        "proposalOnly": {"const": true},
+        "sourceHierarchyMutationRequested": {"const": false},
+        "sourceHierarchyMutationPerformed": {"const": false},
+        "manuscriptMutationRequested": {"const": false},
+        "manuscriptMutationPerformed": {"const": false},
+        "acceptedHeadMutationRequested": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "canonMutationRequested": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "providerInvocation": {"const": "not-invoked"},
+        "avatarParticipation": {"const": "not-invoked"},
+        "applicationBoundary": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/continuity-engine-append-request.schema.json",
+  "title": "Hapa Continuity Engine Append Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "requestId", "idempotencyKey", "modelId", "revisionId", "modelVersion", "changeClass", "projectId", "manuscriptVersionId", "manuscriptDigest", "expectedParentRevisionId", "expectedParentRecordDigest", "bindingBundle", "sourceSpans", "upstreamRefs", "canonAttestations", "assertions", "compilerProvenance", "authority", "actorId", "createdAt", "requestDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.continuity-engine-append-request.v1"},
+    "requestId": {"type": "string"}, "idempotencyKey": {"type": "string"}, "modelId": {"type": "string"}, "revisionId": {"type": "string"},
+    "modelVersion": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
+    "changeClass": {"enum": ["initial", "patch", "minor", "major"]}, "projectId": {"type": "string"}, "manuscriptVersionId": {"type": "string"},
+    "manuscriptDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "expectedParentRevisionId": {"type": ["string", "null"]},
+    "expectedParentRecordDigest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "bindingBundle": {"$ref": "continuity-engine-common.schema.json#/$defs/bindingBundle"},
+    "sourceSpans": {"type": "array", "minItems": 2, "items": {"$ref": "continuity-engine-common.schema.json#/$defs/sourceSpan"}},
+    "upstreamRefs": {"type": "array", "minItems": 1, "items": {"$ref": "continuity-engine-common.schema.json#/$defs/upstreamRef"}},
+    "canonAttestations": {"type": "array", "items": {"$ref": "continuity-engine-common.schema.json#/$defs/canonAttestation"}},
+    "assertions": {"type": "array", "minItems": 2, "items": {"$ref": "continuity-engine-common.schema.json#/$defs/assertion"}},
+    "compilerProvenance": {"$ref": "continuity-engine-common.schema.json#/$defs/provenance"},
+    "authority": {"$ref": "continuity-engine-common.schema.json#/$defs/authority"}, "actorId": {"type": "string"},
+    "createdAt": {"type": "string", "format": "date-time"}, "requestDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

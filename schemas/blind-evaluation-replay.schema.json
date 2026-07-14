@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/blind-evaluation-replay.schema.json",
+  "title": "Blind evaluation integrity replay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "sessionId", "healthy", "observations", "authority", "replayDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.blind-evaluation-replay.v1"},
+    "sessionId": {"type": "string", "minLength": 1},
+    "healthy": {"type": "boolean"},
+    "observations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "passed", "detail"],
+        "properties": {
+          "code": {"type": "string", "minLength": 1},
+          "passed": {"type": "boolean"},
+          "detail": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "authority": {"$ref": "blind-evaluation-packet.schema.json#/$defs/authority"},
+    "replayDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

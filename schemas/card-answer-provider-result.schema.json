@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.card-answer-provider-result.v1.json",
+  "title": "Hapa Card Answer Provider Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "requestId", "answers"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-answer-provider-result.v1"},
+    "requestId": {"$ref": "#/$defs/id"},
+    "answers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": {"$ref": "#/$defs/answer"}
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 300},
+    "quote": {
+      "type": "object",
+      "description": "A verbatim quote candidate. Trusted code requires one unique exact source match; invalid evidence quarantines only its Card and is never promoted into the sealed result.",
+      "additionalProperties": false,
+      "required": ["hierarchyUnitId", "quote"],
+      "properties": {
+        "hierarchyUnitId": {"$ref": "#/$defs/id"},
+        "quote": {"type": "string", "minLength": 1, "maxLength": 4000}
+      }
+    },
+    "alternative": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statement", "confidence"],
+      "properties": {
+        "statement": {"type": "string", "minLength": 1},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cardId", "cardRevisionId", "status", "answer", "confidence", "applicabilityRationale",
+        "evidenceGap", "alternatives", "evidenceQuotes", "counterevidenceQuotes"
+      ],
+      "properties": {
+        "cardId": {"$ref": "#/$defs/id"},
+        "cardRevisionId": {"$ref": "#/$defs/id"},
+        "status": {"enum": ["supported", "conflicting", "insufficient-evidence", "not-applicable"]},
+        "answer": {"type": "string", "minLength": 1},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "applicabilityRationale": {"type": "string", "minLength": 1, "maxLength": 200},
+        "evidenceGap": {"type": ["string", "null"], "maxLength": 4000},
+        "alternatives": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {"$ref": "#/$defs/alternative"}
+        },
+        "evidenceQuotes": {
+          "type": "array",
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/quote"}
+        },
+        "counterevidenceQuotes": {
+          "type": "array",
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/quote"}
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"const": "supported"}}, "required": ["status"]},
+          "then": {
+            "properties": {
+              "evidenceQuotes": {"minItems": 1},
+              "counterevidenceQuotes": {"maxItems": 0},
+              "evidenceGap": {"type": "null"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"status": {"const": "conflicting"}}, "required": ["status"]},
+          "then": {
+            "properties": {
+              "evidenceQuotes": {"minItems": 1},
+              "counterevidenceQuotes": {"minItems": 1},
+              "evidenceGap": {"type": "null"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"status": {"const": "insufficient-evidence"}}, "required": ["status"]},
+          "then": {
+            "properties": {
+              "evidenceQuotes": {"maxItems": 0},
+              "counterevidenceQuotes": {"maxItems": 0},
+              "evidenceGap": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"status": {"const": "not-applicable"}}, "required": ["status"]},
+          "then": {
+            "properties": {
+              "evidenceQuotes": {"maxItems": 0},
+              "counterevidenceQuotes": {"maxItems": 0},
+              "evidenceGap": {"type": "null"}
+            }
+          }
+        }
+      ]
+    }
+  }
+}

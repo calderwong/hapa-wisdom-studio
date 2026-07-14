@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/tool-authority-target.schema.json",
+  "title": "Hapa Tool Authority Exact Body-free Target",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "projectId", "resourceType", "resourceId", "subjectId", "operation", "expectedStateDigest", "requestBindingDigest", "targetRole", "registryAgentId", "externalNodeId", "externalOriginDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.tool-authority-target.v1"},
+    "projectId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "resourceType": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,79}$"},
+    "resourceId": {"$ref": "#/$defs/id"},
+    "subjectId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "operation": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,79}$"},
+    "expectedStateDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "requestBindingDigest": {"$ref": "#/$defs/digest"},
+    "targetRole": {"oneOf": [{"type": "string", "minLength": 1, "maxLength": 80}, {"type": "null"}]},
+    "registryAgentId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "externalNodeId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "externalOriginDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,299}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

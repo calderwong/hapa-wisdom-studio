@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/card-experience-recovery.schema.json",
+  "title": "Hapa Card Experience projection recovery report",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "chainId", "projectId", "cardId", "fromCheckpointId", "priorProjectionDigest", "projectionDigest", "healthDigest", "projectionRepaired", "ledgerRowsChanged"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-experience-recovery.v1"}, "chainId": {"type": "string"},
+    "projectId": {"type": ["string", "null"]}, "cardId": {"type": "string"}, "fromCheckpointId": {"type": ["string", "null"]},
+    "priorProjectionDigest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "projectionDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "healthDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "projectionRepaired": {"type": "boolean"}, "ledgerRowsChanged": {"const": 0}
+  }
+}

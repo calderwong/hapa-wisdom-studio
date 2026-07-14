@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.card-relationship-registry.v1.json",
+  "title": "Hapa Wisdom Card Relationship Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "registryId", "classificationRuleVersion", "classificationManifestSha256", "sourceCatalogSha256",
+    "sourceCatalogDigestStatus", "authority", "relationshipTypes", "relationshipCount",
+    "relationCounts", "hardGateCount", "requiresDag", "cyclicComponentAudit",
+    "query", "filteredCount", "items"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-relationship-registry.v1"},
+    "registryId": {"const": "hapa-wisdom-card-relationships"},
+    "classificationRuleVersion": {"const": "hapa.wisdom-relationship-classification.v1"},
+    "classificationManifestSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "sourceCatalogSha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "sourceCatalogDigestStatus": {"enum": ["consistent", "missing-or-mixed"]},
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceSemantics", "classificationTruthStatus", "correctionPolicy"],
+      "properties": {
+        "sourceSemantics": {"const": "untyped"},
+        "classificationTruthStatus": {"const": "curator-classified"},
+        "correctionPolicy": {"type": "string", "minLength": 1}
+      }
+    },
+    "relationshipTypes": {
+      "const": ["requires", "recommended_precheck", "informs", "protects", "related", "reciprocal_system"]
+    },
+    "relationshipCount": {"const": 278},
+    "relationCounts": {
+      "const": {
+        "requires": 58,
+        "recommended_precheck": 10,
+        "informs": 72,
+        "protects": 20,
+        "related": 6,
+        "reciprocal_system": 112
+      }
+    },
+    "hardGateCount": {"const": 58},
+    "requiresDag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["edgeCount", "involvedCardCount", "nodeCount", "emittedNodeCount", "acyclic", "maximumDependencyDepth", "policy"],
+      "properties": {
+        "edgeCount": {"const": 58},
+        "involvedCardCount": {"const": 75},
+        "nodeCount": {"const": 160},
+        "emittedNodeCount": {"const": 160},
+        "acyclic": {"const": true},
+        "maximumDependencyDepth": {"const": 3},
+        "policy": {"type": "string", "minLength": 1}
+      }
+    },
+    "cyclicComponentAudit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["componentCount", "cardCount", "edgeCount", "allReviewed", "sizeDistribution", "components"],
+      "properties": {
+        "componentCount": {"const": 26},
+        "cardCount": {"const": 80},
+        "edgeCount": {"const": 112},
+        "allReviewed": {"const": true},
+        "sizeDistribution": {"const": {"2": 14, "3": 7, "4": 1, "5": 1, "7": 2, "8": 1}},
+        "components": {"type": "array", "minItems": 26, "maxItems": 26, "items": {"$ref": "#/$defs/component"}}
+      }
+    },
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relation", "sourceCardId", "targetCardId"],
+      "properties": {
+        "relation": {"type": ["string", "null"]},
+        "sourceCardId": {"type": ["string", "null"]},
+        "targetCardId": {"type": ["string", "null"]}
+      }
+    },
+    "filteredCount": {"type": "integer", "minimum": 0, "maximum": 278},
+    "items": {"type": "array", "maxItems": 278, "items": {"$ref": "#/$defs/edge"}}
+  },
+  "$defs": {
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["componentId", "cardIds", "edgeCount", "reviewStatus", "disposition", "curatorId", "cardCount"],
+      "properties": {
+        "componentId": {"type": "string", "pattern": "^scc-[0-9]{3}$"},
+        "cardIds": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"type": "string"}},
+        "edgeCount": {"type": "integer", "minimum": 2},
+        "reviewStatus": {"const": "reviewed"},
+        "disposition": {"const": "reciprocal_system"},
+        "curatorId": {"type": "string", "minLength": 1},
+        "cardCount": {"type": "integer", "minimum": 2}
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": [
+        "edgeId", "sourceCardId", "sourceCardRevisionId", "targetCardId", "targetCardRevisionId",
+        "sourceOrdinal", "targetOrdinal", "relation", "hardGate", "sourceField", "sourceTruth",
+        "sourceCatalogSha256", "sourceEdgeSetSha256", "classificationStatus", "classificationVersion", "classificationManifestSha256",
+        "rationaleCode", "rationale", "curatorId", "curator", "curatorBasis", "truthStatus",
+        "reviewedAt", "cyclicComponentId", "cyclicComponentSize", "cycleDisposition",
+        "sentinelCardId", "classificationDigest"
+      ],
+      "properties": {
+        "edgeId": {"type": "string"},
+        "sourceCardId": {"type": "string"},
+        "sourceCardRevisionId": {"type": "string"},
+        "targetCardId": {"type": "string"},
+        "targetCardRevisionId": {"type": "string"},
+        "sourceOrdinal": {"type": "integer", "minimum": 1},
+        "targetOrdinal": {"type": "integer", "minimum": 1},
+        "relation": {"enum": ["requires", "recommended_precheck", "informs", "protects", "related", "reciprocal_system"]},
+        "hardGate": {"type": "boolean"},
+        "sourceField": {"const": "Dependencies"},
+        "sourceTruth": {"const": "catalog-asserted-untyped-link"},
+        "sourceCatalogSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "sourceEdgeSetSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "classificationStatus": {"const": "curator-classified"},
+        "classificationVersion": {"const": "hapa.wisdom-relationship-classification.v1"},
+        "classificationManifestSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "rationaleCode": {"type": "string", "minLength": 1},
+        "rationale": {"type": "string", "minLength": 1},
+        "curatorId": {"type": "string", "minLength": 1},
+        "curator": {"type": "object"},
+        "curatorBasis": {"type": "string", "minLength": 1},
+        "truthStatus": {"const": "curator-classified"},
+        "reviewedAt": {"type": "string", "format": "date-time"},
+        "cyclicComponentId": {"type": ["string", "null"]},
+        "cyclicComponentSize": {"type": "integer", "minimum": 0},
+        "cycleDisposition": {"type": "string", "minLength": 1},
+        "sentinelCardId": {"type": ["string", "null"]},
+        "classificationDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    }
+  }
+}

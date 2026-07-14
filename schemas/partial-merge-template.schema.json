@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/partial-merge-template.schema.json",
+  "title": "Hapa Partial Merge Human Decision Template",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "projectId", "sourceBindings", "title", "rationale", "selectionItems", "followUpTicketContract", "readiness", "authority", "truthBoundary"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-template.v1"},
+    "storeVersion": {"const": "hapa-partial-merge-store/1.0.0"},
+    "projectId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+    "sourceBindings": {"$ref": "partial-merge-common.schema.json#/$defs/sourceBindings"},
+    "title": {"type": "string", "minLength": 1, "maxLength": 500},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "selectionItems": {"type": "array", "minItems": 1, "maxItems": 1024, "items": {"oneOf": [{"$ref": "#/$defs/proseItem"}, {"$ref": "#/$defs/storyItem"}]}},
+    "followUpTicketContract": {"$ref": "#/$defs/ticketContract"},
+    "readiness": {"$ref": "#/$defs/readiness"},
+    "authority": {"$ref": "partial-merge-common.schema.json#/$defs/authority"},
+    "truthBoundary": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "proseItem": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "operationId", "kind", "previewSelected", "disposition", "allowedDispositions", "rationale", "sourceBinding", "beforeText", "afterText"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.partial-merge-selection-request.v1"},
+        "operationId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+        "kind": {"const": "prose-span"},
+        "previewSelected": {"type": "boolean"},
+        "disposition": {"const": "undecided"},
+        "allowedDispositions": {"type": "array", "minItems": 1, "maxItems": 2, "uniqueItems": true, "items": {"enum": ["accept", "discard"]}},
+        "rationale": {"type": "string", "minLength": 1},
+        "sourceBinding": {"$ref": "partial-merge-common.schema.json#/$defs/sourceBinding"},
+        "beforeText": {"type": "string"},
+        "afterText": {"type": "string"}
+      }
+    },
+    "storyItem": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "operationId", "kind", "previewSelected", "disposition", "allowedDispositions", "rationale", "storyObjectBinding", "path", "currentValue", "proposedValue"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.partial-merge-selection-request.v1"},
+        "operationId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+        "kind": {"const": "story-state"},
+        "previewSelected": {"type": "boolean"},
+        "disposition": {"const": "undecided"},
+        "allowedDispositions": {"type": "array", "minItems": 1, "maxItems": 2, "uniqueItems": true, "items": {"enum": ["accept", "discard"]}},
+        "rationale": {"type": "string", "minLength": 1},
+        "storyObjectBinding": {"$ref": "partial-merge-common.schema.json#/$defs/storyObjectBinding"},
+        "path": {"type": "string", "minLength": 1},
+        "currentValue": {},
+        "proposedValue": {}
+      }
+    },
+    "ticketContract": {
+      "type": "object", "additionalProperties": false,
+      "required": ["maximumTickets", "maximumOperationsPerTicket", "discardCoverageRequired", "acceptedOperationsForbidden", "externalTicketMutationPerformed"],
+      "properties": {
+        "maximumTickets": {"const": 64},
+        "maximumOperationsPerTicket": {"const": 64},
+        "discardCoverageRequired": {"const": true},
+        "acceptedOperationsForbidden": {"const": true},
+        "externalTicketMutationPerformed": {"const": false}
+      }
+    },
+    "readiness": {
+      "type": "object", "additionalProperties": false,
+      "required": ["eligible", "reasons", "proseSpanCount", "previewSelectedProseSpanCount"],
+      "properties": {
+        "eligible": {"type": "boolean"},
+        "reasons": {"type": "array", "uniqueItems": true, "items": {"enum": ["fewer-than-two-exact-prose-spans", "no-preview-selected-prose-span", "acceptedHeadMoved", "branchTailMoved", "previewTailMoved", "storyStateMoved"]}},
+        "proseSpanCount": {"type": "integer", "minimum": 0},
+        "previewSelectedProseSpanCount": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

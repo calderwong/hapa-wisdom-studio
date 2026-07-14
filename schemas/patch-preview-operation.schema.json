@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/patch-preview-operation.schema.json",
+  "title": "Hapa Patch Preview Operation Request",
+  "oneOf": [
+    {"$ref": "#/$defs/proseSpan"},
+    {"$ref": "#/$defs/storyState"}
+  ],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 2000},
+    "proseSpan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "operationId", "kind", "spanId", "selected", "rationale"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.patch-preview-operation.v1"},
+        "operationId": {"$ref": "#/$defs/id"},
+        "kind": {"const": "prose-span"},
+        "spanId": {"$ref": "#/$defs/id"},
+        "selected": {"type": "boolean"},
+        "rationale": {"$ref": "#/$defs/rationale"}
+      }
+    },
+    "storyState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "operationId", "kind", "storyObjectId", "expectedRevisionId", "expectedRevisionDigest", "path", "proposedValue", "selected", "rationale"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.patch-preview-operation.v1"},
+        "operationId": {"$ref": "#/$defs/id"},
+        "kind": {"const": "story-state"},
+        "storyObjectId": {"$ref": "#/$defs/id"},
+        "expectedRevisionId": {"$ref": "#/$defs/id"},
+        "expectedRevisionDigest": {"$ref": "#/$defs/digest"},
+        "path": {"type": "string", "pattern": "^/payload/[A-Za-z0-9][A-Za-z0-9._:-]*(/[A-Za-z0-9][A-Za-z0-9._:-]*)*$", "maxLength": 1000},
+        "proposedValue": {},
+        "selected": {"type": "boolean"},
+        "rationale": {"$ref": "#/$defs/rationale"}
+      }
+    }
+  }
+}

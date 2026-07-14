@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/continuity-state-projection.schema.json",
+  "title": "Hapa Continuity State Projection",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "projectId", "modelId", "revisionId", "sourceRecordDigest", "entries", "activeUpdateCount", "historicalUpdateCount", "activeUpdates", "authority", "truthBoundary", "projectionDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.continuity-state-projection.v1"}, "projectId": {"type": "string"}, "modelId": {"type": "string"}, "revisionId": {"type": "string"}, "sourceRecordDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "entries": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["stateKey", "value", "effectiveAt", "sourceKind", "sourceId", "sourceDigest", "targetStateKey", "dependencyKind"], "properties": {"stateKey": {"type": "string"}, "value": {"$ref": "continuity-engine-common.schema.json#/$defs/stateValue"}, "effectiveAt": {"$ref": "continuity-engine-common.schema.json#/$defs/temporalPoint"}, "sourceKind": {"enum": ["assertion", "human-resolution-overlay"]}, "sourceId": {"type": "string"}, "sourceDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "targetStateKey": {"type": "string"}, "dependencyKind": {"type": ["string", "null"]}}}},
+    "activeUpdateCount": {"type": "integer", "minimum": 0}, "historicalUpdateCount": {"type": "integer", "minimum": 0},
+    "activeUpdates": {"type": "array", "items": {"$ref": "continuity-dependent-state-update.schema.json"}},
+    "authority": {"$ref": "continuity-engine-common.schema.json#/$defs/reviewAuthority"}, "truthBoundary": {"type": "string"}, "projectionDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

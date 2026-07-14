@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.partial-merge-derived-sentinel-revision.v1.json",
+  "title": "Hapa partial-derived Continuity Sentinel revision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "acceptanceId", "revisionId", "projectId",
+    "revisionNumber", "parentRevisionId", "parentRevisionDigest", "requestId",
+    "commandDigest", "sourceBinding", "analysis", "verdict", "reasoningParticipant",
+    "authority", "truthBoundary", "actorId", "createdAt", "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-derived-sentinel-revision.v1"},
+    "storeVersion": {"const": "hapa-partial-merge-acceptance/1.0.0"},
+    "acceptanceId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "revisionId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "projectId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "revisionNumber": {"type": "integer", "minimum": 1},
+    "parentRevisionId": {"oneOf": [{"type": "null"}, {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"}]},
+    "parentRevisionDigest": {"oneOf": [{"type": "null"}, {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"}]},
+    "requestId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "commandDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+    "sourceBinding": {"$ref": "#/$defs/sourceBinding"},
+    "analysis": {"$ref": "partial-merge-derived-sentinel-command.schema.json#/$defs/analysis"},
+    "verdict": {"$ref": "#/$defs/verdict"},
+    "reasoningParticipant": {"$ref": "#/$defs/participant"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "truthBoundary": {"type": "string", "minLength": 1},
+    "actorId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "createdAt": {"type": "string", "minLength": 1},
+    "recordDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "digest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+    "materialization": {
+      "type": "object", "additionalProperties": false,
+      "required": ["acceptanceId", "recordDigest", "partialMergeRevisionId"],
+      "properties": {
+        "acceptanceId": {"$ref": "#/$defs/id"},
+        "recordDigest": {"$ref": "#/$defs/digest"},
+        "partialMergeRevisionId": {"$ref": "#/$defs/id"}
+      }
+    },
+    "candidate": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "branchId", "branchRecordDigest", "diffId", "diffRecordDigest",
+        "targetSnapshotReferenceId", "targetDigest", "diffArtifactReferenceId",
+        "diffArtifactDigest"
+      ],
+      "properties": {
+        "branchId": {"$ref": "#/$defs/id"},
+        "branchRecordDigest": {"$ref": "#/$defs/digest"},
+        "diffId": {"$ref": "#/$defs/id"},
+        "diffRecordDigest": {"$ref": "#/$defs/digest"},
+        "targetSnapshotReferenceId": {"$ref": "#/$defs/id"},
+        "targetDigest": {"$ref": "#/$defs/digest"},
+        "diffArtifactReferenceId": {"$ref": "#/$defs/id"},
+        "diffArtifactDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "head": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manuscriptVersionId", "manuscriptDigest"],
+      "properties": {
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "sourceSentinel": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sentinelId", "revisionId", "recordDigest"],
+      "properties": {
+        "sentinelId": {"$ref": "#/$defs/id"},
+        "revisionId": {"$ref": "#/$defs/id"},
+        "recordDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "constitution": {
+      "type": "object", "additionalProperties": false,
+      "required": ["projectId", "recordDigest", "snapshotJson"],
+      "properties": {
+        "projectId": {"$ref": "#/$defs/id"},
+        "recordDigest": {"$ref": "#/$defs/digest"},
+        "snapshotJson": {"type": "string", "minLength": 2}
+      }
+    },
+    "sourceBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "materialization", "derivedCandidate", "acceptedBase",
+        "sourceWriterSentinel", "constitution", "acceptedOperationIds"
+      ],
+      "properties": {
+        "materialization": {"$ref": "#/$defs/materialization"},
+        "derivedCandidate": {"$ref": "#/$defs/candidate"},
+        "acceptedBase": {"$ref": "#/$defs/head"},
+        "sourceWriterSentinel": {"$ref": "#/$defs/sourceSentinel"},
+        "constitution": {"$ref": "#/$defs/constitution"},
+        "acceptedOperationIds": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/id"}
+        }
+      }
+    },
+    "thresholds": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "criticalConflictMaximum", "criticalUnknownMaximum", "criticalCanonExceptionMaximum",
+        "highConflictMaximum", "highUnknownMaximum", "unresolvedCanonMaximum",
+        "orphanPropagationMaximum"
+      ],
+      "properties": {
+        "criticalConflictMaximum": {"const": 0},
+        "criticalUnknownMaximum": {"const": 0},
+        "criticalCanonExceptionMaximum": {"const": 0},
+        "highConflictMaximum": {"const": 0},
+        "highUnknownMaximum": {"const": 0},
+        "unresolvedCanonMaximum": {"const": 0},
+        "orphanPropagationMaximum": {"const": 0}
+      }
+    },
+    "counts": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "criticalConflicts", "criticalUnknowns", "criticalCanonExceptions",
+        "highConflicts", "highUnknowns", "unresolvedCanon", "orphanPropagation"
+      ],
+      "properties": {
+        "criticalConflicts": {"type": "integer", "minimum": 0},
+        "criticalUnknowns": {"type": "integer", "minimum": 0},
+        "criticalCanonExceptions": {"type": "integer", "minimum": 0},
+        "highConflicts": {"type": "integer", "minimum": 0},
+        "highUnknowns": {"type": "integer", "minimum": 0},
+        "unresolvedCanon": {"type": "integer", "minimum": 0},
+        "orphanPropagation": {"type": "integer", "minimum": 0}
+      }
+    },
+    "blocker": {
+      "type": "object", "additionalProperties": false,
+      "required": ["code", "observed", "maximum"],
+      "properties": {
+        "code": {"type": "string", "minLength": 1},
+        "observed": {"type": "integer", "minimum": 0},
+        "maximum": {"type": "integer", "minimum": 0}
+      }
+    },
+    "verdict": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "policyId", "policyVersion", "thresholds", "counts", "orphanStateKeys",
+        "blockers", "mergeEligibility", "mergeEligible", "humanMergeDecisionRequired",
+        "producerSelfCertificationAllowed"
+      ],
+      "properties": {
+        "policyId": {"const": "hapa-continuity-sentinel-thresholds"},
+        "policyVersion": {"const": "1.0.0"},
+        "thresholds": {"$ref": "#/$defs/thresholds"},
+        "counts": {"$ref": "#/$defs/counts"},
+        "orphanStateKeys": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "blockers": {"type": "array", "items": {"$ref": "#/$defs/blocker"}},
+        "mergeEligibility": {"enum": ["blocked-by-continuity-sentinel", "eligible-for-separate-human-merge-review"]},
+        "mergeEligible": {"type": "boolean"},
+        "humanMergeDecisionRequired": {"const": true},
+        "producerSelfCertificationAllowed": {"const": false}
+      }
+    },
+    "participant": {
+      "type": "object", "additionalProperties": false,
+      "required": ["actorId", "participantType", "providerInference", "avatarParticipation"],
+      "properties": {
+        "actorId": {"$ref": "#/$defs/id"},
+        "participantType": {"enum": ["human", "agent-requester"]},
+        "providerInference": {"const": "not-asserted"},
+        "avatarParticipation": {"const": "not-invoked"}
+      }
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "outputDisposition", "proposalOnly", "independentDerivedCandidateAssessment",
+        "sourceWriterSentinelPreservedAsProvenance", "mergePerformed", "applyPerformed",
+        "acceptedHeadMutationPerformed", "canonMutationPerformed", "storyStateMutationPerformed",
+        "cardExperienceMutationPerformed", "externalMutationPerformed", "humanMergeDecisionRequired",
+        "producerSelfCertificationAllowed", "providerInvocationPerformed", "avatarParticipation"
+      ],
+      "properties": {
+        "outputDisposition": {"const": "partial-derived-continuity-eligibility-gate"},
+        "proposalOnly": {"const": true},
+        "independentDerivedCandidateAssessment": {"const": true},
+        "sourceWriterSentinelPreservedAsProvenance": {"const": true},
+        "mergePerformed": {"const": false},
+        "applyPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "storyStateMutationPerformed": {"const": false},
+        "cardExperienceMutationPerformed": {"const": false},
+        "externalMutationPerformed": {"const": false},
+        "humanMergeDecisionRequired": {"const": true},
+        "producerSelfCertificationAllowed": {"const": false},
+        "providerInvocationPerformed": {"const": false},
+        "avatarParticipation": {"const": "not-invoked"}
+      }
+    }
+  }
+}

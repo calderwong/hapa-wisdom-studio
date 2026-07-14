@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/reader-profile-use-decision.schema.json",
+  "title": "Append-only reader-profile project-use decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "decisionId", "sequence", "parentDecisionId", "parentDecisionRecordDigest", "projectId", "profileId", "profileRevisionId", "profileRecordDigest", "purpose", "decisionType", "decisionState", "decisionStatement", "decisionStatementDigest", "revokesGrantDecisionId", "revokesGrantDecisionRecordDigest", "truthBoundary", "authority", "request", "actorId", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.reader-profile-use-decision.v1"},
+    "storeVersion": {"const": "hapa-reader-profile-governance-store/1.0.0"},
+    "decisionId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "parentDecisionId": {"oneOf": [{"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"}, {"type": "null"}]},
+    "parentDecisionRecordDigest": {"oneOf": [{"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"}, {"type": "null"}]},
+    "projectId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "profileId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "profileRevisionId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "profileRecordDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"},
+    "purpose": {"enum": ["reader-effect-analysis", "blind-evaluation", "storyboard-review", "rewrite-review"]},
+    "decisionType": {"enum": ["grant", "revoke"]},
+    "decisionState": {"enum": ["approved-for-exact-purpose", "revoked-for-exact-purpose"]},
+    "decisionStatement": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/text"},
+    "decisionStatementDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"},
+    "revokesGrantDecisionId": {"oneOf": [{"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"}, {"type": "null"}]},
+    "revokesGrantDecisionRecordDigest": {"oneOf": [{"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"}, {"type": "null"}]},
+    "truthBoundary": {"const": "explicit-human-project-use-decision-not-audience-truth"},
+    "authority": {"$ref": "reader-profile-use-decision-request.schema.json#/$defs/useAuthority"},
+    "request": {"$ref": "#/$defs/requestBinding"},
+    "actorId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/humanActor"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"}
+  },
+  "$defs": {
+    "requestBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "requestId", "idempotencyKey", "requestDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reader-profile-use-decision-request.v1"},
+        "requestId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+        "idempotencyKey": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+        "requestDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"}
+      }
+    }
+  }
+}

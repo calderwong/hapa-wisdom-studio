@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.continuity-sentinel-replay.v1.json",
+  "title": "Hapa Continuity Sentinel replay result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "projectId", "sentinelId", "valid", "failures", "revisionCount", "latestRevisionId", "latestMergeEligible", "mutationPerformed", "authority"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.continuity-sentinel-replay.v1"},
+    "storeVersion": {"const": "hapa-continuity-sentinel-store/1.0.0"},
+    "projectId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "sentinelId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "valid": {"type": "boolean"},
+    "failures": {"type": "array", "maxItems": 10000, "items": {"type": "string", "minLength": 1}},
+    "revisionCount": {"type": "integer", "minimum": 1},
+    "latestRevisionId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "latestMergeEligible": {"type": "boolean"},
+    "mutationPerformed": {"const": false},
+    "authority": {"$ref": "continuity-sentinel-common.schema.json#/$defs/authority"}
+  }
+}

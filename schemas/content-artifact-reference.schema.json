@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/content-artifact-reference.schema.json",
+  "title": "Hapa content-addressed artifact reference",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "referenceId",
+    "projectId",
+    "artifact",
+    "classification",
+    "owner",
+    "attributes",
+    "attributesDigest",
+    "actorId",
+    "createdAt",
+    "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.content-artifact-reference.v1"},
+    "referenceId": {"$ref": "#/$defs/identifier"},
+    "projectId": {"$ref": "#/$defs/identifier"},
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "digest", "byteCount"],
+      "properties": {
+        "algorithm": {"const": "sha256"},
+        "digest": {"$ref": "#/$defs/digest"},
+        "byteCount": {"type": "integer", "minimum": 1}
+      }
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactKind", "mediaType", "encoding"],
+      "properties": {
+        "artifactKind": {"enum": ["manuscript-snapshot", "manuscript-diff"]},
+        "mediaType": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]{0,126}/[a-z0-9][a-z0-9!#$&^_.+-]{0,126}$"
+        },
+        "encoding": {"enum": ["utf-8", null]}
+      }
+    },
+    "owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id", "relation"],
+      "properties": {
+        "type": {
+          "enum": [
+            "project",
+            "manuscript-version",
+            "source-document",
+            "analysis-run",
+            "revision-transaction",
+            "proposal",
+            "revision-pass-track",
+            "revision-pass-evaluation"
+          ]
+        },
+        "id": {"$ref": "#/$defs/identifier"},
+        "relation": {"type": "string", "pattern": "^[a-z][a-z0-9.-]{0,63}$"}
+      }
+    },
+    "attributes": {"$ref": "#/$defs/attributes"},
+    "attributesDigest": {"$ref": "#/$defs/digest"},
+    "actorId": {"$ref": "#/$defs/identifier"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "classification": {
+            "properties": {"artifactKind": {"const": "manuscript-snapshot"}},
+            "required": ["artifactKind"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "attributes": {
+            "properties": {
+              "baseArtifactDigest": {"type": "null"},
+              "targetArtifactDigest": {"type": "null"}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "classification": {
+            "properties": {"artifactKind": {"const": "manuscript-diff"}},
+            "required": ["artifactKind"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "attributes": {
+            "properties": {
+              "baseArtifactDigest": {"$ref": "#/$defs/digest"},
+              "targetArtifactDigest": {"$ref": "#/$defs/digest"}
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"
+    },
+    "nullableText": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "string", "minLength": 1}
+      ]
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "sourceName",
+        "wordCount",
+        "changeSummary",
+        "baseArtifactDigest",
+        "targetArtifactDigest",
+        "formatVersion",
+        "annotations"
+      ],
+      "properties": {
+        "label": {"$ref": "#/$defs/nullableText"},
+        "sourceName": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "string", "minLength": 1, "maxLength": 255, "pattern": "^[^/\\\\]+$"}
+          ]
+        },
+        "wordCount": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "integer", "minimum": 0}
+          ]
+        },
+        "changeSummary": {"$ref": "#/$defs/nullableText"},
+        "baseArtifactDigest": {
+          "oneOf": [{"type": "null"}, {"$ref": "#/$defs/digest"}]
+        },
+        "targetArtifactDigest": {
+          "oneOf": [{"type": "null"}, {"$ref": "#/$defs/digest"}]
+        },
+        "formatVersion": {"type": "string", "minLength": 1, "maxLength": 100},
+        "annotations": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "value"],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+              },
+              "value": {"type": "string", "minLength": 1, "maxLength": 2000}
+            }
+          }
+        }
+      }
+    }
+  }
+}

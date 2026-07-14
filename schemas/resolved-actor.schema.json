@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/resolved-actor.schema.json",
+  "title": "Hapa Resolved Registry Actor",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "requestedAgentId", "resolved", "actorId", "role", "displayName",
+    "registry", "avatar", "publicCapabilities", "actionTypes", "artifactTypes",
+    "requiredCapabilities", "missingCapabilities", "allowedAuthorities", "authorityBoundary",
+    "participationStatus", "reason"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.resolved-actor.v1"},
+    "requestedAgentId": {"type": ["string", "null"], "maxLength": 128},
+    "resolved": {"type": "boolean"},
+    "actorId": {"type": ["string", "null"], "maxLength": 128},
+    "role": {"type": "string", "minLength": 1, "maxLength": 80},
+    "displayName": {"type": ["string", "null"], "maxLength": 160},
+    "registry": {"$ref": "#/$defs/registry"},
+    "avatar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "name"],
+      "properties": {
+        "status": {"type": "string", "minLength": 1, "maxLength": 80},
+        "name": {"type": ["string", "null"], "maxLength": 160}
+      }
+    },
+    "publicCapabilities": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {"$ref": "#/$defs/capability"}
+    },
+    "actionTypes": {"$ref": "#/$defs/stringSet"},
+    "artifactTypes": {"$ref": "#/$defs/stringSet"},
+    "requiredCapabilities": {"$ref": "#/$defs/stringSet"},
+    "missingCapabilities": {"$ref": "#/$defs/stringSet"},
+    "allowedAuthorities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"const": "discovery"},
+      "maxItems": 1
+    },
+    "authorityBoundary": {"const": "capability-advertisement-only"},
+    "participationStatus": {"enum": ["eligible-not-invoked", "not-participating"]},
+    "reason": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message"],
+          "properties": {
+            "code": {"type": "string", "minLength": 1, "maxLength": 80},
+            "message": {"type": "string", "minLength": 1, "maxLength": 240}
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "registry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["endpoint", "service", "version", "contract", "checkedAt", "recordDigest"],
+      "properties": {
+        "endpoint": {"type": "string", "minLength": 1},
+        "service": {"type": ["string", "null"]},
+        "version": {"type": ["string", "null"]},
+        "contract": {"type": ["string", "null"]},
+        "checkedAt": {"type": "string", "format": "date-time"},
+        "recordDigest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "description", "requiredPermissions"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1, "maxLength": 160},
+        "version": {"type": "string", "minLength": 1, "maxLength": 40},
+        "description": {"type": "string", "maxLength": 500},
+        "requiredPermissions": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {"type": "string", "minLength": 1, "maxLength": 160}
+        }
+      }
+    },
+    "stringSet": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 100,
+      "items": {"type": "string", "minLength": 1, "maxLength": 160}
+    }
+  }
+}

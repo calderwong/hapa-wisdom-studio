@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.avatar-council-replay.v1.json",
+  "title": "Hapa Avatar Council Replay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "councilId", "valid", "requestDigest", "jobReplays", "sealPresent", "sealValid", "errors", "writePerformed"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.avatar-council-replay.v1"},
+    "councilId": {"type": "string", "minLength": 1},
+    "valid": {"type": "boolean"},
+    "requestDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "jobReplays": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["seatId", "jobId", "valid", "sealedOutput", "lastEventDigest"],
+        "properties": {
+          "seatId": {"type": "string", "minLength": 1},
+          "jobId": {"type": "string", "minLength": 1},
+          "valid": {"type": "boolean"},
+          "sealedOutput": {"type": "boolean"},
+          "lastEventDigest": {
+            "oneOf": [
+              {"type": "null"},
+              {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+            ]
+          }
+        }
+      }
+    },
+    "sealPresent": {"type": "boolean"},
+    "sealValid": {"type": "boolean"},
+    "errors": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "writePerformed": {"const": false}
+  }
+}

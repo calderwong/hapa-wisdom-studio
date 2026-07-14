@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/reverse-outline-plan-event-request.schema.json",
+  "title": "Hapa Reverse Outline Undo or Cancel Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "action", "expectedCurrentEventId", "expectedCurrentEventDigest", "rationale"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.reverse-outline-plan-event-request.v1"},
+    "action": {"enum": ["undo", "cancel"]},
+    "expectedCurrentEventId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"},
+    "expectedCurrentEventDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 4000}
+  }
+}

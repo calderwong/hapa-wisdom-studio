@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/partial-merge-revision-put-result.schema.json",
+  "title": "Hapa Partial Merge Revision Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "partialMerge", "idempotentReplay", "acceptedHeadMutationPerformed"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-revision-put-result.v1"},
+    "partialMerge": {"$ref": "partial-merge.schema.json"},
+    "idempotentReplay": {"type": "boolean"},
+    "acceptedHeadMutationPerformed": {"const": false}
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/partial-merge-acceptance-request.schema.json",
+  "title": "Hapa trusted partial-derived manuscript acceptance request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "acceptanceId", "partialMergeRevisionId",
+    "expectedPartialMergeRecordDigest", "rewriteVariantId", "rewriteRevisionId",
+    "expectedRewriteRevisionRecordDigest", "expectedWriterVariantId",
+    "expectedWriterVariantRecordDigest", "expectedSentinelRevisionId",
+    "expectedSentinelRecordDigest", "derivedBranchId", "derivedDiffId",
+    "decisionId", "decision", "expectedHeadVersionId", "expectedHeadDigest",
+    "idempotencyKey", "rationale"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-acceptance-request.v1"},
+    "acceptanceId": {"$ref": "#/$defs/id"},
+    "partialMergeRevisionId": {"$ref": "#/$defs/id"},
+    "expectedPartialMergeRecordDigest": {"$ref": "#/$defs/digest"},
+    "rewriteVariantId": {"$ref": "#/$defs/id"},
+    "rewriteRevisionId": {"$ref": "#/$defs/id"},
+    "expectedRewriteRevisionRecordDigest": {"$ref": "#/$defs/digest"},
+    "expectedWriterVariantId": {"$ref": "#/$defs/id"},
+    "expectedWriterVariantRecordDigest": {"$ref": "#/$defs/digest"},
+    "expectedSentinelRevisionId": {"$ref": "#/$defs/id"},
+    "expectedSentinelRecordDigest": {"$ref": "#/$defs/digest"},
+    "derivedBranchId": {"$ref": "#/$defs/id"},
+    "derivedDiffId": {"$ref": "#/$defs/id"},
+    "decisionId": {"$ref": "#/$defs/id"},
+    "decision": {"const": "accept"},
+    "expectedHeadVersionId": {"$ref": "#/$defs/id"},
+    "expectedHeadDigest": {"$ref": "#/$defs/digest"},
+    "idempotencyKey": {"$ref": "#/$defs/id"},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 4000}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,239}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

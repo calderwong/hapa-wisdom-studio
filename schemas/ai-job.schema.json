@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.ai-job.v1.json",
+  "title": "Hapa durable AI job projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "jobId", "projectId", "kind", "state", "active", "terminal",
+    "resumable", "cancelRequested", "cancelRequest", "request", "requestDigest", "plan",
+    "handlerStateDigest", "attemptCount", "currentAttempt", "attempts", "progress", "checkpoints",
+    "output", "lastEventSequence", "lastEventDigest", "authority", "truthBoundary", "createdBy",
+    "createdAt", "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.ai-job.v1"},
+    "storeVersion": {"const": "hapa-ai-job-store/1.0.0"},
+    "jobId": {"$ref": "#/$defs/id"}, "projectId": {"$ref": "#/$defs/id"},
+    "kind": {"enum": ["semantic-distillation", "card-answers", "card-council", "storyboard-generation", "rewrite-generation"]},
+    "state": {"enum": ["queued", "running", "partial", "failed", "completed", "cancelled", "retry"]},
+    "active": {"type": "boolean"}, "terminal": {"type": "boolean"}, "resumable": {"type": "boolean"},
+    "cancelRequested": {"type": "boolean"},
+    "cancelRequest": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["reasonCode", "reasonDigest", "remoteStopClaimed"],
+          "properties": {
+            "reasonCode": {"type": "string"}, "reasonDigest": {"$ref": "#/$defs/digest"},
+            "remoteStopClaimed": {"const": false}
+          }
+        }
+      ]
+    },
+    "request": {"$ref": "ai-job-submit-request.schema.json"},
+    "requestDigest": {"$ref": "#/$defs/digest"},
+    "plan": {"$ref": "#/$defs/plan"},
+    "handlerStateDigest": {"$ref": "#/$defs/digest"},
+    "attemptCount": {"type": "integer", "minimum": 1},
+    "currentAttempt": {"$ref": "#/$defs/attempt"},
+    "attempts": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/attempt"}},
+    "progress": {"$ref": "#/$defs/progress"},
+    "checkpoints": {"type": "array", "items": {"$ref": "#/$defs/checkpoint"}},
+    "output": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/output"}]},
+    "lastEventSequence": {"type": "integer", "minimum": 1},
+    "lastEventDigest": {"$ref": "#/$defs/digest"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "truthBoundary": {"type": "string", "minLength": 1},
+    "createdBy": {"$ref": "#/$defs/id"}, "createdAt": {"type": "string", "format": "date-time"},
+    "events": {"type": "array", "items": {"$ref": "#/$defs/event"}},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,399}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "unit": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "unitId", "unitType", "sequence", "affectedUnitIds", "inputDigest", "label"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.ai-job-unit.v1"}, "unitId": {"$ref": "#/$defs/id"},
+        "unitType": {"$ref": "#/$defs/id"}, "sequence": {"type": "integer", "minimum": 1},
+        "affectedUnitIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "inputDigest": {"$ref": "#/$defs/digest"}, "label": {"type": "string", "minLength": 1, "maxLength": 1000}
+      }
+    },
+    "plan": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "unitCount", "units", "planDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.ai-job-plan.v1"}, "unitCount": {"type": "integer", "minimum": 1},
+        "units": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/unit"}},
+        "planDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "attempt": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "attemptId", "attemptNumber", "parentAttemptId", "trigger", "idempotencyKey", "actorId", "createdAt"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.ai-job-attempt.v1"}, "attemptId": {"$ref": "#/$defs/id"},
+        "attemptNumber": {"type": "integer", "minimum": 1},
+        "parentAttemptId": {"type": ["string", "null"]},
+        "trigger": {"enum": ["initial", "retry", "resume-recovery"]},
+        "idempotencyKey": {"$ref": "#/$defs/id"}, "actorId": {"$ref": "#/$defs/id"},
+        "createdAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "progress": {
+      "type": "object", "additionalProperties": false,
+      "required": ["totalUnitCount", "completedUnitCount", "failedUnitCount", "pendingUnitCount", "percent", "completedUnitIds", "failedUnitIds"],
+      "properties": {
+        "totalUnitCount": {"type": "integer", "minimum": 1}, "completedUnitCount": {"type": "integer", "minimum": 0},
+        "failedUnitCount": {"type": "integer", "minimum": 0}, "pendingUnitCount": {"type": "integer", "minimum": 0},
+        "percent": {"type": "number", "minimum": 0, "maximum": 100},
+        "completedUnitIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "failedUnitIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "failure": {
+      "type": "object", "additionalProperties": false,
+      "required": ["code", "message", "retryable"],
+      "properties": {"code": {"type": "string"}, "message": {"type": "string"}, "retryable": {"type": "boolean"}}
+    },
+    "checkpoint": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "checkpointId", "jobId", "attemptId", "attemptNumber", "unitId", "status", "publicResult", "outputDigest", "error", "errorDigest", "actorId", "createdAt"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.ai-job-checkpoint.v1"}, "checkpointId": {"$ref": "#/$defs/id"},
+        "jobId": {"$ref": "#/$defs/id"}, "attemptId": {"$ref": "#/$defs/id"},
+        "attemptNumber": {"type": "integer", "minimum": 1}, "unitId": {"$ref": "#/$defs/id"},
+        "status": {"enum": ["completed", "failed"]}, "publicResult": {"type": "object"},
+        "outputDigest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+        "error": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/failure"}]},
+        "errorDigest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+        "actorId": {"$ref": "#/$defs/id"}, "createdAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "output": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "outputId", "attemptId", "publicResult", "outputDigest", "actorId", "createdAt"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.ai-job-output.v1"}, "outputId": {"$ref": "#/$defs/id"},
+        "attemptId": {"$ref": "#/$defs/id"}, "publicResult": {"type": "object"},
+        "outputDigest": {"$ref": "#/$defs/digest"}, "actorId": {"$ref": "#/$defs/id"},
+        "createdAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "event": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "eventId", "jobId", "attemptId", "sequence", "eventType", "state", "payload", "parentDigest", "eventDigest", "actorId", "createdAt"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.ai-job-event.v1"}, "eventId": {"$ref": "#/$defs/id"},
+        "jobId": {"$ref": "#/$defs/id"}, "attemptId": {"type": ["string", "null"]},
+        "sequence": {"type": "integer", "minimum": 1}, "eventType": {"type": "string"},
+        "state": {"type": ["string", "null"]}, "payload": {"type": "object"},
+        "parentDigest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+        "eventDigest": {"$ref": "#/$defs/digest"}, "actorId": {"$ref": "#/$defs/id"},
+        "createdAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["scope", "jobIsCreativeParticipant", "providerParticipationClaimedByJob", "avatarParticipation", "implicitManuscriptMutationAllowed", "implicitAcceptedHeadMutationAllowed", "implicitCanonMutationAllowed", "implicitCardExperienceMutationAllowed", "humanAcceptanceRequiredSeparately"],
+      "properties": {
+        "scope": {"const": "durable-ai-work-coordination-only"}, "jobIsCreativeParticipant": {"const": false},
+        "providerParticipationClaimedByJob": {"const": false}, "avatarParticipation": {"const": "not-claimed-by-job-orchestrator"},
+        "implicitManuscriptMutationAllowed": {"const": false}, "implicitAcceptedHeadMutationAllowed": {"const": false},
+        "implicitCanonMutationAllowed": {"const": false}, "implicitCardExperienceMutationAllowed": {"const": false},
+        "humanAcceptanceRequiredSeparately": {"const": true}
+      }
+    }
+  }
+}

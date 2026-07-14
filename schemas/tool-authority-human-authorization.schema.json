@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/tool-authority-human-authorization.schema.json",
+  "title": "Hapa One-time Narrow Human Tool Authorization",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "authorizationId", "authorizedByActorId", "authorizedRole", "action", "scope", "targetDigest", "approved", "oneTime", "issuedAt", "expiresAt", "authorizationDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.tool-authority-human-authorization.v1"},
+    "authorizationId": {"$ref": "#/$defs/id"},
+    "authorizedByActorId": {"$ref": "#/$defs/id"},
+    "authorizedRole": {"enum": ["human-operator", "creative-director"]},
+    "action": {"enum": ["publish", "external-mutation"]},
+    "scope": {"enum": ["avatar-execution", "card-publication", "lore-publication", "external-ticket", "external-node"]},
+    "targetDigest": {"$ref": "#/$defs/digest"},
+    "approved": {"const": true},
+    "oneTime": {"const": true},
+    "issuedAt": {"type": "string", "format": "date-time"},
+    "expiresAt": {"type": "string", "format": "date-time"},
+    "authorizationDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,299}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

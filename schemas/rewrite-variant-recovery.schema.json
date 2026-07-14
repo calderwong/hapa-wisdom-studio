@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.rewrite-variant-recovery.v1.json",
+  "title": "Hapa rewrite variant audit-only recovery report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "projectId", "auditedCount", "validCount",
+    "invalidRewriteVariantIds", "staleRewriteVariantIds",
+    "orphanedMaterializationBranchIds", "repairPerformed", "reports",
+    "authority", "truthBoundary"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.rewrite-variant-recovery.v1"},
+    "storeVersion": {"const": "hapa-rewrite-variant-store/1.0.0"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "auditedCount": {"type": "integer", "minimum": 0},
+    "validCount": {"type": "integer", "minimum": 0},
+    "invalidRewriteVariantIds": {"$ref": "#/$defs/idList"},
+    "staleRewriteVariantIds": {"$ref": "#/$defs/idList"},
+    "orphanedMaterializationBranchIds": {"$ref": "#/$defs/idList"},
+    "repairPerformed": {"const": false},
+    "reports": {
+      "type": "array",
+      "items": {"$ref": "rewrite-variant-replay.schema.json"}
+    },
+    "authority": {"$ref": "#/$defs/authority"},
+    "truthBoundary": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,239}$"},
+    "idList": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "outputDisposition", "proposalOnly", "editableByAppendOnlyRevision", "mergeAllowed",
+        "applyAllowed", "acceptedHeadMutationPerformed", "manuscriptVersionCreated",
+        "canonMutationPerformed", "storyStateMutationPerformed", "cardExperienceMutationPerformed",
+        "externalMutationPerformed", "humanDecisionRequired", "independentEvaluationRequired",
+        "avatarParticipation"
+      ],
+      "properties": {
+        "outputDisposition": {"const": "editable-inert-branch-patch-proposals"},
+        "proposalOnly": {"const": true}, "editableByAppendOnlyRevision": {"const": true},
+        "mergeAllowed": {"const": false}, "applyAllowed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false}, "manuscriptVersionCreated": {"const": false},
+        "canonMutationPerformed": {"const": false}, "storyStateMutationPerformed": {"const": false},
+        "cardExperienceMutationPerformed": {"const": false}, "externalMutationPerformed": {"const": false},
+        "humanDecisionRequired": {"const": true}, "independentEvaluationRequired": {"const": true},
+        "avatarParticipation": {"const": "not-invoked"}
+      }
+    }
+  }
+}

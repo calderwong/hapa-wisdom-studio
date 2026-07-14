@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.avatar-executor-job.v1.json",
+  "title": "Hapa Avatar Executor Job Projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "jobId", "invocationId", "state", "terminal",
+    "binding", "remoteRunId", "executorSessionId", "timeoutAt",
+    "fallbackPolicy", "createdBy", "createdAt", "lastEventSequence",
+    "lastEventDigest", "error", "sealedOutput"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.avatar-executor-job.v1"},
+    "jobId": {"type": "string", "minLength": 1},
+    "invocationId": {"type": "string", "minLength": 1},
+    "state": {
+      "enum": [
+        "queued", "running", "waiting-for-approval", "cancel-requested",
+        "completed", "failed", "cancelled", "timed-out"
+      ]
+    },
+    "terminal": {"type": "boolean"},
+    "binding": {"$ref": "avatar-executor-binding.schema.json"},
+    "remoteRunId": {"type": ["string", "null"]},
+    "executorSessionId": {"type": ["string", "null"]},
+    "timeoutAt": {"type": "string", "format": "date-time"},
+    "fallbackPolicy": {"enum": ["none", "explicit-only"]},
+    "createdBy": {"type": "string", "minLength": 1},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "lastEventSequence": {"type": "integer", "minimum": 0},
+    "lastEventDigest": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      ]
+    },
+    "error": {"type": ["object", "null"]},
+    "sealedOutput": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["outputId", "response", "responseDigest", "sealedBy", "sealedAt"],
+          "properties": {
+            "outputId": {"type": "string", "minLength": 1},
+            "response": {"$ref": "avatar-provider-response.schema.json"},
+            "responseDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            "sealedBy": {"type": "string", "minLength": 1},
+            "sealedAt": {"type": "string", "format": "date-time"}
+          }
+        }
+      ]
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "eventId", "jobId", "sequence", "eventType", "payload",
+          "parentDigest", "eventDigest", "actorId", "createdAt"
+        ],
+        "properties": {
+          "eventId": {"type": "string", "minLength": 1},
+          "jobId": {"type": "string", "minLength": 1},
+          "sequence": {"type": "integer", "minimum": 1},
+          "eventType": {"type": "string", "minLength": 1},
+          "payload": {"type": "object"},
+          "parentDigest": {
+            "oneOf": [
+              {"type": "null"},
+              {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+            ]
+          },
+          "eventDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "actorId": {"type": "string", "minLength": 1},
+          "createdAt": {"type": "string", "format": "date-time"}
+        }
+      }
+    }
+  }
+}

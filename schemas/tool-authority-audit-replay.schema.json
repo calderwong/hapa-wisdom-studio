@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/tool-authority-audit-replay.schema.json",
+  "title": "Hapa Tool Authority Audit Replay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "recordId", "sequence", "valid", "errors", "record", "mutationPerformed"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.tool-authority-audit-replay.v1"},
+    "recordId": {"type": "string"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "valid": {"type": "boolean"},
+    "errors": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "record": {"type": "object"},
+    "mutationPerformed": {"const": false}
+  }
+}

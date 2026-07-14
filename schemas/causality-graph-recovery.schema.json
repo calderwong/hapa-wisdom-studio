@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.causality-graph-recovery.v1.json",
+  "title": "Hapa Causality Graph Read-Only Recovery Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "graphId", "projectId", "valid", "failureCode", "headRevisionId",
+    "headRecordDigest", "replayDigest", "mutationPerformed", "canonMutationPerformed",
+    "acceptedHeadMutationPerformed", "recoveryDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.causality-graph-recovery.v1"},
+    "graphId": {"$ref": "#/$defs/id"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "valid": {"type": "boolean"},
+    "failureCode": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "headRevisionId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "headRecordDigest": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "replayDigest": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "mutationPerformed": {"const": false},
+    "canonMutationPerformed": {"const": false},
+    "acceptedHeadMutationPerformed": {"const": false},
+    "recoveryDigest": {"$ref": "#/$defs/sha256"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"valid": {"const": true}}},
+      "then": {
+        "properties": {
+          "failureCode": {"type": "null"},
+          "headRevisionId": {"$ref": "#/$defs/id"},
+          "headRecordDigest": {"$ref": "#/$defs/sha256"},
+          "replayDigest": {"$ref": "#/$defs/sha256"}
+        }
+      },
+      "else": {
+        "properties": {
+          "failureCode": {"$ref": "#/$defs/id"},
+          "headRevisionId": {"type": "null"},
+          "headRecordDigest": {"type": "null"},
+          "replayDigest": {"type": "null"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string", "minLength": 1, "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"
+    },
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

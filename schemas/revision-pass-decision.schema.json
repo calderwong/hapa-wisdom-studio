@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.revision-pass-decision.v1.json",
+  "title": "Hapa Revision Pass Decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "decisionId", "evaluationId", "transactionId", "projectId", "baseVersionId",
+    "policyDigest", "currentPassId", "currentPassOrdinal", "actionId", "target", "operation", "summary",
+    "status", "reasonCodes", "scheduledPassId", "preservedSuggestion", "exceptionId", "truthBoundary",
+    "authority", "previousDecisionDigest", "decidedAt", "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.revision-pass-decision.v1"},
+    "decisionId": {"type": "string", "minLength": 1},
+    "evaluationId": {"type": "string", "minLength": 1},
+    "transactionId": {"type": "string", "minLength": 1},
+    "projectId": {"type": "string", "minLength": 1},
+    "baseVersionId": {"type": "string", "minLength": 1},
+    "policyDigest": {"$ref": "#/$defs/digest"},
+    "currentPassId": {"$ref": "#/$defs/passId"},
+    "currentPassOrdinal": {"type": "integer", "minimum": 1, "maximum": 6},
+    "actionId": {"type": "string", "minLength": 1},
+    "target": {"$ref": "revision-pass-gate-request.schema.json#/$defs/target"},
+    "operation": {"$ref": "revision-pass-gate-request.schema.json#/$defs/operation"},
+    "summary": {"type": "string", "minLength": 1},
+    "status": {"enum": ["eligible-proposal", "deferred", "blocked", "exception-proposal"]},
+    "reasonCodes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "scheduledPassId": {"oneOf": [{"$ref": "#/$defs/passId"}, {"type": "null"}]},
+    "preservedSuggestion": {"$ref": "revision-pass-gate-request.schema.json#/$defs/suggestion"},
+    "exceptionId": {"oneOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
+    "truthBoundary": {"const": "Deterministic revision-pass policy only. Every outcome is proposal/defer/block metadata; no acceptance, canon promotion, accepted-head or manuscript mutation, external mutation, provider inference, or Avatar participation occurred."},
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disposition", "truthStatus", "proposalOnly", "acceptanceImplied", "canonMutationPerformed",
+        "acceptedHeadMutationPerformed", "manuscriptMutationPerformed", "externalMutationPerformed",
+        "providerInference", "avatarParticipation"
+      ],
+      "properties": {
+        "disposition": {"enum": ["eligible-proposal-record", "deferred-suggestion-record", "blocked-policy-record", "bounded-experiment-proposal-record"]},
+        "truthStatus": {"const": "deterministic-policy-decision"},
+        "proposalOnly": {"const": true},
+        "acceptanceImplied": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "manuscriptMutationPerformed": {"const": false},
+        "externalMutationPerformed": {"const": false},
+        "providerInference": {"const": "not-invoked"},
+        "avatarParticipation": {"const": "not-invoked"}
+      }
+    },
+    "previousDecisionDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "decidedAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "passId": {"enum": ["macro-architecture", "story-sequence", "scene-design", "beat-dynamics", "prose-shaping", "line-proof"]}
+  }
+}

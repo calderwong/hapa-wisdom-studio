@@ -1,0 +1,330 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/heuristic-semantic-migration-common.v1.json",
+  "title": "Hapa heuristic-to-semantic migration common contract",
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,239}$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "nullableIdentifier": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/identifier"}
+      ]
+    },
+    "nullableDigest": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/digest"}
+      ]
+    },
+    "headBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manuscriptVersionId", "manuscriptDigest", "headDecisionId", "headDecisionDigest"],
+      "properties": {
+        "manuscriptVersionId": {"$ref": "#/$defs/identifier"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"},
+        "headDecisionId": {"$ref": "#/$defs/nullableIdentifier"},
+        "headDecisionDigest": {"$ref": "#/$defs/nullableDigest"}
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "headDecisionId": {"type": "null"},
+            "headDecisionDigest": {"type": "null"}
+          }
+        },
+        {
+          "properties": {
+            "headDecisionId": {"$ref": "#/$defs/identifier"},
+            "headDecisionDigest": {"$ref": "#/$defs/digest"}
+          }
+        }
+      ]
+    },
+    "mappingRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mappingId", "mappingKind", "sourceRecordId", "sourceRecordDigest",
+        "targetRecordId", "targetRecordDigest"
+      ],
+      "properties": {
+        "mappingId": {"$ref": "#/$defs/identifier"},
+        "mappingKind": {"enum": ["story-object", "card-answer"]},
+        "sourceRecordId": {"$ref": "#/$defs/identifier"},
+        "sourceRecordDigest": {"$ref": "#/$defs/digest"},
+        "targetRecordId": {"$ref": "#/$defs/identifier"},
+        "targetRecordDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outputDisposition", "legacyRecordMutationPerformed", "semanticRecordMutationPerformed",
+        "acceptedHeadMutationPerformed", "cardRevisionMutationPerformed", "canonMutationPerformed",
+        "storyStateMutationPerformed", "externalMutationPerformed", "avatarParticipation",
+        "humanMappingRequired"
+      ],
+      "properties": {
+        "outputDisposition": {"const": "migration-ledger-and-read-projection-only"},
+        "legacyRecordMutationPerformed": {"const": false},
+        "semanticRecordMutationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "cardRevisionMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "storyStateMutationPerformed": {"const": false},
+        "externalMutationPerformed": {"const": false},
+        "avatarParticipation": {"const": "not-invoked"},
+        "humanMappingRequired": {"const": true}
+      }
+    },
+    "cardBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cardId", "cardRevisionId", "cardRevisionNumber", "parentCardRevisionId",
+        "cardSourceDigest", "cardRevisionPayloadDigest", "cardRevisionCreatedAt", "recordDigest"
+      ],
+      "properties": {
+        "cardId": {"$ref": "#/$defs/identifier"},
+        "cardRevisionId": {"$ref": "#/$defs/identifier"},
+        "cardRevisionNumber": {"type": "integer", "minimum": 1},
+        "parentCardRevisionId": {"$ref": "#/$defs/nullableIdentifier"},
+        "cardSourceDigest": {"$ref": "#/$defs/digest"},
+        "cardRevisionPayloadDigest": {"$ref": "#/$defs/digest"},
+        "cardRevisionCreatedAt": {"type": "string", "format": "date-time"},
+        "recordDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "resolvedStorySource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceRefIndex", "manuscriptVersionId", "chunkId", "chunkDigest", "originalRefDigest"],
+      "properties": {
+        "sourceRefIndex": {"type": "integer", "minimum": 0},
+        "manuscriptVersionId": {"$ref": "#/$defs/nullableIdentifier"},
+        "chunkId": {"$ref": "#/$defs/nullableIdentifier"},
+        "chunkDigest": {"$ref": "#/$defs/nullableDigest"},
+        "originalRefDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "resolvedAnswerEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidenceIndex", "chunkId", "chunkDigest", "manuscriptVersionId", "originalEvidenceDigest"],
+      "properties": {
+        "evidenceIndex": {"type": "integer", "minimum": 0},
+        "chunkId": {"$ref": "#/$defs/identifier"},
+        "chunkDigest": {"$ref": "#/$defs/digest"},
+        "manuscriptVersionId": {"$ref": "#/$defs/identifier"},
+        "originalEvidenceDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "legacyStorySource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceKind", "projectId", "storyObjectId", "storyObjectType", "stableKey",
+        "revisionId", "revisionNumber", "parentRevisionId", "payload", "sourceRefs",
+        "resolvedSourceBindings", "truthStatus", "truthLabel", "confidence", "derivedBy",
+        "actorId", "createdAt", "recordDigest"
+      ],
+      "properties": {
+        "sourceKind": {"const": "legacy-story-object-revision"},
+        "projectId": {"$ref": "#/$defs/identifier"},
+        "storyObjectId": {"$ref": "#/$defs/identifier"},
+        "storyObjectType": {"enum": ["character", "plot_point", "timeline_event"]},
+        "stableKey": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "revisionId": {"$ref": "#/$defs/identifier"},
+        "revisionNumber": {"type": "integer", "minimum": 1},
+        "parentRevisionId": {"$ref": "#/$defs/nullableIdentifier"},
+        "payload": {"type": "object"},
+        "sourceRefs": {"type": "array", "maxItems": 100000, "items": {"type": "object"}},
+        "resolvedSourceBindings": {"type": "array", "maxItems": 100000, "items": {"$ref": "#/$defs/resolvedStorySource"}},
+        "truthStatus": {"const": "heuristic-inference"},
+        "truthLabel": {"const": "legacy-heuristic-preserved"},
+        "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "derivedBy": {"enum": ["deterministic-distiller", "proper-name-extractor", "temporal-marker-extractor"]},
+        "actorId": {"$ref": "#/$defs/identifier"},
+        "createdAt": {"type": "string", "format": "date-time"},
+        "recordDigest": {"$ref": "#/$defs/digest"},
+        "mappingKind": {"const": "story-object"},
+        "compatibleSemanticKinds": {
+          "type": "array", "minItems": 1, "maxItems": 1, "uniqueItems": true,
+          "items": {"enum": ["entity", "causal", "chronology"]}
+        },
+        "mappingStatus": {"enum": ["active-provider-successor", "eligible-unmapped-legacy"]}
+      }
+    },
+    "legacyAnswerSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceKind", "answerId", "projectId", "cardId", "targetManuscriptVersionId",
+        "answerText", "evidence", "resolvedEvidenceBindings", "confidence", "truthStatus",
+        "truthLabel", "runId", "supersedesAnswerId", "actorId", "createdAt",
+        "legacyCardRevisionBinding", "migrationCardBinding", "recordDigest"
+      ],
+      "properties": {
+        "sourceKind": {"const": "legacy-wisdom-answer"},
+        "answerId": {"$ref": "#/$defs/identifier"},
+        "projectId": {"$ref": "#/$defs/identifier"},
+        "cardId": {"$ref": "#/$defs/identifier"},
+        "targetManuscriptVersionId": {"$ref": "#/$defs/identifier"},
+        "answerText": {"type": "string", "maxLength": 1000000},
+        "evidence": {"type": "array", "maxItems": 100000, "items": {"type": "object"}},
+        "resolvedEvidenceBindings": {"type": "array", "maxItems": 100000, "items": {"$ref": "#/$defs/resolvedAnswerEvidence"}},
+        "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "truthStatus": {"const": "heuristic-inference"},
+        "truthLabel": {"const": "legacy-tag-match-heuristic-preserved"},
+        "runId": {"$ref": "#/$defs/nullableIdentifier"},
+        "supersedesAnswerId": {"$ref": "#/$defs/nullableIdentifier"},
+        "actorId": {"$ref": "#/$defs/identifier"},
+        "createdAt": {"type": "string", "format": "date-time"},
+        "legacyCardRevisionBinding": {"const": "not-recorded-at-creation"},
+        "migrationCardBinding": {"$ref": "#/$defs/cardBinding"},
+        "recordDigest": {"$ref": "#/$defs/digest"},
+        "mappingKind": {"const": "card-answer"},
+        "mappingStatus": {"enum": ["active-provider-successor", "eligible-unmapped-legacy"]}
+      }
+    },
+    "legacySource": {
+      "oneOf": [
+        {"$ref": "#/$defs/legacyStorySource"},
+        {"$ref": "#/$defs/legacyAnswerSource"}
+      ]
+    },
+    "reviewBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decisionId", "decision", "rationale", "supersedesDecisionId", "actorId", "createdAt", "recordDigest"],
+      "properties": {
+        "decisionId": {"$ref": "#/$defs/identifier"},
+        "decision": {"const": "confirm-candidate"},
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 100000},
+        "supersedesDecisionId": {"$ref": "#/$defs/nullableIdentifier"},
+        "actorId": {"$ref": "#/$defs/identifier"},
+        "createdAt": {"type": "string", "format": "date-time"},
+        "recordDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "storyProviderBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invocationId", "requestId", "requestDigest", "providerId", "providerVersion",
+        "modelId", "modelVersion", "adapterId", "adapterVersion", "promptId", "promptVersion",
+        "batchPayloadDigest", "batchActorId", "batchCreatedAt"
+      ],
+      "properties": {
+        "invocationId": {"$ref": "#/$defs/identifier"},
+        "requestId": {"$ref": "#/$defs/identifier"},
+        "requestDigest": {"$ref": "#/$defs/digest"},
+        "providerId": {"type": "string", "minLength": 1, "maxLength": 500},
+        "providerVersion": {"type": "string", "minLength": 1, "maxLength": 500},
+        "modelId": {"type": "string", "minLength": 1, "maxLength": 500},
+        "modelVersion": {"type": "string", "minLength": 1, "maxLength": 500},
+        "adapterId": {"type": "string", "minLength": 1, "maxLength": 500},
+        "adapterVersion": {"type": "string", "minLength": 1, "maxLength": 500},
+        "promptId": {"type": "string", "minLength": 1, "maxLength": 500},
+        "promptVersion": {"type": "string", "minLength": 1, "maxLength": 500},
+        "batchPayloadDigest": {"$ref": "#/$defs/digest"},
+        "batchActorId": {"$ref": "#/$defs/identifier"},
+        "batchCreatedAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "storySemanticTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targetKind", "projectId", "candidateId", "candidateRevisionId", "batchId",
+        "manuscriptVersionId", "hierarchyUnitId", "candidateKey", "semanticKind", "evidenceStatus",
+        "confidence", "payload", "payloadDigest", "humanReview", "providerBinding", "truthStatus",
+        "truthLabel", "createdAt", "recordDigest"
+      ],
+      "properties": {
+        "targetKind": {"const": "semantic-distillation-candidate-revision"},
+        "projectId": {"$ref": "#/$defs/identifier"},
+        "candidateId": {"$ref": "#/$defs/identifier"},
+        "candidateRevisionId": {"$ref": "#/$defs/identifier"},
+        "batchId": {"$ref": "#/$defs/identifier"},
+        "manuscriptVersionId": {"$ref": "#/$defs/identifier"},
+        "hierarchyUnitId": {"$ref": "#/$defs/identifier"},
+        "candidateKey": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "semanticKind": {"enum": ["entity", "causal", "chronology"]},
+        "evidenceStatus": {"type": "string", "minLength": 1, "maxLength": 500},
+        "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "payload": {"type": "object"},
+        "payloadDigest": {"$ref": "#/$defs/digest"},
+        "humanReview": {"$ref": "#/$defs/reviewBinding"},
+        "providerBinding": {"$ref": "#/$defs/storyProviderBinding"},
+        "truthStatus": {"const": "provider-inference-confirmed-candidate-not-canon"},
+        "truthLabel": {"const": "provider-semantic-successor"},
+        "createdAt": {"type": "string", "format": "date-time"},
+        "recordDigest": {"$ref": "#/$defs/digest"},
+        "mappingKind": {"const": "story-object"},
+        "mappingStatus": {"enum": ["active-legacy-source", "eligible-unmapped-provider-semantic"]}
+      }
+    },
+    "answerSemanticTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targetKind", "projectId", "semanticAssertionId", "semanticRevisionId", "revisionNumber",
+        "parentRevisionId", "batchId", "batchDigest", "manuscriptVersionId", "payload", "payloadDigest",
+        "truthStatus", "truthLabel", "confidence", "providerInvocationId", "providerProvenance",
+        "cardBinding", "actorId", "createdAt", "batchActorId", "batchCreatedAt", "recordDigest"
+      ],
+      "properties": {
+        "targetKind": {"const": "semantic-card-answer-revision"},
+        "projectId": {"$ref": "#/$defs/identifier"},
+        "semanticAssertionId": {"$ref": "#/$defs/identifier"},
+        "semanticRevisionId": {"$ref": "#/$defs/identifier"},
+        "revisionNumber": {"type": "integer", "minimum": 1},
+        "parentRevisionId": {"$ref": "#/$defs/nullableIdentifier"},
+        "batchId": {"$ref": "#/$defs/identifier"},
+        "batchDigest": {"$ref": "#/$defs/digest"},
+        "manuscriptVersionId": {"$ref": "#/$defs/identifier"},
+        "payload": {"type": "object"},
+        "payloadDigest": {"$ref": "#/$defs/digest"},
+        "truthStatus": {"const": "provider-inference"},
+        "truthLabel": {"const": "provider-semantic-successor"},
+        "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "providerInvocationId": {"$ref": "#/$defs/identifier"},
+        "providerProvenance": {"type": "object"},
+        "cardBinding": {"$ref": "#/$defs/cardBinding"},
+        "actorId": {"$ref": "#/$defs/identifier"},
+        "createdAt": {"type": "string", "format": "date-time"},
+        "batchActorId": {"$ref": "#/$defs/identifier"},
+        "batchCreatedAt": {"type": "string", "format": "date-time"},
+        "recordDigest": {"$ref": "#/$defs/digest"},
+        "mappingKind": {"const": "card-answer"},
+        "mappingStatus": {"enum": ["active-legacy-source", "eligible-unmapped-provider-semantic"]}
+      }
+    },
+    "semanticTarget": {
+      "oneOf": [
+        {"$ref": "#/$defs/storySemanticTarget"},
+        {"$ref": "#/$defs/answerSemanticTarget"}
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "type", "statement"],
+      "properties": {
+        "label": {"type": ["string", "null"], "maxLength": 100000},
+        "type": {"type": ["string", "null"], "maxLength": 500},
+        "statement": {"type": "string", "maxLength": 1000000}
+      }
+    }
+  }
+}

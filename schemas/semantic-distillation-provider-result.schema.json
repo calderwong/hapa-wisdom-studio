@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.semantic-distillation-provider-result.v1.json",
+  "title": "Hapa Semantic Distillation Provider Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "requestId", "candidates"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.semantic-distillation-provider-result.v1"},
+    "requestId": {"$ref": "#/$defs/id"},
+    "candidates": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 64,
+      "items": {"$ref": "#/$defs/candidate"}
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "label"],
+      "properties": {
+        "kind": {"enum": ["entity", "event", "location", "artifact", "system", "reader", "hierarchy-unit", "concept"]},
+        "label": {"type": "string", "minLength": 1, "maxLength": 500}
+      }
+    },
+    "alternative": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statement", "confidence"],
+      "properties": {
+        "statement": {"type": "string", "minLength": 1},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "quoteArray": {
+      "type": "array",
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 4000}
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidateKey", "semanticKind", "statement", "status", "confidence", "subject", "predicate", "object", "scopeQuote", "evidenceQuotes", "counterevidenceQuotes", "evidenceGap", "alternatives"],
+      "properties": {
+        "candidateKey": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{2,199}$"},
+        "semanticKind": {"enum": ["entity", "relationship", "causal", "chronology", "reader-effect", "world-system"]},
+        "statement": {"type": "string", "minLength": 1},
+        "status": {"enum": ["supported", "conflicting", "insufficient-evidence"]},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "subject": {"$ref": "#/$defs/reference"},
+        "predicate": {"type": "string", "minLength": 1, "maxLength": 500},
+        "object": {"oneOf": [{"$ref": "#/$defs/reference"}, {"type": "null"}]},
+        "scopeQuote": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "evidenceQuotes": {"$ref": "#/$defs/quoteArray"},
+        "counterevidenceQuotes": {"$ref": "#/$defs/quoteArray"},
+        "evidenceGap": {"type": ["string", "null"]},
+        "alternatives": {"type": "array", "maxItems": 16, "items": {"$ref": "#/$defs/alternative"}}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"semanticKind": {"enum": ["relationship", "causal", "chronology"]}}, "required": ["semanticKind"]},
+          "then": {"properties": {"object": {"$ref": "#/$defs/reference"}}}
+        },
+        {
+          "if": {"properties": {"status": {"const": "supported"}}, "required": ["status"]},
+          "then": {
+            "properties": {
+              "evidenceQuotes": {"minItems": 1},
+              "counterevidenceQuotes": {"maxItems": 0},
+              "evidenceGap": {"type": "null"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"status": {"const": "conflicting"}}, "required": ["status"]},
+          "then": {
+            "properties": {
+              "evidenceQuotes": {"minItems": 1},
+              "counterevidenceQuotes": {"minItems": 1},
+              "evidenceGap": {"type": "null"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"status": {"const": "insufficient-evidence"}}, "required": ["status"]},
+          "then": {
+            "properties": {
+              "evidenceQuotes": {"maxItems": 0},
+              "counterevidenceQuotes": {"maxItems": 0},
+              "evidenceGap": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/revision-head-decision.schema.json",
+  "title": "Hapa Explicit Human Accepted-Head Decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "decisionId", "projectId", "sequence", "previousDecisionId", "previousDecisionDigest", "proposalType", "proposalId", "decision", "expectedHead", "resultingHead", "createdManuscriptVersionId", "rationale", "authority", "toolAuthority", "actorId", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.revision-head-decision.v1"},
+    "decisionId": {"$ref": "#/$defs/id"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "previousDecisionId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "previousDecisionDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "proposalType": {"enum": ["branch-diff", "rollback"]},
+    "proposalId": {"$ref": "#/$defs/id"},
+    "decision": {"enum": ["accept", "reject"]},
+    "expectedHead": {"$ref": "#/$defs/head"},
+    "resultingHead": {"$ref": "#/$defs/head"},
+    "createdManuscriptVersionId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "authority": {"$ref": "#/$defs/authority"},
+    "toolAuthority": {"$ref": "revision-branch.schema.json#/$defs/toolAuthority"},
+    "actorId": {"$ref": "#/$defs/id"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "head": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manuscriptVersionId", "manuscriptDigest"],
+      "properties": {"manuscriptVersionId": {"$ref": "#/$defs/id"}, "manuscriptDigest": {"$ref": "#/$defs/digest"}}
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["proposalOnly", "humanDecisionRequired", "humanDecisionVerified", "acceptedHeadMutationPerformed", "manuscriptVersionCreated", "rollbackPerformed", "providerInference", "avatarParticipation"],
+      "properties": {
+        "proposalOnly": {"const": false},
+        "humanDecisionRequired": {"const": true},
+        "humanDecisionVerified": {"const": true},
+        "acceptedHeadMutationPerformed": {"type": "boolean"},
+        "manuscriptVersionCreated": {"type": "boolean"},
+        "rollbackPerformed": {"type": "boolean"},
+        "providerInference": {"const": "not-invoked"},
+        "avatarParticipation": {"const": "not-invoked"}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"decision": {"const": "accept"}}, "required": ["decision"]},
+      "then": {"properties": {"createdManuscriptVersionId": {"$ref": "#/$defs/id"}, "authority": {"properties": {"acceptedHeadMutationPerformed": {"const": true}, "manuscriptVersionCreated": {"const": true}}}}},
+      "else": {"properties": {"createdManuscriptVersionId": {"type": "null"}, "authority": {"properties": {"acceptedHeadMutationPerformed": {"const": false}, "manuscriptVersionCreated": {"const": false}}}}}
+    }
+  ]
+}

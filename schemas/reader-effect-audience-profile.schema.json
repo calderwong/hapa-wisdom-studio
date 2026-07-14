@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/reader-effect-audience-profile.schema.json",
+  "title": "Versioned reader-effect audience profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "profileId", "revisionId", "sequence", "parentRevisionId", "parentRecordDigest", "projectId", "name", "description", "profileBasis", "audienceSignals", "readingContexts", "relevantExperience", "accessNeeds", "interpretiveFrames", "limitations", "decisionState", "authority", "request", "actorId", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.reader-effect-audience-profile.v1"},
+    "storeVersion": {"const": "hapa-reader-effect-store/1.0.0"},
+    "profileId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "revisionId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "parentRevisionId": {"oneOf": [{"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"}, {"type": "null"}]},
+    "parentRecordDigest": {"oneOf": [{"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/digest"}, {"type": "null"}]},
+    "projectId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 200},
+    "description": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/text"},
+    "profileBasis": {"enum": ["author-defined", "self-described-cohort", "research-informed"]},
+    "audienceSignals": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/textList"},
+    "readingContexts": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/textList"},
+    "relevantExperience": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/textList"},
+    "accessNeeds": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/textList"},
+    "interpretiveFrames": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/textList"},
+    "limitations": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/nonEmptyTextList"},
+    "decisionState": {"const": "proposed"},
+    "authority": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/profileAuthority"},
+    "request": {"$ref": "#/$defs/requestBinding"},
+    "actorId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/digest"}
+  },
+  "$defs": {
+    "requestBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "requestId", "idempotencyKey", "requestDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reader-effect-audience-profile-append-request.v1"},
+        "requestId": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "idempotencyKey": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/identifier"},
+        "requestDigest": {"$ref": "reader-effect-audience-profile-append-request.schema.json#/$defs/digest"}
+      }
+    }
+  }
+}

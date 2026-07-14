@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.rewrite-variant-revision.v1.json",
+  "title": "Hapa append-only editable rewrite variant revision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "revisionId", "rewriteVariantId", "revisionNumber", "action",
+    "parentRevisionId", "parentRecordDigest", "rollbackTarget", "title", "summary",
+    "slotEdits", "candidate", "lineage", "editor", "scopeValidation",
+    "sentinelEligibility", "authority", "createdAt", "truthBoundary", "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.rewrite-variant-revision.v1"},
+    "revisionId": {"$ref": "#/$defs/id"},
+    "rewriteVariantId": {"$ref": "#/$defs/id"},
+    "revisionNumber": {"type": "integer", "minimum": 1},
+    "action": {"enum": ["import-provider-variant", "edit", "rollback"]},
+    "parentRevisionId": {"$ref": "#/$defs/nullableId"},
+    "parentRecordDigest": {"$ref": "#/$defs/nullableDigest"},
+    "rollbackTarget": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/revisionBinding"}]},
+    "title": {"type": "string", "minLength": 1, "maxLength": 500},
+    "summary": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "slotEdits": {"type": "array", "minItems": 1, "maxItems": 512, "items": {"$ref": "#/$defs/slotEdit"}},
+    "candidate": {"$ref": "#/$defs/candidate"},
+    "lineage": {"$ref": "#/$defs/lineage"},
+    "editor": {"$ref": "#/$defs/editor"},
+    "scopeValidation": {"$ref": "#/$defs/scopeValidation"},
+    "sentinelEligibility": {"$ref": "#/$defs/sentinelEligibility"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "truthBoundary": {"type": "string", "minLength": 1},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"revisionNumber": {"const": 1}}},
+      "then": {
+        "properties": {
+          "action": {"const": "import-provider-variant"},
+          "parentRevisionId": {"type": "null"}, "parentRecordDigest": {"type": "null"},
+          "rollbackTarget": {"type": "null"}
+        }
+      },
+      "else": {
+        "properties": {
+          "action": {"enum": ["edit", "rollback"]},
+          "parentRevisionId": {"$ref": "#/$defs/id"},
+          "parentRecordDigest": {"$ref": "#/$defs/digest"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"action": {"const": "rollback"}}},
+      "then": {"properties": {"rollbackTarget": {"$ref": "#/$defs/revisionBinding"}}},
+      "else": {"properties": {"rollbackTarget": {"type": "null"}}}
+    }
+  ],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,239}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "nullableId": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]},
+    "nullableDigest": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/digest"}]},
+    "revisionBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["revisionId", "recordDigest"],
+      "properties": {"revisionId": {"$ref": "#/$defs/id"}, "recordDigest": {"$ref": "#/$defs/digest"}}
+    },
+    "slotEdit": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "spanOrdinal", "operationId", "sourceSpanId", "sourceOperation", "baseStartOffset",
+        "baseEndOffset", "baseTextDigest", "referenceTextDigest", "scopeIds",
+        "replacementText", "replacementDigest", "targetStartOffset", "targetEndOffset", "rationale"
+      ],
+      "properties": {
+        "spanOrdinal": {"type": "integer", "minimum": 1, "maximum": 512},
+        "operationId": {"$ref": "#/$defs/id"}, "sourceSpanId": {"$ref": "#/$defs/id"},
+        "sourceOperation": {"enum": ["insert", "replace", "delete"]},
+        "baseStartOffset": {"type": "integer", "minimum": 0},
+        "baseEndOffset": {"type": "integer", "minimum": 0},
+        "baseTextDigest": {"$ref": "#/$defs/digest"},
+        "referenceTextDigest": {"$ref": "#/$defs/digest"},
+        "scopeIds": {"type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "replacementText": {"type": "string", "maxLength": 500000},
+        "replacementDigest": {"$ref": "#/$defs/digest"},
+        "targetStartOffset": {"type": "integer", "minimum": 0},
+        "targetEndOffset": {"type": "integer", "minimum": 0},
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 4000}
+      }
+    },
+    "candidate": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "branchId", "branchRecordDigest", "diffId", "diffRecordDigest",
+        "candidateManuscriptVersionId", "targetSnapshotReferenceId", "targetDigest",
+        "diffArtifactReferenceId"
+      ],
+      "properties": {
+        "branchId": {"$ref": "#/$defs/id"}, "branchRecordDigest": {"$ref": "#/$defs/digest"},
+        "diffId": {"$ref": "#/$defs/id"}, "diffRecordDigest": {"$ref": "#/$defs/digest"},
+        "candidateManuscriptVersionId": {"$ref": "#/$defs/id"},
+        "targetSnapshotReferenceId": {"$ref": "#/$defs/id"},
+        "targetDigest": {"$ref": "#/$defs/digest"},
+        "diffArtifactReferenceId": {"$ref": "#/$defs/id"}
+      }
+    },
+    "modeReceipt": {
+      "type": "object", "additionalProperties": false,
+      "required": ["state", "runId", "mode", "recordDigest", "resultDigest"],
+      "properties": {
+        "state": {"enum": ["bound", "not-routed-through-mode-orchestrator"]},
+        "runId": {"$ref": "#/$defs/nullableId"},
+        "mode": {"oneOf": [{"type": "null"}, {"enum": ["enhance", "generate"]}]},
+        "recordDigest": {"$ref": "#/$defs/nullableDigest"},
+        "resultDigest": {"$ref": "#/$defs/nullableDigest"}
+      }
+    },
+    "lineage": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "rootRecordDigest", "sourceGenerationId", "sourceGenerationRecordDigest",
+        "sourceWriterVariantId", "sourceWriterVariantRecordDigest", "modeReceipt"
+      ],
+      "properties": {
+        "rootRecordDigest": {"$ref": "#/$defs/digest"},
+        "sourceGenerationId": {"$ref": "#/$defs/id"},
+        "sourceGenerationRecordDigest": {"$ref": "#/$defs/digest"},
+        "sourceWriterVariantId": {"$ref": "#/$defs/id"},
+        "sourceWriterVariantRecordDigest": {"$ref": "#/$defs/digest"},
+        "modeReceipt": {"$ref": "#/$defs/modeReceipt"}
+      }
+    },
+    "editor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["participantType", "actorId", "providerId", "modelId", "recordedBy", "truthStatus"],
+      "properties": {
+        "participantType": {"enum": ["provider-model", "requester-editor"]},
+        "actorId": {"$ref": "#/$defs/nullableId"},
+        "providerId": {"$ref": "#/$defs/nullableId"},
+        "modelId": {"$ref": "#/$defs/nullableId"},
+        "recordedBy": {"$ref": "#/$defs/id"},
+        "truthStatus": {"enum": ["attributed-sealed-provider-output", "authenticated-requester-proposal"]}
+      }
+    },
+    "scopeValidation": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "state", "offsetUnit", "exactSourceSpanCount", "sourceSpanSetDigest",
+        "outsideSourceSpansUnchanged", "mechanicalOnly"
+      ],
+      "properties": {
+        "state": {"const": "passed"}, "offsetUnit": {"const": "unicode-code-point"},
+        "exactSourceSpanCount": {"type": "integer", "minimum": 1, "maximum": 512},
+        "sourceSpanSetDigest": {"$ref": "#/$defs/digest"},
+        "outsideSourceSpansUnchanged": {"const": true}, "mechanicalOnly": {"const": true}
+      }
+    },
+    "sentinelEligibility": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "rewriteRevisionEligible", "sourceWriterVariantLineageAvailable",
+        "sourceWriterVariantId", "sourceWriterVariantRecordDigest", "reason"
+      ],
+      "properties": {
+        "rewriteRevisionEligible": {"const": false},
+        "sourceWriterVariantLineageAvailable": {"const": true},
+        "sourceWriterVariantId": {"$ref": "#/$defs/id"},
+        "sourceWriterVariantRecordDigest": {"$ref": "#/$defs/digest"},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "outputDisposition", "proposalOnly", "editableByAppendOnlyRevision", "mergeAllowed",
+        "applyAllowed", "acceptedHeadMutationPerformed", "manuscriptVersionCreated",
+        "canonMutationPerformed", "storyStateMutationPerformed", "cardExperienceMutationPerformed",
+        "externalMutationPerformed", "humanDecisionRequired", "independentEvaluationRequired",
+        "avatarParticipation"
+      ],
+      "properties": {
+        "outputDisposition": {"const": "editable-inert-branch-patch-proposals"},
+        "proposalOnly": {"const": true}, "editableByAppendOnlyRevision": {"const": true},
+        "mergeAllowed": {"const": false}, "applyAllowed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false}, "manuscriptVersionCreated": {"const": false},
+        "canonMutationPerformed": {"const": false}, "storyStateMutationPerformed": {"const": false},
+        "cardExperienceMutationPerformed": {"const": false}, "externalMutationPerformed": {"const": false},
+        "humanDecisionRequired": {"const": true}, "independentEvaluationRequired": {"const": true},
+        "avatarParticipation": {"const": "not-invoked"}
+      }
+    }
+  }
+}

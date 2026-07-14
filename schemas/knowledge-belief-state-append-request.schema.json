@@ -1,0 +1,331 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.knowledge-belief-state-append-request.v1.json",
+  "title": "Hapa Knowledge and Belief State Append Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "requestId", "idempotencyKey", "modelId", "revisionId",
+    "modelVersion", "changeClass", "projectId", "manuscriptVersionId",
+    "manuscriptDigest", "acceptedHead", "expectedParentRevisionId",
+    "expectedParentRecordDigest", "temporalBinding", "identityBindings", "claims",
+    "accessStates", "compilerProvenance", "authority", "actorId", "createdAt",
+    "requestDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.knowledge-belief-state-append-request.v1"},
+    "requestId": {"$ref": "#/$defs/id"},
+    "idempotencyKey": {"$ref": "#/$defs/id"},
+    "modelId": {"$ref": "#/$defs/id"},
+    "revisionId": {"$ref": "#/$defs/id"},
+    "modelVersion": {"$ref": "#/$defs/semver"},
+    "changeClass": {"enum": ["initial", "patch", "minor", "major"]},
+    "projectId": {"$ref": "#/$defs/id"},
+    "manuscriptVersionId": {"$ref": "#/$defs/id"},
+    "manuscriptDigest": {"$ref": "#/$defs/sha256"},
+    "acceptedHead": {"$ref": "#/$defs/acceptedHead"},
+    "expectedParentRevisionId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "expectedParentRecordDigest": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "temporalBinding": {"$ref": "#/$defs/temporalBinding"},
+    "identityBindings": {
+      "type": "array", "minItems": 1, "maxItems": 1000,
+      "items": {"$ref": "#/$defs/identityBinding"}
+    },
+    "claims": {
+      "type": "array", "minItems": 1, "maxItems": 25000,
+      "items": {"$ref": "#/$defs/claim"}
+    },
+    "accessStates": {
+      "type": "array", "minItems": 1, "maxItems": 100000,
+      "items": {"$ref": "#/$defs/accessState"}
+    },
+    "compilerProvenance": {"$ref": "#/$defs/provenance"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "actorId": {"$ref": "#/$defs/id"},
+    "createdAt": {"type": "string", "format": "date-time", "maxLength": 100},
+    "requestDigest": {"$ref": "#/$defs/sha256"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"changeClass": {"const": "initial"}}, "required": ["changeClass"]},
+      "then": {
+        "properties": {
+          "modelVersion": {"const": "1.0.0"},
+          "expectedParentRevisionId": {"type": "null"},
+          "expectedParentRecordDigest": {"type": "null"}
+        }
+      },
+      "else": {
+        "properties": {
+          "expectedParentRevisionId": {"$ref": "#/$defs/id"},
+          "expectedParentRecordDigest": {"$ref": "#/$defs/sha256"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string", "minLength": 1, "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"
+    },
+    "stableKey": {
+      "type": "string", "minLength": 2, "maxLength": 200,
+      "pattern": "^[a-z0-9][a-z0-9._:/-]{1,199}$"
+    },
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "nullableText": {
+      "anyOf": [{"type": "string", "minLength": 1, "maxLength": 200}, {"type": "null"}]
+    },
+    "idList": {
+      "type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/id"}
+    },
+    "acceptedHead": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manuscriptVersionId", "manuscriptDigest"],
+      "properties": {
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layer", "canonStatus", "canonMutationRequested", "canonMutationPerformed",
+        "acceptedHeadMutationRequested", "acceptedHeadMutationPerformed",
+        "storyObjectMutationPerformed", "coreferenceMutationPerformed",
+        "temporalModelMutationPerformed", "empathyInferenceAllowed",
+        "lieDetectionAllowed", "ticketReviewMayMutateState", "promotionAllowed"
+      ],
+      "properties": {
+        "layer": {"const": "narrative-epistemic-analysis-candidate"},
+        "canonStatus": {"const": "not-canon"},
+        "canonMutationRequested": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "acceptedHeadMutationRequested": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "storyObjectMutationPerformed": {"const": false},
+        "coreferenceMutationPerformed": {"const": false},
+        "temporalModelMutationPerformed": {"const": false},
+        "empathyInferenceAllowed": {"const": false},
+        "lieDetectionAllowed": {"const": false},
+        "ticketReviewMayMutateState": {"const": false},
+        "promotionAllowed": {"const": false}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "actorId", "actorKind", "invocationId", "providerId",
+        "providerVersion", "modelId", "modelVersion", "adapterId", "adapterVersion",
+        "promptId", "promptVersion", "methodId", "methodVersion", "createdAt",
+        "truthBoundary", "empathyInferenceClaimed", "lieDetectionClaimed",
+        "provenanceDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.knowledge-claim-provenance.v1"},
+        "actorId": {"$ref": "#/$defs/id"},
+        "actorKind": {"enum": ["human", "system", "agent", "provider-model"]},
+        "invocationId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "providerId": {"$ref": "#/$defs/nullableText"},
+        "providerVersion": {"$ref": "#/$defs/nullableText"},
+        "modelId": {"$ref": "#/$defs/nullableText"},
+        "modelVersion": {"$ref": "#/$defs/nullableText"},
+        "adapterId": {"$ref": "#/$defs/nullableText"},
+        "adapterVersion": {"$ref": "#/$defs/nullableText"},
+        "promptId": {"$ref": "#/$defs/nullableText"},
+        "promptVersion": {"$ref": "#/$defs/nullableText"},
+        "methodId": {"$ref": "#/$defs/id"},
+        "methodVersion": {"type": "string", "minLength": 1, "maxLength": 100},
+        "createdAt": {"type": "string", "format": "date-time", "maxLength": 100},
+        "truthBoundary": {"const": "narrative-epistemic-claim-not-canon"},
+        "empathyInferenceClaimed": {"const": false},
+        "lieDetectionClaimed": {"const": false},
+        "provenanceDigest": {"$ref": "#/$defs/sha256"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"actorKind": {"const": "provider-model"}}, "required": ["actorKind"]},
+          "then": {
+            "properties": {
+              "invocationId": {"$ref": "#/$defs/id"},
+              "providerId": {"type": "string", "minLength": 1, "maxLength": 200},
+              "providerVersion": {"type": "string", "minLength": 1, "maxLength": 200},
+              "modelId": {"type": "string", "minLength": 1, "maxLength": 200},
+              "modelVersion": {"type": "string", "minLength": 1, "maxLength": 200}
+            }
+          }
+        }
+      ]
+    },
+    "identityBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "identityBindingId", "projectId", "coreferenceProjectionDigest",
+        "coreferenceHeadResolutionId", "coreferenceHeadRecordDigest", "aliasIds",
+        "characterObjectIds", "clusterId", "canonicalAliasId", "identityStatus",
+        "bindingDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.knowledge-character-identity-binding.v1"},
+        "identityBindingId": {"$ref": "#/$defs/id"},
+        "projectId": {"$ref": "#/$defs/id"},
+        "coreferenceProjectionDigest": {"$ref": "#/$defs/sha256"},
+        "coreferenceHeadResolutionId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "coreferenceHeadRecordDigest": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "aliasIds": {"$ref": "#/$defs/idList"},
+        "characterObjectIds": {"$ref": "#/$defs/idList"},
+        "clusterId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "canonicalAliasId": {"$ref": "#/$defs/id"},
+        "identityStatus": {"enum": ["resolved-coreference-cluster-not-canon", "singleton-alias-not-canon"]},
+        "bindingDigest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "temporalBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "projectId", "manuscriptVersionId", "manuscriptDigest",
+        "temporalModelId", "temporalRevisionId", "temporalModelVersion",
+        "temporalRecordDigest", "temporalIndexDigest", "authorityDigest", "bindingDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.knowledge-temporal-model-binding.v1"},
+        "projectId": {"$ref": "#/$defs/id"},
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/sha256"},
+        "temporalModelId": {"$ref": "#/$defs/id"},
+        "temporalRevisionId": {"$ref": "#/$defs/id"},
+        "temporalModelVersion": {"$ref": "#/$defs/semver"},
+        "temporalRecordDigest": {"$ref": "#/$defs/sha256"},
+        "temporalIndexDigest": {"$ref": "#/$defs/sha256"},
+        "authorityDigest": {"$ref": "#/$defs/sha256"},
+        "bindingDigest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "temporalPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "temporalRevisionId", "temporalRecordDigest", "eventId",
+        "eventDigest", "storyOrdinal", "occurrenceId", "occurrenceDigest",
+        "discourseOrdinal", "hierarchyUnitIds", "sourceBindingIds", "pointDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.knowledge-temporal-point.v1"},
+        "temporalRevisionId": {"$ref": "#/$defs/id"},
+        "temporalRecordDigest": {"$ref": "#/$defs/sha256"},
+        "eventId": {"$ref": "#/$defs/id"},
+        "eventDigest": {"$ref": "#/$defs/sha256"},
+        "storyOrdinal": {"type": "integer", "minimum": 1},
+        "occurrenceId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "occurrenceDigest": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "discourseOrdinal": {"anyOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]},
+        "hierarchyUnitIds": {"$ref": "#/$defs/idList"},
+        "sourceBindingIds": {"$ref": "#/$defs/idList"},
+        "pointDigest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "perspective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "perspectiveId", "perspectiveKind", "identityBindingId", "perspectiveDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.knowledge-perspective.v1"},
+        "perspectiveId": {"$ref": "#/$defs/id"},
+        "perspectiveKind": {"enum": ["narrator", "focalizer", "character", "reader"]},
+        "identityBindingId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "perspectiveDigest": {"$ref": "#/$defs/sha256"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"perspectiveKind": {"enum": ["character", "focalizer"]}}, "required": ["perspectiveKind"]},
+          "then": {"properties": {"identityBindingId": {"$ref": "#/$defs/id"}}},
+          "else": {"properties": {"identityBindingId": {"type": "null"}}}
+        }
+      ]
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "claimId", "stableKey", "claimType", "proposition",
+        "truthStatus", "evidenceStatus", "confidence", "sourceBindingIds",
+        "provenance", "claimDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.knowledge-claim.v1"},
+        "claimId": {"$ref": "#/$defs/id"},
+        "stableKey": {"$ref": "#/$defs/stableKey"},
+        "claimType": {"enum": ["fact", "identity", "intent", "plan", "history", "world-rule", "relationship", "location", "causality", "other"]},
+        "proposition": {"type": "string", "minLength": 1, "maxLength": 1000},
+        "truthStatus": {"enum": ["source-supported", "source-contradicted", "conflicting", "unknown", "human-stipulated-not-canon", "provider-hypothesis-not-canon"]},
+        "evidenceStatus": {"enum": ["supported", "contradicting", "mixed", "insufficient"]},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "sourceBindingIds": {"$ref": "#/$defs/idList"},
+        "provenance": {"$ref": "#/$defs/provenance"},
+        "claimDigest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "accessState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "accessId", "claimId", "perspective", "stateKind",
+        "epistemicStatus", "effectiveAt", "assertionStatus", "confidence",
+        "sourceBindingIds", "intentAttestation", "provenance", "accessDigest"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "hapa.knowledge-access-state.v1"},
+        "accessId": {"$ref": "#/$defs/id"},
+        "claimId": {"$ref": "#/$defs/id"},
+        "perspective": {"$ref": "#/$defs/perspective"},
+        "stateKind": {"enum": ["knowledge", "belief", "secret", "lie", "memory"]},
+        "epistemicStatus": {"enum": ["knows", "unaware", "believes", "suspects", "doubts", "denies", "withholds", "communicates-as-true", "remembers", "forgotten"]},
+        "effectiveAt": {"$ref": "#/$defs/temporalPoint"},
+        "assertionStatus": {"enum": ["source-supported", "provider-hypothesis-not-canon", "human-stipulated-not-canon", "conflicting", "unknown"]},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "sourceBindingIds": {"$ref": "#/$defs/idList"},
+        "intentAttestation": {"anyOf": [{"const": "explicit-human-authored-deception-not-detection"}, {"type": "null"}]},
+        "provenance": {"$ref": "#/$defs/provenance"},
+        "accessDigest": {"$ref": "#/$defs/sha256"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"stateKind": {"const": "knowledge"}}, "required": ["stateKind"]},
+          "then": {"properties": {"epistemicStatus": {"enum": ["knows", "unaware"]}}}
+        },
+        {
+          "if": {"properties": {"stateKind": {"const": "belief"}}, "required": ["stateKind"]},
+          "then": {"properties": {"epistemicStatus": {"enum": ["believes", "suspects", "doubts", "denies"]}}}
+        },
+        {
+          "if": {"properties": {"stateKind": {"const": "secret"}}, "required": ["stateKind"]},
+          "then": {"properties": {"epistemicStatus": {"const": "withholds"}}}
+        },
+        {
+          "if": {"properties": {"stateKind": {"const": "memory"}}, "required": ["stateKind"]},
+          "then": {"properties": {"epistemicStatus": {"enum": ["remembers", "forgotten"]}}}
+        },
+        {
+          "if": {"properties": {"stateKind": {"const": "lie"}}, "required": ["stateKind"]},
+          "then": {
+            "properties": {
+              "epistemicStatus": {"const": "communicates-as-true"},
+              "intentAttestation": {"const": "explicit-human-authored-deception-not-detection"}
+            }
+          },
+          "else": {"properties": {"intentAttestation": {"type": "null"}}}
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.world-system-conflict-ticket.v1.json",
+  "title": "Hapa World System Conflict Ticket",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "ticketId", "modelId", "modelRevisionId", "projectId", "manuscriptVersionId", "conflictType", "severity", "summaryCode", "facts", "statusAtCreation", "reviewRequired", "reviewRoute", "autoResolutionAllowed", "authority", "ticketDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.world-system-conflict-ticket.v1"},
+    "ticketId": {"$ref": "#/$defs/id"}, "modelId": {"$ref": "#/$defs/id"},
+    "modelRevisionId": {"$ref": "#/$defs/id"}, "projectId": {"$ref": "#/$defs/id"},
+    "manuscriptVersionId": {"$ref": "#/$defs/id"},
+    "conflictType": {"$ref": "#/$defs/conflictType"}, "severity": {"enum": ["warning", "error"]},
+    "summaryCode": {"$ref": "#/$defs/conflictType"}, "facts": {"$ref": "#/$defs/facts"},
+    "statusAtCreation": {"const": "open"}, "reviewRequired": {"const": true},
+    "reviewRoute": {"const": "human:creative-director"}, "autoResolutionAllowed": {"const": false},
+    "authority": {"$ref": "#/$defs/authority"}, "ticketDigest": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "ids": {"type": "array", "maxItems": 512, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "conflictType": {"enum": ["claim-contradiction", "source-evidence-conflict", "edge-polarity-conflict", "stock-level-conflict", "delay-order-conflict", "feedback-polarity-conflict", "relevance-classification-conflict"]},
+    "facts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["objectIds", "claimIds", "edgeIds", "stockIds", "flowIds", "delayIds", "loopIds", "evidenceBindingIds", "observationCodes"],
+      "properties": {
+        "objectIds": {"$ref": "#/$defs/ids"}, "claimIds": {"$ref": "#/$defs/ids"},
+        "edgeIds": {"$ref": "#/$defs/ids"}, "stockIds": {"$ref": "#/$defs/ids"},
+        "flowIds": {"$ref": "#/$defs/ids"}, "delayIds": {"$ref": "#/$defs/ids"},
+        "loopIds": {"$ref": "#/$defs/ids"}, "evidenceBindingIds": {"$ref": "#/$defs/ids"},
+        "observationCodes": {"type": "array", "minItems": 1, "maxItems": 512, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["scope", "worldModelMutationPerformed", "canonMutationPerformed", "acceptedHeadMutationPerformed", "resolutionIsStoryTruth"],
+      "properties": {
+        "scope": {"const": "world-system-conflict-ticket-only"}, "worldModelMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false}, "acceptedHeadMutationPerformed": {"const": false},
+        "resolutionIsStoryTruth": {"const": false}
+      }
+    }
+  }
+}

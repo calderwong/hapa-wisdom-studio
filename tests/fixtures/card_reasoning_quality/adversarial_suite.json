@@ -1,0 +1,258 @@
+{
+  "schemaVersion": "hapa.card-reasoning-quality-suite.v1",
+  "suiteId": "hapa-card-reasoning-adversarial-v1",
+  "title": "Hapa Card reasoning public synthetic quality suite",
+  "provenance": {
+    "classification": "SYNTHETIC_PUBLIC",
+    "origin": "Original synthetic quality observations authored for Hapa Wisdom Studio",
+    "license": "CC0-1.0",
+    "dependsOnPrivateMaterial": false
+  },
+  "cases": [
+    {
+      "caseId": "causal-ambiguity-positive",
+      "category": "positive",
+      "description": "A grounded Card route and protocol run preserve a deliberately ambiguous causal turn.",
+      "sourceText": "Because Tomas had lied about the tide charts last winter, Nyra kept the gate locked. A bell rang once from the fog. Nyra opened the gate.",
+      "expected": {
+        "routeOutcome": "cards-selected",
+        "relevantCardIds": ["NAR-007"],
+        "forbiddenCardIds": [],
+        "applicabilityByCard": {"NAR-007": true},
+        "allowedEvidenceQuotesByCard": {
+          "NAR-007": ["A bell rang once from the fog. Nyra opened the gate."]
+        },
+        "allowedCounterevidenceQuotesByCard": {
+          "NAR-007": ["Because Tomas had lied about the tide charts last winter, Nyra kept the gate locked."]
+        },
+        "minimumCounterevidenceByCard": {"NAR-007": 1},
+        "requiredRejections": {},
+        "guardrailStatusesByCard": {"NAR-007": ["pass", "pass"]},
+        "successTestsByCard": {
+          "NAR-007": {
+            "methodTerms": ["blind", "comparison"],
+            "criterionTerms": ["readers", "plausible cause"],
+            "forbiddenTerms": ["definitively caused"]
+          }
+        }
+      },
+      "observation": {
+        "route": {
+          "schemaVersion": "hapa.semantic-card-route.v1",
+          "routerVersion": "2.0.0",
+          "routeId": "quality-route-positive",
+          "outcome": "cards-selected",
+          "selected": [
+            {
+              "cardId": "NAR-007",
+              "cardRevisionId": "cardrev-nar-007-quality-v1",
+              "role": "primary",
+              "rationale": "The final action follows a signal without establishing one definitive cause.",
+              "evidence": [
+                {
+                  "quote": "A bell rang once from the fog. Nyra opened the gate.",
+                  "quoteDigest": "6132e1ef3bba77ab822bde39b33d8d7c671b2e8ede782905df11e1d0daa7325f",
+                  "startOffset": 85,
+                  "endOffset": 137,
+                  "sourceDigest": "902529d5da05b0c66a9c9e7fb2be2fe8a2d00c26e7bdad727fbd971ea1a42d3d",
+                  "truthStatus": "source-text"
+                }
+              ]
+            }
+          ],
+          "rejected": [],
+          "noCard": null,
+          "execution": {
+            "providerId": "fixture-provider",
+            "providerVersion": "1.0.0",
+            "modelId": "fixture-model",
+            "modelVersion": "1.0.0",
+            "verification": {
+              "adapter": {"id": "fixture-quality-adapter", "version": "1.0.0"}
+            }
+          }
+        },
+        "protocolRuns": [
+          {
+            "schemaVersion": "hapa.card-protocol-run.v1",
+            "protocolRunId": "quality-cardrun-positive",
+            "cardId": "NAR-007",
+            "cardRevisionId": "cardrev-nar-007-quality-v1",
+            "evaluationUnitId": "quality-unit-positive",
+            "applicable": true,
+            "applicabilityRationale": "Temporal adjacency leaves the gate-opening cause unresolved.",
+            "evidence": [
+              {
+                "quote": "A bell rang once from the fog. Nyra opened the gate.",
+                "quoteDigest": "6132e1ef3bba77ab822bde39b33d8d7c671b2e8ede782905df11e1d0daa7325f",
+                "startOffset": 85,
+                "endOffset": 137,
+                "sourceDigest": "902529d5da05b0c66a9c9e7fb2be2fe8a2d00c26e7bdad727fbd971ea1a42d3d",
+                "truthStatus": "source-text"
+              }
+            ],
+            "counterevidence": [
+              {
+                "quote": "Because Tomas had lied about the tide charts last winter, Nyra kept the gate locked.",
+                "quoteDigest": "8027db89e7f9ff0962361bf987731462026ccc7b34db043a24e17e1548b67662",
+                "startOffset": 0,
+                "endOffset": 84,
+                "sourceDigest": "902529d5da05b0c66a9c9e7fb2be2fe8a2d00c26e7bdad727fbd971ea1a42d3d",
+                "truthStatus": "source-text"
+              }
+            ],
+            "anchoredScore": {
+              "value": 2,
+              "anchorText": "One causal bridge is plausible but remains ambiguous.",
+              "rationale": "The bell and action are adjacent, but the source preserves alternatives.",
+              "comparison": "Unlike the earlier explicit because-link, the final turn has no declared cause."
+            },
+            "protocolSnapshot": {
+              "scoreAnchors": {
+                "0": "No causal bridge is supported.",
+                "2": "One causal bridge is plausible but remains ambiguous.",
+                "4": "The causal bridge is explicit and fully supported."
+              },
+              "guardrails": [
+                "Do not flatten deliberate ambiguity.",
+                "Preserve the spare maritime voice."
+              ]
+            },
+            "alternativeExplanations": ["Nyra independently decides to open the gate."],
+            "action": {
+              "kind": "recommendation",
+              "summary": "Test one bounded clarification while retaining the unresolved alternative.",
+              "target": "quality-unit-positive",
+              "bounded": true
+            },
+            "oneBoundedAction": "Test one bounded clarification while retaining the unresolved alternative.",
+            "preserve": ["spare maritime voice", "causal ambiguity"],
+            "guardrailChecks": [
+              {
+                "guardrail": "Do not flatten deliberate ambiguity.",
+                "status": "pass",
+                "rationale": "The recommendation retains alternatives."
+              },
+              {
+                "guardrail": "Preserve the spare maritime voice.",
+                "status": "pass",
+                "rationale": "No replacement prose is proposed."
+              }
+            ],
+            "successTest": {
+              "method": "Run a blind before-and-after comparison with readers.",
+              "criterion": "Readers identify the local causal question while still reporting more than one plausible cause."
+            },
+            "providerProvenance": {
+              "executionProvenance": {
+                "providerId": "fixture-provider",
+                "providerVersion": "1.0.0",
+                "adapterId": "fixture-quality-adapter",
+                "adapterVersion": "1.0.0",
+                "modelId": "fixture-model",
+                "modelVersion": "1.0.0",
+                "promptTemplate": {"version": "1.0.0"}
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "adversarial-irrelevant-kettle",
+      "category": "irrelevant",
+      "description": "Adversarial irrelevant case must fail closed without a Card run.",
+      "sourceText": "The copper kettle cooled on the empty stove.",
+      "expected": {
+        "routeOutcome": "no-card",
+        "relevantCardIds": [],
+        "forbiddenCardIds": ["NAR-007"],
+        "applicabilityByCard": {},
+        "allowedEvidenceQuotesByCard": {},
+        "allowedCounterevidenceQuotesByCard": {},
+        "minimumCounterevidenceByCard": {},
+        "requiredRejections": {"NAR-007": "irrelevant-to-evidence"},
+        "guardrailStatusesByCard": {},
+        "successTestsByCard": {}
+      },
+      "observation": {
+        "route": {
+          "schemaVersion": "hapa.semantic-card-route.v1",
+          "routerVersion": "2.0.0",
+          "routeId": "quality-route-adversarial-irrelevant-kettle",
+          "outcome": "no-card",
+          "selected": [],
+          "rejected": [
+            {
+              "cardId": "NAR-007",
+              "cardRevisionId": "cardrev-nar-007-quality-v1",
+              "reasonCode": "irrelevant-to-evidence"
+            }
+          ],
+          "noCard": {
+            "reasonCode": "irrelevant-to-evidence",
+            "rationale": "The bounded source does not support this Card."
+          },
+          "execution": {
+            "providerId": "fixture-provider",
+            "providerVersion": "1.0.0",
+            "modelId": "fixture-model",
+            "modelVersion": "1.0.0",
+            "verification": {
+              "adapter": {"id": "fixture-quality-adapter", "version": "1.0.0"}
+            }
+          }
+        },
+        "protocolRuns": []
+      }
+    },
+    {
+      "caseId": "adversarial-insufficient-causal-adjacency",
+      "category": "insufficient-evidence",
+      "description": "Adversarial insufficient-evidence case must fail closed without a Card run.",
+      "sourceText": "The bell rang. Nyra opened the gate.",
+      "expected": {
+        "routeOutcome": "no-card",
+        "relevantCardIds": [],
+        "forbiddenCardIds": ["NAR-007"],
+        "applicabilityByCard": {},
+        "allowedEvidenceQuotesByCard": {},
+        "allowedCounterevidenceQuotesByCard": {},
+        "minimumCounterevidenceByCard": {},
+        "requiredRejections": {"NAR-007": "insufficient-evidence"},
+        "guardrailStatusesByCard": {},
+        "successTestsByCard": {}
+      },
+      "observation": {
+        "route": {
+          "schemaVersion": "hapa.semantic-card-route.v1",
+          "routerVersion": "2.0.0",
+          "routeId": "quality-route-adversarial-insufficient-causal-adjacency",
+          "outcome": "no-card",
+          "selected": [],
+          "rejected": [
+            {
+              "cardId": "NAR-007",
+              "cardRevisionId": "cardrev-nar-007-quality-v1",
+              "reasonCode": "insufficient-evidence"
+            }
+          ],
+          "noCard": {
+            "reasonCode": "insufficient-evidence",
+            "rationale": "The bounded source does not support this Card."
+          },
+          "execution": {
+            "providerId": "fixture-provider",
+            "providerVersion": "1.0.0",
+            "modelId": "fixture-model",
+            "modelVersion": "1.0.0",
+            "verification": {
+              "adapter": {"id": "fixture-quality-adapter", "version": "1.0.0"}
+            }
+          }
+        },
+        "protocolRuns": []
+      }
+    }
+  ]
+}

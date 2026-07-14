@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/content-artifact-export.schema.json",
+  "title": "Hapa content-artifact backup/export manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "storeVersion",
+    "projectId",
+    "createdAt",
+    "references",
+    "blobs",
+    "referenceCount",
+    "blobCount",
+    "byteCount",
+    "manifestDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.content-artifact-export.v1"},
+    "storeVersion": {"const": "hapa-content-artifact-store/1.0.0"},
+    "projectId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"
+    },
+    "createdAt": {"type": "string", "format": "date-time"},
+    "references": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {"$ref": "content-artifact-reference.schema.json"}
+    },
+    "blobs": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["algorithm", "digest", "byteCount", "path"],
+        "properties": {
+          "algorithm": {"const": "sha256"},
+          "digest": {"$ref": "#/$defs/digest"},
+          "byteCount": {"type": "integer", "minimum": 1},
+          "path": {
+            "type": "string",
+            "pattern": "^blobs/sha256/[a-f0-9]{2}/[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "referenceCount": {"type": "integer", "minimum": 0},
+    "blobCount": {"type": "integer", "minimum": 0},
+    "byteCount": {"type": "integer", "minimum": 0},
+    "manifestDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.source-registry-replay.v1.json",
+  "title": "Hapa Source Registry Replay Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "registryId", "registryVersion", "sourceIntegrity",
+    "suppliedRegistrySha256", "computedRegistrySha256", "rebuiltRegistrySha256",
+    "pinnedRegistrySha256", "entryDigestsValid", "documentMatchesRebuild",
+    "deterministic"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.source-registry-replay.v1"},
+    "registryId": {"const": "hapa-wisdom-research-sources"},
+    "registryVersion": {"const": "1.0.0"},
+    "sourceIntegrity": {"const": "verified"},
+    "suppliedRegistrySha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "computedRegistrySha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "rebuiltRegistrySha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "pinnedRegistrySha256": {"const": "599334f34c011b1221e82734c6afa138b03f9ff1ddaf3967e592c8af6816032d"},
+    "entryDigestsValid": {"type": "boolean"},
+    "documentMatchesRebuild": {"type": "boolean"},
+    "deterministic": {"type": "boolean"}
+  }
+}

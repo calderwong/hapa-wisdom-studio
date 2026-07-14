@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.temporal-ticket-review.v1.json",
+  "title": "Hapa Temporal Conflict Ticket Review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "reviewId", "ticketId", "modelId", "modelRevisionId",
+    "modelRecordDigest", "ticketDigest", "sequence", "parentReviewId",
+    "parentReviewDigest", "decision", "resultingStatus", "rationale",
+    "actorId", "actorKind", "createdAt", "authority", "request",
+    "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.temporal-ticket-review.v1"},
+    "reviewId": {"$ref": "#/$defs/id"},
+    "ticketId": {"$ref": "#/$defs/id"},
+    "modelId": {"$ref": "#/$defs/id"},
+    "modelRevisionId": {"$ref": "#/$defs/id"},
+    "modelRecordDigest": {"$ref": "#/$defs/sha256"},
+    "ticketDigest": {"$ref": "#/$defs/sha256"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "parentReviewId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "parentReviewDigest": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "decision": {"enum": ["acknowledge", "resolve", "dismiss", "reopen"]},
+    "resultingStatus": {"enum": ["open", "acknowledged", "resolved", "dismissed"]},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "actorId": {"$ref": "#/$defs/humanActorId"},
+    "actorKind": {"const": "human"},
+    "createdAt": {"type": "string", "format": "date-time", "maxLength": 100},
+    "authority": {"$ref": "#/$defs/reviewAuthority"},
+    "request": {"$ref": "#/$defs/requestIdentity"},
+    "recordDigest": {"$ref": "#/$defs/sha256"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"sequence": {"const": 1}}, "required": ["sequence"]},
+      "then": {
+        "properties": {
+          "parentReviewId": {"type": "null"},
+          "parentReviewDigest": {"type": "null"}
+        }
+      },
+      "else": {
+        "properties": {
+          "parentReviewId": {"$ref": "#/$defs/id"},
+          "parentReviewDigest": {"$ref": "#/$defs/sha256"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string", "minLength": 1, "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"
+    },
+    "humanActorId": {
+      "type": "string", "minLength": 5, "maxLength": 200,
+      "pattern": "^human(?::[A-Za-z0-9][A-Za-z0-9._:/-]{0,193})?$"
+    },
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "requestIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "idempotencyKey", "requestDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.temporal-ticket-review-request.v1"},
+        "idempotencyKey": {"$ref": "#/$defs/id"},
+        "requestDigest": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "reviewAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope", "modelMutationPerformed", "canonMutationPerformed",
+        "acceptedHeadMutationPerformed", "resolutionIsStoryTruth"
+      ],
+      "properties": {
+        "scope": {"const": "temporal-conflict-ticket-only"},
+        "modelMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "resolutionIsStoryTruth": {"const": false}
+      }
+    }
+  }
+}

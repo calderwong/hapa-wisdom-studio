@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.partial-merge-acceptance-orphan-disposition-request.v1.json",
+  "title": "Hapa partial merge orphan disposition request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "dispositionId", "orphanKey", "expectedDiscoveryDigest",
+    "action", "reason", "idempotencyKey"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-acceptance-orphan-disposition-request.v1"},
+    "dispositionId": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "orphanKey": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"},
+    "expectedDiscoveryDigest": {"$ref": "continuity-sentinel-common.schema.json#/$defs/digest"},
+    "action": {"const": "preserve-inert"},
+    "reason": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "idempotencyKey": {"$ref": "continuity-sentinel-common.schema.json#/$defs/identifier"}
+  }
+}

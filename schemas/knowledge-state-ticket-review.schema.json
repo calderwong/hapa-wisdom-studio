@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.knowledge-state-ticket-review.v1.json",
+  "title": "Hapa Knowledge-State Ticket Review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "reviewId", "ticketId", "modelId", "modelRevisionId",
+    "modelRecordDigest", "ticketDigest", "sequence", "parentReviewId",
+    "parentReviewDigest", "decision", "resultingStatus", "rationale", "actorId",
+    "actorKind", "createdAt", "authority", "request", "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.knowledge-state-ticket-review.v1"},
+    "reviewId": {"$ref": "#/$defs/id"},
+    "ticketId": {"$ref": "#/$defs/id"},
+    "modelId": {"$ref": "#/$defs/id"},
+    "modelRevisionId": {"$ref": "#/$defs/id"},
+    "modelRecordDigest": {"$ref": "#/$defs/sha256"},
+    "ticketDigest": {"$ref": "#/$defs/sha256"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "parentReviewId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "parentReviewDigest": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "decision": {"enum": ["acknowledge", "resolve", "dismiss", "reopen"]},
+    "resultingStatus": {"enum": ["open", "acknowledged", "resolved", "dismissed"]},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "actorId": {"$ref": "#/$defs/humanActorId"},
+    "actorKind": {"const": "human"},
+    "createdAt": {"type": "string", "format": "date-time", "maxLength": 100},
+    "authority": {"$ref": "knowledge-state-conflict-ticket.schema.json#/$defs/reviewAuthority"},
+    "request": {"$ref": "#/$defs/requestIdentity"},
+    "recordDigest": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "id": {
+      "type": "string", "minLength": 1, "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"
+    },
+    "humanActorId": {
+      "type": "string", "minLength": 5, "maxLength": 200,
+      "pattern": "^human(?::[A-Za-z0-9][A-Za-z0-9._:/-]{0,193})?$"
+    },
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "requestIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "idempotencyKey", "requestDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.knowledge-state-ticket-review-request.v1"},
+        "idempotencyKey": {"$ref": "#/$defs/id"},
+        "requestDigest": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

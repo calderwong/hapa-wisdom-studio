@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.ai-job-replay.v1.json",
+  "title": "Hapa durable AI job replay audit",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "jobId", "projectId", "state", "attemptCount", "checkpointCount", "lastEventDigest", "valid", "errors", "writePerformed", "acceptedHeadMutationPerformed", "canonMutationPerformed", "replayDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.ai-job-replay.v1"}, "storeVersion": {"const": "hapa-ai-job-store/1.0.0"},
+    "jobId": {"type": "string"}, "projectId": {"type": "string"},
+    "state": {"enum": ["queued", "running", "partial", "failed", "completed", "cancelled", "retry"]},
+    "attemptCount": {"type": "integer", "minimum": 1}, "checkpointCount": {"type": "integer", "minimum": 0},
+    "lastEventDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "valid": {"type": "boolean"},
+    "errors": {"type": "array", "items": {"type": "string"}}, "writePerformed": {"const": false},
+    "acceptedHeadMutationPerformed": {"const": false}, "canonMutationPerformed": {"const": false},
+    "replayDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

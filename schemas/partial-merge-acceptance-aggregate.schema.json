@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/partial-merge-acceptance-aggregate.schema.json",
+  "title": "Hapa partial-derived acceptance aggregate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "storeVersion", "projectId", "acceptanceId", "state",
+    "materialization", "acceptance"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-acceptance-view.v1"},
+    "storeVersion": {"const": "hapa-partial-merge-acceptance/1.0.0"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "acceptanceId": {"$ref": "#/$defs/id"},
+    "state": {
+      "enum": [
+        "materialized-awaiting-decision",
+        "accepted-head-recorded-awaiting-result",
+        "accepted"
+      ]
+    },
+    "materialization": {"$ref": "partial-merge-materialization.schema.json"},
+    "acceptance": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "partial-merge-acceptance.schema.json"}
+      ]
+    },
+    "idempotentReplay": {"type": "boolean"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,239}$"}
+  }
+}

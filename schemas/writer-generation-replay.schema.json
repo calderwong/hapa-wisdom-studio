@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.writer-generation-replay.v1.json",
+  "title": "Hapa Writer generation replay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "projectId", "generationId", "valid", "failures", "variantCount", "expectedVariantCount", "completionPresent", "acceptedHeadMutationPerformed", "canonMutationPerformed"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.writer-generation-replay.v1"},
+    "storeVersion": {"const": "hapa-writer-generation-store/1.0.0"},
+    "projectId": {"type": "string"}, "generationId": {"type": "string"}, "valid": {"type": "boolean"},
+    "failures": {"type": "array", "items": {"type": "string"}},
+    "variantCount": {"type": "integer", "minimum": 0}, "expectedVariantCount": {"type": "integer", "minimum": 0, "maximum": 3},
+    "completionPresent": {"type": "boolean"}, "acceptedHeadMutationPerformed": {"const": false}, "canonMutationPerformed": {"const": false}
+  }
+}

@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.semantic-distillation-candidate-batch.v1.json",
+  "title": "Hapa Semantic Distillation Candidate Batch",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "batchId", "inputs", "sourceSnapshot", "candidateLayer", "canonLayer", "authority", "validation"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.semantic-distillation-candidate-batch.v1"},
+    "batchId": {"$ref": "#/$defs/id"},
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request", "providerResult"],
+      "properties": {
+        "request": {"$ref": "https://hapa.ai/schemas/hapa.semantic-distillation-request.v1.json"},
+        "providerResult": {"$ref": "https://hapa.ai/schemas/hapa.semantic-distillation-provider-result.v1.json"}
+      }
+    },
+    "sourceSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["projectId", "manuscriptVersionId", "manuscriptDigest", "hierarchyManifestId", "hierarchyProjectionDigest", "hierarchyUnitId", "unitDigest", "characterCount"],
+      "properties": {
+        "projectId": {"$ref": "#/$defs/id"},
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"},
+        "hierarchyManifestId": {"$ref": "#/$defs/id"},
+        "hierarchyProjectionDigest": {"$ref": "#/$defs/digest"},
+        "hierarchyUnitId": {"$ref": "#/$defs/id"},
+        "unitDigest": {"$ref": "#/$defs/digest"},
+        "characterCount": {"type": "integer", "minimum": 1, "maximum": 24000}
+      }
+    },
+    "candidateLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layer", "appendPolicy", "reviewStatus", "candidates"],
+      "properties": {
+        "layer": {"const": "candidate"},
+        "appendPolicy": {"const": "append-only-immutable-revisions"},
+        "reviewStatus": {"const": "pending-human-review"},
+        "candidates": {"type": "array", "minItems": 0, "maxItems": 64, "items": {"$ref": "#/$defs/candidateEnvelope"}}
+      }
+    },
+    "canonLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layer", "status", "promotedCandidateIds", "mutationAllowed"],
+      "properties": {
+        "layer": {"const": "canon"},
+        "status": {"const": "unchanged"},
+        "promotedCandidateIds": {"type": "array", "maxItems": 0},
+        "mutationAllowed": {"const": false}
+      }
+    },
+    "authority": {"$ref": "#/$defs/authority"},
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["validatorId", "validatorVersion", "requestDigest", "providerResultDigest", "candidateSetDigest", "sourceSpanCount", "replayDigest"],
+      "properties": {
+        "validatorId": {"const": "hapa-semantic-distiller"},
+        "validatorVersion": {"const": "1.0.0"},
+        "requestDigest": {"$ref": "#/$defs/digest"},
+        "providerResultDigest": {"$ref": "#/$defs/digest"},
+        "candidateSetDigest": {"$ref": "#/$defs/digest"},
+        "sourceSpanCount": {"type": "integer", "minimum": 0},
+        "candidateAudit": {"$ref": "#/$defs/candidateAudit"},
+        "replayDigest": {"$ref": "#/$defs/digest"}
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "not": {"enum": ["unknown", "latest", "unversioned", "n/a", "none"]}
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "version": {"$ref": "#/$defs/version"}
+      }
+    },
+    "versionedDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "digest"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "version": {"$ref": "#/$defs/version"},
+        "digest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "label"],
+      "properties": {
+        "kind": {"enum": ["entity", "event", "location", "artifact", "system", "reader", "hierarchy-unit", "concept"]},
+        "label": {"type": "string", "minLength": 1, "maxLength": 500}
+      }
+    },
+    "alternative": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statement", "confidence"],
+      "properties": {
+        "statement": {"type": "string", "minLength": 1},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["anchorId", "role", "hierarchyUnitId", "manuscriptVersionId", "manuscriptDigest", "unitDigest", "offsetBasis", "unitStartOffset", "unitEndOffset", "manuscriptStartOffset", "manuscriptEndOffset", "quote", "quoteDigest", "truthStatus"],
+      "properties": {
+        "anchorId": {"$ref": "#/$defs/id"},
+        "role": {"enum": ["inspection-scope", "evidence", "counterevidence"]},
+        "hierarchyUnitId": {"$ref": "#/$defs/id"},
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"},
+        "unitDigest": {"$ref": "#/$defs/digest"},
+        "offsetBasis": {"const": "hierarchy-unit-and-manuscript"},
+        "unitStartOffset": {"type": "integer", "minimum": 0},
+        "unitEndOffset": {"type": "integer", "minimum": 1},
+        "manuscriptStartOffset": {"type": "integer", "minimum": 0},
+        "manuscriptEndOffset": {"type": "integer", "minimum": 1},
+        "quote": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "quoteDigest": {"$ref": "#/$defs/digest"},
+        "truthStatus": {"const": "source-text"}
+      }
+    },
+    "sourceBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["projectId", "manuscriptVersionId", "manuscriptDigest", "hierarchyManifestId", "hierarchyProjectionDigest", "hierarchyUnitId", "unitDigest"],
+      "properties": {
+        "projectId": {"$ref": "#/$defs/id"},
+        "manuscriptVersionId": {"$ref": "#/$defs/id"},
+        "manuscriptDigest": {"$ref": "#/$defs/digest"},
+        "hierarchyManifestId": {"$ref": "#/$defs/id"},
+        "hierarchyProjectionDigest": {"$ref": "#/$defs/digest"},
+        "hierarchyUnitId": {"$ref": "#/$defs/id"},
+        "unitDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "candidateProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requestId", "requestDigest", "providerResultDigest", "invocationId", "provider", "adapter", "model", "promptTemplate", "requestedAt", "distiller"],
+      "properties": {
+        "requestId": {"$ref": "#/$defs/id"},
+        "requestDigest": {"$ref": "#/$defs/digest"},
+        "providerResultDigest": {"$ref": "#/$defs/digest"},
+        "invocationId": {"$ref": "#/$defs/id"},
+        "provider": {"$ref": "#/$defs/component"},
+        "adapter": {"$ref": "#/$defs/component"},
+        "model": {"$ref": "#/$defs/component"},
+        "promptTemplate": {"$ref": "#/$defs/versionedDigest"},
+        "requestedAt": {"type": "string", "format": "date-time"},
+        "distiller": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "version"],
+          "properties": {
+            "id": {"const": "hapa-semantic-distiller"},
+            "version": {"const": "1.0.0"}
+          }
+        }
+      }
+    },
+    "candidateEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidateId", "revisionId", "parentRevisionId", "immutable", "disposition", "canonStatus", "candidateKey", "semanticKind", "statement", "status", "confidence", "subject", "predicate", "object", "alternatives", "evidenceGap", "scopeAnchor", "evidence", "counterevidence", "sourceBinding", "provenance", "envelopeDigest"],
+      "properties": {
+        "candidateId": {"$ref": "#/$defs/id"},
+        "revisionId": {"$ref": "#/$defs/id"},
+        "parentRevisionId": {"type": "null"},
+        "immutable": {"const": true},
+        "disposition": {"const": "candidate"},
+        "canonStatus": {"const": "not-canon"},
+        "candidateKey": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{2,199}$"},
+        "semanticKind": {"enum": ["entity", "relationship", "causal", "chronology", "reader-effect", "world-system"]},
+        "statement": {"type": "string", "minLength": 1},
+        "status": {"enum": ["supported", "conflicting", "insufficient-evidence"]},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "subject": {"$ref": "#/$defs/reference"},
+        "predicate": {"type": "string", "minLength": 1, "maxLength": 500},
+        "object": {"oneOf": [{"$ref": "#/$defs/reference"}, {"type": "null"}]},
+        "alternatives": {"type": "array", "maxItems": 16, "items": {"$ref": "#/$defs/alternative"}},
+        "evidenceGap": {"type": ["string", "null"]},
+        "scopeAnchor": {"$ref": "#/$defs/anchor"},
+        "evidence": {"type": "array", "maxItems": 16, "items": {"$ref": "#/$defs/anchor"}},
+        "counterevidence": {"type": "array", "maxItems": 16, "items": {"$ref": "#/$defs/anchor"}},
+        "sourceBinding": {"$ref": "#/$defs/sourceBinding"},
+        "provenance": {"$ref": "#/$defs/candidateProvenance"},
+        "envelopeDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "candidateAuditFailure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "role", "reasonCode", "matchState", "quoteDigest", "rawQuotePromoted", "trustedAnchorCreated"],
+      "properties": {
+        "field": {"type": "string", "pattern": "^(scopeQuote|evidenceQuotes\\[[0-9]+\\]|counterevidenceQuotes\\[[0-9]+\\])$"},
+        "role": {"enum": ["inspection-scope", "evidence", "counterevidence"]},
+        "reasonCode": {"enum": ["fabricated_quote", "ambiguous_quote"]},
+        "matchState": {"enum": ["absent", "ambiguous"]},
+        "quoteDigest": {"$ref": "#/$defs/digest"},
+        "rawQuotePromoted": {"const": false},
+        "trustedAnchorCreated": {"const": false}
+      }
+    },
+    "quarantinedCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["providerCandidateIndex", "candidateKey", "candidateDigest", "disposition", "failures"],
+      "properties": {
+        "providerCandidateIndex": {"type": "integer", "minimum": 0, "maximum": 63},
+        "candidateKey": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{2,199}$"},
+        "candidateDigest": {"$ref": "#/$defs/digest"},
+        "disposition": {"const": "quarantined-untrusted-provider-candidate"},
+        "failures": {"type": "array", "minItems": 1, "maxItems": 33, "items": {"$ref": "#/$defs/candidateAuditFailure"}}
+      }
+    },
+    "candidateAudit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policyVersion", "disposition", "providerRetry", "requestId", "requestDigest", "providerResultDigest", "invocationId", "sourceDigest", "providerCandidateCount", "sealedCandidateCount", "quarantinedCandidateCount", "accountingValid", "quarantinedCandidates", "auditDigest"],
+      "properties": {
+        "policyVersion": {"const": "hapa.semantic-distillation-candidate-quarantine.v1"},
+        "disposition": {"enum": ["partial-seal-with-quarantine", "quarantine-only"]},
+        "providerRetry": {"const": "not-performed-quarantine-selected"},
+        "requestId": {"$ref": "#/$defs/id"},
+        "requestDigest": {"$ref": "#/$defs/digest"},
+        "providerResultDigest": {"$ref": "#/$defs/digest"},
+        "invocationId": {"$ref": "#/$defs/id"},
+        "sourceDigest": {"$ref": "#/$defs/digest"},
+        "providerCandidateCount": {"type": "integer", "minimum": 1, "maximum": 64},
+        "sealedCandidateCount": {"type": "integer", "minimum": 0, "maximum": 63},
+        "quarantinedCandidateCount": {"type": "integer", "minimum": 1, "maximum": 64},
+        "accountingValid": {"const": true},
+        "quarantinedCandidates": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/quarantinedCandidate"}},
+        "auditDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outputDisposition", "canonMutation", "acceptedHeadWrite", "externalMutation", "avatarParticipation"],
+      "properties": {
+        "outputDisposition": {"const": "immutable-candidates-for-review"},
+        "canonMutation": {"const": false},
+        "acceptedHeadWrite": {"const": false},
+        "externalMutation": {"const": false},
+        "avatarParticipation": {"const": "not-claimed"}
+      }
+    }
+  }
+}

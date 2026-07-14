@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.card-governance-event.v1.json",
+  "title": "Hapa Card Governance Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "eventId", "cardId", "sequence", "parentEventId", "parentEventDigest",
+    "action", "status", "semanticVersion", "changeClass", "definitionChanged",
+    "priorCardRevisionId", "currentCardRevisionId", "evidenceRefs", "approval", "supersession",
+    "reason", "idempotencyKey", "requestDigest", "actorId", "createdAt", "eventDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.card-governance-event.v1"},
+    "eventId": {"$ref": "#/$defs/id"},
+    "cardId": {"$ref": "#/$defs/id"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "parentEventId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "parentEventDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "action": {"enum": ["register", "definition-change", "activate", "deprecate", "reactivate", "retire", "supersede"]},
+    "status": {"enum": ["draft", "active", "deprecated", "retired"]},
+    "semanticVersion": {"$ref": "#/$defs/semver"},
+    "changeClass": {"enum": ["none", "patch", "minor", "major"]},
+    "definitionChanged": {"type": "boolean"},
+    "priorCardRevisionId": {"$ref": "#/$defs/id"},
+    "currentCardRevisionId": {"$ref": "#/$defs/id"},
+    "evidenceRefs": {"type": "array", "maxItems": 100, "uniqueItems": true, "items": {"$ref": "#/$defs/evidence"}},
+    "approval": {"$ref": "#/$defs/approval"},
+    "supersession": {"$ref": "#/$defs/supersession"},
+    "reason": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "idempotencyKey": {"$ref": "#/$defs/id"},
+    "requestDigest": {"$ref": "#/$defs/digest"},
+    "actorId": {"$ref": "#/$defs/id"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "eventDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "semver": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recordType", "recordId", "recordDigest", "cardId", "cardRevisionId", "truthStatus"],
+      "properties": {
+        "recordType": {"enum": ["experience", "case"]},
+        "recordId": {"$ref": "#/$defs/id"},
+        "recordDigest": {"$ref": "#/$defs/digest"},
+        "cardId": {"$ref": "#/$defs/id"},
+        "cardRevisionId": {"$ref": "#/$defs/id"},
+        "truthStatus": {"const": "immutable-sealed-record"}
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approvalId", "approverActorId", "approverKind", "decision", "statement", "approvedAt", "approvalDigest"],
+      "properties": {
+        "approvalId": {"$ref": "#/$defs/id"},
+        "approverActorId": {"type": "string", "pattern": "^human(?::[A-Za-z0-9._:-]{1,193})?$"},
+        "approverKind": {"const": "human"},
+        "decision": {"const": "approved"},
+        "statement": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "approvedAt": {"type": "string", "format": "date-time"},
+        "approvalDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "supersession": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cardId", "cardRevisionId"],
+      "properties": {
+        "cardId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "cardRevisionId": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]}
+      }
+    }
+  }
+}

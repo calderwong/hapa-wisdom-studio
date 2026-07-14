@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.causality-graph-replay.v1.json",
+  "title": "Hapa Causality Graph Replay Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "graphId", "projectId", "manuscriptVersionId", "revisionCount",
+    "revisions", "headRevisionId", "headRecordDigest", "appendOnlyChainValid",
+    "recordDigestsValid", "requestDigestsValid", "diagnosticsReplayValid",
+    "selectionSyncValid", "sourceBindingsValid", "canonMutationPerformed",
+    "acceptedHeadMutationPerformed", "rawProseStored", "deterministic", "replayDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.causality-graph-replay.v1"},
+    "graphId": {"$ref": "#/$defs/id"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "manuscriptVersionId": {"$ref": "#/$defs/id"},
+    "revisionCount": {"type": "integer", "minimum": 1},
+    "revisions": {
+      "type": "array", "minItems": 1,
+      "items": {"$ref": "#/$defs/revision"}
+    },
+    "headRevisionId": {"$ref": "#/$defs/id"},
+    "headRecordDigest": {"$ref": "#/$defs/sha256"},
+    "appendOnlyChainValid": {"const": true},
+    "recordDigestsValid": {"const": true},
+    "requestDigestsValid": {"const": true},
+    "diagnosticsReplayValid": {"const": true},
+    "selectionSyncValid": {"const": true},
+    "sourceBindingsValid": {"const": true},
+    "canonMutationPerformed": {"const": false},
+    "acceptedHeadMutationPerformed": {"const": false},
+    "rawProseStored": {"const": false},
+    "deterministic": {"const": true},
+    "replayDigest": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "id": {
+      "type": "string", "minLength": 1, "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"
+    },
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revisionId", "sequence", "parentRevisionId", "recordDigest", "requestDigest",
+        "diagnosticsDigest"
+      ],
+      "properties": {
+        "revisionId": {"$ref": "#/$defs/id"},
+        "sequence": {"type": "integer", "minimum": 1},
+        "parentRevisionId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+        "recordDigest": {"$ref": "#/$defs/sha256"},
+        "requestDigest": {"$ref": "#/$defs/sha256"},
+        "diagnosticsDigest": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

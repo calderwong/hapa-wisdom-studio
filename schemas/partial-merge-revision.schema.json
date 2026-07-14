@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/partial-merge-revision.schema.json",
+  "title": "Hapa Append-only Partial Merge Revision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "partialMergeId", "projectId", "revisionId", "revisionNumber", "parentRevisionId", "parentRecordDigest", "title", "rationale", "sourceBindings", "decision", "followUpTickets", "followUpDigest", "transactionProjection", "causalChain", "causalTailDigest", "request", "authority", "toolAuthority", "truthBoundary", "actorId", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.partial-merge-revision.v1"},
+    "storeVersion": {"const": "hapa-partial-merge-store/1.0.0"},
+    "partialMergeId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+    "projectId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+    "revisionId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+    "revisionNumber": {"type": "integer", "minimum": 1},
+    "parentRevisionId": {"oneOf": [{"$ref": "partial-merge-common.schema.json#/$defs/id"}, {"type": "null"}]},
+    "parentRecordDigest": {"oneOf": [{"$ref": "partial-merge-common.schema.json#/$defs/digest"}, {"type": "null"}]},
+    "title": {"type": "string", "minLength": 1, "maxLength": 500},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "sourceBindings": {"$ref": "partial-merge-common.schema.json#/$defs/sourceBindings"},
+    "decision": {"$ref": "#/$defs/decision"},
+    "followUpTickets": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "partial-merge-common.schema.json#/$defs/followUpTicket"}},
+    "followUpDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"},
+    "transactionProjection": {"$ref": "partial-merge-common.schema.json#/$defs/projection"},
+    "causalChain": {"type": "array", "minItems": 7, "maxItems": 7, "items": {"$ref": "#/$defs/causalStep"}},
+    "causalTailDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"},
+    "request": {"$ref": "#/$defs/request"},
+    "authority": {"$ref": "partial-merge-common.schema.json#/$defs/authority"},
+    "toolAuthority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["recordId", "decision", "policyVersion", "targetDigest"],
+      "properties": {
+        "recordId": {"type": "string", "pattern": "^authaudit-[a-f0-9]{24}$"},
+        "decision": {"const": "allow"},
+        "policyVersion": {"const": "hapa.tool-authority-policy.v1"},
+        "targetDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"}
+      }
+    },
+    "truthBoundary": {"type": "string", "minLength": 1},
+    "actorId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"}
+  },
+  "$defs": {
+    "decision": {
+      "type": "object", "additionalProperties": false,
+      "required": ["decisionType", "status", "selections", "selectionDigest"],
+      "properties": {
+        "decisionType": {"const": "partial-merge"},
+        "status": {"const": "human-final-for-exact-preview"},
+        "selections": {"type": "array", "minItems": 2, "maxItems": 1024, "items": {"$ref": "partial-merge-common.schema.json#/$defs/selection"}},
+        "selectionDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"}
+      }
+    },
+    "causalStep": {
+      "type": "object", "additionalProperties": false,
+      "required": ["ordinal", "stepType", "causedByStepDigest", "evidenceDigest", "statement", "stepDigest"],
+      "properties": {
+        "ordinal": {"type": "integer", "minimum": 1, "maximum": 7},
+        "stepType": {"enum": ["accepted-head-observed", "branch-bound", "diff-bound", "preview-bound", "human-selection-recorded", "discard-follow-up-routed", "accepted-subset-projected"]},
+        "causedByStepDigest": {"oneOf": [{"$ref": "partial-merge-common.schema.json#/$defs/digest"}, {"type": "null"}]},
+        "evidenceDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"},
+        "statement": {"type": "string", "minLength": 1},
+        "stepDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"}
+      }
+    },
+    "request": {
+      "type": "object", "additionalProperties": false,
+      "required": ["requestId", "idempotencyKey", "requestDigest"],
+      "properties": {
+        "requestId": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+        "idempotencyKey": {"$ref": "partial-merge-common.schema.json#/$defs/id"},
+        "requestDigest": {"$ref": "partial-merge-common.schema.json#/$defs/digest"}
+      }
+    }
+  }
+}

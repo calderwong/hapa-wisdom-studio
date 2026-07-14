@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.writer-duty-certification.v1.json",
+  "title": "Hapa Independent Writer Duty Certification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "certificationId", "subjectRole", "subjectOutputDigest",
+    "certifierRole", "certifierActorIdentityId", "certifierExecutionId",
+    "verdict", "sealedAt", "recordDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.writer-duty-certification.v1"},
+    "certificationId": {"$ref": "#/$defs/id"},
+    "subjectRole": {"enum": ["diagnose", "architect", "implement", "evaluate"]},
+    "subjectOutputDigest": {"$ref": "#/$defs/digest"},
+    "certifierRole": {"enum": ["diagnose", "architect", "implement", "evaluate"]},
+    "certifierActorIdentityId": {"$ref": "#/$defs/id"},
+    "certifierExecutionId": {"$ref": "#/$defs/id"},
+    "verdict": {"enum": ["pass", "fail", "needs-revision"]},
+    "sealedAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 300},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "not": {
+    "anyOf": [
+      {"properties": {"subjectRole": {"const": "diagnose"}, "certifierRole": {"const": "diagnose"}}, "required": ["subjectRole", "certifierRole"]},
+      {"properties": {"subjectRole": {"const": "architect"}, "certifierRole": {"const": "architect"}}, "required": ["subjectRole", "certifierRole"]},
+      {"properties": {"subjectRole": {"const": "implement"}, "certifierRole": {"const": "implement"}}, "required": ["subjectRole", "certifierRole"]},
+      {"properties": {"subjectRole": {"const": "evaluate"}, "certifierRole": {"const": "evaluate"}}, "required": ["subjectRole", "certifierRole"]}
+    ]
+  }
+}

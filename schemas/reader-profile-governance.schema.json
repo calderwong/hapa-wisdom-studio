@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/reader-profile-governance.schema.json",
+  "title": "Versioned reader-profile governance record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "storeVersion", "profileId", "revisionId", "sequence", "parentRevisionId", "parentRecordDigest", "projectId", "baseAudienceProfileId", "baseAudienceProfileRevisionId", "baseAudienceProfileRecordDigest", "blindEvaluationProfileBinding", "name", "description", "genrePreferences", "cadencePreferences", "otherPreferences", "nonStereotypingConstraints", "limitations", "decisionState", "authority", "request", "actorId", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.reader-profile-governance.v1"},
+    "storeVersion": {"const": "hapa-reader-profile-governance-store/1.0.0"},
+    "profileId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "revisionId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "parentRevisionId": {"oneOf": [{"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"}, {"type": "null"}]},
+    "parentRecordDigest": {"oneOf": [{"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"}, {"type": "null"}]},
+    "projectId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "baseAudienceProfileId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "baseAudienceProfileRevisionId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+    "baseAudienceProfileRecordDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"},
+    "blindEvaluationProfileBinding": {"oneOf": [{"$ref": "reader-profile-governance-append-request.schema.json#/$defs/blindBinding"}, {"type": "null"}]},
+    "name": {"type": "string", "minLength": 1, "maxLength": 200},
+    "description": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/text"},
+    "genrePreferences": {"type": "array", "minItems": 1, "maxItems": 32, "items": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/preference"}},
+    "cadencePreferences": {"type": "array", "minItems": 1, "maxItems": 32, "items": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/preference"}},
+    "otherPreferences": {"type": "array", "maxItems": 32, "items": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/preference"}},
+    "nonStereotypingConstraints": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/nonStereotypingConstraints"},
+    "limitations": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/nonEmptyTextList"},
+    "decisionState": {"const": "proposed"},
+    "authority": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/profileAuthority"},
+    "request": {"$ref": "#/$defs/requestBinding"},
+    "actorId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/humanActor"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"}
+  },
+  "$defs": {
+    "requestBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "requestId", "idempotencyKey", "requestDigest"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.reader-profile-governance-append-request.v1"},
+        "requestId": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+        "idempotencyKey": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/identifier"},
+        "requestDigest": {"$ref": "reader-profile-governance-append-request.schema.json#/$defs/digest"}
+      }
+    }
+  }
+}

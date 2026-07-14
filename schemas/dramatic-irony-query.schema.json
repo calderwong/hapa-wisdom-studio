@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.dramatic-irony-query.v1.json",
+  "title": "Hapa Structural Dramatic-Irony Query Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "projectId", "modelId", "modelRevisionId",
+    "modelRecordDigest", "queryPoint", "readerPerspectiveId",
+    "focalizerPerspectiveId", "candidateCount", "candidates",
+    "literaryEffectAsserted", "empathyInferred", "lieDetectionPerformed",
+    "authority", "truthBoundary", "queryDigest"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "hapa.dramatic-irony-query.v1"},
+    "projectId": {"$ref": "#/$defs/id"},
+    "modelId": {"$ref": "#/$defs/id"},
+    "modelRevisionId": {"$ref": "#/$defs/id"},
+    "modelRecordDigest": {"$ref": "#/$defs/sha256"},
+    "queryPoint": {"$ref": "knowledge-belief-state-append-request.schema.json#/$defs/temporalPoint"},
+    "readerPerspectiveId": {"$ref": "#/$defs/id"},
+    "focalizerPerspectiveId": {"$ref": "#/$defs/id"},
+    "candidateCount": {"type": "integer", "minimum": 0},
+    "candidates": {"type": "array", "maxItems": 25000, "items": {"$ref": "#/$defs/candidate"}},
+    "literaryEffectAsserted": {"const": false},
+    "empathyInferred": {"const": false},
+    "lieDetectionPerformed": {"const": false},
+    "authority": {"$ref": "knowledge-belief-state-append-request.schema.json#/$defs/authority"},
+    "truthBoundary": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "queryDigest": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "id": {
+      "type": "string", "minLength": 1, "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"
+    },
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "idList": {
+      "type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/id"}
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claimId", "readerAccessIds", "focalizerAccessIds", "gapType",
+        "classification"
+      ],
+      "properties": {
+        "claimId": {"$ref": "#/$defs/id"},
+        "readerAccessIds": {"$ref": "#/$defs/idList"},
+        "focalizerAccessIds": {"$ref": "#/$defs/idList"},
+        "gapType": {"enum": [
+          "reader-knows-focalizer-explicitly-unaware",
+          "reader-knows-focalizer-explicitly-forgotten",
+          "reader-knows-focalizer-explicitly-denies"
+        ]},
+        "classification": {"const": "structural-access-gap-candidate-not-literary-judgment"}
+      }
+    }
+  }
+}
