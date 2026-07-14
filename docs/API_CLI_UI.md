@@ -1658,6 +1658,11 @@ stale source, or unknown request field fails closed before an append.
 | Discover inert pre-record orphans | `GET /v1/projects/{projectId}/partial-merge-acceptances/orphans` | `partial-merge acceptance-orphans PROJECT_ID` |
 | Append a preserve-inert orphan disposition | `POST /v1/projects/{projectId}/partial-merge-acceptances/orphans/dispositions` | `partial-merge acceptance-orphan-dispose PROJECT_ID REQUEST_JSON_OR_PATH` |
 
+The shared UI/API/CLI flow is deliberately staged: **Materialize exact subset** first,
+then append an **independent reassessment** across all eleven domains, and only
+then retry the already sealed human decision. Orphan handling remains
+`preserve-inert`; no stage silently inherits authority from another.
+
 The Changes workbench exposes this acceptance plane as three deliberately
 separate stages. First, the human materializes only the exact accepted spans as
 an inert derived candidate. Second, the workbench displays the server-derived

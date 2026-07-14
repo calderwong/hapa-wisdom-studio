@@ -37,3 +37,4 @@ She sent the ledger down the cable to the town council. Then she tied the torn s
 Sera pulled. The eastern floodgates rose, though no one could say whether her signal, the dissolved map, or the turning mechanism had released them.
 
 At sunrise, the water stopped below the governor's empty houses. Sera kept the ruined telegram. She did not forgive Ilyan, but she gave him the dry end of the rope.
+

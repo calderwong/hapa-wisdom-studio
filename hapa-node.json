@@ -1286,7 +1286,7 @@
     "orphanDispositionRequestSchema": "schemas/partial-merge-acceptance-orphan-disposition-request.schema.json",
     "orphanDispositionSchema": "schemas/partial-merge-acceptance-orphan-disposition.schema.json",
     "orphanScanSchema": "schemas/partial-merge-acceptance-orphan-scan.schema.json",
-    "service": "PartialMergeAcceptanceStore with authenticated API/CLI parity",
+    "service": "PartialMergeAcceptanceStore with authenticated UI/API/CLI parity",
     "sourceBoundary": "One exact current human Partial Merge revision must select a genuine prose subset from one exact current original Writer-backed Rewrite revision. The source Writer Sentinel remains provenance only; the exact post-materialization derived candidate must receive a separate append-only Continuity Sentinel reassessment before any accepted-head decision.",
     "derivedSentinelBoundary": "The reassessment binds the exact materialization, derived BranchDiff record and target digest, accepted operation set, current accepted base, source Writer Sentinel, and current constitution snapshot. Every Sentinel domain and exact evidence anchor is revalidated; only the latest passing revision enables the separate human decision.",
     "orphanBoundary": "Deterministic discovery reports unattached pre-record artifacts, branches, diffs, and candidate versions. An authenticated human may append only preserve-inert disposition against the exact discovery digest; no cleanup, deletion, adoption, or head mutation is performed.",

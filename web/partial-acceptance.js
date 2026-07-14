@@ -315,6 +315,10 @@ function partialAcceptanceRequestFromAggregate(aggregate) {
   };
 }
 
+function postPartialAcceptance(projectId, partialMergeId, request) {
+  return api(`/v1/projects/${encodeURIComponent(projectId)}/partial-merges/${encodeURIComponent(partialMergeId)}/acceptances`, {method:'POST', body:JSON.stringify(request)});
+}
+
 async function partialAcceptanceAssertToolAuthority(binding, expected, label) {
   partialAcceptanceId(binding?.recordId, `${label} authority record ID`);
   partialAcceptanceDigest(binding?.recordDigest, `${label} authority record digest`);
@@ -909,7 +913,7 @@ function renderPartialOrphans() {
   list.innerHTML = scan.items.length ? scan.items.map(orphan => {
     const disposed = orphan.disposition;
     const safe = orphan.valid && orphan.safeDispositionAllowed && orphan.acceptedHeadMutationObserved === false;
-    const form = !disposed && safe ? `<form class="partial-orphan-form" data-orphan-form="${esc(orphan.orphanKey)}"><label><span>Why should this unattached work remain preserved and inert?</span><textarea name="reason" rows="2" required maxlength="4000" placeholder="Preserve this crash-recovery material only as inert custody; do not delete or adopt it."></textarea></label><label class="partial-orphan-confirm"><input name="confirm" type="checkbox" required><span>Append preserve-inert custody only. Perform no cleanup, deletion, adoption, accepted-head, Story-state, canon, or external mutation.</span></label><button class="secondary" type="submit">Preserve inert</button></form>` : '';
+    const form = !disposed && safe ? `<form class="partial-orphan-form" data-orphan-form="${esc(orphan.orphanKey)}"><label><span>Why should this unattached work remain preserved and inert?</span><textarea name="reason" rows="2" required maxlength="4000" placeholder="Preserve this crash-recovery material only as inert custody; do not delete or adopt it."></textarea></label><p class="fine-print">No cleanup, deletion, adoption, or authority transfer is permitted.</p><label class="partial-orphan-confirm"><input name="confirm" type="checkbox" required><span>Append preserve-inert custody only. Perform no cleanup, deletion, adoption, accepted-head, Story-state, canon, or external mutation.</span></label><button class="secondary" type="submit">Preserve inert</button></form>` : '';
     const disposition = disposed ? `<p><strong>Disposed as preserve-inert.</strong><br>${esc(disposed.reason)}<br><code>${esc(disposed.recordDigest)}</code></p>` : !safe ? '<p class="partial-acceptance-error">This discovery is invalid or observed accepted-head mutation. No disposition action is offered.</p>' : '';
     return `<article class="partial-orphan-card ${disposed ? 'is-disposed' : ''} ${!orphan.valid ? 'is-invalid' : ''}" data-orphan-key="${esc(orphan.orphanKey)}"><span>${disposed ? 'PRESERVED INERT' : safe ? 'INERT · HUMAN DISPOSITION AVAILABLE' : 'FAIL-CLOSED'}</span><h5>${esc(orphan.orphanKey)}</h5><dl><div><dt>Stage</dt><dd>${esc(orphan.stage)}</dd></div><div><dt>Artifacts</dt><dd>${formatNumber(orphan.artifacts.length)}</dd></div><div><dt>Branch</dt><dd>${esc(orphan.branch?.branchId || 'not created')}</dd></div><div><dt>Diff</dt><dd>${esc(orphan.diff?.diffId || 'not created')}</dd></div><div><dt>Discovery</dt><dd>${esc(orphan.discoveryDigest)}</dd></div></dl>${disposition}${form}</article>`;
   }).join('') : '<div class="empty-state">No unattached partial-materialization artifacts were discovered.</div>';
@@ -946,7 +950,7 @@ async function materializePartialAcceptance(event) {
   button.disabled = true;
   button.textContent = 'Materializing exact subset…';
   try {
-    const aggregate = await api(`/v1/projects/${encodeURIComponent(state.projectId)}/partial-merges/${encodeURIComponent(source.partial.partialMergeId)}/acceptances`, {method:'POST', body:JSON.stringify(request)});
+    const aggregate = await postPartialAcceptance(state.projectId, source.partial.partialMergeId, request);
     await partialAcceptanceAssertAggregate(aggregate, state.projectId, request.acceptanceId, request);
     if (aggregate.state !== 'materialized-awaiting-derived-sentinel'
       || aggregate.derivedSentinel !== null
@@ -1200,7 +1204,7 @@ async function retryPartialAcceptanceDecision(event) {
     if (await partialAcceptanceDocumentDigest(request) !== aggregate.materialization.request.requestDigest) {
       throw new Error('Recovered acceptance request does not reproduce the exact sealed request digest.');
     }
-    const result = await api(`/v1/projects/${encodeURIComponent(aggregate.projectId)}/partial-merges/${encodeURIComponent(aggregate.materialization.partialMerge.partialMergeId)}/acceptances`, {method:'POST', body:JSON.stringify(request)});
+    const result = await postPartialAcceptance(aggregate.projectId, aggregate.materialization.partialMerge.partialMergeId, request);
     await partialAcceptanceAssertAggregate(result, aggregate.projectId, aggregate.acceptanceId, request);
     if (result.state !== 'accepted' || !result.acceptance) {
       throw new Error(`Exact retry stopped at ${partialAcceptanceStatusLabel(result.state)}; no accepted-head success is claimed.`);

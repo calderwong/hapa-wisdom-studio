@@ -1,0 +1,3 @@
+# Golden narrative sources are byte-level fixtures. Their deliberate trailing
+# blank line is part of the recorded source digest.
+tests/fixtures/golden_narratives/*/source.md whitespace=-blank-at-eof

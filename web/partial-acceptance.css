@@ -9,6 +9,10 @@
   clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
 }
 
+.partial-acceptance-panel[data-variant="notch"] {
+  border-radius: 2px 18px 2px 18px;
+}
+
 .partial-acceptance-heading,
 .partial-orphan-heading,
 .partial-acceptance-stage-head,
@@ -175,6 +179,7 @@
 }
 
 .partial-acceptance-stage-state {
+  font-family:var(--mono);
   flex: 0 0 auto;
   padding: 6px 8px;
   border: 1px solid currentColor;
@@ -394,13 +399,13 @@
   letter-spacing: .1em;
 }
 
-@media (max-width: 1050px) {
+@media (max-width:1050px) {
   .partial-acceptance-layout { grid-template-columns: minmax(205px, .43fr) minmax(0, 1.57fr); }
   .partial-acceptance-source-grid,
   .partial-acceptance-binding-grid { grid-template-columns: 1fr 1fr; }
 }
 
-@media (max-width: 720px) {
+@media (max-width:720px) {
   .partial-acceptance-heading,
   .partial-orphan-heading,
   .partial-acceptance-stage-head,

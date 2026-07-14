@@ -11,3 +11,4 @@ Nyra folded the key into her palm. Because Tomas had lied about the tide charts 
 "That part sounds like Elian."
 
 A bell rang once from the fog. Tomas looked toward the water. Nyra opened the gate.
+
