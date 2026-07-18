@@ -11,13 +11,30 @@
 - Canonical guidance: `$HAPA_FRONT_DOOR_ROOT/docs/ECOSYSTEM_STAGE_AND_PARTICIPATION.md` ([public copy](https://github.com/calderwong/hapa/blob/main/docs/ECOSYSTEM_STAGE_AND_PARTICIPATION.md)).
 <!-- HAPA_ECOSYSTEM_AGENT_CONTEXT_END -->
 
+## Capability orientation for agents
+
+- **Paint/work surface:** Card-guided manuscript and story-state analysis,
+  storyboarding, evidence review, and reversible revision proposals.
+- **Paintbrushes:** humans are always valid bounded actors; providers, Registry
+  identities, Hermes profiles, and Avatar Councils count only when their
+  separate readiness, invocation, identity, and receipt requirements pass.
+- **Jump-off material:** the source-labeled 160-card Wisdom catalog and accepted
+  project records. Preserve exact sources and truth labels when adapting them.
+- **Current claim:** `working-mvp` for the documented local surfaces. The
+  Overwind publication adapter remains planned; never label a local Card record
+  acknowledged or replicated.
+- **Ownership:** this repo owns Writer's Studio records; providers retain their
+  services/models, Registry retains identity, Overwind retains acknowledged
+  subscriber history, and Hapa Lore/canon promotion requires explicit approval.
+
 ## Role
 
 `hapa-wisdom-studio` is the local-first Writer's Studio and authoring origin for
 the 160-card Hapa Wisdom catalog. Its built-in engine turns bounded Context +
 Writing inputs into deterministic, source-labeled Card evidence scaffolds,
-revision handoffs, and append-only experience. Semantic conclusions and prose
-changes require explicit human action or a future verified provider.
+revision handoffs, and append-only experience. Semantic/provider candidates
+require an explicitly verified provider where the contract calls for one;
+accepted-head and canon changes remain separate explicit human decisions.
 
 ## Source of truth
 

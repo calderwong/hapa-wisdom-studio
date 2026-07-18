@@ -10,6 +10,27 @@ Use Hapa as an artist kit. Apps and nodes are work surfaces or specialized paint
 Calder welcomes **for-profit and nonprofit teams and organizations** to suggest a clearly attributed ecosystem presence, service integration, public-interest pilot, connector, Card/Deck, agent route, or future decentralized-commerce experiment. This is an open invitation to explore, not a promise of partnership, acceptance, compatibility, decentralization, funding, commerce capability, or commercial outcome. Canonical guidance: `$HAPA_FRONT_DOOR_ROOT/docs/ECOSYSTEM_STAGE_AND_PARTICIPATION.md` ([public copy](https://github.com/calderwong/hapa/blob/main/docs/ECOSYSTEM_STAGE_AND_PARTICIPATION.md)).
 <!-- HAPA_ECOSYSTEM_CONTEXT_END -->
 
+## Place in the Hapa artist kit
+
+Wisdom Studio is the writing and narrative-revision work surface in the kit. Its
+specialized paint is the 160-card Hapa Wisdom catalog; its paintbrushes are
+bounded human, provider, Hermes, and Avatar-Council workflows that must record
+who acted, which evidence they used, and what authority they had.
+
+| Question | Truthful answer |
+| --- | --- |
+| Best jump-off point for | Card-guided manuscript analysis, story-state review, storyboarding, exact-span rewrite proposals, and recorded creative Experience. |
+| Inputs it may use | Explicit human Context + Writing, the source-labeled Wisdom catalog, accepted story records, and separately verified provider or Registry/Hermes participation. |
+| Records it owns | Projects, manuscript/story-state revisions, Card runs, proposals, evidence anchors, transactions, and Card Experience created here. |
+| Neighboring Hapa capabilities | Anvil may evaluate exported Cards; Agent Registry may resolve identities; Hermes may execute a bounded job; Lore may receive an approved lesson; Overwind is the future acknowledged subscriber for published Card events. |
+| What it does not own | A provider's model or service, an agent's identity registry, Hapa-wide canon, or Overwind subscriber truth. |
+
+**Current state:** `working-mvp` applies to the local surfaces and verification
+evidence described below. The Overwind publication adapter is still planned.
+Deterministic scaffolds are not semantic conclusions, configured actors are not
+proof of participation, and no proposal changes accepted prose or canon without
+the separately documented human decision.
+
 Hapa Wisdom Studio is a local-first, Card-guided Writer's Studio for using the
 160-card Hapa Wisdom catalog with novel-scale writing. It accepts Context +
 Writing through the UI, API, or CLI; prepares source-labeled candidates and
@@ -1332,8 +1353,9 @@ reported at `operations.modeOrchestration.contracts`. See
 - **This app:** authoring custody for Wisdom Cards, projects, story objects,
   manuscript versions, cases, proposals, and Experience.
 - **Hapa Anvil:** optional standards evaluation/forge consumer.
-- **Hapa Overwind:** planned acknowledged subscriber truth for published Card
-  events; its Elasticsearch/Redis layers remain rebuildable projections.
+- **Hapa Overwind:** the released Card Plane is the acknowledged subscriber
+  truth for published Card events, but this Studio's publication adapter is
+  still planned. Its Elasticsearch/Redis layers remain rebuildable projections.
 - **Hapa Agent Registry:** implemented optional source of stable public actor
   identity, Avatar status, and capability advertisements. Resolution is
   discovery-only and records eligibility, never execution or mutation
