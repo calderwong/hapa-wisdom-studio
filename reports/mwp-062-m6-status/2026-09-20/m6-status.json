@@ -1,0 +1,259 @@
+{
+  "schemaVersion": "hapa.m6-implementation-status.v1",
+  "publicationId": "m6-status-2026-09-20-v1",
+  "publishedAt": "2026-09-20T00:00:00Z",
+  "milestone": "M6-additional-specialists",
+  "summary": {
+    "capabilityCount": 7,
+    "implementationStatusCounts": {
+      "future-proposal": 1,
+      "implemented": 5,
+      "scaffolded": 1
+    },
+    "blockedLiveCapabilityCount": 3,
+    "capabilitiesWithNotTestedAxisCount": 6,
+    "allEvidenceDigestsMatch": true
+  },
+  "capabilities": [
+    {
+      "capabilityId": "m6-wisdom-proposal-mining",
+      "name": "Evidence-backed Wisdom proposal mining",
+      "implementationStatus": "implemented",
+      "contractStatus": "implemented-closed-contract",
+      "runnableIntegrationStatus": "runnable-local-read-only-projection",
+      "liveReceiptStatus": "live-executed",
+      "qualityEvidenceStatus": "structural-case-diversity-only",
+      "crossNodeAcknowledgementStatus": "not-applicable",
+      "owner": "hapa-wisdom-studio.card-governance-and-wisdom-candidate-ledgers",
+      "evidenceRefs": [
+        "mwp060-report",
+        "mwp060-live-projection"
+      ],
+      "limits": [
+        "One NAR-007 proposal has supporting and counterexample cases.",
+        "No literary usefulness, reader effect, Card acceptance, or independent-source diversity is claimed."
+      ]
+    },
+    {
+      "capabilityId": "m6-timeline-canon-review",
+      "name": "Timeline and canon candidate review",
+      "implementationStatus": "implemented",
+      "contractStatus": "implemented-owner-reusing-review",
+      "runnableIntegrationStatus": "runnable-deterministic-fixture",
+      "liveReceiptStatus": "not-tested-live-no-temporal-model",
+      "qualityEvidenceStatus": "not-tested-live",
+      "crossNodeAcknowledgementStatus": "not-applicable",
+      "owner": "hapa-wisdom-studio.temporal-model-and-story-owners",
+      "evidenceRefs": [
+        "mwp060-report",
+        "mwp060-live-projection"
+      ],
+      "limits": [
+        "The deterministic fixture executes and replays a candidate review.",
+        "The live project has no temporal model; no clean canon result or canon promotion is claimed."
+      ]
+    },
+    {
+      "capabilityId": "m6-curriculum-proposal",
+      "name": "Exact-revision Card curriculum proposal",
+      "implementationStatus": "implemented",
+      "contractStatus": "implemented-bounded-proposal",
+      "runnableIntegrationStatus": "runnable-local-read-only-projection",
+      "liveReceiptStatus": "live-executed-candidate-only",
+      "qualityEvidenceStatus": "not-tested-creative-benefit",
+      "crossNodeAcknowledgementStatus": "not-applicable",
+      "owner": "hapa-wisdom-studio.card-catalog-and-subdeck-taxonomy",
+      "evidenceRefs": [
+        "mwp060-report",
+        "mwp060-live-projection"
+      ],
+      "limits": [
+        "The bounded NAR-007/NAR-019/NAR-024 plan is candidate-only.",
+        "No learning outcome, creative benefit, or catalog promotion is claimed."
+      ]
+    },
+    {
+      "capabilityId": "m6-image-handoff",
+      "name": "Provenance-complete image draft handoff",
+      "implementationStatus": "implemented",
+      "contractStatus": "implemented-append-only-draft-contract",
+      "runnableIntegrationStatus": "runnable-local-contract-fixture",
+      "liveReceiptStatus": "blocked-owner-unreachable",
+      "qualityEvidenceStatus": "not-tested-no-external-generation",
+      "crossNodeAcknowledgementStatus": "not-tested-no-owner-acknowledgement",
+      "owner": "hapa-media-node",
+      "evidenceRefs": [
+        "mwp061-report",
+        "mwp061-live-and-fixture"
+      ],
+      "limits": [
+        "The owner health route at port 8723 was unreachable during the recorded run.",
+        "No image was generated, acknowledged, quality-reviewed, or promoted."
+      ]
+    },
+    {
+      "capabilityId": "m6-audio-handoff",
+      "name": "Provenance-complete audio draft handoff",
+      "implementationStatus": "implemented",
+      "contractStatus": "implemented-append-only-draft-contract",
+      "runnableIntegrationStatus": "runnable-local-contract-fixture",
+      "liveReceiptStatus": "blocked-owner-unreachable",
+      "qualityEvidenceStatus": "not-tested-no-external-generation",
+      "crossNodeAcknowledgementStatus": "not-tested-no-owner-acknowledgement",
+      "owner": "hapa-media-node:h3",
+      "evidenceRefs": [
+        "mwp061-report",
+        "mwp061-live-and-fixture"
+      ],
+      "limits": [
+        "The owner health route at port 8723 was unreachable during the recorded run.",
+        "Fixture receipts prove the lifecycle contract only, not a remote acknowledgement or audio quality."
+      ]
+    },
+    {
+      "capabilityId": "m6-video-handoff",
+      "name": "Provenance-complete video draft handoff",
+      "implementationStatus": "scaffolded",
+      "contractStatus": "implemented-studio-handoff-to-phase-1-owner",
+      "runnableIntegrationStatus": "runnable-local-contract-fixture",
+      "liveReceiptStatus": "blocked-owner-unreachable",
+      "qualityEvidenceStatus": "not-tested-no-external-generation",
+      "crossNodeAcknowledgementStatus": "not-tested-no-owner-acknowledgement",
+      "owner": "hapa-video-generation-node",
+      "evidenceRefs": [
+        "mwp061-report",
+        "mwp061-live-and-fixture"
+      ],
+      "limits": [
+        "The receiving owner is truth-labeled Phase 1 scaffold and its port 8742 route was unreachable.",
+        "Stub output is not model generation; no video quality or promotion is claimed."
+      ]
+    },
+    {
+      "capabilityId": "m6-proposed-media-generation-node",
+      "name": "Proposed consolidated Media Generation Node",
+      "implementationStatus": "future-proposal",
+      "contractStatus": "not-implemented",
+      "runnableIntegrationStatus": "not-runnable",
+      "liveReceiptStatus": "not-tested-no-owner",
+      "qualityEvidenceStatus": "not-tested",
+      "crossNodeAcknowledgementStatus": "not-tested",
+      "owner": null,
+      "evidenceRefs": [
+        "mwp061-report"
+      ],
+      "limits": [
+        "This proposal is not registered as an existing generation authority.",
+        "Existing media-node owners remain authoritative until a separate reviewed integration exists."
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidenceId": "mwp060-report",
+      "artifactKind": "versioned-implementation-report",
+      "artifactPath": "reports/mwp-060-wisdom-specialists/2026-09-20/README.md",
+      "expectedDigest": "13597f0269576194fef6454023f9c5906d3401094000c756de39357502c36301",
+      "claimScope": "specialist implementation, authority boundaries, and verification",
+      "observedDigest": "13597f0269576194fef6454023f9c5906d3401094000c756de39357502c36301",
+      "verificationStatus": "digest-match"
+    },
+    {
+      "evidenceId": "mwp060-live-projection",
+      "artifactKind": "truth-labeled-live-projection-receipt",
+      "artifactPath": "reports/mwp-060-wisdom-specialists/2026-09-20/live-projection-summary.json",
+      "expectedDigest": "e6558b29911500f0288d1fa1a0a77c6e96fadff11861faa8ae37492f61f26eb0",
+      "claimScope": "live specialist projection and zero-write recovery",
+      "observedDigest": "e6558b29911500f0288d1fa1a0a77c6e96fadff11861faa8ae37492f61f26eb0",
+      "verificationStatus": "digest-match"
+    },
+    {
+      "evidenceId": "mwp061-report",
+      "artifactKind": "versioned-implementation-report",
+      "artifactPath": "reports/mwp-061-media-handoffs/2026-09-20/README.md",
+      "expectedDigest": "07f3d666f90d22bdbba1d146401170af70adb4c87da57f51ce402db558ac10b3",
+      "claimScope": "media handoff contract, ownership, and verification",
+      "observedDigest": "07f3d666f90d22bdbba1d146401170af70adb4c87da57f51ce402db558ac10b3",
+      "verificationStatus": "digest-match"
+    },
+    {
+      "evidenceId": "mwp061-live-and-fixture",
+      "artifactKind": "live-health-and-deterministic-contract-receipt",
+      "artifactPath": "reports/mwp-061-media-handoffs/2026-09-20/live-and-fixture-summary.json",
+      "expectedDigest": "4d6a7898720880f1e68e2476e98e0cc35869a1378017495e0d3b559be0f4c688",
+      "claimScope": "owner health, lifecycle fixtures, replay, and recovery",
+      "observedDigest": "4d6a7898720880f1e68e2476e98e0cc35869a1378017495e0d3b559be0f4c688",
+      "verificationStatus": "digest-match"
+    }
+  ],
+  "reviewedProtocolPatterns": [
+    {
+      "patternId": "m6-pattern-separate-truth-axes",
+      "title": "Separate contract, runnable, live, quality, and acknowledgement facts",
+      "reviewStatus": "operational-proxy-reviewed",
+      "reviewedBy": "codex:operational-review-proxy",
+      "evidenceRefs": [
+        "mwp060-report",
+        "mwp061-report"
+      ],
+      "scope": "machine-verifiable implementation and operations only"
+    },
+    {
+      "patternId": "m6-pattern-candidate-only-specialists",
+      "title": "Specialist projections remain candidate-only at owner boundaries",
+      "reviewStatus": "operational-proxy-reviewed",
+      "reviewedBy": "codex:operational-review-proxy",
+      "evidenceRefs": [
+        "mwp060-report",
+        "mwp060-live-projection"
+      ],
+      "scope": "source/catalog/canon/accepted-head non-mutation and replay"
+    },
+    {
+      "patternId": "m6-pattern-receipt-before-remote-claim",
+      "title": "Owner readiness and acknowledgement are distinct append-only facts",
+      "reviewStatus": "operational-proxy-reviewed",
+      "reviewedBy": "codex:operational-review-proxy",
+      "evidenceRefs": [
+        "mwp061-report",
+        "mwp061-live-and-fixture"
+      ],
+      "scope": "handoff lifecycle, cancellation acknowledgement, rollback, and recovery"
+    },
+    {
+      "patternId": "m6-pattern-draft-media-custody",
+      "title": "Media handoffs carry exact provenance and remain draft-only",
+      "reviewStatus": "operational-proxy-reviewed",
+      "reviewedBy": "codex:operational-review-proxy",
+      "evidenceRefs": [
+        "mwp061-report",
+        "mwp061-live-and-fixture"
+      ],
+      "scope": "provenance completeness and promotion denial, not media quality"
+    }
+  ],
+  "authority": {
+    "operationalReviewProxyUsed": true,
+    "operationalReviewProxyScope": [
+      "contract closure",
+      "evidence digest integrity",
+      "deterministic replay and recovery",
+      "authority non-mutation",
+      "UI API CLI parity",
+      "security and privacy assertions covered by tests"
+    ],
+    "genuineHumanLiteraryAcceptanceClaimed": false,
+    "humanCanonJudgmentClaimed": false,
+    "crossNodeAcknowledgementClaimed": false,
+    "mediaQualityClaimed": false,
+    "creativeBenefitClaimed": false,
+    "cardPromotionPerformed": false,
+    "canonPromotionPerformed": false,
+    "generatedMediaPromotionPerformed": false
+  },
+  "recovery": {
+    "mode": "read-only-deterministic-republication",
+    "databaseRowsChanged": 0
+  },
+  "projectionDigest": "9263ce8fad1357b782ba21a880e5ec1cdaeadc3f6746ae1b4127c24d40d4680a"
+}

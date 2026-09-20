@@ -86,6 +86,7 @@ from .experience_surfaces import (
 )
 from .memory import MemoryIntegrityError, MemoryStore, inventory_codex_rollouts
 from .memory_operations import MemoryOperations
+from .m6_status import m6_status_document
 from .memory_bridge import MemoryBridgeError, MemoryBridgeStore, ownership_map
 from .media_handoffs import MediaHandoffError
 from .media_handoff_cli import (
@@ -619,6 +620,10 @@ def parser() -> argparse.ArgumentParser:
     memory_wisdom_specialists.add_argument(
         "--card-id", action="append", dest="card_ids",
         help="One to three exact Wisdom Card IDs; repeat for a bounded curriculum",
+    )
+    memory_sub.add_parser(
+        "m6-status",
+        help="Publish the deterministic multi-axis M6 implementation status",
     )
     memory_inspector_entries = memory_sub.add_parser("inspector-entries")
     memory_inspector_entries.add_argument("--target-type")
@@ -1970,6 +1975,8 @@ def main(argv: list[str] | None = None) -> int:
                 result = WisdomSpecialistWorkbench(db).overview(
                     args.project_id, args.card_ids
                 )
+            elif subcommand == "m6-status":
+                result = m6_status_document()
             elif subcommand == "inspector-entries":
                 result = store.inspector_annotations(
                     target_type=args.target_type,

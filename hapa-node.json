@@ -384,6 +384,7 @@
     "inheritanceLabOverviewSchema": "schemas/inheritance-lab-overview.schema.json",
     "wisdomSpecialistOverviewSchema": "schemas/wisdom-specialist-overview.schema.json",
     "mediaHandoffSchema": "schemas/media-handoff.schema.json",
+    "m6ImplementationStatusSchema": "schemas/m6-implementation-status.schema.json",
     "providerHistoryWorkloadReportSchema": "schemas/provider-history-workload-report.schema.json",
     "memoryHistoryPilotReportSchema": "schemas/memory-history-pilot-report.schema.json",
     "contextPacketManifestSchema": "schemas/context-packet-manifest.schema.json",
@@ -1555,9 +1556,10 @@
       "inspectorOverview": "GET /v1/memory/inspector-overview?projectId={projectId}",
       "inspectorAnnotations": "GET|POST /v1/memory/inspector-annotations",
       "inheritanceLab": "GET /v1/memory/inheritance-lab?packetId={packetId}",
-      "wisdomSpecialists": "GET /v1/memory/wisdom-specialists?projectId={projectId}&cardIds={commaSeparatedCardIds}"
+      "wisdomSpecialists": "GET /v1/memory/wisdom-specialists?projectId={projectId}&cardIds={commaSeparatedCardIds}",
+      "m6Status": "GET /v1/memory/m6-status"
     },
-    "cli": "memory doctor|audit|export|export-verify|rebuild-verify|rollback-verify|benchmark|inspector|inspector-entries|inspector-entry|inheritance-lab|wisdom-specialists plus import, inspect, query, compact, expand, context packet and replay commands",
+    "cli": "memory doctor|audit|export|export-verify|rebuild-verify|rollback-verify|benchmark|inspector|inspector-entries|inspector-entry|inheritance-lab|wisdom-specialists|m6-status plus import, inspect, query, compact, expand, context packet and replay commands",
     "longWorkBoundary": "Memory import, recursive compaction, live role inference, benchmark, creative actor, and scene work execute through restart-safe durable AI jobs with resume and recovery rather than request-lifetime state.",
     "securityBoundary": "Every API route uses the Studio bearer-or-session authentication gate; browser mutation additionally requires exact Origin and session-bound double-submit CSRF, and all routes retain global host, rate, body-size, timeout, and URL-credential checks.",
     "exportBoundary": "Portable manifests contain stable IDs, record digests, timestamps, counts, and body-free source-blob metadata. They exclude raw and normalized bodies, absolute custody paths, and credentials; export verification performs no write.",
@@ -1565,6 +1567,7 @@
     "inspectorBoundary": "The Memory Inspector compares Actual, Red, Blue, Green, and structured perspective projections; surfaces claims, omissions, conflicts, stale compaction ancestors, re-compaction diffs, timeline and canon bindings, incarnations, and character observation boundaries. Inspector edits append annotations, proposals, or decisions and never mutate inspected source, accepted state, canon, or manuscript prose.",
     "inheritanceLabBoundary": "The Inheritance Lab projects frozen inheritance packets, qualified model receipts, blind generated samples, trusted-code correctness gates, literary-review status, provenance, resources, explicit not-tested reasons, and reload-stable recovery from append-only memory records. Sample-to-model mappings are absent from every UI, API, and CLI projection; viewing or reloading invokes no model and performs no mutation.",
     "wisdomSpecialistBoundary": "The Wisdom specialist workbench joins exact existing Card revisions, append-only cases and mined candidates, temporal-model conflict tickets, accepted-head references, and the frozen learning taxonomy. It emits review and curriculum proposals only, requires supporting and counterexample cases for every mined proposal, and cannot rewrite the catalog, promote canon, or move the accepted manuscript head.",
+    "m6StatusBoundary": "The deterministic M6 publication separates implementation, runnable integration, live execution, quality evidence, and cross-node acknowledgement. Operational proxy review never becomes human literary acceptance, canon judgment, remote acknowledgement, media quality, or creative benefit.",
     "authority": "Memory operations remain append-only proposal/evidence custody. Doctor, audit, export, rebuild verification, and rollback verification are read-only; no operation accepts prose, promotes canon, moves an accepted head, or performs external writeback."
   },
   "benchmarkPlane": {

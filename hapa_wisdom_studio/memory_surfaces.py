@@ -7,6 +7,7 @@ from typing import Any, Mapping
 from .db import Database
 from .memory import MemoryIntegrityError, MemoryStore
 from .memory_operations import MemoryOperations
+from .m6_status import m6_status_document
 from .providers import ProviderRegistry
 from .wisdom_candidates import WisdomCandidateError, WisdomCandidateStore
 from .wisdom_specialists import WisdomSpecialistWorkbench
@@ -63,7 +64,7 @@ def handle_memory_get(
         operations = MemoryOperations(db)
         if len(parts) == 3 and parts[2] in {
             "doctor", "audit", "export", "replay", "rebuild-verification",
-            "rollback-verification", "experience-overview",
+            "rollback-verification", "experience-overview", "m6-status",
         }:
             _closed_query(query, set(), f"memory {parts[2]}")
             document = {
@@ -74,6 +75,7 @@ def handle_memory_get(
                 "rebuild-verification": operations.rebuild_verification,
                 "rollback-verification": operations.rollback_verification,
                 "experience-overview": operations.experience_overview,
+                "m6-status": m6_status_document,
             }[parts[2]]()
             return MemorySurfaceResult(200, document)
         if len(parts) == 3 and parts[2] == "inspector-overview":

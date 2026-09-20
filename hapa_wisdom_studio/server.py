@@ -246,6 +246,7 @@ CAPABILITIES = {
         "storyboard-workbench-api-cli-parity",
         "provenance-complete-draft-media-handoffs", "append-only-media-owner-receipts",
         "media-handoff-ui-api-cli-parity", "explicit-media-cancellation-acknowledgement",
+        "truth-axis-m6-status-publication", "m6-status-ui-api-cli-parity",
         "audience-matched-blind-revision-evaluation", "delayed-unblinding-four-role-review",
         "exact-quote-blind-evaluation-evidence", "blind-evaluation-ui-api-cli-parity",
         "immutable-source-registry", "opaque-source-citations", "deterministic-source-registry-replay",

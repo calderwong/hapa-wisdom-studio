@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/m6-implementation-status.schema.json",
+  "title": "Hapa M6 implementation status publication",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "publicationId", "publishedAt", "milestone", "summary", "capabilities", "evidence", "reviewedProtocolPatterns", "authority", "recovery", "projectionDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.m6-implementation-status.v1"},
+    "publicationId": {"type": "string", "minLength": 1},
+    "publishedAt": {"type": "string", "format": "date-time"},
+    "milestone": {"const": "M6-additional-specialists"},
+    "summary": {"type": "object"},
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["capabilityId", "name", "implementationStatus", "contractStatus", "runnableIntegrationStatus", "liveReceiptStatus", "qualityEvidenceStatus", "crossNodeAcknowledgementStatus", "owner", "evidenceRefs", "limits"],
+        "properties": {
+          "capabilityId": {"type": "string"},
+          "name": {"type": "string"},
+          "implementationStatus": {"enum": ["implemented", "scaffolded", "blocked", "not-tested", "future-proposal"]},
+          "contractStatus": {"type": "string"},
+          "runnableIntegrationStatus": {"type": "string"},
+          "liveReceiptStatus": {"type": "string"},
+          "qualityEvidenceStatus": {"type": "string"},
+          "crossNodeAcknowledgementStatus": {"type": "string"},
+          "owner": {"type": ["string", "null"]},
+          "evidenceRefs": {"type": "array", "items": {"type": "string"}},
+          "limits": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": false
+      }
+    },
+    "evidence": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+    "reviewedProtocolPatterns": {"type": "array", "items": {"type": "object"}},
+    "authority": {"type": "object"},
+    "recovery": {"type": "object"},
+    "projectionDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}
