@@ -28,6 +28,9 @@ CAPSULE_VERSION = "hapa.evidence-capsule.v2"
 ASSERTION_RECONCILIATION_VERSION = "hapa.assertion-reconciliation.v1"
 ARTIFACT_VERSION = "hapa.memory-artifact.v1"
 STRUCTURED_STATE_VERSION = "hapa.structured-perspective-state.v1"
+COMPACTION_NODE_VERSION = "hapa.memory-compaction-node.v1"
+COMPACTION_INVALIDATION_VERSION = "hapa.memory-compaction-invalidation.v1"
+COMPACTION_RETRIEVAL_VERSION = "hapa.memory-compaction-retrieval-evaluation.v1"
 PACKET_VERSION = "hapa.context-packet-manifest.v1"
 PARSER_VERSION = "hapa.codex-rollout-parser.v3"
 TOOL_CALL_TYPES = {
@@ -94,6 +97,12 @@ STRUCTURED_TRANSITION_BOUND_STATUSES = {
 }
 STRUCTURED_KNOWLEDGE_STATUSES = {"observed", "known", "believed", "misremembered", "expected", "unknown"}
 STRUCTURED_TRUTH_STATUSES = {"observed", "speaker-asserted", "inferred", "contradicted", "unknown"}
+COMPACTION_LEVELS = ("episode", "phase", "epoch", "root")
+COMPACTION_CHILD_LEVEL = {"phase": "episode", "epoch": "phase", "root": "epoch"}
+COMPACTION_INVALIDATION_REASONS = {
+    "new-material", "changed-decision", "corrected-entity", "policy-change",
+    "model-change", "drift-audit-failure", "source-revision-change",
+}
 SECRET_PATTERN = re.compile(
     r"(?i)(?:api[_-]?key|access[_-]?token|refresh[_-]?token|bearer|password|private[_-]?key)"
     r"\s*[:=]\s*[^\s,;]+"
@@ -650,6 +659,41 @@ class MemoryStore:
             );
             CREATE INDEX IF NOT EXISTS idx_memory_structured_state_character
               ON memory_structured_states(character_instance_id,realm,timeline,created_at);
+            CREATE TABLE IF NOT EXISTS memory_compaction_manifests (
+              manifest_id TEXT PRIMARY KEY,
+              record_json TEXT NOT NULL,
+              record_digest TEXT NOT NULL UNIQUE,
+              created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS memory_compaction_nodes (
+              node_id TEXT PRIMARY KEY,
+              manifest_id TEXT NOT NULL REFERENCES memory_compaction_manifests(manifest_id),
+              level TEXT NOT NULL,
+              realm TEXT NOT NULL,
+              timeline TEXT,
+              record_json TEXT NOT NULL,
+              record_digest TEXT NOT NULL UNIQUE,
+              created_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_memory_compaction_scope
+              ON memory_compaction_nodes(level,realm,timeline,created_at);
+            CREATE TABLE IF NOT EXISTS memory_compaction_invalidations (
+              invalidation_id TEXT PRIMARY KEY,
+              node_id TEXT NOT NULL REFERENCES memory_compaction_nodes(node_id),
+              reason TEXT NOT NULL,
+              record_json TEXT NOT NULL,
+              record_digest TEXT NOT NULL UNIQUE,
+              created_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_memory_compaction_invalidation_node
+              ON memory_compaction_invalidations(node_id,created_at);
+            CREATE TABLE IF NOT EXISTS memory_compaction_retrieval_evaluations (
+              evaluation_id TEXT PRIMARY KEY,
+              root_node_id TEXT NOT NULL REFERENCES memory_compaction_nodes(node_id),
+              record_json TEXT NOT NULL,
+              record_digest TEXT NOT NULL UNIQUE,
+              created_at TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS memory_packets (
               packet_id TEXT PRIMARY KEY,
               packet_kind TEXT NOT NULL,
@@ -673,6 +717,10 @@ class MemoryStore:
             "memory_role_receipts",
             "memory_role_qualifications",
             "memory_structured_states",
+            "memory_compaction_manifests",
+            "memory_compaction_nodes",
+            "memory_compaction_invalidations",
+            "memory_compaction_retrieval_evaluations",
             "memory_packets",
         ):
             self.db.connection.executescript(
@@ -2423,6 +2471,574 @@ class MemoryStore:
             )
         return {**record, "idempotentReplay": False}
 
+    def _compaction_node(self, node_id: str) -> dict[str, Any]:
+        row = self.db.one(
+            "SELECT record_json FROM memory_compaction_nodes WHERE node_id=?",
+            (node_id,),
+        )
+        if row is None:
+            raise MemoryIntegrityError("memory_compaction_node_unknown", "compaction node was not found", status=404)
+        return json_load(row["record_json"], {})
+
+    def _compaction_manifest(self, manifest_id: str) -> dict[str, Any]:
+        row = self.db.one(
+            "SELECT record_json FROM memory_compaction_manifests WHERE manifest_id=?",
+            (manifest_id,),
+        )
+        if row is None:
+            raise MemoryIntegrityError("memory_compaction_manifest_unknown", "compaction coverage manifest was not found", status=404)
+        return json_load(row["record_json"], {})
+
+    def _compaction_invalidations(self, node_id: str) -> list[dict[str, Any]]:
+        return [
+            json_load(row["record_json"], {})
+            for row in self.db.all(
+                """SELECT record_json FROM memory_compaction_invalidations
+                   WHERE node_id=? ORDER BY created_at,invalidation_id""",
+                (node_id,),
+            )
+        ]
+
+    def compaction_node(self, node_id: str) -> dict[str, Any]:
+        record = self._compaction_node(node_id)
+        invalidations = self._compaction_invalidations(node_id)
+        replacements = [
+            json_load(row["record_json"], {})["nodeId"]
+            for row in self.db.all("SELECT record_json FROM memory_compaction_nodes ORDER BY created_at,node_id")
+            if json_load(row["record_json"], {}).get("supersedesNodeId") == node_id
+        ]
+        return {
+            **record,
+            "projection": {
+                "current": not invalidations,
+                "staleness": "current" if not invalidations else "stale-rebuild-required",
+                "invalidations": invalidations,
+                "replacementNodeIds": replacements,
+            },
+        }
+
+    def compile_compaction_node(self, request: Mapping[str, Any]) -> dict[str, Any]:
+        value = _closed(
+            request,
+            "request",
+            {
+                "level", "sourceOccurrenceIds", "childNodeIds", "summary", "keyClaims",
+                "unresolvedIssues", "omissionMap", "crossLinks", "structuredStateId",
+                "realm", "timeline", "accessPolicy", "provenance", "supersedesNodeId",
+            },
+        )
+        level = value["level"]
+        if level not in COMPACTION_LEVELS:
+            raise MemoryIntegrityError("memory_contract_invalid", "request.level is unsupported", status=400)
+        realm = value["realm"]
+        if realm not in REALMS:
+            raise MemoryIntegrityError("memory_contract_invalid", "request.realm is unsupported", status=400)
+        timeline = value["timeline"]
+        if timeline is not None:
+            timeline = _text(timeline, "request.timeline", 500)
+        access_policy = _text(value["accessPolicy"], "request.accessPolicy", 200)
+        if access_policy != "local-private":
+            raise MemoryIntegrityError(
+                "memory_compaction_access_invalid",
+                "the local compaction slice requires local-private access",
+                status=403,
+            )
+        state_id = _text(value["structuredStateId"], "request.structuredStateId", 200)
+        state = self.structured_state(state_id)
+        if state["perspective"]["realm"] != realm or state["perspective"]["timeline"] != timeline:
+            raise MemoryIntegrityError(
+                "memory_compaction_scope_invalid",
+                "structured state does not match compaction realm and timeline",
+                status=409,
+            )
+        source_ids = _text_list(value["sourceOccurrenceIds"], "request.sourceOccurrenceIds", 200)
+        child_ids = _text_list(value["childNodeIds"], "request.childNodeIds", 200)
+        children: list[dict[str, Any]] = []
+        occurrences: list[dict[str, Any]] = []
+        stale_children: list[str] = []
+        if level == "episode":
+            if child_ids or not 2 <= len(source_ids) <= 64:
+                raise MemoryIntegrityError(
+                    "memory_compaction_fan_in_invalid",
+                    "episode nodes require 2 through 64 source occurrences and no child nodes",
+                    status=400,
+                )
+            occurrences = [self.occurrence(identifier) for identifier in source_ids]
+            if any(item["realm"] != realm or item["timeline"] != timeline for item in occurrences):
+                raise MemoryIntegrityError(
+                    "memory_compaction_scope_invalid",
+                    "episode source crosses realm or timeline",
+                    status=409,
+                )
+            occurrences.sort(key=lambda item: (item["sourceOrder"], item["occurrenceId"]))
+            source_ids = [item["occurrenceId"] for item in occurrences]
+            coverage_ids = source_ids
+        else:
+            if source_ids or not 2 <= len(child_ids) <= 8:
+                raise MemoryIntegrityError(
+                    "memory_compaction_fan_in_invalid",
+                    f"{level} nodes require 2 through 8 child nodes and no direct occurrences",
+                    status=400,
+                )
+            children = [self._compaction_node(identifier) for identifier in child_ids]
+            expected_level = COMPACTION_CHILD_LEVEL[level]
+            if any(child["level"] != expected_level for child in children):
+                raise MemoryIntegrityError(
+                    "memory_compaction_level_invalid",
+                    f"{level} children must all be {expected_level} nodes",
+                    status=409,
+                )
+            if any(child["realm"] != realm or child["timeline"] != timeline for child in children):
+                raise MemoryIntegrityError(
+                    "memory_compaction_scope_invalid",
+                    "child node crosses realm or timeline",
+                    status=409,
+                )
+            if any(child["accessPolicy"] != access_policy for child in children):
+                raise MemoryIntegrityError(
+                    "memory_compaction_access_invalid",
+                    "child node access policy does not match its parent",
+                    status=403,
+                )
+            stale_children = [child["nodeId"] for child in children if self._compaction_invalidations(child["nodeId"])]
+            coverage_sets = [
+                set(self._compaction_manifest(child["coverageManifest"]["manifestId"])["occurrenceIds"])
+                for child in children
+            ]
+            seen: set[str] = set()
+            for child_coverage in coverage_sets:
+                if seen & child_coverage:
+                    raise MemoryIntegrityError(
+                        "memory_compaction_lineage_overlap",
+                        "child coverage overlaps and would double-count one source lineage",
+                        status=409,
+                    )
+                seen |= child_coverage
+            coverage_ids = sorted(seen)
+
+        occurrence_records = [self.occurrence(identifier) for identifier in coverage_ids]
+        occurrence_records.sort(key=lambda item: (item["sourceTime"] or "", item["sourceOrder"], item["occurrenceId"]))
+        coverage_ids = [item["occurrenceId"] for item in occurrence_records]
+        manifest_identity = {
+            "schemaVersion": "hapa.memory-compaction-coverage-manifest.v1",
+            "owner": "hapa-wisdom-studio-memory",
+            "realm": realm,
+            "timeline": timeline,
+            "occurrenceIds": coverage_ids,
+            "occurrenceDigests": [item["recordDigest"] for item in occurrence_records],
+            "occurrenceCount": len(coverage_ids),
+            "sourceTimeRange": {
+                "first": occurrence_records[0]["sourceTime"],
+                "last": occurrence_records[-1]["sourceTime"],
+            },
+        }
+        manifest_id = f"memory-compaction-manifest-{_digest(manifest_identity)[:24]}"
+        existing_manifest_row = self.db.one(
+            "SELECT record_json FROM memory_compaction_manifests WHERE manifest_id=?",
+            (manifest_id,),
+        )
+        if existing_manifest_row is not None:
+            manifest = json_load(existing_manifest_row["record_json"], {})
+        else:
+            manifest = {**manifest_identity, "manifestId": manifest_id, "createdAt": utc_now()}
+            manifest["recordDigest"] = _digest(manifest)
+
+        claims_input = value["keyClaims"]
+        if not isinstance(claims_input, list) or len(claims_input) > 200:
+            raise MemoryIntegrityError("memory_contract_invalid", "request.keyClaims must be a bounded array", status=400)
+        key_claims = []
+        claim_ids: set[str] = set()
+        for index, raw_claim in enumerate(claims_input):
+            path = f"request.keyClaims[{index}]"
+            claim = _closed(raw_claim, path, {"claimId", "content", "evidenceOccurrenceIds", "truthStatus"})
+            claim_id = _text(claim["claimId"], f"{path}.claimId", 500)
+            if claim_id in claim_ids:
+                raise MemoryIntegrityError("memory_contract_invalid", "key claim IDs must be unique", status=400)
+            claim_ids.add(claim_id)
+            evidence_ids = _text_list(claim["evidenceOccurrenceIds"], f"{path}.evidenceOccurrenceIds", 200)
+            if not evidence_ids or not set(evidence_ids) <= set(coverage_ids):
+                raise MemoryIntegrityError(
+                    "memory_compaction_evidence_invalid",
+                    "key claim evidence must be inside the node coverage manifest",
+                    status=409,
+                )
+            if claim["truthStatus"] not in STRUCTURED_TRUTH_STATUSES:
+                raise MemoryIntegrityError("memory_contract_invalid", f"{path}.truthStatus is unsupported", status=400)
+            key_claims.append({
+                "claimId": claim_id,
+                "content": _text(claim["content"], f"{path}.content", 4_000),
+                "evidenceOccurrenceIds": evidence_ids,
+                "truthStatus": claim["truthStatus"],
+            })
+
+        links_input = value["crossLinks"]
+        if not isinstance(links_input, list) or len(links_input) > 500:
+            raise MemoryIntegrityError("memory_contract_invalid", "request.crossLinks must be a bounded array", status=400)
+        cross_links = []
+        for index, raw_link in enumerate(links_input):
+            path = f"request.crossLinks[{index}]"
+            link = _closed(raw_link, path, {"linkType", "targetRef", "evidenceOccurrenceIds", "retrievalHypothesis"})
+            if link["linkType"] not in {"topic", "entity", "decision", "relationship"}:
+                raise MemoryIntegrityError("memory_contract_invalid", f"{path}.linkType is unsupported", status=400)
+            if link["retrievalHypothesis"] is not True:
+                raise MemoryIntegrityError(
+                    "memory_compaction_cross_link_invalid",
+                    "cross-links must remain retrieval hypotheses rather than causal facts",
+                    status=409,
+                )
+            evidence_ids = _text_list(link["evidenceOccurrenceIds"], f"{path}.evidenceOccurrenceIds", 200)
+            if not evidence_ids or not set(evidence_ids) <= set(coverage_ids):
+                raise MemoryIntegrityError("memory_compaction_evidence_invalid", "cross-link evidence is out of scope", status=409)
+            cross_links.append({
+                "linkType": link["linkType"],
+                "targetRef": _text(link["targetRef"], f"{path}.targetRef", 1_000),
+                "evidenceOccurrenceIds": evidence_ids,
+                "retrievalHypothesis": True,
+            })
+
+        provenance = _closed(
+            value["provenance"],
+            "request.provenance",
+            {"actorId", "executionId", "compilerVersion", "generatedAt"},
+        )
+        provenance = {
+            key: _text(provenance[key], f"request.provenance.{key}", 500)
+            for key in ("actorId", "executionId", "compilerVersion", "generatedAt")
+        }
+        supersedes_node_id = value["supersedesNodeId"]
+        recompaction_diff = None
+        if supersedes_node_id is not None:
+            supersedes_node_id = _text(supersedes_node_id, "request.supersedesNodeId", 200)
+            prior = self._compaction_node(supersedes_node_id)
+            if not self._compaction_invalidations(supersedes_node_id):
+                raise MemoryIntegrityError(
+                    "memory_compaction_supersession_invalid",
+                    "only an explicitly stale node may be re-compacted",
+                    status=409,
+                )
+            if prior["level"] != level or prior["realm"] != realm or prior["timeline"] != timeline:
+                raise MemoryIntegrityError(
+                    "memory_compaction_supersession_invalid",
+                    "re-compaction must preserve level, realm, and timeline",
+                    status=409,
+                )
+            prior_manifest = self._compaction_manifest(prior["coverageManifest"]["manifestId"])
+            recompaction_diff = {
+                "priorNodeId": supersedes_node_id,
+                "addedOccurrenceIds": sorted(set(coverage_ids) - set(prior_manifest["occurrenceIds"])),
+                "removedOccurrenceIds": sorted(set(prior_manifest["occurrenceIds"]) - set(coverage_ids)),
+                "addedChildNodeIds": sorted(set(child_ids) - set(prior["childNodeIds"])),
+                "removedChildNodeIds": sorted(set(prior["childNodeIds"]) - set(child_ids)),
+                "summaryChanged": _digest(value["summary"]) != _digest(prior["summary"]),
+                "omissionMapChanged": value["omissionMap"] != prior["omissionMap"],
+                "unresolvedIssuesChanged": value["unresolvedIssues"] != prior["unresolvedIssues"],
+            }
+
+        identity = {
+            "schemaVersion": COMPACTION_NODE_VERSION,
+            "owner": "hapa-wisdom-studio-memory",
+            "level": level,
+            "sourceOccurrenceIds": source_ids,
+            "childNodeIds": child_ids,
+            "summary": _text(value["summary"], "request.summary", 32_000),
+            "keyClaims": key_claims,
+            "unresolvedIssues": _text_list(value["unresolvedIssues"], "request.unresolvedIssues", 2_000),
+            "omissionMap": _text_list(value["omissionMap"], "request.omissionMap", 2_000),
+            "crossLinks": cross_links,
+            "structuredStateId": state_id,
+            "structuredStateDigest": state["recordDigest"],
+            "realm": realm,
+            "timeline": timeline,
+            "accessPolicy": access_policy,
+            "coverageManifest": {
+                "manifestId": manifest_id,
+                "recordDigest": manifest["recordDigest"],
+                "occurrenceCount": manifest["occurrenceCount"],
+                "sourceTimeRange": manifest["sourceTimeRange"],
+            },
+            "provenance": provenance,
+            "supersedesNodeId": supersedes_node_id,
+            "recompactionDiff": recompaction_diff,
+            "authority": {
+                "candidateOnly": True,
+                "acceptedStateMutation": False,
+                "canonMutation": False,
+                "sourceDeletion": False,
+                "externalPublication": False,
+            },
+        }
+        node_id = f"memory-compaction-{level}-{_digest(identity)[:24]}"
+        record = {**identity, "nodeId": node_id, "status": "candidate", "createdAt": utc_now()}
+        record["recordDigest"] = _digest(record)
+        existing_node_row = self.db.one(
+            "SELECT record_json FROM memory_compaction_nodes WHERE node_id=?",
+            (node_id,),
+        )
+        if existing_node_row is not None:
+            return {**json_load(existing_node_row["record_json"], {}), "idempotentReplay": True}
+        if stale_children:
+            raise MemoryIntegrityError(
+                "memory_compaction_child_stale",
+                "a parent cannot be built from stale child nodes",
+                status=409,
+            )
+        with self.db.transaction() as connection:
+            prior_row = connection.execute(
+                "SELECT record_json FROM memory_compaction_nodes WHERE node_id=?",
+                (node_id,),
+            ).fetchone()
+            if prior_row:
+                return {**json_load(prior_row[0], {}), "idempotentReplay": True}
+            connection.execute(
+                "INSERT OR IGNORE INTO memory_compaction_manifests VALUES (?,?,?,?)",
+                (manifest_id, json_dump(manifest), manifest["recordDigest"], manifest["createdAt"]),
+            )
+            connection.execute(
+                "INSERT INTO memory_compaction_nodes VALUES (?,?,?,?,?,?,?,?)",
+                (
+                    node_id, manifest_id, level, realm, timeline,
+                    json_dump(record), record["recordDigest"], record["createdAt"],
+                ),
+            )
+            self.db.append_event(
+                "memory.compaction-node-compiled",
+                "memory-compaction-node",
+                node_id,
+                {
+                    "recordDigest": record["recordDigest"],
+                    "level": level,
+                    "coverageManifestId": manifest_id,
+                    "occurrenceCount": manifest["occurrenceCount"],
+                    "supersedesNodeId": supersedes_node_id,
+                },
+                actor_id=provenance["actorId"],
+                correlation_id=state_id,
+                connection=connection,
+            )
+        return {**record, "idempotentReplay": False}
+
+    def invalidate_compaction(self, request: Mapping[str, Any]) -> dict[str, Any]:
+        value = _closed(request, "request", {"nodeId", "reason", "triggerRef", "actorId"})
+        node_id = _text(value["nodeId"], "request.nodeId", 200)
+        self._compaction_node(node_id)
+        reason = value["reason"]
+        if reason not in COMPACTION_INVALIDATION_REASONS:
+            raise MemoryIntegrityError("memory_contract_invalid", "request.reason is unsupported", status=400)
+        trigger_ref = _text(value["triggerRef"], "request.triggerRef", 500)
+        actor_id = _text(value["actorId"], "request.actorId", 500)
+        rows = [json_load(row["record_json"], {}) for row in self.db.all(
+            "SELECT record_json FROM memory_compaction_nodes ORDER BY created_at,node_id"
+        )]
+        affected = {node_id}
+        changed = True
+        while changed:
+            changed = False
+            for node in rows:
+                if node["nodeId"] not in affected and affected.intersection(node["childNodeIds"]):
+                    affected.add(node["nodeId"])
+                    changed = True
+        appended = []
+        with self.db.transaction() as connection:
+            for affected_id in sorted(affected):
+                identity = {
+                    "schemaVersion": COMPACTION_INVALIDATION_VERSION,
+                    "owner": "hapa-wisdom-studio-memory",
+                    "nodeId": affected_id,
+                    "reason": reason,
+                    "triggerRef": trigger_ref,
+                    "actorId": actor_id,
+                    "rebuildRequired": True,
+                }
+                invalidation_id = f"memory-compaction-invalidation-{_digest(identity)[:24]}"
+                prior = connection.execute(
+                    "SELECT record_json FROM memory_compaction_invalidations WHERE invalidation_id=?",
+                    (invalidation_id,),
+                ).fetchone()
+                if prior:
+                    appended.append(json_load(prior[0], {}))
+                    continue
+                record = {**identity, "invalidationId": invalidation_id, "createdAt": utc_now()}
+                record["recordDigest"] = _digest(record)
+                connection.execute(
+                    "INSERT INTO memory_compaction_invalidations VALUES (?,?,?,?,?,?)",
+                    (
+                        invalidation_id, affected_id, reason, json_dump(record),
+                        record["recordDigest"], record["createdAt"],
+                    ),
+                )
+                self.db.append_event(
+                    "memory.compaction-node-invalidated",
+                    "memory-compaction-node",
+                    affected_id,
+                    {
+                        "invalidationId": invalidation_id,
+                        "reason": reason,
+                        "triggerRef": trigger_ref,
+                        "rebuildRequired": True,
+                    },
+                    actor_id=actor_id,
+                    correlation_id=node_id,
+                    connection=connection,
+                )
+                appended.append(record)
+        return {
+            "schemaVersion": "hapa.memory-compaction-invalidation-result.v1",
+            "requestedNodeId": node_id,
+            "affectedNodeIds": sorted(affected),
+            "invalidations": appended,
+            "staleAncestorCount": len(affected) - 1,
+        }
+
+    def expand_compaction(self, request: Mapping[str, Any]) -> dict[str, Any]:
+        value = _closed(
+            request,
+            "request",
+            {"nodeId", "occurrenceIds", "query", "limit", "realm", "timeline", "accessPolicy"},
+        )
+        node = self._compaction_node(_text(value["nodeId"], "request.nodeId", 200))
+        timeline = value["timeline"]
+        if timeline is not None:
+            timeline = _text(timeline, "request.timeline", 500)
+        if value["realm"] != node["realm"] or timeline != node["timeline"]:
+            raise MemoryIntegrityError("memory_compaction_scope_invalid", "expansion crosses realm or timeline", status=403)
+        if value["accessPolicy"] != node["accessPolicy"] or value["accessPolicy"] != "local-private":
+            raise MemoryIntegrityError("memory_compaction_access_invalid", "expansion access is not authorized", status=403)
+        requested_ids = _text_list(value["occurrenceIds"], "request.occurrenceIds", 200)
+        query = value["query"]
+        if query is not None:
+            query = _text(query, "request.query", 500).strip()
+        if bool(requested_ids) == bool(query):
+            raise MemoryIntegrityError(
+                "memory_contract_invalid",
+                "expansion requires exactly one of occurrenceIds or query",
+                status=400,
+            )
+        limit = value["limit"]
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 100:
+            raise MemoryIntegrityError("memory_contract_invalid", "request.limit must be 1 through 100", status=400)
+        manifest = self._compaction_manifest(node["coverageManifest"]["manifestId"])
+        allowed = set(manifest["occurrenceIds"])
+        if requested_ids and not set(requested_ids) <= allowed:
+            raise MemoryIntegrityError(
+                "memory_compaction_expansion_invalid",
+                "direct expansion requested an occurrence outside node coverage",
+                status=403,
+            )
+        selected_ids = requested_ids or manifest["occurrenceIds"]
+        items = []
+        for occurrence_id in selected_ids:
+            occurrence = self.occurrence(occurrence_id)
+            if query and query.casefold() not in occurrence["representation"]["text"].casefold():
+                continue
+            items.append({
+                "occurrenceId": occurrence_id,
+                "role": occurrence["role"],
+                "eventType": occurrence["eventType"],
+                "sourceTime": occurrence["sourceTime"],
+                "text": occurrence["representation"]["text"],
+                "recordDigest": occurrence["recordDigest"],
+            })
+            if len(items) >= limit:
+                break
+        return {
+            "schemaVersion": "hapa.memory-compaction-expansion.v1",
+            "nodeId": node["nodeId"],
+            "coverageManifestId": manifest["manifestId"],
+            "query": query,
+            "requestedOccurrenceIds": requested_ids,
+            "items": items,
+            "returnedCount": len(items),
+            "sourceRecordsPreserved": True,
+            "authority": {"readOnly": True, "sourceMutation": False, "canonMutation": False},
+        }
+
+    def evaluate_compaction_retrieval(self, request: Mapping[str, Any]) -> dict[str, Any]:
+        value = _closed(
+            request,
+            "request",
+            {"rootNodeId", "query", "expectedOccurrenceIds", "limit", "realm", "timeline", "accessPolicy", "actorId"},
+        )
+        root = self._compaction_node(_text(value["rootNodeId"], "request.rootNodeId", 200))
+        if root["level"] != "root":
+            raise MemoryIntegrityError("memory_compaction_level_invalid", "retrieval evaluation requires a root node", status=400)
+        if self._compaction_invalidations(root["nodeId"]):
+            raise MemoryIntegrityError("memory_compaction_root_stale", "stale root cannot be represented as current", status=409)
+        query = _text(value["query"], "request.query", 500).strip()
+        expected_ids = _text_list(value["expectedOccurrenceIds"], "request.expectedOccurrenceIds", 200)
+        expansion = self.expand_compaction({
+            "nodeId": root["nodeId"],
+            "occurrenceIds": [],
+            "query": query,
+            "limit": value["limit"],
+            "realm": value["realm"],
+            "timeline": value["timeline"],
+            "accessPolicy": value["accessPolicy"],
+        })
+        manifest = self._compaction_manifest(root["coverageManifest"]["manifestId"])
+        if not set(expected_ids) <= set(manifest["occurrenceIds"]):
+            raise MemoryIntegrityError(
+                "memory_compaction_evaluation_invalid",
+                "expected occurrence is outside root coverage",
+                status=400,
+            )
+        haystack = "\n".join([root["summary"], *[claim["content"] for claim in root["keyClaims"]]])
+        root_only_hit = query.casefold() in haystack.casefold()
+        hit_ids = [item["occurrenceId"] for item in expansion["items"]]
+        expected_hits = sorted(set(expected_ids) & set(hit_ids))
+        identity = {
+            "schemaVersion": COMPACTION_RETRIEVAL_VERSION,
+            "owner": "hapa-wisdom-studio-memory",
+            "rootNodeId": root["nodeId"],
+            "rootRecordDigest": root["recordDigest"],
+            "coverageManifestId": manifest["manifestId"],
+            "query": query,
+            "expectedOccurrenceIds": expected_ids,
+            "comparison": {
+                "rootOnlyHit": root_only_hit,
+                "rootPlusRetrievalHitOccurrenceIds": hit_ids,
+                "expectedHitOccurrenceIds": expected_hits,
+                "expectedRecall": len(expected_hits) / len(expected_ids) if expected_ids else None,
+                "retrievalAddedOldDetail": bool(expected_hits) and not root_only_hit,
+            },
+            "method": {
+                "rootOnly": "case-insensitive literal match over root summary and key claims",
+                "retrieval": "case-insensitive literal match over exact preserved occurrences inside the root coverage manifest",
+                "semanticRetrievalEvaluated": False,
+            },
+            "authority": {"readOnly": True, "sourceMutation": False, "canonMutation": False},
+            "actorId": _text(value["actorId"], "request.actorId", 500),
+        }
+        evaluation_id = f"memory-compaction-retrieval-{_digest(identity)[:24]}"
+        record = {**identity, "evaluationId": evaluation_id, "createdAt": utc_now()}
+        record["recordDigest"] = _digest(record)
+        with self.db.transaction() as connection:
+            prior = connection.execute(
+                "SELECT record_json FROM memory_compaction_retrieval_evaluations WHERE evaluation_id=?",
+                (evaluation_id,),
+            ).fetchone()
+            if prior:
+                return {**json_load(prior[0], {}), "idempotentReplay": True}
+            connection.execute(
+                "INSERT INTO memory_compaction_retrieval_evaluations VALUES (?,?,?,?,?)",
+                (evaluation_id, root["nodeId"], json_dump(record), record["recordDigest"], record["createdAt"]),
+            )
+            self.db.append_event(
+                "memory.compaction-retrieval-evaluated",
+                "memory-compaction-retrieval-evaluation",
+                evaluation_id,
+                {
+                    "recordDigest": record["recordDigest"],
+                    "rootNodeId": root["nodeId"],
+                    "rootOnlyHit": root_only_hit,
+                    "retrievalHitCount": len(hit_ids),
+                    "expectedHitCount": len(expected_hits),
+                },
+                actor_id=identity["actorId"],
+                correlation_id=root["nodeId"],
+                connection=connection,
+            )
+        return {**record, "idempotentReplay": False}
+
     def compile_orientation_packet(self, request: Mapping[str, Any]) -> dict[str, Any]:
         value = _closed(
             request,
@@ -2553,6 +3169,10 @@ class MemoryStore:
             ("memory_role_receipts", "receipt_id"),
             ("memory_role_qualifications", "qualification_id"),
             ("memory_structured_states", "state_id"),
+            ("memory_compaction_manifests", "manifest_id"),
+            ("memory_compaction_nodes", "node_id"),
+            ("memory_compaction_invalidations", "invalidation_id"),
+            ("memory_compaction_retrieval_evaluations", "evaluation_id"),
             ("memory_packets", "packet_id"),
         )
         counts: dict[str, int] = {}

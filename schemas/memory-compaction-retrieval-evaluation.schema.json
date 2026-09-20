@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/memory-compaction-retrieval-evaluation.schema.json",
+  "title": "Root-Only Versus Exact Retrieval Evaluation",
+  "type": "object",
+  "required": ["schemaVersion", "owner", "rootNodeId", "rootRecordDigest", "coverageManifestId", "query", "expectedOccurrenceIds", "comparison", "method", "authority", "actorId", "evaluationId", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-compaction-retrieval-evaluation.v1"}, "owner": {"const": "hapa-wisdom-studio-memory"},
+    "rootNodeId": {"type": "string"}, "rootRecordDigest": {"$ref": "#/$defs/digest"}, "coverageManifestId": {"type": "string"},
+    "query": {"type": "string"}, "expectedOccurrenceIds": {"$ref": "#/$defs/idList"},
+    "comparison": {"$ref": "#/$defs/comparison"}, "method": {"$ref": "#/$defs/method"}, "authority": {"$ref": "#/$defs/authority"},
+    "actorId": {"type": "string"}, "evaluationId": {"type": "string"}, "createdAt": {"type": "string"}, "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "idList": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "comparison": {"type": "object", "required": ["rootOnlyHit", "rootPlusRetrievalHitOccurrenceIds", "expectedHitOccurrenceIds", "expectedRecall", "retrievalAddedOldDetail"], "properties": {"rootOnlyHit": {"type": "boolean"}, "rootPlusRetrievalHitOccurrenceIds": {"$ref": "#/$defs/idList"}, "expectedHitOccurrenceIds": {"$ref": "#/$defs/idList"}, "expectedRecall": {"type": ["number", "null"], "minimum": 0, "maximum": 1}, "retrievalAddedOldDetail": {"type": "boolean"}}, "additionalProperties": false},
+    "method": {"type": "object", "required": ["rootOnly", "retrieval", "semanticRetrievalEvaluated"], "properties": {"rootOnly": {"type": "string"}, "retrieval": {"type": "string"}, "semanticRetrievalEvaluated": {"const": false}}, "additionalProperties": false},
+    "authority": {"type": "object", "required": ["readOnly", "sourceMutation", "canonMutation"], "properties": {"readOnly": {"const": true}, "sourceMutation": {"const": false}, "canonMutation": {"const": false}}, "additionalProperties": false}
+  },
+  "additionalProperties": false
+}

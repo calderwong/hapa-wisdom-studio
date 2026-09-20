@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/memory-compaction-invalidation.schema.json",
+  "title": "Append-Only Memory Compaction Invalidation",
+  "type": "object",
+  "required": ["schemaVersion", "owner", "nodeId", "reason", "triggerRef", "actorId", "rebuildRequired", "invalidationId", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-compaction-invalidation.v1"},
+    "owner": {"const": "hapa-wisdom-studio-memory"},
+    "nodeId": {"type": "string"},
+    "reason": {"enum": ["new-material", "changed-decision", "corrected-entity", "policy-change", "model-change", "drift-audit-failure", "source-revision-change"]},
+    "triggerRef": {"type": "string"}, "actorId": {"type": "string"},
+    "rebuildRequired": {"const": true}, "invalidationId": {"type": "string"},
+    "createdAt": {"type": "string"}, "recordDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "additionalProperties": false
+}

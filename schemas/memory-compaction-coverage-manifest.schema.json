@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/memory-compaction-coverage-manifest.schema.json",
+  "title": "Memory Compaction Coverage Manifest",
+  "type": "object",
+  "required": ["schemaVersion", "owner", "realm", "timeline", "occurrenceIds", "occurrenceDigests", "occurrenceCount", "sourceTimeRange", "manifestId", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-compaction-coverage-manifest.v1"},
+    "owner": {"const": "hapa-wisdom-studio-memory"},
+    "realm": {"enum": ["real-interaction", "project", "fictional-universe", "simulation"]},
+    "timeline": {"type": ["string", "null"]},
+    "occurrenceIds": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "occurrenceDigests": {"type": "array", "items": {"$ref": "#/$defs/digest"}},
+    "occurrenceCount": {"type": "integer", "minimum": 1},
+    "sourceTimeRange": {"$ref": "#/$defs/timeRange"},
+    "manifestId": {"type": "string"},
+    "createdAt": {"type": "string"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "timeRange": {
+      "type": "object",
+      "required": ["first", "last"],
+      "properties": {"first": {"type": ["string", "null"]}, "last": {"type": ["string", "null"]}},
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

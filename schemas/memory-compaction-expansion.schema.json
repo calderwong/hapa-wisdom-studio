@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/memory-compaction-expansion.schema.json",
+  "title": "Scoped Exact Memory Compaction Expansion",
+  "type": "object",
+  "required": ["schemaVersion", "nodeId", "coverageManifestId", "query", "requestedOccurrenceIds", "items", "returnedCount", "sourceRecordsPreserved", "authority"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-compaction-expansion.v1"},
+    "nodeId": {"type": "string"}, "coverageManifestId": {"type": "string"},
+    "query": {"type": ["string", "null"]},
+    "requestedOccurrenceIds": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "items": {"type": "array", "items": {"$ref": "#/$defs/item"}},
+    "returnedCount": {"type": "integer", "minimum": 0}, "sourceRecordsPreserved": {"const": true},
+    "authority": {"$ref": "#/$defs/authority"}
+  },
+  "$defs": {
+    "item": {"type": "object", "required": ["occurrenceId", "role", "eventType", "sourceTime", "text", "recordDigest"], "properties": {"occurrenceId": {"type": "string"}, "role": {"type": "string"}, "eventType": {"type": "string"}, "sourceTime": {"type": ["string", "null"]}, "text": {"type": "string"}, "recordDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}, "additionalProperties": false},
+    "authority": {"type": "object", "required": ["readOnly", "sourceMutation", "canonMutation"], "properties": {"readOnly": {"const": true}, "sourceMutation": {"const": false}, "canonMutation": {"const": false}}, "additionalProperties": false}
+  },
+  "additionalProperties": false
+}

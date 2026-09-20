@@ -571,6 +571,16 @@ def parser() -> argparse.ArgumentParser:
     memory_state_compile.add_argument("request", help="Exact structured perspective state request JSON string or path")
     memory_state_show = memory_sub.add_parser("state-show")
     memory_state_show.add_argument("state_id")
+    memory_compact = memory_sub.add_parser("compact")
+    memory_compact.add_argument("request", help="Exact recursive compaction node request JSON string or path")
+    memory_compact_show = memory_sub.add_parser("compact-show")
+    memory_compact_show.add_argument("node_id")
+    memory_compact_invalidate = memory_sub.add_parser("compact-invalidate")
+    memory_compact_invalidate.add_argument("request", help="Exact compaction invalidation request JSON string or path")
+    memory_compact_expand = memory_sub.add_parser("compact-expand")
+    memory_compact_expand.add_argument("request", help="Exact scoped compaction expansion request JSON string or path")
+    memory_compact_evaluate = memory_sub.add_parser("compact-evaluate")
+    memory_compact_evaluate.add_argument("request", help="Exact root-only versus retrieval evaluation request JSON string or path")
     memory_packet = memory_sub.add_parser("packet")
     memory_packet.add_argument("request", help="Exact orientation packet request JSON string or path")
     memory_sub.add_parser("replay")
@@ -1794,7 +1804,10 @@ def main(argv: list[str] | None = None) -> int:
                 result = store.representations(args.occurrence_id)
             elif subcommand == "query":
                 result = store.query(args.query, limit=args.limit)
-            elif subcommand in {"capsule", "reconcile", "artifact", "packet", "rgb-qualify", "state-compile"}:
+            elif subcommand in {
+                "capsule", "reconcile", "artifact", "packet", "rgb-qualify", "state-compile",
+                "compact", "compact-invalidate", "compact-expand", "compact-evaluate",
+            }:
                 request = load_json_arg(args.request)
                 if not isinstance(request, dict):
                     raise MemoryIntegrityError(
@@ -1812,6 +1825,14 @@ def main(argv: list[str] | None = None) -> int:
                     result = store.qualify_rgb(request, provider_registry)
                 elif subcommand == "state-compile":
                     result = store.compile_structured_state(request)
+                elif subcommand == "compact":
+                    result = store.compile_compaction_node(request)
+                elif subcommand == "compact-invalidate":
+                    result = store.invalidate_compaction(request)
+                elif subcommand == "compact-expand":
+                    result = store.expand_compaction(request)
+                elif subcommand == "compact-evaluate":
+                    result = store.evaluate_compaction_retrieval(request)
                 else:
                     result = store.compile_orientation_packet(request)
             elif subcommand == "artifact-show":
@@ -1822,6 +1843,8 @@ def main(argv: list[str] | None = None) -> int:
                 result = store.role_qualification(args.qualification_id)
             elif subcommand == "state-show":
                 result = store.structured_state(args.state_id)
+            elif subcommand == "compact-show":
+                result = store.compaction_node(args.node_id)
             else:
                 result = store.replay()
         elif command == "experience":

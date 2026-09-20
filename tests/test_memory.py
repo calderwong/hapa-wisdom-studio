@@ -324,6 +324,51 @@ class MemoryStoreTests(unittest.TestCase):
             "omissionMap": ["No claim is made about unselected occurrences."],
         }
 
+    def compaction_request(
+        self,
+        level,
+        state_id,
+        evidence_occurrence_id,
+        *,
+        sources=None,
+        children=None,
+        execution=None,
+        summary=None,
+        supersedes=None,
+        omissions=None,
+    ):
+        return {
+            "level": level,
+            "sourceOccurrenceIds": sources or [],
+            "childNodeIds": children or [],
+            "summary": summary or f"{level.title()} keeps a concise chronological map without the obscure fixture detail.",
+            "keyClaims": [{
+                "claimId": f"claim-{execution or level}",
+                "content": f"The {level} node has exact preserved source coverage.",
+                "evidenceOccurrenceIds": [evidence_occurrence_id],
+                "truthStatus": "observed",
+            }],
+            "unresolvedIssues": ["Semantic retrieval remains unevaluated in this deterministic slice."],
+            "omissionMap": omissions or ["Exact occurrence bodies remain in the cold archive."],
+            "crossLinks": [{
+                "linkType": "topic",
+                "targetRef": "topic:memory-fixture",
+                "evidenceOccurrenceIds": [evidence_occurrence_id],
+                "retrievalHypothesis": True,
+            }],
+            "structuredStateId": state_id,
+            "realm": "real-interaction",
+            "timeline": None,
+            "accessPolicy": "local-private",
+            "provenance": {
+                "actorId": "system:memory-compaction-fixture",
+                "executionId": execution or f"compaction-{level}-fixture",
+                "compilerVersion": "hapa.memory-compaction-compiler.v1",
+                "generatedAt": "2026-09-20T04:00:00Z",
+            },
+            "supersedesNodeId": supersedes,
+        }
+
     def test_import_preserves_raw_bytes_occurrences_order_and_redacted_projection(self) -> None:
         result = self.imported()
         self.assertEqual(123, result["coverage"]["occurrenceCount"])
@@ -688,6 +733,165 @@ class MemoryStoreTests(unittest.TestCase):
         self.assertEqual("memory_state_transition_invalid", transition_error.exception.code)
         self.assertEqual(0, self.db.one("SELECT count(*) AS n FROM memory_structured_states")["n"])
 
+    def test_recursive_compaction_expands_old_detail_tracks_staleness_and_recompaction_diff(self) -> None:
+        occurrence, capsule, qualification = self.qualified_rgb_fixture()
+        state = self.store.compile_structured_state(self.structured_state_request(occurrence, capsule, qualification))
+        rows = self.store.occurrences("hapa-memory-fixture", limit=500)["items"][:16]
+        original_occurrence_count = self.db.one("SELECT count(*) AS n FROM memory_occurrences")["n"]
+        episodes = []
+        for index in range(0, 16, 2):
+            pair = rows[index:index + 2]
+            episodes.append(self.store.compile_compaction_node(self.compaction_request(
+                "episode",
+                state["stateId"],
+                pair[0]["occurrenceId"],
+                sources=[item["occurrenceId"] for item in pair],
+                execution=f"episode-{index // 2}",
+            )))
+        phases = []
+        for index in range(0, 8, 2):
+            pair = episodes[index:index + 2]
+            phases.append(self.store.compile_compaction_node(self.compaction_request(
+                "phase",
+                state["stateId"],
+                rows[index * 2]["occurrenceId"],
+                children=[item["nodeId"] for item in pair],
+                execution=f"phase-{index // 2}",
+            )))
+        epochs = []
+        for index in range(0, 4, 2):
+            pair = phases[index:index + 2]
+            epochs.append(self.store.compile_compaction_node(self.compaction_request(
+                "epoch",
+                state["stateId"],
+                rows[index * 4]["occurrenceId"],
+                children=[item["nodeId"] for item in pair],
+                execution=f"epoch-{index // 2}",
+            )))
+        root = self.store.compile_compaction_node(self.compaction_request(
+            "root",
+            state["stateId"],
+            rows[0]["occurrenceId"],
+            children=[item["nodeId"] for item in epochs],
+            execution="root-0",
+        ))
+        self.assertEqual(16, root["coverageManifest"]["occurrenceCount"])
+        self.assertLess(len(json.dumps(root)), 20_000)
+        old_detail = rows[7]
+        self.assertIn("brass key", old_detail["representation"]["text"])
+        evaluation = self.store.evaluate_compaction_retrieval({
+            "rootNodeId": root["nodeId"],
+            "query": "brass key",
+            "expectedOccurrenceIds": [old_detail["occurrenceId"]],
+            "limit": 10,
+            "realm": "real-interaction",
+            "timeline": None,
+            "accessPolicy": "local-private",
+            "actorId": "system:memory-retrieval-fixture",
+        })
+        self.assertFalse(evaluation["comparison"]["rootOnlyHit"])
+        self.assertTrue(evaluation["comparison"]["retrievalAddedOldDetail"])
+        self.assertEqual(1.0, evaluation["comparison"]["expectedRecall"])
+        self.assertFalse(evaluation["method"]["semanticRetrievalEvaluated"])
+        direct = self.store.expand_compaction({
+            "nodeId": root["nodeId"],
+            "occurrenceIds": [old_detail["occurrenceId"]],
+            "query": None,
+            "limit": 1,
+            "realm": "real-interaction",
+            "timeline": None,
+            "accessPolicy": "local-private",
+        })
+        self.assertIn("brass key", direct["items"][0]["text"])
+        self.assertTrue(direct["sourceRecordsPreserved"])
+        self.assertEqual(original_occurrence_count, self.db.one("SELECT count(*) AS n FROM memory_occurrences")["n"])
+
+        invalidation = self.store.invalidate_compaction({
+            "nodeId": episodes[0]["nodeId"],
+            "reason": "corrected-entity",
+            "triggerRef": "assertion-reconciliation:fixture-correction",
+            "actorId": "human:fixture-reviewer",
+        })
+        self.assertEqual(3, invalidation["staleAncestorCount"])
+        self.assertEqual("stale-rebuild-required", self.store.compaction_node(root["nodeId"])["projection"]["staleness"])
+        with self.assertRaises(MemoryIntegrityError) as stale_root:
+            self.store.evaluate_compaction_retrieval({
+                "rootNodeId": root["nodeId"], "query": "brass key",
+                "expectedOccurrenceIds": [old_detail["occurrenceId"]], "limit": 10,
+                "realm": "real-interaction", "timeline": None,
+                "accessPolicy": "local-private", "actorId": "system:memory-retrieval-fixture",
+            })
+        self.assertEqual("memory_compaction_root_stale", stale_root.exception.code)
+        replacement = self.store.compile_compaction_node(self.compaction_request(
+            "episode",
+            state["stateId"],
+            rows[0]["occurrenceId"],
+            sources=[rows[0]["occurrenceId"], rows[1]["occurrenceId"]],
+            execution="episode-0-rebuild",
+            summary="Episode rebuilt after an explicit corrected-entity trigger.",
+            supersedes=episodes[0]["nodeId"],
+            omissions=["The obscure detail remains retrievable but absent from this rebuilt summary."],
+        ))
+        self.assertEqual(episodes[0]["nodeId"], replacement["recompactionDiff"]["priorNodeId"])
+        self.assertTrue(replacement["recompactionDiff"]["summaryChanged"])
+        self.assertTrue(replacement["recompactionDiff"]["omissionMapChanged"])
+        self.assertEqual(0, len(replacement["recompactionDiff"]["addedOccurrenceIds"]))
+        self.assertTrue(self.store.compaction_node(replacement["nodeId"])["projection"]["current"])
+        self.assertTrue(self.store.replay()["ok"])
+        with self.assertRaisesRegex(Exception, "append-only"):
+            self.db.connection.execute("UPDATE memory_compaction_nodes SET level='root'")
+        with self.assertRaisesRegex(Exception, "append-only"):
+            self.db.connection.execute("DELETE FROM memory_compaction_manifests")
+
+    def test_compaction_rejects_overlap_scope_leaks_stale_children_and_unreviewed_supersession(self) -> None:
+        occurrence, capsule, qualification = self.qualified_rgb_fixture()
+        state = self.store.compile_structured_state(self.structured_state_request(occurrence, capsule, qualification))
+        rows = self.store.occurrences("hapa-memory-fixture", limit=20)["items"][:4]
+        first_request = self.compaction_request(
+            "episode", state["stateId"], rows[0]["occurrenceId"],
+            sources=[rows[0]["occurrenceId"], rows[1]["occurrenceId"]], execution="overlap-a",
+        )
+        first = self.store.compile_compaction_node(first_request)
+        overlap = self.store.compile_compaction_node(self.compaction_request(
+            "episode", state["stateId"], rows[0]["occurrenceId"],
+            sources=[rows[0]["occurrenceId"], rows[1]["occurrenceId"]], execution="overlap-b",
+        ))
+        with self.assertRaises(MemoryIntegrityError) as overlap_error:
+            self.store.compile_compaction_node(self.compaction_request(
+                "phase", state["stateId"], rows[0]["occurrenceId"],
+                children=[first["nodeId"], overlap["nodeId"]], execution="overlap-phase",
+            ))
+        self.assertEqual("memory_compaction_lineage_overlap", overlap_error.exception.code)
+        with self.assertRaises(MemoryIntegrityError) as scope_error:
+            self.store.expand_compaction({
+                "nodeId": first["nodeId"], "occurrenceIds": [rows[0]["occurrenceId"]],
+                "query": None, "limit": 1, "realm": "simulation", "timeline": None,
+                "accessPolicy": "local-private",
+            })
+        self.assertEqual("memory_compaction_scope_invalid", scope_error.exception.code)
+        with self.assertRaises(MemoryIntegrityError) as supersession_error:
+            self.store.compile_compaction_node(self.compaction_request(
+                "episode", state["stateId"], rows[0]["occurrenceId"],
+                sources=[rows[0]["occurrenceId"], rows[1]["occurrenceId"]],
+                execution="premature-rebuild", supersedes=first["nodeId"],
+            ))
+        self.assertEqual("memory_compaction_supersession_invalid", supersession_error.exception.code)
+        self.store.invalidate_compaction({
+            "nodeId": first["nodeId"], "reason": "new-material",
+            "triggerRef": "occurrence:new", "actorId": "human:fixture-reviewer",
+        })
+        self.assertTrue(self.store.compile_compaction_node(first_request)["idempotentReplay"])
+        fresh = self.store.compile_compaction_node(self.compaction_request(
+            "episode", state["stateId"], rows[2]["occurrenceId"],
+            sources=[rows[2]["occurrenceId"], rows[3]["occurrenceId"]], execution="fresh-child",
+        ))
+        with self.assertRaises(MemoryIntegrityError) as stale_child_error:
+            self.store.compile_compaction_node(self.compaction_request(
+                "phase", state["stateId"], rows[0]["occurrenceId"],
+                children=[first["nodeId"], fresh["nodeId"]], execution="stale-child-phase",
+            ))
+        self.assertEqual("memory_compaction_child_stale", stale_child_error.exception.code)
+
     def test_evidence_capsule_binds_current_and_historical_text_data_and_scope(self) -> None:
         self.imported()
         rows = self.store.occurrences("hapa-memory-fixture", limit=500)["items"]
@@ -892,12 +1096,21 @@ class MemoryStoreTests(unittest.TestCase):
             "schemas/structured-perspective-state.schema.json",
             manifest["interfaces"]["structuredPerspectiveStateSchema"],
         )
+        self.assertEqual(
+            "schemas/memory-compaction-node.schema.json",
+            manifest["interfaces"]["memoryCompactionNodeSchema"],
+        )
         capsule = json.loads((root / "schemas/evidence-capsule.schema.json").read_text(encoding="utf-8"))
         reconciliation = json.loads((root / "schemas/assertion-reconciliation.schema.json").read_text(encoding="utf-8"))
         role_result = json.loads((root / "schemas/memory-role-result.schema.json").read_text(encoding="utf-8"))
         role_receipt = json.loads((root / "schemas/memory-role-receipt.schema.json").read_text(encoding="utf-8"))
         qualification = json.loads((root / "schemas/memory-rgb-qualification.schema.json").read_text(encoding="utf-8"))
         structured_state = json.loads((root / "schemas/structured-perspective-state.schema.json").read_text(encoding="utf-8"))
+        compaction_manifest = json.loads((root / "schemas/memory-compaction-coverage-manifest.schema.json").read_text(encoding="utf-8"))
+        compaction_node = json.loads((root / "schemas/memory-compaction-node.schema.json").read_text(encoding="utf-8"))
+        compaction_invalidation = json.loads((root / "schemas/memory-compaction-invalidation.schema.json").read_text(encoding="utf-8"))
+        compaction_expansion = json.loads((root / "schemas/memory-compaction-expansion.schema.json").read_text(encoding="utf-8"))
+        compaction_evaluation = json.loads((root / "schemas/memory-compaction-retrieval-evaluation.schema.json").read_text(encoding="utf-8"))
         self.assertFalse(capsule["additionalProperties"])
         self.assertEqual("hapa.evidence-capsule.v2", capsule["properties"]["schemaVersion"]["const"])
         self.assertTrue(all(not item["additionalProperties"] for item in (
@@ -916,6 +1129,14 @@ class MemoryStoreTests(unittest.TestCase):
             structured_state["properties"]["state"], structured_state["properties"]["authority"],
             structured_state["$defs"]["entry"], structured_state["$defs"]["proposal"],
             structured_state["$defs"]["conflict"],
+            compaction_manifest, compaction_manifest["$defs"]["timeRange"],
+            compaction_node, compaction_node["$defs"]["claim"], compaction_node["$defs"]["crossLink"],
+            compaction_node["$defs"]["coverageRef"], compaction_node["$defs"]["provenance"],
+            compaction_node["$defs"]["diff"], compaction_node["$defs"]["authority"],
+            compaction_invalidation, compaction_expansion, compaction_expansion["$defs"]["item"],
+            compaction_expansion["$defs"]["authority"], compaction_evaluation,
+            compaction_evaluation["$defs"]["comparison"], compaction_evaluation["$defs"]["method"],
+            compaction_evaluation["$defs"]["authority"],
         )))
 
     def test_immutable_tables_reject_update_and_delete(self) -> None:
