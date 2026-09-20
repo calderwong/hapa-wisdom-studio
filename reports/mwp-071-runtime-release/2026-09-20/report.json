@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "hapa.mwp-071-runtime-engineering-release.v1",
+  "createdAt": "2026-09-20T23:20:00Z",
+  "status": "pass-with-bounded-evidence",
+  "verification": {
+    "focusedRuntimeTestsPassed": 87,
+    "focusedRuntimeTestsRun": 87,
+    "focusedRuntimeElapsedSeconds": 11.508,
+    "fullRegressionTestsPassed": 1063,
+    "fullRegressionTestsRun": 1063,
+    "fullRegressionElapsedSeconds": 269.827,
+    "gitDiffCheckPassed": true
+  },
+  "gates": [
+    {"id": "cold-warm-and-scale", "status": "pass-bounded", "evidence": "Three cold isolated synthetic profiles at 50k, 150k, and 500k words passed 69/69 budget gates; 48 sealed creative calls, 12 stateless fresh-agent calls, and five pilot provider calls provide warm/sustained live evidence.", "limitation": "A live-model process cold boot was not forced because restarting the shared oMLX service would disrupt the running Studio."},
+    {"id": "prompt-size-and-token-budget", "status": "pass", "evidence": "Thirty-two oMLX creative calls reported 671–1,028 prompt tokens; the exact inheritance packet reported 3,130 prompt tokens inside an 8,192-token budget with 1,792 reserved and no silent truncation."},
+    {"id": "concurrency", "status": "pass-bounded", "evidence": "The parallel Advocate fixture proves three simultaneously dispatched isolated seats; concurrent revision and partial-acceptance races produce one append-only winner.", "limitation": "Concurrent multi-user live-model saturation was not claimed."},
+    {"id": "cancellation-restart-recovery", "status": "pass", "evidence": "The live seven-stage history pilot stopped after two committed stages, resumed as attempt two without replaying them, and finished with a replay-valid ledger; focused tests cover leases, heartbeats, recovery, and truthful cancellation."},
+    {"id": "storage-pressure", "status": "pass-bounded", "evidence": "A one-byte pilot database-growth budget fails before import with code memory_history_pilot_storage_budget_exceeded, zero memory imports, and a replay-valid job ledger.", "limitation": "Physical filesystem ENOSPC was not induced; the verified guard is the application storage-budget boundary."},
+    {"id": "provider-outage", "status": "pass", "evidence": "A narrator outage leaves the actor checkpoint sealed; resume invokes only the narrator and preserves the exact actor result digest."},
+    {"id": "eos-and-malformed-output", "status": "pass", "evidence": "OpenAI-compatible completions now require finish_reason=stop; length or missing EOS fails as provider_incomplete_output. Offline, timeout, malformed JSON, schema-invalid output, and secret echo all fail closed."},
+    {"id": "sampler-contracts", "status": "pass", "evidence": "Provider payload tests bind deterministic gates to temperature 0/seed 0, scene roles to temperature 0.2/seed 0, and creative ablation to temperature 0.7 with a frozen per-trial seed."},
+    {"id": "drift-and-permissions", "status": "pass", "evidence": "Source-digest drift fails before import; provider/model/adapter version drift fails verification; MWP-070 passed 119 security/privacy tests covering ACL, injection, traversal, unsafe renderers, mixed scopes, secrets, and revocation."},
+    {"id": "cache-isolation", "status": "pass", "evidence": "The live baseline oMLX identity gate used two distinct persona packets on the same runtime and proved primary/isolation markers and planted secrets absent from the peer output."},
+    {"id": "source-recovery-selectors-and-duplicates", "status": "pass", "evidence": "Append-only replay detects tampering, source blobs remain digest-bound, exact selectors and token budgets are enforced, and concurrent accepted-head decisions yield one winner without duplicate logical decisions."},
+    {"id": "live-receipts", "status": "pass", "evidence": "Exact provider/model revisions, adapter versions, prompt/result digests, timestamps, resource receipts, authority fields, and failure states are present across MWP-031, MWP-035, MWP-051, and MWP-052 artifacts."}
+  ],
+  "sourceEvidence": {
+    "novelScaleBenchmarkSha256": "8477625da116fe15ee8ce544f82a88c2ee8e4688770c3f506d89ddb620ef7e51",
+    "baselineIdentityGateSha256": "9bd99c47ed512dd3e6e296024f301d2c6afc1f511ae8c8847149ce77250922ac",
+    "decisionPathsSha256": "3e88d0cd76e4e67afd350aa2ec11515387b241e1afaa5580d5fef1e2e9866b8f",
+    "securityPrivacySha256": "db0401003b0622c271525153244f3b048fa9a6e50dfa9610a459224550dd69d4",
+    "qualityScaleSha256": "7d0976899ee4ff52040983c4d1a53e347cfcf240978ededc1993c6ae7ae91413"
+  },
+  "truthLabels": {
+    "engineeringIntegrityPassed": true,
+    "literaryOutcomePassed": null,
+    "modelConfidenceUsedAsEvidence": false,
+    "liveModelColdBootMeasured": false,
+    "physicalDiskExhaustionInduced": false,
+    "multiUserLiveModelCapacityCertified": false,
+    "stableP95Claim": false
+  },
+  "authority": {
+    "acceptedHeadMutationPerformed": false,
+    "canonMutationPerformed": false,
+    "externalMutationPerformed": false,
+    "fullHistoryExpansionAuthorized": false
+  }
+}

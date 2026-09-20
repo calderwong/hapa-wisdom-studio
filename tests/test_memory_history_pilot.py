@@ -187,6 +187,21 @@ class MemoryHistoryPilotTests(unittest.TestCase):
         with self.assertRaisesRegex(Exception, "consent"):
             self.orchestrator.submit(request, actor_id="human:fixture-reviewer")
 
+    def test_storage_pressure_budget_fails_before_import_without_partial_memory(self):
+        request = self.request()
+        request["input"]["plannedStopAfterStage"] = None
+        request["input"]["budgets"]["maxDatabaseGrowthBytes"] = 1
+        submitted = self.orchestrator.submit(request, actor_id="human:fixture-reviewer")["job"]
+        failed = self.orchestrator.run(submitted["jobId"])
+        self.assertEqual("failed", failed["state"])
+        errors = [
+            item["error"]["code"] for item in failed["checkpoints"]
+            if item["status"] == "failed"
+        ]
+        self.assertEqual(["memory_history_pilot_storage_budget_exceeded"], errors)
+        self.assertEqual(0, self.db.one("SELECT count(*) AS n FROM memory_imports")["n"])
+        self.assertTrue(self.orchestrator.store.replay(submitted["jobId"])["valid"])
+
     def test_report_schema_is_closed_and_registered(self):
         repository = Path(__file__).resolve().parents[1]
         schema = json.loads(

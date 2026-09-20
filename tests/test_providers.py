@@ -35,6 +35,7 @@ class FixtureProviderHandler(BaseHTTPRequestHandler):
     model_version = "a" * 64
     secret = ""
     reasoning_only = False
+    finish_reason = "stop"
     requests = []
 
     def log_message(self, format, *args):
@@ -170,7 +171,7 @@ class FixtureProviderHandler(BaseHTTPRequestHandler):
                 "id": "chatcmpl-fixture",
                 "object": "chat.completion",
                 "model": self.model,
-                "choices": [{"index": 0, "message": message, "finish_reason": "stop"}],
+                "choices": [{"index": 0, "message": message, "finish_reason": self.finish_reason}],
                 "usage": {"prompt_tokens": 137, "completion_tokens": 31, "total_tokens": 168, "total_time": 0.5},
             })
         if self.path == "/v1/completions":
@@ -364,11 +365,40 @@ class ProviderRuntimeTests(unittest.TestCase):
         FixtureProviderHandler.model_version = "a" * 64
         FixtureProviderHandler.secret = ""
         FixtureProviderHandler.reasoning_only = False
+        FixtureProviderHandler.finish_reason = "stop"
         FixtureProviderHandler.requests = []
         server = ThreadingHTTPServer(("127.0.0.1", 0), FixtureProviderHandler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         return server, thread, f"http://127.0.0.1:{server.server_address[1]}"
+
+    def test_openai_adapter_rejects_truncated_or_missing_eos(self):
+        for finish_reason in ("length", None):
+            with self.subTest(finish_reason=finish_reason):
+                server, thread, endpoint = self._fixture_server(mode="openai")
+                try:
+                    FixtureProviderHandler.finish_reason = finish_reason
+                    self.config.write_text(json.dumps({
+                        "schemaVersion": "hapa.provider-config.v1",
+                        "selection": None,
+                        "providers": {"omlx-local": {
+                            "endpoint": endpoint, "providerVersion": "0.7.0.dev2",
+                            "models": {"fixture-model": {
+                                "version": "revision:" + "c" * 40,
+                                "chatTemplateDigest": "d" * 64,
+                                "contextLimit": 262144, "quantization": "oQ4e-mtp",
+                                "repository": "fixture/qwen",
+                            }},
+                        }},
+                    }), encoding="utf-8")
+                    registry = self.registry()
+                    with self.assertRaises(ProviderRuntimeError) as caught:
+                        registry.adapters["omlx-local"].generate_result(
+                            build_canary_request("fixture"), "fixture-model"
+                        )
+                    self.assertEqual("provider_incomplete_output", caught.exception.code)
+                finally:
+                    server.shutdown(); server.server_close(); thread.join(timeout=2)
 
     def test_ollama_adapter_maps_structured_result_and_concrete_provenance(self):
         server, thread, endpoint = self._fixture_server()

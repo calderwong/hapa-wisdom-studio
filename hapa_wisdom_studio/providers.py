@@ -3069,6 +3069,12 @@ class OpenAICompatibleAdapter(ProviderAdapter):
                 "Provider returned an unsupported completion envelope.",
             )
         choice = choices[0]
+        finish_reason = choice.get("finish_reason") if isinstance(choice, Mapping) else None
+        if finish_reason != "stop":
+            raise ProviderRuntimeError(
+                "provider_incomplete_output",
+                "Provider completion did not terminate with an explicit stop reason.",
+            )
         message = choice.get("message") if isinstance(choice, Mapping) else None
         if not isinstance(message, Mapping) or message.get("role") != "assistant":
             raise ProviderRuntimeError(
