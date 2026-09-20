@@ -6,10 +6,14 @@ Audit date: 2026-09-19 (America/Los_Angeles). Baseline commit:
 ## Inputs and discrepancies
 
 - The requested implementation brief was read in full.
-- `inputs/HAPA_WISDOM_STUDIO_RESEARCH_REPORT.md` and
+- At implementation time, `inputs/HAPA_WISDOM_STUDIO_RESEARCH_REPORT.md` and
   `inputs/HAPA_WISDOM_CARD_INDEX.md` were not present in the attachment folder,
-  live repository, or Spotlight index. Their contents are unavailable and are
-  not reconstructed from the brief.
+  live repository, or Spotlight index. They were not reconstructed from the
+  brief and did not inform commit `523e71a`.
+- The two supplied documents later appeared at the workspace root and were
+  read completely on 2026-09-19. Their point-in-time claims, current source,
+  current live/evaluation runtimes, and unavailable evidence are separated in
+  `docs/MEMORY_WISDOM_RESEARCH_RECONCILIATION.md`.
 - The canonical catalog exists at the reported Desktop location. It has 160
   rows, 19 fields, and SHA-256
   `ee629749684d290889165e2fcda94b96ac0a904b8b7882a8cc4a0147c445dd08`,

@@ -20,10 +20,12 @@
 - Context compilation uses exact UTF-8 byte budgets; model-specific token budget
   proof is absent.
 - Capability metadata and CLI exist; HTTP and UI parity do not.
+- Both supplied research documents are now reconciled against current source,
+  the live `8800` runtime, and the disposable `8812` evaluation runtime. See
+  `docs/MEMORY_WISDOM_RESEARCH_RECONCILIATION.md`.
 
 ## Blocked or deferred
 
-- The two named research input reports were missing.
 - The configured Ollama model is absent; LM Studio has no Studio adapter;
   Registry credentials and Avatar bindings are unavailable.
 - No compatible Second Brain owner was located, so no cross-node bridge exists.
