@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/local-provider-capability-qualification.schema.json",
+  "title": "Hapa Local Provider Capability Qualification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "providerId", "providerVersion", "adapter", "modelId", "modelVersion", "checkedAt", "expiresAt", "capabilities", "statusCounts", "verified", "truthBoundary", "qualificationId", "reportDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.local-provider-capability-qualification.v1"},
+    "providerId": {"type": "string", "minLength": 1},
+    "providerVersion": {"type": ["string", "null"]},
+    "adapter": {"type": "object"},
+    "modelId": {"type": "string", "minLength": 1},
+    "modelVersion": {"type": ["string", "null"]},
+    "checkedAt": {"type": "string", "format": "date-time"},
+    "expiresAt": {"type": "string", "format": "date-time"},
+    "capabilities": {
+      "type": "array", "minItems": 7,
+      "items": {
+        "type": "object",
+        "required": ["capabilityId", "state", "reasonCode", "liveExecuted", "receiptDigest", "resourceReceipt"],
+        "properties": {
+          "capabilityId": {"type": "string", "minLength": 1},
+          "state": {"enum": ["reachable", "compatible", "verified", "failed", "unavailable"]},
+          "reasonCode": {"type": "string", "minLength": 1},
+          "liveExecuted": {"type": "boolean"},
+          "receiptDigest": {"type": ["string", "null"]},
+          "resourceReceipt": {"type": "object"}
+        }
+      }
+    },
+    "statusCounts": {"type": "object"},
+    "verified": {"type": "boolean"},
+    "truthBoundary": {
+      "type": "object", "additionalProperties": false,
+      "required": ["exactRevisionBound", "syntheticFixtureEnablesLiveProvider", "oneCapabilityEnablesAnother", "modelSelfCertificationAccepted", "providerSelectionMutated", "projectOrCanonMutationPerformed"],
+      "properties": {
+        "exactRevisionBound": {"type": "boolean"},
+        "syntheticFixtureEnablesLiveProvider": {"const": false},
+        "oneCapabilityEnablesAnother": {"const": false},
+        "modelSelfCertificationAccepted": {"const": false},
+        "providerSelectionMutated": {"const": false},
+        "projectOrCanonMutationPerformed": {"const": false}
+      }
+    },
+    "qualificationId": {"type": "string", "pattern": "^provider-qualification-"},
+    "reportDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

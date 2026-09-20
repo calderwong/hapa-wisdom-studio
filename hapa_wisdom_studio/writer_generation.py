@@ -71,6 +71,7 @@ AUTHORITY = {
 }
 
 _IDENTIFIER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,239}$")
+_MODEL_IDENTIFIER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$")
 _DIGEST_RE = re.compile(r"^[a-f0-9]{64}$")
 _MAX_SPANS = 512
 _MAX_VARIANTS = 3
@@ -160,6 +161,25 @@ def _identifier(value: Any, path: str) -> str:
     if not isinstance(value, str) or not _IDENTIFIER_RE.fullmatch(value):
         raise WriterGenerationError(
             "writer_generation_contract_invalid", f"{path} must be a bounded identifier", status=400,
+        )
+    return value
+
+
+def _model_identifier(value: Any, path: str) -> str:
+    """Accept opaque provider model names without accepting filesystem paths."""
+
+    if (
+        not isinstance(value, str)
+        or not _MODEL_IDENTIFIER_RE.fullmatch(value)
+        or value.startswith("/")
+        or value.endswith("/")
+        or "//" in value
+        or any(part in {"", ".", ".."} for part in value.split("/"))
+    ):
+        raise WriterGenerationError(
+            "writer_generation_contract_invalid",
+            f"{path} must be a bounded provider model identifier",
+            status=400,
         )
     return value
 
@@ -351,9 +371,10 @@ def _validate_execution(value: Any, path: str = "execution") -> dict[str, Any]:
             status=409,
         )
     for field in (
-        "invocationId", "providerId", "providerVersion", "adapterId", "adapterVersion", "modelId", "modelVersion",
+        "invocationId", "providerId", "providerVersion", "adapterId", "adapterVersion", "modelVersion",
     ):
         _identifier(item[field], f"{path}.{field}")
+    _model_identifier(item["modelId"], f"{path}.modelId")
     _timestamp(item["requestedAt"], f"{path}.requestedAt")
     return _copy(item)
 

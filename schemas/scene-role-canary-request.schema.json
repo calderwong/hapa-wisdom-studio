@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/scene-role-canary-request.schema.json",
+  "title": "Hapa Scene Role Canary Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "role", "executionId", "sceneId", "characterInstanceId", "pov", "constraints", "evidence", "actorResultDigests", "promptRevision", "authority", "requestDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.scene-role-canary-request.v1"},
+    "role": {"enum": ["creative-actor", "narrator"]},
+    "executionId": {"type": "string", "minLength": 1},
+    "sceneId": {"type": "string", "minLength": 1},
+    "characterInstanceId": {"type": "string", "minLength": 1},
+    "pov": {"type": "string", "minLength": 1},
+    "constraints": {"type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "evidence": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["evidenceId", "quote"],
+        "properties": {"evidenceId": {"type": "string", "minLength": 1}, "quote": {"type": "string", "minLength": 1}}
+      }
+    },
+    "actorResultDigests": {"type": "array", "maxItems": 1, "items": {"$ref": "#/$defs/digest"}},
+    "promptRevision": {"const": "hapa-scene-role-canary-v1"},
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["proposalOnly", "worldAdjudicationAllowed", "acceptedHeadMutationAllowed", "canonMutationAllowed"],
+      "properties": {
+        "proposalOnly": {"const": true}, "worldAdjudicationAllowed": {"const": false},
+        "acceptedHeadMutationAllowed": {"const": false}, "canonMutationAllowed": {"const": false}
+      }
+    },
+    "requestDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {"digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

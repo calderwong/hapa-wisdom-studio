@@ -181,6 +181,28 @@ class WriterGenerationProviderTests(unittest.TestCase):
             llada.generate_writer_generation(llada_request, "fixture-model")
         self.assertIn(writer_generation_canary_contract()["promptTemplate"]["digest"], http.call_args.kwargs["payload"]["prompt"])
 
+    def test_writer_canary_accepts_real_opaque_provider_model_ids_without_paths(self):
+        model_id = "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M"
+        request = build_writer_generation_canary_request(
+            "ollama-local",
+            provider_version="0.34.2",
+            adapter_id="ollama-native",
+            model_id=model_id,
+            model_version="sha256:" + "a" * 64,
+            requested_at="2026-09-20T04:35:00Z",
+        )
+        self.assertEqual(model_id, request["execution"]["modelId"])
+        for invalid in ("/absolute/model", "hf.co//model", "hf.co/../model", "hf.co/model/"):
+            with self.subTest(invalid=invalid), self.assertRaises(WriterGenerationError):
+                build_writer_generation_canary_request(
+                    "ollama-local",
+                    provider_version="0.34.2",
+                    adapter_id="ollama-native",
+                    model_id=invalid,
+                    model_version="sha256:" + "a" * 64,
+                    requested_at="2026-09-20T04:35:00Z",
+                )
+
     def test_writer_model_contract_is_request_bound_and_compact_shorthand_still_fails_closed(self):
         request = build_writer_generation_canary_request(
             "ollama-local",

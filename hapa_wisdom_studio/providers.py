@@ -59,6 +59,14 @@ from .recollection_contract import (
     result_schema as recollection_result_schema,
     validate_result as validate_recollection_result,
 )
+from .scene_role_canary import (
+    SceneRoleCanaryError,
+    digest_json as scene_role_digest_json,
+    model_prompt as scene_role_model_prompt,
+    result_schema as scene_role_result_schema,
+    validate_request as validate_scene_role_request,
+    validate_result as validate_scene_role_result,
+)
 from .readiness import ALL_MODES, build_readiness
 from .semantic_distiller import (
     DISTILLATION_REQUEST_VERSION,
@@ -2136,6 +2144,17 @@ class ProviderAdapter:
             status=409,
         )
 
+    def generate_scene_role(
+        self,
+        request: Mapping[str, Any],
+        model_id: str,
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        raise ProviderRuntimeError(
+            "scene_role_not_supported",
+            "This provider adapter does not implement creative-actor and narrator canaries.",
+            status=409,
+        )
+
     def count_chat_tokens(
         self,
         messages: list[dict[str, str]],
@@ -2351,6 +2370,56 @@ class OllamaAdapter(ProviderAdapter):
         return result, {
             "providerVersion": compatible["providerVersion"],
             "modelVersion": model["version"],
+        }
+
+    def generate_scene_role(
+        self,
+        request: Mapping[str, Any],
+        model_id: str,
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        compatible = self.compatibility()
+        model = next((item for item in compatible["models"] if item["id"] == model_id), None)
+        if not model:
+            raise ProviderRuntimeError("model_not_available", "Selected model is not available from this provider.", status=400)
+        value = _http_json(
+            self.endpoint,
+            "/api/chat",
+            method="POST",
+            payload={
+                "model": model_id,
+                "stream": False,
+                "format": scene_role_result_schema(request),
+                "messages": [{"role": "user", "content": scene_role_model_prompt(request)}],
+                "think": False,
+                "options": {"temperature": 0.2, "seed": 0, "num_predict": 2400},
+            },
+            timeout=self.storyboard_timeout,
+        )
+        if value.get("done") is not True or value.get("model") != model_id:
+            raise ProviderRuntimeError("provider_model_mismatch", "Provider scene-role completion did not match the selected model.")
+        if not isinstance(value.get("message"), dict) or value["message"].get("role") != "assistant":
+            raise ProviderRuntimeError("provider_malformed_output", "Provider returned an unsupported scene-role envelope.")
+        raw = _parse_model_json(value["message"].get("content"), label=f"{request['role']} canary")
+        try:
+            result = validate_scene_role_result(raw, request)
+        except SceneRoleCanaryError as error:
+            raise ProviderRuntimeError("scene_role_contract_invalid", str(error), status=409) from error
+        integer_metrics = {
+            key: value[key]
+            for key in ("total_duration", "load_duration", "prompt_eval_count", "prompt_eval_duration", "eval_count", "eval_duration")
+            if isinstance(value.get(key), int) and not isinstance(value.get(key), bool)
+        }
+        return result, {
+            "providerVersion": compatible["providerVersion"],
+            "modelVersion": model["version"],
+            "resourceReceipt": {
+                "schemaVersion": "hapa.provider-resource-receipt.v1",
+                "reportedByRuntime": bool(integer_metrics),
+                "runtimeMetrics": integer_metrics,
+                "queueDurationNs": None,
+                "peakMemoryBytes": None,
+                "unavailableMetrics": ["queueDurationNs", "peakMemoryBytes"],
+            },
         }
 
     def generate_route(self, request: Mapping[str, Any], model_id: str) -> tuple[dict[str, Any], dict[str, str]]:
@@ -4663,6 +4732,83 @@ class ProviderRegistry:
                 "autobiographicalFact": False,
                 "structuredTruthMutationPerformed": False,
                 "acceptedHeadWritePerformed": False,
+                "canonMutationPerformed": False,
+                "externalMutationPerformed": False,
+            },
+        }
+
+    def invoke_scene_role(
+        self,
+        provider_id: str,
+        request: Mapping[str, Any],
+        *,
+        model_id: str,
+    ) -> dict[str, Any]:
+        """Execute one bounded creative-actor or narrator canary as a proposal."""
+
+        adapter = self._adapter(provider_id)
+        if adapter.test_only or not adapter.production_eligible:
+            raise ProviderRuntimeError(
+                "scene_role_provider_ineligible",
+                "Scene-role qualification requires a production-eligible provider adapter.",
+                status=409,
+            )
+        try:
+            checked_request = validate_scene_role_request(request)
+        except SceneRoleCanaryError as error:
+            raise ProviderRuntimeError("scene_role_request_invalid", str(error), status=400) from error
+        prompt = scene_role_model_prompt(checked_request)
+        started_at = utc_now()
+        started = time.monotonic()
+        try:
+            result, runtime = adapter.generate_scene_role(checked_request, model_id)
+            result = validate_scene_role_result(result, checked_request)
+        except SceneRoleCanaryError as error:
+            raise ProviderRuntimeError("scene_role_contract_invalid", str(error), status=409) from error
+        serialized = json.dumps(result, ensure_ascii=False, sort_keys=True)
+        secret_values = {
+            str(value)
+            for key, value in self.env.items()
+            if any(marker in key.upper() for marker in ("TOKEN", "SECRET", "API_KEY", "PASSWORD"))
+            and isinstance(value, str)
+            and len(value) >= 8
+        }
+        if any(secret in serialized for secret in secret_values):
+            raise ProviderRuntimeError("provider_secret_echo", "Provider scene-role output contained protected credential material.")
+        result_digest = scene_role_digest_json(result)
+        return {
+            "schemaVersion": "hapa.scene-role-provider-invocation.v1",
+            "role": checked_request["role"],
+            "executionId": checked_request["executionId"],
+            "requestDigest": checked_request["requestDigest"],
+            "promptRevision": checked_request["promptRevision"],
+            "promptDigest": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+            "result": result,
+            "resultDigest": result_digest,
+            "executionProvenance": {
+                "providerId": provider_id,
+                "providerVersion": runtime["providerVersion"],
+                "adapterId": adapter.adapter_id,
+                "adapterVersion": ADAPTER_VERSION,
+                "modelId": model_id,
+                "modelVersion": runtime["modelVersion"],
+                "startedAt": started_at,
+                "completedAt": utc_now(),
+                "durationMs": max(0, round((time.monotonic() - started) * 1000)),
+                "liveExecuted": True,
+            },
+            "resourceReceipt": runtime.get("resourceReceipt", {
+                "schemaVersion": "hapa.provider-resource-receipt.v1",
+                "reportedByRuntime": False,
+                "runtimeMetrics": {},
+                "queueDurationNs": None,
+                "peakMemoryBytes": None,
+                "unavailableMetrics": ["runtimeMetrics", "queueDurationNs", "peakMemoryBytes"],
+            }),
+            "authority": {
+                "outputDisposition": "scene-proposal-only",
+                "worldAdjudicationPerformed": False,
+                "acceptedHeadMutationPerformed": False,
                 "canonMutationPerformed": False,
                 "externalMutationPerformed": False,
             },

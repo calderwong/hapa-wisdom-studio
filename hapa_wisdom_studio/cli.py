@@ -98,6 +98,7 @@ from .evidence_anchor_surfaces import (
     scoped_review,
 )
 from .provider_contract import provider_contract_document
+from .provider_qualification import qualify_local_provider
 from .providers import ProviderRegistry
 from .patch_preview import PatchPreviewError, PatchPreviewStore
 from .partial_merge import PartialMergeError, PartialMergeStore
@@ -406,6 +407,16 @@ def parser() -> argparse.ArgumentParser:
     provider_probe.add_argument("provider_id")
     provider_probe.add_argument("--depth", choices=["reachability", "compatibility", "canary"], default="reachability")
     provider_probe.add_argument("--model")
+    provider_qualify = provider_sub.add_parser(
+        "qualify",
+        help="Run exact-revision capability canaries and emit one non-mutating qualification receipt",
+    )
+    provider_qualify.add_argument("provider_id")
+    provider_qualify.add_argument("model_id")
+    provider_qualify.add_argument(
+        "--rgb-qualification",
+        help="Existing trusted memory RGB qualification ID in --db",
+    )
     provider_select = provider_sub.add_parser("select")
     provider_select.add_argument("provider_id")
     provider_select.add_argument("model_id")
@@ -1598,6 +1609,19 @@ def main(argv: list[str] | None = None) -> int:
             result = registry.get(args.provider_id)
         elif args.provider_command == "probe":
             result = registry.probe(args.provider_id, depth=args.depth, model_id=args.model)
+        elif args.provider_command == "qualify":
+            rgb_qualification = None
+            if args.rgb_qualification:
+                with Database(args.db) as qualification_db:
+                    rgb_qualification = MemoryStore(qualification_db).role_qualification(
+                        args.rgb_qualification
+                    )
+            result = qualify_local_provider(
+                registry,
+                args.provider_id,
+                args.model_id,
+                rgb_qualification=rgb_qualification,
+            )
         elif args.provider_command == "select":
             result = registry.set_selection(args.provider_id, args.model_id)
         elif args.provider_command == "invoke":
