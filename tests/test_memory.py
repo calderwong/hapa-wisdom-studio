@@ -221,6 +221,109 @@ class MemoryStoreTests(unittest.TestCase):
             title="Hapa memory fixture",
         )
 
+    def qualified_rgb_fixture(self):
+        self.imported()
+        occurrence = self.store.occurrences("hapa-memory-fixture", limit=20)["items"][7]
+        quote = "brass key"
+        start = occurrence["representation"]["text"].index(quote)
+        capsule = self.store.create_capsule({
+            "purpose": "Structured state qualification fixture",
+            "evidence": [{
+                "occurrenceId": occurrence["occurrenceId"],
+                "start": start,
+                "end": start + len(quote),
+                "quote": quote,
+            }],
+            "counterevidence": [],
+            "realm": "real-interaction",
+            "authorityScope": "fixture-only",
+            "accessPolicy": "local-private",
+        })
+        qualification = self.store.qualify_rgb({
+            "providerId": "fixture-provider",
+            "modelId": "fixture-model",
+            "purpose": "Qualify roles before deterministic state compilation.",
+            "sourceOccurrenceIds": [occurrence["occurrenceId"]],
+            "evidenceCapsuleIds": [capsule["capsuleId"]],
+            "assertionReconciliationIds": [],
+            "realm": "real-interaction",
+            "timeline": None,
+            "accessScope": "local-private",
+            "promptRevision": "rgb-fixture-v1",
+        }, MemoryRoleFixtureRegistry())
+        return occurrence, capsule, qualification
+
+    def structured_state_request(self, occurrence, capsule, qualification):
+        statuses = {
+            "entities": "observed",
+            "relationships": "proposed",
+            "chronology": "observed",
+            "branches": "unknown",
+            "goals": "proposed",
+            "commitments": "unknown",
+            "questions": "open",
+            "risks": "open",
+            "decisions": "unknown",
+            "observations": "observed",
+        }
+        state = {}
+        for kind, status in statuses.items():
+            local_id = f"{kind}-fixture"
+            state[kind] = [{
+                "localId": local_id,
+                "subject": "fixture:memory-pilot",
+                "predicate": f"has-{kind}",
+                "value": {"boundedFixture": kind},
+                "status": status,
+                "knowledgeStatus": "observed" if kind in {"entities", "chronology", "observations"} else "unknown",
+                "truthStatus": "observed" if kind in {"entities", "chronology", "observations"} else "unknown",
+                "transitionAuthorityRef": None,
+                "ownerActorId": "human:fixture-reviewer" if kind in {"goals", "commitments"} else None,
+                "evidenceCapsuleIds": [capsule["capsuleId"]],
+                "assertionIds": [],
+                "conflictRefs": ["conflict-fixture"] if kind == "entities" else [],
+                "sourceTime": occurrence["sourceTime"],
+                "validityTime": None,
+            }]
+        return {
+            "qualificationId": qualification["qualificationId"],
+            "assertionReconciliationIds": [],
+            "agentIdentityId": "local-agent:fixture-revision-1",
+            "characterInstanceId": "character-instance:fixture-main",
+            "compilerExecutionId": "state-compiler-execution:fixture-1",
+            "realm": "real-interaction",
+            "timeline": None,
+            "canonSnapshotRef": "canon-snapshot:none-fixture",
+            "knowledgeCutoff": occurrence["sourceTime"],
+            "authorization": {
+                "actorId": "human:fixture-reviewer",
+                "authorizationId": "authorization:fixture-state-compile",
+                "scope": "compile-candidate-structured-state",
+            },
+            "summary": "A deterministic, evidence-bound candidate state fixture.",
+            "state": state,
+            "proposedChanges": [{
+                "localId": "proposal-goal-active",
+                "operation": "transition",
+                "category": "goals",
+                "targetLocalId": "goals-fixture",
+                "proposedStatus": "active",
+                "rationale": "Human review could activate the proposed goal later.",
+                "evidenceCapsuleIds": [capsule["capsuleId"]],
+            }],
+            "conflicts": [{
+                "localId": "conflict-fixture",
+                "type": "evidence",
+                "leftRef": "entities-fixture",
+                "rightRef": "relationships-fixture",
+                "rationale": "The entity is observed while its proposed relationship remains unknown.",
+                "evidenceCapsuleIds": [capsule["capsuleId"]],
+                "resolutionStatus": "unresolved",
+            }],
+            "unresolvedIssues": ["The bounded fixture does not establish accepted project state."],
+            "omissionMap": ["No claim is made about unselected occurrences."],
+        }
+
     def test_import_preserves_raw_bytes_occurrences_order_and_redacted_projection(self) -> None:
         result = self.imported()
         self.assertEqual(123, result["coverage"]["occurrenceCount"])
@@ -527,6 +630,64 @@ class MemoryStoreTests(unittest.TestCase):
         self.assertEqual(0, self.db.one("SELECT count(*) AS n FROM memory_role_qualifications")["n"])
         self.assertEqual(0, self.db.one("SELECT count(*) AS n FROM memory_artifacts")["n"])
 
+    def test_structured_state_compiles_all_categories_with_separate_scope_and_candidate_authority(self) -> None:
+        occurrence, capsule, qualification = self.qualified_rgb_fixture()
+        request = self.structured_state_request(occurrence, capsule, qualification)
+        result = self.store.compile_structured_state(request)
+        self.assertEqual("candidate-not-canon", result["status"])
+        self.assertEqual(
+            {
+                "entities", "relationships", "chronology", "branches", "goals",
+                "commitments", "questions", "risks", "decisions", "observations",
+            },
+            set(result["state"]),
+        )
+        self.assertTrue(all(len(items) == 1 for items in result["state"].values()))
+        perspective = result["perspective"]
+        self.assertEqual(3, len({
+            perspective["agentIdentityId"],
+            perspective["characterInstanceId"],
+            perspective["compilerExecutionId"],
+        }))
+        self.assertEqual(qualification["provider"]["modelRevision"], perspective["servingModelRevision"])
+        self.assertEqual("candidate-not-applied", result["proposedChanges"][0]["status"])
+        self.assertEqual("unresolved", result["conflicts"][0]["resolutionStatus"])
+        self.assertFalse(result["authority"]["acceptedProjectStateMutation"])
+        self.assertFalse(result["authority"]["acceptedCanonMutation"])
+        self.assertFalse(result["authority"]["registryIdentityClaimed"])
+        replay = self.store.compile_structured_state(request)
+        self.assertTrue(replay["idempotentReplay"])
+        self.assertEqual(result["recordDigest"], replay["recordDigest"])
+        self.assertEqual(result["recordDigest"], self.store.structured_state(result["stateId"])["recordDigest"])
+        self.assertTrue(self.store.replay()["ok"])
+        with self.assertRaisesRegex(Exception, "append-only"):
+            self.db.connection.execute("UPDATE memory_structured_states SET realm='simulation'")
+
+    def test_structured_state_rejects_identity_conflation_scope_and_unqualified_evidence(self) -> None:
+        occurrence, capsule, qualification = self.qualified_rgb_fixture()
+        request = self.structured_state_request(occurrence, capsule, qualification)
+        conflated = json.loads(json.dumps(request))
+        conflated["compilerExecutionId"] = conflated["agentIdentityId"]
+        with self.assertRaises(MemoryIntegrityError) as identity_error:
+            self.store.compile_structured_state(conflated)
+        self.assertEqual("memory_identity_scope_invalid", identity_error.exception.code)
+        unauthorized = json.loads(json.dumps(request))
+        unauthorized["authorization"]["scope"] = "accept-project-state"
+        with self.assertRaises(MemoryIntegrityError) as authorization_error:
+            self.store.compile_structured_state(unauthorized)
+        self.assertEqual("memory_authorization_invalid", authorization_error.exception.code)
+        fabricated = json.loads(json.dumps(request))
+        fabricated["state"]["entities"][0]["evidenceCapsuleIds"] = ["evidence-capsule-fabricated"]
+        with self.assertRaises(MemoryIntegrityError) as evidence_error:
+            self.store.compile_structured_state(fabricated)
+        self.assertEqual("memory_state_evidence_invalid", evidence_error.exception.code)
+        unbound_transition = json.loads(json.dumps(request))
+        unbound_transition["state"]["goals"][0]["status"] = "accepted"
+        with self.assertRaises(MemoryIntegrityError) as transition_error:
+            self.store.compile_structured_state(unbound_transition)
+        self.assertEqual("memory_state_transition_invalid", transition_error.exception.code)
+        self.assertEqual(0, self.db.one("SELECT count(*) AS n FROM memory_structured_states")["n"])
+
     def test_evidence_capsule_binds_current_and_historical_text_data_and_scope(self) -> None:
         self.imported()
         rows = self.store.occurrences("hapa-memory-fixture", limit=500)["items"]
@@ -727,11 +888,16 @@ class MemoryStoreTests(unittest.TestCase):
             "schemas/memory-rgb-qualification.schema.json",
             manifest["interfaces"]["memoryRgbQualificationSchema"],
         )
+        self.assertEqual(
+            "schemas/structured-perspective-state.schema.json",
+            manifest["interfaces"]["structuredPerspectiveStateSchema"],
+        )
         capsule = json.loads((root / "schemas/evidence-capsule.schema.json").read_text(encoding="utf-8"))
         reconciliation = json.loads((root / "schemas/assertion-reconciliation.schema.json").read_text(encoding="utf-8"))
         role_result = json.loads((root / "schemas/memory-role-result.schema.json").read_text(encoding="utf-8"))
         role_receipt = json.loads((root / "schemas/memory-role-receipt.schema.json").read_text(encoding="utf-8"))
         qualification = json.loads((root / "schemas/memory-rgb-qualification.schema.json").read_text(encoding="utf-8"))
+        structured_state = json.loads((root / "schemas/structured-perspective-state.schema.json").read_text(encoding="utf-8"))
         self.assertFalse(capsule["additionalProperties"])
         self.assertEqual("hapa.evidence-capsule.v2", capsule["properties"]["schemaVersion"]["const"])
         self.assertTrue(all(not item["additionalProperties"] for item in (
@@ -745,6 +911,11 @@ class MemoryStoreTests(unittest.TestCase):
             role_receipt, role_receipt["properties"]["executionProvenance"], role_receipt["properties"]["authority"],
             qualification, qualification["properties"]["provider"], qualification["properties"]["trustedChecks"],
             qualification["properties"]["authority"], qualification["$defs"]["roleMap"],
+            structured_state, structured_state["properties"]["qualification"],
+            structured_state["properties"]["perspective"], structured_state["properties"]["authorization"],
+            structured_state["properties"]["state"], structured_state["properties"]["authority"],
+            structured_state["$defs"]["entry"], structured_state["$defs"]["proposal"],
+            structured_state["$defs"]["conflict"],
         )))
 
     def test_immutable_tables_reject_update_and_delete(self) -> None:

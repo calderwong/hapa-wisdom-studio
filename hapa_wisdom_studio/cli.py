@@ -567,6 +567,10 @@ def parser() -> argparse.ArgumentParser:
     memory_rgb_qualify.add_argument("request", help="Exact live RGB qualification request JSON string or path")
     memory_rgb_show = memory_sub.add_parser("rgb-qualification-show")
     memory_rgb_show.add_argument("qualification_id")
+    memory_state_compile = memory_sub.add_parser("state-compile")
+    memory_state_compile.add_argument("request", help="Exact structured perspective state request JSON string or path")
+    memory_state_show = memory_sub.add_parser("state-show")
+    memory_state_show.add_argument("state_id")
     memory_packet = memory_sub.add_parser("packet")
     memory_packet.add_argument("request", help="Exact orientation packet request JSON string or path")
     memory_sub.add_parser("replay")
@@ -1790,7 +1794,7 @@ def main(argv: list[str] | None = None) -> int:
                 result = store.representations(args.occurrence_id)
             elif subcommand == "query":
                 result = store.query(args.query, limit=args.limit)
-            elif subcommand in {"capsule", "reconcile", "artifact", "packet", "rgb-qualify"}:
+            elif subcommand in {"capsule", "reconcile", "artifact", "packet", "rgb-qualify", "state-compile"}:
                 request = load_json_arg(args.request)
                 if not isinstance(request, dict):
                     raise MemoryIntegrityError(
@@ -1806,6 +1810,8 @@ def main(argv: list[str] | None = None) -> int:
                     result = store.append_artifact(request)
                 elif subcommand == "rgb-qualify":
                     result = store.qualify_rgb(request, provider_registry)
+                elif subcommand == "state-compile":
+                    result = store.compile_structured_state(request)
                 else:
                     result = store.compile_orientation_packet(request)
             elif subcommand == "artifact-show":
@@ -1814,6 +1820,8 @@ def main(argv: list[str] | None = None) -> int:
                 result = store.assertion_reconciliation(args.reconciliation_id)
             elif subcommand == "rgb-qualification-show":
                 result = store.role_qualification(args.qualification_id)
+            elif subcommand == "state-show":
+                result = store.structured_state(args.state_id)
             else:
                 result = store.replay()
         elif command == "experience":

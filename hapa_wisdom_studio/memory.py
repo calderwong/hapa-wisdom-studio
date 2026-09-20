@@ -27,6 +27,7 @@ OCCURRENCE_VERSION = "hapa.experience-occurrence.v1"
 CAPSULE_VERSION = "hapa.evidence-capsule.v2"
 ASSERTION_RECONCILIATION_VERSION = "hapa.assertion-reconciliation.v1"
 ARTIFACT_VERSION = "hapa.memory-artifact.v1"
+STRUCTURED_STATE_VERSION = "hapa.structured-perspective-state.v1"
 PACKET_VERSION = "hapa.context-packet-manifest.v1"
 PARSER_VERSION = "hapa.codex-rollout-parser.v3"
 TOOL_CALL_TYPES = {
@@ -63,6 +64,36 @@ EVIDENCE_STATUSES = {
 }
 ASSERTION_KINDS = {"claim", "belief", "hypothesis", "unknown", "absence"}
 ASSERTION_RELATIONS = {"conflicts", "supersedes"}
+STRUCTURED_STATE_KINDS = (
+    "entities", "relationships", "chronology", "branches", "goals",
+    "commitments", "questions", "risks", "decisions", "observations",
+)
+STRUCTURED_STATE_STATUSES = {
+    "entities": {"observed", "proposed", "disputed", "retired", "unknown"},
+    "relationships": {"observed", "proposed", "disputed", "ended", "unknown"},
+    "chronology": {"observed", "proposed", "disputed", "superseded", "unknown"},
+    "branches": {"current", "forked", "merged", "closed", "proposed", "unknown"},
+    "goals": {"proposed", "accepted", "active", "completed", "canceled", "unknown"},
+    "commitments": {"proposed", "accepted", "active", "completed", "canceled", "unknown"},
+    "questions": {"open", "answered", "deferred", "canceled", "unknown"},
+    "risks": {"open", "mitigated", "accepted", "realized", "dismissed", "unknown"},
+    "decisions": {"proposed", "accepted", "rejected", "superseded", "reversed", "unknown"},
+    "observations": {"observed", "claimed", "inferred", "contradicted", "unknown"},
+}
+STRUCTURED_TRANSITION_BOUND_STATUSES = {
+    "entities": {"retired"},
+    "relationships": {"ended"},
+    "chronology": {"superseded"},
+    "branches": {"current", "forked", "merged", "closed"},
+    "goals": {"accepted", "active", "completed", "canceled"},
+    "commitments": {"accepted", "active", "completed", "canceled"},
+    "questions": {"answered", "canceled"},
+    "risks": {"mitigated", "accepted", "realized", "dismissed"},
+    "decisions": {"accepted", "rejected", "superseded", "reversed"},
+    "observations": set(),
+}
+STRUCTURED_KNOWLEDGE_STATUSES = {"observed", "known", "believed", "misremembered", "expected", "unknown"}
+STRUCTURED_TRUTH_STATUSES = {"observed", "speaker-asserted", "inferred", "contradicted", "unknown"}
 SECRET_PATTERN = re.compile(
     r"(?i)(?:api[_-]?key|access[_-]?token|refresh[_-]?token|bearer|password|private[_-]?key)"
     r"\s*[:=]\s*[^\s,;]+"
@@ -607,6 +638,18 @@ class MemoryStore:
               record_digest TEXT NOT NULL UNIQUE,
               created_at TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS memory_structured_states (
+              state_id TEXT PRIMARY KEY,
+              qualification_id TEXT NOT NULL REFERENCES memory_role_qualifications(qualification_id),
+              character_instance_id TEXT NOT NULL,
+              realm TEXT NOT NULL,
+              timeline TEXT,
+              record_json TEXT NOT NULL,
+              record_digest TEXT NOT NULL UNIQUE,
+              created_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_memory_structured_state_character
+              ON memory_structured_states(character_instance_id,realm,timeline,created_at);
             CREATE TABLE IF NOT EXISTS memory_packets (
               packet_id TEXT PRIMARY KEY,
               packet_kind TEXT NOT NULL,
@@ -629,6 +672,7 @@ class MemoryStore:
             "memory_artifacts",
             "memory_role_receipts",
             "memory_role_qualifications",
+            "memory_structured_states",
             "memory_packets",
         ):
             self.db.connection.executescript(
@@ -2011,6 +2055,374 @@ class MemoryStore:
             raise MemoryIntegrityError("memory_role_qualification_unknown", "RGB qualification was not found", status=404)
         return json_load(row["record_json"], {})
 
+    def structured_state(self, state_id: str) -> dict[str, Any]:
+        row = self.db.one(
+            "SELECT record_json FROM memory_structured_states WHERE state_id=?",
+            (state_id,),
+        )
+        if row is None:
+            raise MemoryIntegrityError("memory_structured_state_unknown", "structured perspective state was not found", status=404)
+        return json_load(row["record_json"], {})
+
+    def compile_structured_state(self, request: Mapping[str, Any]) -> dict[str, Any]:
+        value = _closed(
+            request,
+            "request",
+            {
+                "qualificationId", "assertionReconciliationIds", "agentIdentityId",
+                "characterInstanceId", "compilerExecutionId", "realm", "timeline",
+                "canonSnapshotRef", "knowledgeCutoff", "authorization", "summary",
+                "state", "proposedChanges", "conflicts", "unresolvedIssues", "omissionMap",
+            },
+        )
+        qualification_id = _text(value["qualificationId"], "request.qualificationId", 200)
+        qualification = self.role_qualification(qualification_id)
+        if qualification.get("status") != "qualified-for-candidate-memory-role-use":
+            raise MemoryIntegrityError(
+                "memory_role_qualification_invalid",
+                "structured state requires a trusted, candidate-memory RGB qualification",
+                status=409,
+            )
+        agent_identity_id = _text(value["agentIdentityId"], "request.agentIdentityId", 500)
+        character_instance_id = _text(value["characterInstanceId"], "request.characterInstanceId", 500)
+        compiler_execution_id = _text(value["compilerExecutionId"], "request.compilerExecutionId", 500)
+        if len({agent_identity_id, character_instance_id, compiler_execution_id}) != 3:
+            raise MemoryIntegrityError(
+                "memory_identity_scope_invalid",
+                "agent identity, character instance, and compiler execution must remain distinct",
+                status=400,
+            )
+        realm = value["realm"]
+        if realm not in REALMS:
+            raise MemoryIntegrityError("memory_contract_invalid", "request.realm is unsupported", status=400)
+        timeline = value["timeline"]
+        if timeline is not None:
+            timeline = _text(timeline, "request.timeline", 500)
+        canon_snapshot_ref = _text(value["canonSnapshotRef"], "request.canonSnapshotRef", 500)
+        knowledge_cutoff = _text(value["knowledgeCutoff"], "request.knowledgeCutoff", 500)
+        authorization = _closed(
+            value["authorization"],
+            "request.authorization",
+            {"actorId", "authorizationId", "scope"},
+        )
+        authorization = {
+            "actorId": _text(authorization["actorId"], "request.authorization.actorId", 500),
+            "authorizationId": _text(authorization["authorizationId"], "request.authorization.authorizationId", 500),
+            "scope": _text(authorization["scope"], "request.authorization.scope", 500),
+        }
+        if authorization["scope"] != "compile-candidate-structured-state":
+            raise MemoryIntegrityError(
+                "memory_authorization_invalid",
+                "authorization scope must be compile-candidate-structured-state",
+                status=403,
+            )
+        green_artifact = self._artifact(qualification["artifactIds"]["green"])
+        if green_artifact["lens"] != "green" or not green_artifact["provenance"]["liveExecuted"]:
+            raise MemoryIntegrityError(
+                "memory_role_qualification_invalid",
+                "qualification does not bind a live Green candidate artifact",
+                status=409,
+            )
+        capsule_ids = set(green_artifact["evidenceCapsuleIds"])
+        capsules = {identifier: self._capsule(identifier) for identifier in sorted(capsule_ids)}
+        for capsule in capsules.values():
+            if capsule.get("realm") != realm:
+                raise MemoryIntegrityError("evidence_cross_realm", "structured state crosses its qualified realm", status=409)
+            if capsule.get("timeline") != timeline:
+                raise MemoryIntegrityError("evidence_cross_timeline", "structured state crosses its qualified timeline", status=409)
+        reconciliation_ids = _text_list(
+            value["assertionReconciliationIds"],
+            "request.assertionReconciliationIds",
+            200,
+        )
+        reconciliations = [self.assertion_reconciliation(identifier) for identifier in reconciliation_ids]
+        assertion_ids: set[str] = set()
+        for reconciliation in reconciliations:
+            if reconciliation.get("realm") != realm or reconciliation.get("timeline") != timeline:
+                raise MemoryIntegrityError(
+                    "memory_reconciliation_scope_invalid",
+                    "structured state assertion reconciliation crosses realm or timeline",
+                    status=409,
+                )
+            for assertion in reconciliation["assertions"]:
+                if not set(assertion["evidenceCapsuleIds"]) <= capsule_ids:
+                    raise MemoryIntegrityError(
+                        "memory_reconciliation_scope_invalid",
+                        "structured state assertion cites evidence outside the qualified snapshot",
+                        status=409,
+                    )
+                assertion_ids.add(assertion["assertionId"])
+
+        state_input = _closed(value["state"], "request.state", set(STRUCTURED_STATE_KINDS))
+        state: dict[str, list[dict[str, Any]]] = {}
+        all_local_ids: set[str] = set()
+        pending_conflict_refs: list[tuple[str, list[str]]] = []
+        for kind in STRUCTURED_STATE_KINDS:
+            raw_entries = state_input[kind]
+            if not isinstance(raw_entries, list) or len(raw_entries) > 10_000:
+                raise MemoryIntegrityError(
+                    "memory_contract_invalid",
+                    f"request.state.{kind} must be an array of at most 10000 entries",
+                    status=400,
+                )
+            entries = []
+            for index, raw_entry in enumerate(raw_entries):
+                path = f"request.state.{kind}[{index}]"
+                entry = _closed(
+                    raw_entry,
+                    path,
+                    {
+                        "localId", "subject", "predicate", "value", "status", "knowledgeStatus",
+                        "truthStatus", "ownerActorId", "evidenceCapsuleIds", "assertionIds",
+                        "conflictRefs", "sourceTime", "validityTime", "transitionAuthorityRef",
+                    },
+                )
+                local_id = _text(entry["localId"], f"{path}.localId", 500)
+                if local_id in all_local_ids:
+                    raise MemoryIntegrityError("memory_contract_invalid", "structured state local IDs must be unique", status=400)
+                all_local_ids.add(local_id)
+                status = entry["status"]
+                if status not in STRUCTURED_STATE_STATUSES[kind]:
+                    raise MemoryIntegrityError(
+                        "memory_state_transition_invalid",
+                        f"{path}.status is unsupported for {kind}",
+                        status=400,
+                    )
+                knowledge_status = entry["knowledgeStatus"]
+                if knowledge_status not in STRUCTURED_KNOWLEDGE_STATUSES:
+                    raise MemoryIntegrityError("memory_contract_invalid", f"{path}.knowledgeStatus is unsupported", status=400)
+                truth_status = entry["truthStatus"]
+                if truth_status not in STRUCTURED_TRUTH_STATUSES:
+                    raise MemoryIntegrityError("memory_contract_invalid", f"{path}.truthStatus is unsupported", status=400)
+                transition_authority_ref = entry["transitionAuthorityRef"]
+                if transition_authority_ref is not None:
+                    transition_authority_ref = _text(
+                        transition_authority_ref,
+                        f"{path}.transitionAuthorityRef",
+                        500,
+                    )
+                if status in STRUCTURED_TRANSITION_BOUND_STATUSES[kind] and transition_authority_ref is None:
+                    raise MemoryIntegrityError(
+                        "memory_state_transition_invalid",
+                        f"{path}.status requires an explicit transitionAuthorityRef",
+                        status=409,
+                    )
+                evidence_refs = _text_list(entry["evidenceCapsuleIds"], f"{path}.evidenceCapsuleIds", 200)
+                if not evidence_refs or not set(evidence_refs) <= capsule_ids:
+                    raise MemoryIntegrityError(
+                        "memory_state_evidence_invalid",
+                        f"{path} must cite evidence from the qualified frozen snapshot",
+                        status=409,
+                    )
+                assertion_refs = _text_list(entry["assertionIds"], f"{path}.assertionIds", 200)
+                if not set(assertion_refs) <= assertion_ids:
+                    raise MemoryIntegrityError(
+                        "memory_state_evidence_invalid",
+                        f"{path} cites an unknown typed assertion",
+                        status=409,
+                    )
+                conflict_refs = _text_list(entry["conflictRefs"], f"{path}.conflictRefs", 500)
+                pending_conflict_refs.append((path, conflict_refs))
+                owner_actor_id = entry["ownerActorId"]
+                if owner_actor_id is not None:
+                    owner_actor_id = _text(owner_actor_id, f"{path}.ownerActorId", 500)
+                source_time = entry["sourceTime"]
+                if source_time is not None:
+                    source_time = _text(source_time, f"{path}.sourceTime", 500)
+                validity_time = entry["validityTime"]
+                if validity_time is not None:
+                    validity_time = _text(validity_time, f"{path}.validityTime", 500)
+                normalized = {
+                    "localId": local_id,
+                    "category": kind,
+                    "subject": _text(entry["subject"], f"{path}.subject", 2_000),
+                    "predicate": _text(entry["predicate"], f"{path}.predicate", 2_000),
+                    "value": _json_data(entry["value"], f"{path}.value"),
+                    "status": status,
+                    "knowledgeStatus": knowledge_status,
+                    "truthStatus": truth_status,
+                    "transitionAuthorityRef": transition_authority_ref,
+                    "ownerActorId": owner_actor_id,
+                    "evidenceCapsuleIds": evidence_refs,
+                    "assertionIds": assertion_refs,
+                    "conflictRefs": conflict_refs,
+                    "sourceTime": source_time,
+                    "validityTime": validity_time,
+                }
+                normalized["entryId"] = f"memory-state-entry-{_digest(normalized)[:24]}"
+                entries.append(normalized)
+            state[kind] = entries
+
+        proposed_changes_input = value["proposedChanges"]
+        if not isinstance(proposed_changes_input, list) or len(proposed_changes_input) > 10_000:
+            raise MemoryIntegrityError("memory_contract_invalid", "request.proposedChanges must be a bounded array", status=400)
+        proposed_changes = []
+        proposal_local_ids: set[str] = set()
+        for index, raw_proposal in enumerate(proposed_changes_input):
+            path = f"request.proposedChanges[{index}]"
+            proposal = _closed(
+                raw_proposal,
+                path,
+                {"localId", "operation", "category", "targetLocalId", "proposedStatus", "rationale", "evidenceCapsuleIds"},
+            )
+            local_id = _text(proposal["localId"], f"{path}.localId", 500)
+            if local_id in all_local_ids or local_id in proposal_local_ids:
+                raise MemoryIntegrityError("memory_contract_invalid", "proposal local IDs must be unique", status=400)
+            proposal_local_ids.add(local_id)
+            category = proposal["category"]
+            if category not in STRUCTURED_STATE_KINDS:
+                raise MemoryIntegrityError("memory_contract_invalid", f"{path}.category is unsupported", status=400)
+            if proposal["operation"] not in {"add", "revise", "transition", "retire"}:
+                raise MemoryIntegrityError("memory_contract_invalid", f"{path}.operation is unsupported", status=400)
+            target = _text(proposal["targetLocalId"], f"{path}.targetLocalId", 500)
+            if target not in all_local_ids:
+                raise MemoryIntegrityError("memory_contract_invalid", f"{path}.targetLocalId is unknown", status=400)
+            if proposal["proposedStatus"] not in STRUCTURED_STATE_STATUSES[category]:
+                raise MemoryIntegrityError("memory_state_transition_invalid", f"{path}.proposedStatus is unsupported", status=400)
+            evidence_refs = _text_list(proposal["evidenceCapsuleIds"], f"{path}.evidenceCapsuleIds", 200)
+            if not evidence_refs or not set(evidence_refs) <= capsule_ids:
+                raise MemoryIntegrityError("memory_state_evidence_invalid", f"{path} has unqualified evidence", status=409)
+            normalized = {
+                "localId": local_id,
+                "operation": proposal["operation"],
+                "category": category,
+                "targetLocalId": target,
+                "proposedStatus": proposal["proposedStatus"],
+                "rationale": _text(proposal["rationale"], f"{path}.rationale", 4_000),
+                "evidenceCapsuleIds": evidence_refs,
+                "status": "candidate-not-applied",
+            }
+            normalized["proposalId"] = f"memory-state-proposal-{_digest(normalized)[:24]}"
+            proposed_changes.append(normalized)
+
+        conflicts_input = value["conflicts"]
+        if not isinstance(conflicts_input, list) or len(conflicts_input) > 10_000:
+            raise MemoryIntegrityError("memory_contract_invalid", "request.conflicts must be a bounded array", status=400)
+        conflicts = []
+        conflict_local_ids: set[str] = set()
+        reference_ids = all_local_ids | assertion_ids | proposal_local_ids
+        for index, raw_conflict in enumerate(conflicts_input):
+            path = f"request.conflicts[{index}]"
+            conflict = _closed(
+                raw_conflict,
+                path,
+                {"localId", "type", "leftRef", "rightRef", "rationale", "evidenceCapsuleIds", "resolutionStatus"},
+            )
+            local_id = _text(conflict["localId"], f"{path}.localId", 500)
+            if local_id in reference_ids or local_id in conflict_local_ids:
+                raise MemoryIntegrityError("memory_contract_invalid", "conflict local IDs must be unique", status=400)
+            conflict_local_ids.add(local_id)
+            if conflict["type"] not in {"contradiction", "scope", "timeline", "identity", "authority", "evidence"}:
+                raise MemoryIntegrityError("memory_contract_invalid", f"{path}.type is unsupported", status=400)
+            left_ref = _text(conflict["leftRef"], f"{path}.leftRef", 500)
+            right_ref = _text(conflict["rightRef"], f"{path}.rightRef", 500)
+            if left_ref == right_ref or not {left_ref, right_ref} <= reference_ids:
+                raise MemoryIntegrityError("memory_contract_invalid", f"{path} must bind two distinct known references", status=400)
+            if conflict["resolutionStatus"] not in {"unresolved", "deferred", "candidate-resolution"}:
+                raise MemoryIntegrityError("memory_contract_invalid", f"{path}.resolutionStatus is unsupported", status=400)
+            evidence_refs = _text_list(conflict["evidenceCapsuleIds"], f"{path}.evidenceCapsuleIds", 200)
+            if not evidence_refs or not set(evidence_refs) <= capsule_ids:
+                raise MemoryIntegrityError("memory_state_evidence_invalid", f"{path} has unqualified evidence", status=409)
+            normalized = {
+                "localId": local_id,
+                "type": conflict["type"],
+                "leftRef": left_ref,
+                "rightRef": right_ref,
+                "rationale": _text(conflict["rationale"], f"{path}.rationale", 4_000),
+                "evidenceCapsuleIds": evidence_refs,
+                "resolutionStatus": conflict["resolutionStatus"],
+            }
+            normalized["conflictId"] = f"memory-state-conflict-{_digest(normalized)[:24]}"
+            conflicts.append(normalized)
+        valid_conflict_refs = conflict_local_ids
+        for path, refs in pending_conflict_refs:
+            if not set(refs) <= valid_conflict_refs:
+                raise MemoryIntegrityError("memory_contract_invalid", f"{path}.conflictRefs cites an unknown conflict", status=400)
+
+        identity = {
+            "schemaVersion": STRUCTURED_STATE_VERSION,
+            "owner": "hapa-wisdom-studio-memory",
+            "qualification": {
+                "qualificationId": qualification_id,
+                "qualificationRecordDigest": qualification["recordDigest"],
+                "inputSnapshotDigest": qualification["inputSnapshotDigest"],
+                "greenReceiptId": qualification["receiptIds"]["green"],
+                "greenArtifactId": qualification["artifactIds"]["green"],
+            },
+            "perspective": {
+                "agentIdentityId": agent_identity_id,
+                "characterInstanceId": character_instance_id,
+                "compilerExecutionId": compiler_execution_id,
+                "servingModelRevision": qualification["provider"]["modelRevision"],
+                "realm": realm,
+                "timeline": timeline,
+                "canonSnapshotRef": canon_snapshot_ref,
+                "knowledgeCutoff": knowledge_cutoff,
+            },
+            "authorization": authorization,
+            "summary": _text(value["summary"], "request.summary", 32_000),
+            "state": state,
+            "proposedChanges": proposed_changes,
+            "conflicts": conflicts,
+            "unresolvedIssues": _text_list(value["unresolvedIssues"], "request.unresolvedIssues", 2_000),
+            "omissionMap": _text_list(value["omissionMap"], "request.omissionMap", 2_000),
+            "assertionReconciliationIds": reconciliation_ids,
+            "authority": {
+                "candidateOnly": True,
+                "proposalApplicationAllowed": False,
+                "acceptedProjectStateMutation": False,
+                "acceptedCanonMutation": False,
+                "acceptedManuscriptMutation": False,
+                "externalPublication": False,
+                "registryIdentityClaimed": False,
+            },
+        }
+        state_id = f"structured-perspective-state-{_digest(identity)[:24]}"
+        record = {
+            **identity,
+            "stateId": state_id,
+            "status": "candidate-not-canon",
+            "createdAt": utc_now(),
+        }
+        record["recordDigest"] = _digest(record)
+        with self.db.transaction() as connection:
+            prior = connection.execute(
+                "SELECT record_json FROM memory_structured_states WHERE state_id=?",
+                (state_id,),
+            ).fetchone()
+            if prior:
+                return {**json_load(prior[0], {}), "idempotentReplay": True}
+            connection.execute(
+                "INSERT INTO memory_structured_states VALUES (?,?,?,?,?,?,?,?)",
+                (
+                    state_id,
+                    qualification_id,
+                    character_instance_id,
+                    realm,
+                    timeline,
+                    json_dump(record),
+                    record["recordDigest"],
+                    record["createdAt"],
+                ),
+            )
+            self.db.append_event(
+                "memory.structured-state-compiled",
+                "structured-perspective-state",
+                state_id,
+                {
+                    "recordDigest": record["recordDigest"],
+                    "qualificationId": qualification_id,
+                    "characterInstanceId": character_instance_id,
+                    "entryCounts": {kind: len(state[kind]) for kind in STRUCTURED_STATE_KINDS},
+                    "proposalCount": len(proposed_changes),
+                    "conflictCount": len(conflicts),
+                },
+                actor_id=authorization["actorId"],
+                correlation_id=qualification_id,
+                connection=connection,
+            )
+        return {**record, "idempotentReplay": False}
+
     def compile_orientation_packet(self, request: Mapping[str, Any]) -> dict[str, Any]:
         value = _closed(
             request,
@@ -2140,6 +2552,7 @@ class MemoryStore:
             ("memory_artifacts", "artifact_id"),
             ("memory_role_receipts", "receipt_id"),
             ("memory_role_qualifications", "qualification_id"),
+            ("memory_structured_states", "state_id"),
             ("memory_packets", "packet_id"),
         )
         counts: dict[str, int] = {}

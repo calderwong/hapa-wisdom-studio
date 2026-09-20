@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/structured-perspective-state.schema.json",
+  "title": "Hapa Structured Perspective State",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "owner", "qualification", "perspective", "authorization", "summary", "state", "proposedChanges", "conflicts", "unresolvedIssues", "omissionMap", "assertionReconciliationIds", "authority", "stateId", "status", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.structured-perspective-state.v1"},
+    "owner": {"const": "hapa-wisdom-studio-memory"},
+    "qualification": {
+      "type": "object", "additionalProperties": false,
+      "required": ["qualificationId", "qualificationRecordDigest", "inputSnapshotDigest", "greenReceiptId", "greenArtifactId"],
+      "properties": {
+        "qualificationId": {"type": "string", "pattern": "^memory-rgb-qualification-"},
+        "qualificationRecordDigest": {"$ref": "#/$defs/digest"},
+        "inputSnapshotDigest": {"$ref": "#/$defs/digest"},
+        "greenReceiptId": {"type": "string", "pattern": "^memory-role-receipt-"},
+        "greenArtifactId": {"type": "string", "pattern": "^memory-artifact-"}
+      }
+    },
+    "perspective": {
+      "type": "object", "additionalProperties": false,
+      "required": ["agentIdentityId", "characterInstanceId", "compilerExecutionId", "servingModelRevision", "realm", "timeline", "canonSnapshotRef", "knowledgeCutoff"],
+      "properties": {
+        "agentIdentityId": {"type": "string", "minLength": 1},
+        "characterInstanceId": {"type": "string", "minLength": 1},
+        "compilerExecutionId": {"type": "string", "minLength": 1},
+        "servingModelRevision": {"type": "string", "minLength": 1},
+        "realm": {"enum": ["real-interaction", "project", "fictional-universe", "simulation"]},
+        "timeline": {"type": ["string", "null"]},
+        "canonSnapshotRef": {"type": "string", "minLength": 1},
+        "knowledgeCutoff": {"type": "string", "minLength": 1}
+      }
+    },
+    "authorization": {
+      "type": "object", "additionalProperties": false,
+      "required": ["actorId", "authorizationId", "scope"],
+      "properties": {
+        "actorId": {"type": "string", "minLength": 1},
+        "authorizationId": {"type": "string", "minLength": 1},
+        "scope": {"const": "compile-candidate-structured-state"}
+      }
+    },
+    "summary": {"type": "string", "minLength": 1, "maxLength": 32000},
+    "state": {
+      "type": "object", "additionalProperties": false,
+      "required": ["entities", "relationships", "chronology", "branches", "goals", "commitments", "questions", "risks", "decisions", "observations"],
+      "properties": {
+        "entities": {"$ref": "#/$defs/entries"}, "relationships": {"$ref": "#/$defs/entries"},
+        "chronology": {"$ref": "#/$defs/entries"}, "branches": {"$ref": "#/$defs/entries"},
+        "goals": {"$ref": "#/$defs/entries"}, "commitments": {"$ref": "#/$defs/entries"},
+        "questions": {"$ref": "#/$defs/entries"}, "risks": {"$ref": "#/$defs/entries"},
+        "decisions": {"$ref": "#/$defs/entries"}, "observations": {"$ref": "#/$defs/entries"}
+      }
+    },
+    "proposedChanges": {"type": "array", "maxItems": 10000, "items": {"$ref": "#/$defs/proposal"}},
+    "conflicts": {"type": "array", "maxItems": 10000, "items": {"$ref": "#/$defs/conflict"}},
+    "unresolvedIssues": {"$ref": "#/$defs/textList"},
+    "omissionMap": {"$ref": "#/$defs/textList"},
+    "assertionReconciliationIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^assertion-reconciliation-"}},
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["candidateOnly", "proposalApplicationAllowed", "acceptedProjectStateMutation", "acceptedCanonMutation", "acceptedManuscriptMutation", "externalPublication", "registryIdentityClaimed"],
+      "properties": {
+        "candidateOnly": {"const": true}, "proposalApplicationAllowed": {"const": false},
+        "acceptedProjectStateMutation": {"const": false}, "acceptedCanonMutation": {"const": false},
+        "acceptedManuscriptMutation": {"const": false}, "externalPublication": {"const": false},
+        "registryIdentityClaimed": {"const": false}
+      }
+    },
+    "stateId": {"type": "string", "pattern": "^structured-perspective-state-"},
+    "status": {"const": "candidate-not-canon"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "textList": {"type": "array", "uniqueItems": true, "maxItems": 10000, "items": {"type": "string", "minLength": 1}},
+    "entries": {"type": "array", "maxItems": 10000, "items": {"$ref": "#/$defs/entry"}},
+    "entry": {
+      "type": "object", "additionalProperties": false,
+      "required": ["localId", "category", "subject", "predicate", "value", "status", "knowledgeStatus", "truthStatus", "transitionAuthorityRef", "ownerActorId", "evidenceCapsuleIds", "assertionIds", "conflictRefs", "sourceTime", "validityTime", "entryId"],
+      "properties": {
+        "localId": {"type": "string", "minLength": 1},
+        "category": {"enum": ["entities", "relationships", "chronology", "branches", "goals", "commitments", "questions", "risks", "decisions", "observations"]},
+        "subject": {"type": "string", "minLength": 1}, "predicate": {"type": "string", "minLength": 1}, "value": {},
+        "status": {"type": "string", "minLength": 1},
+        "knowledgeStatus": {"enum": ["observed", "known", "believed", "misremembered", "expected", "unknown"]},
+        "truthStatus": {"enum": ["observed", "speaker-asserted", "inferred", "contradicted", "unknown"]},
+        "transitionAuthorityRef": {"type": ["string", "null"]},
+        "ownerActorId": {"type": ["string", "null"]},
+        "evidenceCapsuleIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^evidence-capsule-"}},
+        "assertionIds": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^memory-assertion-"}},
+        "conflictRefs": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+        "sourceTime": {"type": ["string", "null"]}, "validityTime": {"type": ["string", "null"]},
+        "entryId": {"type": "string", "pattern": "^memory-state-entry-"}
+      }
+    },
+    "proposal": {
+      "type": "object", "additionalProperties": false,
+      "required": ["localId", "operation", "category", "targetLocalId", "proposedStatus", "rationale", "evidenceCapsuleIds", "status", "proposalId"],
+      "properties": {
+        "localId": {"type": "string"}, "operation": {"enum": ["add", "revise", "transition", "retire"]},
+        "category": {"enum": ["entities", "relationships", "chronology", "branches", "goals", "commitments", "questions", "risks", "decisions", "observations"]},
+        "targetLocalId": {"type": "string"}, "proposedStatus": {"type": "string"}, "rationale": {"type": "string"},
+        "evidenceCapsuleIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+        "status": {"const": "candidate-not-applied"}, "proposalId": {"type": "string", "pattern": "^memory-state-proposal-"}
+      }
+    },
+    "conflict": {
+      "type": "object", "additionalProperties": false,
+      "required": ["localId", "type", "leftRef", "rightRef", "rationale", "evidenceCapsuleIds", "resolutionStatus", "conflictId"],
+      "properties": {
+        "localId": {"type": "string"}, "type": {"enum": ["contradiction", "scope", "timeline", "identity", "authority", "evidence"]},
+        "leftRef": {"type": "string"}, "rightRef": {"type": "string"}, "rationale": {"type": "string"},
+        "evidenceCapsuleIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+        "resolutionStatus": {"enum": ["unresolved", "deferred", "candidate-resolution"]},
+        "conflictId": {"type": "string", "pattern": "^memory-state-conflict-"}
+      }
+    }
+  }
+}

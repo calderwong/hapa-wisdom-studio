@@ -341,6 +341,7 @@
     "memoryRoleResultSchema": "schemas/memory-role-result.schema.json",
     "memoryRoleReceiptSchema": "schemas/memory-role-receipt.schema.json",
     "memoryRgbQualificationSchema": "schemas/memory-rgb-qualification.schema.json",
+    "structuredPerspectiveStateSchema": "schemas/structured-perspective-state.schema.json",
     "contextPacketManifestSchema": "schemas/context-packet-manifest.schema.json",
     "evidenceAnchorSchema": "schemas/evidence-anchor.schema.json",
     "evidenceAnchorProjectionSchema": "schemas/evidence-anchor-projection.schema.json",
