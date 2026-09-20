@@ -9,7 +9,7 @@
     "schemaVersion": {"const": "hapa.ai-job-submit-request.v1"},
     "jobId": {"$ref": "#/$defs/identifier"},
     "projectId": {"$ref": "#/$defs/identifier"},
-    "kind": {"enum": ["semantic-distillation", "card-answers", "card-council", "storyboard-generation", "rewrite-generation", "memory-import", "memory-compaction", "memory-role-inference", "memory-benchmark", "creative-actor", "scene-work"]},
+    "kind": {"enum": ["semantic-distillation", "card-answers", "card-council", "storyboard-generation", "rewrite-generation", "memory-import", "memory-compaction", "memory-role-inference", "memory-benchmark", "memory-history-pilot", "creative-actor", "scene-work"]},
     "idempotencyKey": {"$ref": "#/$defs/identifier"},
     "input": {"type": "object"}
   },
@@ -23,6 +23,7 @@
     {"if": {"properties": {"kind": {"const": "memory-compaction"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/memoryCompactionInput"}}}},
     {"if": {"properties": {"kind": {"const": "memory-role-inference"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/memoryRoleInput"}}}},
     {"if": {"properties": {"kind": {"const": "memory-benchmark"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/memoryBenchmarkInput"}}}},
+    {"if": {"properties": {"kind": {"const": "memory-history-pilot"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/memoryHistoryPilotInput"}}}},
     {"if": {"properties": {"kind": {"const": "creative-actor"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/creativeActorInput"}}}},
     {"if": {"properties": {"kind": {"const": "scene-work"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/sceneWorkInput"}}}}
   ],
@@ -116,6 +117,41 @@
       "properties": {
         "profiles": {"type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": {"enum": ["novel-50k", "epic-150k", "serial-500k"]}},
         "workRoot": {"type": "string", "minLength": 1, "maxLength": 4000}
+      }
+    },
+    "memoryHistoryPilotInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sourcePath", "expectedSha256", "providerId", "modelId", "expectedModelRevision", "consent", "budgets"],
+      "properties": {
+        "sourcePath": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "expectedSha256": {"$ref": "#/$defs/digest"},
+        "providerId": {"type": "string", "minLength": 1, "maxLength": 200},
+        "modelId": {"type": "string", "minLength": 1, "maxLength": 500},
+        "expectedModelRevision": {"type": "string", "minLength": 1, "maxLength": 500},
+        "plannedStopAfterStage": {"type": ["string", "null"], "enum": ["import", "evidence", "rgb", "state", "compaction", "packet", null]},
+        "consent": {
+          "type": "object", "additionalProperties": false,
+          "required": ["authorizedBy", "authorizationId", "scope", "sourceDigest", "approvedAt"],
+          "properties": {
+            "authorizedBy": {"type": "string", "minLength": 1, "maxLength": 500},
+            "authorizationId": {"type": "string", "minLength": 1, "maxLength": 500},
+            "scope": {"const": "bounded-private-memory-pilot"},
+            "sourceDigest": {"$ref": "#/$defs/digest"},
+            "approvedAt": {"type": "string", "minLength": 1, "maxLength": 100}
+          }
+        },
+        "budgets": {
+          "type": "object", "additionalProperties": false,
+          "required": ["maxSourceBytes", "maxSourceEvents", "maxElapsedSeconds", "maxDatabaseGrowthBytes", "maxProviderInvocations", "minValidArtifactRate"],
+          "properties": {
+            "maxSourceBytes": {"type": "integer", "minimum": 1, "maximum": 10000000000},
+            "maxSourceEvents": {"type": "integer", "minimum": 1, "maximum": 10000000},
+            "maxElapsedSeconds": {"type": "integer", "minimum": 1, "maximum": 86400},
+            "maxDatabaseGrowthBytes": {"type": "integer", "minimum": 1, "maximum": 100000000000},
+            "maxProviderInvocations": {"type": "integer", "minimum": 1, "maximum": 1000},
+            "minValidArtifactRate": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+          }
+        }
       }
     },
     "creativeActorInput": {

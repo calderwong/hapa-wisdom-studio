@@ -2152,3 +2152,14 @@ a temporary database that is deleted after inspection/import/replay timing;
 deterministic stages report token work as `not-applicable`, while previously
 sealed live-provider receipts retain measured or unavailable token states. See
 `docs/MEMORY_HISTORY_INVENTORY_2026-09-20.md`.
+
+The owner-local full-history pilot is also intentionally outside the HTTP
+surface. `python3 scripts/run_memory_history_pilot.py` requires a digest-bound
+Codex rollout, explicit bounded-private consent, an exact provider/model
+revision, and hard source, elapsed-time, database-growth, invocation, and
+artifact-validity budgets. Its seven append-only job stages are import,
+evidence, RGB, structured state, recursive compaction, inheritance packet, and
+audit. The canonical run deliberately cancels after evidence, resumes from the
+two committed checkpoints, and writes a body-free
+`hapa.memory-history-pilot-report.v1` receipt. A successful pilot leaves
+`expansionAuthorized` false; corpus expansion remains a separate human gate.

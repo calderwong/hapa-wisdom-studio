@@ -15,7 +15,7 @@
     "schemaVersion": {"const": "hapa.ai-job.v1"},
     "storeVersion": {"const": "hapa-ai-job-store/1.1.0"},
     "jobId": {"$ref": "#/$defs/id"}, "projectId": {"$ref": "#/$defs/id"},
-    "kind": {"enum": ["semantic-distillation", "card-answers", "card-council", "storyboard-generation", "rewrite-generation", "memory-import", "memory-compaction", "memory-role-inference", "memory-benchmark", "creative-actor", "scene-work"]},
+    "kind": {"enum": ["semantic-distillation", "card-answers", "card-council", "storyboard-generation", "rewrite-generation", "memory-import", "memory-compaction", "memory-role-inference", "memory-benchmark", "memory-history-pilot", "creative-actor", "scene-work"]},
     "state": {"enum": ["queued", "running", "partial", "failed", "completed", "cancelled", "retry"]},
     "active": {"type": "boolean"}, "terminal": {"type": "boolean"}, "resumable": {"type": "boolean"},
     "cancelRequested": {"type": "boolean"},

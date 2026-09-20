@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.memory-history-pilot-report.v1.json",
+  "title": "Hapa bounded memory history pilot report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "generatedAt", "source", "provider", "job", "restartProof", "result", "authority", "reportDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-history-pilot-report.v1"},
+    "generatedAt": {"type": "string", "minLength": 1},
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["providerId", "sourceDigest", "sourceByteCount", "pathIncluded", "bodyIncluded"],
+      "properties": {
+        "providerId": {"const": "codex"}, "sourceDigest": {"$ref": "#/$defs/digest"},
+        "sourceByteCount": {"type": "integer", "minimum": 1},
+        "pathIncluded": {"const": false}, "bodyIncluded": {"const": false}
+      }
+    },
+    "provider": {"type": "object", "additionalProperties": false, "required": ["providerId", "modelId", "expectedModelRevision"], "properties": {"providerId": {"type": "string"}, "modelId": {"type": "string"}, "expectedModelRevision": {"type": "string"}}},
+    "job": {"type": "object", "additionalProperties": false, "required": ["jobId", "state", "attemptCount", "completedStageCount", "ledgerReplayValid"], "properties": {"jobId": {"type": "string"}, "state": {"const": "completed"}, "attemptCount": {"const": 2}, "completedStageCount": {"const": 7}, "ledgerReplayValid": {"const": true}}},
+    "restartProof": {"type": "object", "additionalProperties": false, "required": ["plannedStopAfterStage", "firstAttemptState", "firstAttemptCompletedStageCount", "secondAttemptReusedCommittedCheckpoints", "passed"], "properties": {"plannedStopAfterStage": {"const": "evidence"}, "firstAttemptState": {"const": "cancelled"}, "firstAttemptCompletedStageCount": {"const": 2}, "secondAttemptReusedCommittedCheckpoints": {"const": true}, "passed": {"const": true}}},
+    "result": {"type": "object"},
+    "authority": {"type": "object", "additionalProperties": false, "required": ["candidateMemoryOnly", "acceptedStateMutationPerformed", "canonMutationPerformed", "externalMutationPerformed", "expansionAuthorized", "humanExpansionGateRequired", "bodyFreeReport"], "properties": {"candidateMemoryOnly": {"const": true}, "acceptedStateMutationPerformed": {"const": false}, "canonMutationPerformed": {"const": false}, "externalMutationPerformed": {"const": false}, "expansionAuthorized": {"const": false}, "humanExpansionGateRequired": {"const": true}, "bodyFreeReport": {"const": true}}},
+    "reportDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {"digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+}

@@ -38,6 +38,7 @@ JOB_KINDS = (
     "memory-compaction",
     "memory-role-inference",
     "memory-benchmark",
+    "memory-history-pilot",
     "creative-actor",
     "scene-work",
 )
@@ -469,7 +470,7 @@ class AIJobStore:
         row = self.db.connection.execute(
             "SELECT sql FROM sqlite_master WHERE type='table' AND name='ai_jobs'"
         ).fetchone()
-        if row is None or "memory-import" in (row[0] or ""):
+        if row is None or "memory-history-pilot" in (row[0] or ""):
             return
         connection = self.db.connection
         connection.commit()
@@ -488,6 +489,7 @@ class AIJobStore:
                     'semantic-distillation','card-answers','card-council',
                     'storyboard-generation','rewrite-generation','memory-import',
                     'memory-compaction','memory-role-inference','memory-benchmark',
+                    'memory-history-pilot',
                     'creative-actor','scene-work'
                   )),
                   idempotency_key TEXT NOT NULL,
@@ -527,6 +529,7 @@ class AIJobStore:
                 'semantic-distillation','card-answers','card-council',
                 'storyboard-generation','rewrite-generation','memory-import',
                 'memory-compaction','memory-role-inference','memory-benchmark',
+                'memory-history-pilot',
                 'creative-actor','scene-work'
               )),
               idempotency_key TEXT NOT NULL,

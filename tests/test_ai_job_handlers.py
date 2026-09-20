@@ -161,6 +161,7 @@ class AIJobHandlerIntegrationTests(unittest.TestCase):
                 "memory-compaction",
                 "memory-role-inference",
                 "memory-benchmark",
+                "memory-history-pilot",
                 "creative-actor",
                 "scene-work",
             },

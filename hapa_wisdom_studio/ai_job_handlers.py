@@ -3,16 +3,17 @@ from __future__ import annotations
 import copy
 from datetime import datetime, timezone
 from pathlib import Path
+import time
 from typing import Any, Callable, Mapping, Sequence
 
-from .ai_jobs import AIJobError, AIJobStore
+from .ai_jobs import AIJobError, AIJobStore, build_action_request
 from .card_answer_service import CardAnswerService
 from .cards import digest_text
 from .db import Database, json_dump, utc_now
 from .distillation_service import SemanticDistillationService
 from .parallel_advocates import ParallelCardAdvocateCouncil
 from .providers import ProviderRegistry
-from .memory import MemoryStore
+from .memory import MEMORY_ROLE_PROMPT_REVISION, MemoryStore, inspect_codex_rollout
 from .novel_benchmark import OFFICIAL_PROFILES, run_profile, validate_profile_report
 from .scene_role_canary import (
     PROMPT_REVISION as SCENE_ROLE_PROMPT_REVISION,
@@ -1071,6 +1072,390 @@ class MemoryBenchmarkJobHandler:
         return _copy(output)
 
 
+class MemoryHistoryPilotJobHandler:
+    """Run one bounded, consented history slice through the complete memory pipeline."""
+
+    kind = "memory-history-pilot"
+    stages = ("import", "evidence", "rgb", "state", "compaction", "packet", "audit")
+
+    def __init__(self, db: Database, providers: ProviderRegistry):
+        self.db = db
+        self.memory = MemoryStore(db)
+        self.jobs = AIJobStore(db)
+        self.providers = providers
+
+    @staticmethod
+    def _database_bytes(path: Path) -> int:
+        return sum(
+            candidate.stat().st_size
+            for candidate in (path, Path(f"{path}-wal"), Path(f"{path}-shm"))
+            if candidate.exists()
+        )
+
+    @staticmethod
+    def _positive_integer(value: Any, path: str, *, maximum: int) -> int:
+        if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= maximum:
+            raise AIJobError("ai_job_input_invalid", f"{path} must be an integer from 1 through {maximum}", status=400)
+        return value
+
+    def plan(self, project_id, job_input):
+        item = _closed_input(
+            job_input,
+            allowed={
+                "sourcePath", "expectedSha256", "providerId", "modelId",
+                "expectedModelRevision", "consent", "budgets", "plannedStopAfterStage",
+            },
+            required={
+                "sourcePath", "expectedSha256", "providerId", "modelId",
+                "expectedModelRevision", "consent", "budgets",
+            },
+            kind=self.kind,
+        )
+        source = Path(_text(item["sourcePath"], "input.sourcePath", maximum=4_000)).expanduser().resolve()
+        if not source.is_file() or source.is_symlink():
+            raise AIJobError("ai_job_source_invalid", "pilot source must be a regular non-symlink file", status=400)
+        expected = _text(item["expectedSha256"], "input.expectedSha256", maximum=64)
+        if len(expected) != 64 or any(character not in "0123456789abcdef" for character in expected):
+            raise AIJobError("ai_job_input_invalid", "input.expectedSha256 must be a lowercase SHA-256 digest", status=400)
+        actual = _file_digest(source)
+        if actual != expected:
+            raise AIJobError("ai_job_source_drift", "pilot source digest does not match expectedSha256", status=409)
+        inventory = inspect_codex_rollout(source)
+
+        consent = item["consent"]
+        if not isinstance(consent, Mapping) or set(consent) != {
+            "authorizedBy", "authorizationId", "scope", "sourceDigest", "approvedAt"
+        }:
+            raise AIJobError("ai_job_input_invalid", "input.consent must match the closed pilot consent contract", status=400)
+        sealed_consent = {
+            "authorizedBy": _text(consent["authorizedBy"], "input.consent.authorizedBy", maximum=500),
+            "authorizationId": _text(consent["authorizationId"], "input.consent.authorizationId", maximum=500),
+            "scope": _text(consent["scope"], "input.consent.scope", maximum=200),
+            "sourceDigest": _text(consent["sourceDigest"], "input.consent.sourceDigest", maximum=64),
+            "approvedAt": _text(consent["approvedAt"], "input.consent.approvedAt", maximum=100),
+        }
+        if sealed_consent["scope"] != "bounded-private-memory-pilot" or sealed_consent["sourceDigest"] != actual:
+            raise AIJobError("memory_history_pilot_consent_invalid", "pilot consent is not bound to this source and scope", status=403)
+
+        budgets = item["budgets"]
+        budget_names = {
+            "maxSourceBytes", "maxSourceEvents", "maxElapsedSeconds",
+            "maxDatabaseGrowthBytes", "maxProviderInvocations", "minValidArtifactRate",
+        }
+        if not isinstance(budgets, Mapping) or set(budgets) != budget_names:
+            raise AIJobError("ai_job_input_invalid", "input.budgets must match the closed pilot budget contract", status=400)
+        sealed_budgets = {
+            "maxSourceBytes": self._positive_integer(budgets["maxSourceBytes"], "input.budgets.maxSourceBytes", maximum=10_000_000_000),
+            "maxSourceEvents": self._positive_integer(budgets["maxSourceEvents"], "input.budgets.maxSourceEvents", maximum=10_000_000),
+            "maxElapsedSeconds": self._positive_integer(budgets["maxElapsedSeconds"], "input.budgets.maxElapsedSeconds", maximum=86_400),
+            "maxDatabaseGrowthBytes": self._positive_integer(budgets["maxDatabaseGrowthBytes"], "input.budgets.maxDatabaseGrowthBytes", maximum=100_000_000_000),
+            "maxProviderInvocations": self._positive_integer(budgets["maxProviderInvocations"], "input.budgets.maxProviderInvocations", maximum=1_000),
+        }
+        rate = budgets["minValidArtifactRate"]
+        if isinstance(rate, bool) or not isinstance(rate, (int, float)) or not 0 < float(rate) <= 1:
+            raise AIJobError("ai_job_input_invalid", "input.budgets.minValidArtifactRate must be greater than zero and at most one", status=400)
+        sealed_budgets["minValidArtifactRate"] = float(rate)
+        if sealed_budgets["maxProviderInvocations"] < 5:
+            raise AIJobError(
+                "memory_history_pilot_provider_budget_insufficient",
+                "the complete pilot requires three RGB calls and two exact-token measurements",
+                status=409,
+            )
+        if inventory["byteCount"] > sealed_budgets["maxSourceBytes"] or inventory["sourceLineCount"] > sealed_budgets["maxSourceEvents"]:
+            raise AIJobError("memory_history_pilot_source_budget_exceeded", "pilot source exceeds its authorized size or event budget", status=409)
+
+        stop = item.get("plannedStopAfterStage")
+        if stop is not None and stop not in self.stages[:-1]:
+            raise AIJobError("ai_job_input_invalid", "input.plannedStopAfterStage must name a pre-audit pilot stage", status=400)
+        provider_id = _text(item["providerId"], "input.providerId", maximum=200)
+        model_id = _text(item["modelId"], "input.modelId", maximum=500)
+        model_revision = _text(item["expectedModelRevision"], "input.expectedModelRevision", maximum=500)
+        units = [{
+            "unitId": f"memory-history-pilot-{index:02d}-{stage}",
+            "unitType": f"memory-history-pilot-{stage}",
+            "affectedUnitIds": [f"pilot-source-{actual[:24]}"],
+            "inputDigest": _digest({"stage": stage, "sourceSha256": actual, "providerId": provider_id, "modelId": model_id}),
+            "label": f"Memory history pilot: {stage}",
+        } for index, stage in enumerate(self.stages, start=1)]
+        return units, {
+            "handlerVersion": HANDLER_VERSION,
+            "sourcePath": str(source),
+            "sourceSha256": actual,
+            "sourceByteCount": inventory["byteCount"],
+            "sourceEventCount": inventory["sourceLineCount"],
+            "nativeConversationId": inventory["nativeConversationId"],
+            "providerId": provider_id,
+            "modelId": model_id,
+            "expectedModelRevision": model_revision,
+            "consent": sealed_consent,
+            "budgets": sealed_budgets,
+            "plannedStopAfterStage": stop,
+            "plannedAt": utc_now(),
+            "initialDatabaseBytes": self._database_bytes(self.db.path),
+        }
+
+    def _outputs(self, job_id: str) -> dict[str, dict[str, Any]]:
+        checkpoints = self.jobs._completed_by_unit(job_id, include_private=True)
+        return {
+            unit_id.rsplit("-", 1)[-1]: checkpoint["output"]
+            for unit_id, checkpoint in checkpoints.items()
+        }
+
+    @staticmethod
+    def _state_request(state: Mapping[str, Any], evidence: Mapping[str, Any], qualification: Mapping[str, Any]) -> dict[str, Any]:
+        statuses = {
+            "entities": "observed", "relationships": "proposed", "chronology": "observed",
+            "branches": "unknown", "goals": "proposed", "commitments": "unknown",
+            "questions": "open", "risks": "open", "decisions": "unknown", "observations": "observed",
+        }
+        categories = {}
+        for kind, status in statuses.items():
+            categories[kind] = [{
+                "localId": f"{kind}-pilot", "subject": "memory-pilot:bounded-source",
+                "predicate": f"has-{kind}", "value": {"boundedPilot": kind}, "status": status,
+                "knowledgeStatus": "observed" if kind in {"entities", "chronology", "observations"} else "unknown",
+                "truthStatus": "observed" if kind in {"entities", "chronology", "observations"} else "unknown",
+                "transitionAuthorityRef": None,
+                "ownerActorId": state["consent"]["authorizedBy"] if kind in {"goals", "commitments"} else None,
+                "evidenceCapsuleIds": [evidence["capsuleId"]], "assertionIds": [], "conflictRefs": [],
+                "sourceTime": evidence["sourceTime"], "validityTime": None,
+            }]
+        return {
+            "qualificationId": qualification["qualificationId"], "assertionReconciliationIds": [],
+            "agentIdentityId": "local-agent:memory-pilot-revision-1",
+            "characterInstanceId": "character-instance:memory-pilot-main",
+            "compilerExecutionId": f"state-compiler:{state['sourceSha256'][:24]}",
+            "realm": "real-interaction", "timeline": None, "canonSnapshotRef": "canon-snapshot:none-pilot",
+            "knowledgeCutoff": evidence["sourceTime"],
+            "authorization": {
+                "actorId": state["consent"]["authorizedBy"],
+                "authorizationId": state["consent"]["authorizationId"],
+                "scope": "compile-candidate-structured-state",
+            },
+            "summary": "Evidence-bound candidate state from one bounded private history pilot.",
+            "state": categories, "proposedChanges": [], "conflicts": [],
+            "unresolvedIssues": ["Corpus-scale expansion still requires a separate human gate."],
+            "omissionMap": ["Unselected source occurrences and all other providers remain outside this pilot."],
+        }
+
+    def _compaction_request(self, level, state_id, evidence_occurrence_id, *, sources=None, children=None, execution=None):
+        return {
+            "level": level, "sourceOccurrenceIds": sources or [], "childNodeIds": children or [],
+            "summary": f"Bounded {level} pilot summary with exact source coverage.",
+            "keyClaims": [{
+                "claimId": f"claim-{execution or level}",
+                "content": f"The {level} pilot node preserves exact selected-source coverage.",
+                "evidenceOccurrenceIds": [evidence_occurrence_id], "truthStatus": "observed",
+            }],
+            "unresolvedIssues": ["Corpus-scale retrieval quality remains unproven."],
+            "omissionMap": ["Exact bodies remain in the local private occurrence archive."],
+            "crossLinks": [{
+                "linkType": "topic", "targetRef": "topic:bounded-memory-pilot",
+                "evidenceOccurrenceIds": [evidence_occurrence_id], "retrievalHypothesis": True,
+            }],
+            "structuredStateId": state_id, "realm": "real-interaction", "timeline": None,
+            "accessPolicy": "local-private",
+            "provenance": {
+                "actorId": "system:memory-history-pilot", "executionId": execution or f"pilot-{level}",
+                "compilerVersion": "hapa.memory-compaction-compiler.v1", "generatedAt": utc_now(),
+            },
+            "supersedesNodeId": None,
+        }
+
+    def _execute_stage(self, job, stage, state, cancellation_requested):
+        prior = self._outputs(job["jobId"])
+        if stage == "import":
+            source = Path(state["sourcePath"])
+            if not source.is_file() or source.is_symlink() or _file_digest(source) != state["sourceSha256"]:
+                raise AIJobError("ai_job_source_drift", "pilot source changed after planning", retryable=False)
+            result = self.memory.import_codex_rollout(source, realm="real-interaction", authority_scope="bounded-private-memory-pilot", title="Bounded memory history pilot")
+            return {
+                "stage": stage, "importId": result["importId"], "nativeConversationId": result["nativeConversationId"],
+                "occurrenceCount": result["coverage"]["occurrenceCount"], "witnessCount": result["coverage"]["witnessCount"],
+                "recordDigest": result["recordDigest"], "idempotentReplay": result["idempotentReplay"],
+            }
+        if stage == "evidence":
+            imported = prior["import"]
+            rows = self.memory.occurrences(imported["nativeConversationId"], limit=500)["items"]
+            candidates = [row for row in rows if isinstance(row.get("representation", {}).get("text"), str) and row["representation"]["text"].strip() and row.get("sourceTime")]
+            if len(rows) < 16 or not candidates:
+                raise AIJobError("memory_history_pilot_evidence_unavailable", "pilot requires sixteen occurrences and one textual evidence occurrence", retryable=False)
+            occurrence = candidates[0]
+            text = occurrence["representation"]["text"]
+            quote = text.strip()[: min(160, len(text.strip()))]
+            start = text.index(quote)
+            capsule = self.memory.create_capsule({
+                "purpose": "Bounded full-history pilot qualification evidence",
+                "evidence": [{"occurrenceId": occurrence["occurrenceId"], "start": start, "end": start + len(quote), "quote": quote}],
+                "counterevidence": [], "realm": "real-interaction", "authorityScope": "bounded-private-memory-pilot",
+                "accessPolicy": "local-private",
+            })
+            return {
+                "stage": stage, "capsuleId": capsule["capsuleId"], "capsuleRecordDigest": capsule["recordDigest"],
+                "evidenceOccurrenceId": occurrence["occurrenceId"], "sourceTime": occurrence["sourceTime"],
+                "compactionOccurrenceIds": [row["occurrenceId"] for row in rows[:16]], "selectedOccurrenceCount": 16,
+            }
+        if stage == "rgb":
+            evidence = prior["evidence"]
+            qualification = self.memory.qualify_rgb({
+                "providerId": state["providerId"], "modelId": state["modelId"],
+                "purpose": "Qualify Red, Blue, and Green roles for a bounded private history pilot.",
+                "sourceOccurrenceIds": [evidence["evidenceOccurrenceId"]], "evidenceCapsuleIds": [evidence["capsuleId"]],
+                "assertionReconciliationIds": [], "realm": "real-interaction", "timeline": None,
+                "accessScope": "local-private", "promptRevision": MEMORY_ROLE_PROMPT_REVISION,
+            }, self.providers)
+            if qualification["provider"]["modelRevision"] != state["expectedModelRevision"]:
+                raise AIJobError("memory_history_pilot_model_revision_mismatch", "RGB pilot did not execute on the authorized model revision", retryable=False)
+            return {
+                "stage": stage, "qualificationId": qualification["qualificationId"],
+                "qualificationRunId": qualification["qualificationRunId"], "status": qualification["status"],
+                "provider": qualification["provider"], "receiptIds": qualification["receiptIds"],
+                "artifactIds": qualification["artifactIds"], "trustedChecks": qualification["trustedChecks"],
+                "recordDigest": qualification["recordDigest"],
+            }
+        if stage == "state":
+            result = self.memory.compile_structured_state(self._state_request(state, prior["evidence"], prior["rgb"]))
+            return {
+                "stage": stage, "stateId": result["stateId"], "recordDigest": result["recordDigest"],
+                "entryCounts": {key: len(value) for key, value in result["state"].items()},
+                "candidateOnly": True,
+            }
+        if stage == "compaction":
+            evidence = prior["evidence"]
+            occurrence_ids = evidence["compactionOccurrenceIds"]
+            state_id = prior["state"]["stateId"]
+            episodes = []
+            for index in range(0, 16, 2):
+                pair = occurrence_ids[index:index + 2]
+                episodes.append(self.memory.compile_compaction_node(self._compaction_request(
+                    "episode", state_id, pair[0], sources=pair, execution=f"pilot-episode-{index // 2}",
+                )))
+            phases = []
+            for index in range(0, 8, 2):
+                phases.append(self.memory.compile_compaction_node(self._compaction_request(
+                    "phase", state_id, occurrence_ids[index * 2],
+                    children=[item["nodeId"] for item in episodes[index:index + 2]], execution=f"pilot-phase-{index // 2}",
+                )))
+            epochs = []
+            for index in range(0, 4, 2):
+                epochs.append(self.memory.compile_compaction_node(self._compaction_request(
+                    "epoch", state_id, occurrence_ids[index * 4],
+                    children=[item["nodeId"] for item in phases[index:index + 2]], execution=f"pilot-epoch-{index // 2}",
+                )))
+            root = self.memory.compile_compaction_node(self._compaction_request(
+                "root", state_id, occurrence_ids[0], children=[item["nodeId"] for item in epochs], execution="pilot-root",
+            ))
+            return {
+                "stage": stage, "rootNodeId": root["nodeId"], "rootRecordDigest": root["recordDigest"],
+                "selectedEpisodeNodeId": episodes[0]["nodeId"], "episodeCount": 8, "phaseCount": 4,
+                "epochCount": 2, "rootCount": 1, "occurrenceCount": root["coverageManifest"]["occurrenceCount"],
+            }
+        if stage == "packet":
+            evidence = prior["evidence"]
+            compaction = prior["compaction"]
+            packet = self.memory.compile_inheritance_packet({
+                "rootNodeId": compaction["rootNodeId"], "selectedNodeIds": [compaction["selectedEpisodeNodeId"]],
+                "agentIdentityId": "local-agent:memory-pilot-revision-1",
+                "characterInstanceId": "character-instance:memory-pilot-main",
+                "compilerExecutionId": f"packet-compiler:{state['sourceSha256'][:24]}",
+                "providerId": state["providerId"], "modelId": state["modelId"],
+                "expectedModelRevision": state["expectedModelRevision"], "timeline": None,
+                "knowledgeCutoff": evidence["sourceTime"], "canonSnapshotRef": "canon-snapshot:none-pilot",
+                "currentGoals": ["Verify bounded history processing without authorizing expansion."],
+                "openLoops": ["A separate human expansion gate remains open."],
+                "protectedTraits": ["Do not invent unavailable facts or silently drop failed stages."],
+                "voiceExemplarRefs": [], "policyScope": "bounded-private-memory-pilot-orientation-only",
+                "systemInstructions": "Use this candidate memory only for bounded local orientation. It grants no mutation or publication authority.",
+                "schemaDefinitions": [{"name": "bounded-pilot-output", "type": "object"}],
+                "toolDefinitions": [{"name": "memory-expand", "description": "Read scoped exact evidence with local authorization."}],
+                "tokenBudget": 8_192, "outputReserveTokens": 1_024,
+                "reasoningReserveTokens": 512, "toolContinuationReserveTokens": 256,
+            }, self.providers)
+            return {
+                "stage": stage, "packetId": packet["packetId"], "recordDigest": packet["recordDigest"],
+                "tokenAccounting": packet["tokenAccounting"], "tokenizerReceipt": packet["tokenizerReceipt"],
+                "omissionCount": len(packet["omissions"]), "orientationOnly": packet["authority"]["orientationOnly"],
+            }
+        if stage == "audit":
+            replay = self.memory.replay()
+            elapsed = sum(float(value.get("elapsedSeconds", 0)) for value in prior.values())
+            growth = self._database_bytes(self.db.path) - state["initialDatabaseBytes"]
+            provider_calls = 3 + int(prior["packet"]["tokenAccounting"]["countCallCount"])
+            valid_artifacts = sum(1 for value in prior["rgb"]["trustedChecks"].values() if value is True)
+            relevant_checks = sum(1 for key in prior["rgb"]["trustedChecks"] if key != "modelSelfCertificationAccepted")
+            valid_rate = valid_artifacts / max(1, relevant_checks)
+            gates = {
+                "quality": replay["ok"] and valid_rate >= state["budgets"]["minValidArtifactRate"],
+                "privacy": state["consent"]["scope"] == "bounded-private-memory-pilot",
+                "resource": growth <= state["budgets"]["maxDatabaseGrowthBytes"] and provider_calls <= state["budgets"]["maxProviderInvocations"],
+                "runtime": elapsed <= state["budgets"]["maxElapsedSeconds"],
+            }
+            failed = sorted(key for key, passed in gates.items() if not passed)
+            if failed:
+                raise AIJobError("memory_history_pilot_gate_failed", f"pilot failed gates: {', '.join(failed)}", retryable=False)
+            return {
+                "stage": stage, "gates": gates, "replayOk": replay["ok"], "replayFailureCount": len(replay["failures"]),
+                "databaseGrowthBytes": growth, "providerInvocationCount": provider_calls,
+                "validArtifactRate": valid_rate, "measuredStageElapsedSeconds": elapsed,
+                "expansionAuthorized": False, "humanExpansionGateRequired": True,
+            }
+        raise AIJobError("ai_job_handler_invalid", f"unsupported pilot stage {stage}", retryable=False)
+
+    def execute_unit(self, job, unit, handler_state, cancellation_requested):
+        if cancellation_requested():
+            raise AIJobError("ai_job_cancelled_locally", "history pilot was cancelled before stage execution", retryable=False)
+        stage = self.stages[int(unit["sequence"]) - 1]
+        prior = self._outputs(job["jobId"])
+        prior_elapsed = sum(float(value.get("elapsedSeconds", 0)) for value in prior.values())
+        database_growth = self._database_bytes(self.db.path) - handler_state["initialDatabaseBytes"]
+        provider_calls = (3 if "rgb" in prior else 0) + (
+            int(prior["packet"]["tokenAccounting"]["countCallCount"]) if "packet" in prior else 0
+        )
+        if prior_elapsed > handler_state["budgets"]["maxElapsedSeconds"]:
+            raise AIJobError("memory_history_pilot_runtime_budget_exceeded", "pilot runtime budget was exhausted before the next stage", retryable=False)
+        if database_growth > handler_state["budgets"]["maxDatabaseGrowthBytes"]:
+            raise AIJobError("memory_history_pilot_storage_budget_exceeded", "pilot storage budget was exhausted before the next stage", retryable=False)
+        upcoming_calls = 3 if stage == "rgb" else (2 if stage == "packet" else 0)
+        if provider_calls + upcoming_calls > handler_state["budgets"]["maxProviderInvocations"]:
+            raise AIJobError("memory_history_pilot_provider_budget_exceeded", "pilot provider-invocation budget would be exceeded by the next stage", retryable=False)
+        started = time.monotonic()
+        result = self._execute_stage(job, stage, handler_state, cancellation_requested)
+        if cancellation_requested():
+            raise AIJobError("ai_job_cancelled_locally", "history pilot stage output arrived after cancellation", retryable=False)
+        result["elapsedSeconds"] = time.monotonic() - started
+        if handler_state.get("plannedStopAfterStage") == stage:
+            self.jobs.cancel(
+                job["jobId"],
+                build_action_request(
+                    "cancel", idempotency_key=f"planned-stop-{stage}-{handler_state['sourceSha256'][:16]}",
+                    reason=f"Planned bounded pilot checkpoint stop after {stage}; resume must reuse committed checkpoints.",
+                ),
+                actor_id="system:planned-pilot-checkpoint-stop",
+            )
+        return result
+
+    def finalize(self, job, handler_state, completed_outputs):
+        by_stage = {item["stage"]: item for item in completed_outputs}
+        return {
+            "schemaVersion": "hapa.memory-history-pilot-output.v1",
+            "sourceDigest": handler_state["sourceSha256"],
+            "stageReceipts": [self.public_checkpoint({}, by_stage[stage]) for stage in self.stages],
+            "gates": by_stage["audit"]["gates"],
+            "attemptCount": job["currentAttempt"]["attemptNumber"],
+            "plannedStopAfterStage": handler_state.get("plannedStopAfterStage"),
+            "expansionAuthorized": False, "humanExpansionGateRequired": True,
+            **_copy(_UNIT_OUTPUT_AUTHORITY),
+        }
+
+    def public_checkpoint(self, unit, output):
+        safe = {key: _copy(value) for key, value in output.items() if key not in {"compactionOccurrenceIds", "tokenizerReceipt"}}
+        safe["bodyFree"] = True
+        return safe
+
+    def public_output(self, output):
+        return _copy(output)
+
+
 class CreativeActorJobHandler:
     kind = "creative-actor"
 
@@ -1248,6 +1633,7 @@ def build_default_ai_job_handlers(
         MemoryCompactionJobHandler(db),
         MemoryRoleInferenceJobHandler(db, providers),
         MemoryBenchmarkJobHandler(db),
+        MemoryHistoryPilotJobHandler(db, providers),
         CreativeActorJobHandler(providers),
         SceneWorkJobHandler(db, providers),
     ]

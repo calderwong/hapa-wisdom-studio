@@ -77,6 +77,7 @@ All submissions use `hapa.ai-job-submit-request.v1`. The `input` object is close
 - `storyboard-generation`: `generationKey`, `sourceUnitIds`, `semanticCandidateRevisionIds`, `cardProtocolRunIds`, and optional test-provider flag.
 - `rewrite-generation`: a closed `hapa.writer-generation-command.v1` command and optional test-provider flag.
 - `memory-import`: `sourcePath`, exact `expectedSha256`, and optional realm, authority scope, and title.
+- `memory-history-pilot`: one digest-bound Codex rollout, exact provider/model revision, explicit bounded-private consent, hard source/runtime/storage/invocation/quality budgets, and an optional planned checkpoint stop. The canonical runner stops after evidence, resumes without replaying committed stages, and finishes with quality, privacy, resource, and runtime gates. Completion never authorizes corpus-scale expansion.
 - `memory-compaction`: one to 2,000 closed memory compaction `requests`.
 - `memory-role-inference`: one closed RGB qualification `request` with provider/model bound inside it.
 - `memory-benchmark`: one or more official `profiles` plus an isolated local `workRoot` beneath the Studio database directory.
