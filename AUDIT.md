@@ -1,0 +1,80 @@
+# Audit
+
+Audit date: 2026-09-19 (America/Los_Angeles). Baseline commit:
+`d95c4e7bc9cbc82caec074fc85e4b67610dd4d85`.
+
+## Inputs and discrepancies
+
+- The requested implementation brief was read in full.
+- `inputs/HAPA_WISDOM_STUDIO_RESEARCH_REPORT.md` and
+  `inputs/HAPA_WISDOM_CARD_INDEX.md` were not present in the attachment folder,
+  live repository, or Spotlight index. Their contents are unavailable and are
+  not reconstructed from the brief.
+- The canonical catalog exists at the reported Desktop location. It has 160
+  rows, 19 fields, and SHA-256
+  `ee629749684d290889165e2fcda94b96ac0a904b8b7882a8cc4a0147c445dd08`,
+  exactly matching the brief.
+- The live repository is still at the report's reviewed commit and was clean
+  before the isolated worktree was created.
+
+## Machine and storage
+
+- Apple M3 Ultra; 549,755,813,888 bytes physical memory (512 GiB).
+- macOS 26.2 (25C56), arm64 host.
+- Data volume: 7.3 TiB total, 7.1 TiB used, 126 GiB available during the
+  privileged host check.
+- Python environments: system 3.9.6 and Studio venv 3.11.14.
+
+## Live services and models
+
+- Wisdom Studio answered at `127.0.0.1:8800`; 160 Cards are loaded.
+- Ollama answered at `127.0.0.1:11434` with one installed 25.2B Gemma-family
+  Q4 model. Studio is configured for absent `qwen3.5:27b`, so every semantic
+  provider capability is degraded and unverified.
+- LM Studio answered at `127.0.0.1:1234` with Qwen3.8 Flash Next (two variants),
+  Qwen3.8 27B (4-bit and 8-bit), Gemma 4 E4B, and an embedding model. The
+  current Studio has no LM Studio adapter.
+- No service answered at the checked oMLX-compatible port 8000.
+- Hermes desktop and a llama.cpp server process were running, but Wisdom Studio
+  has zero executor bindings. Agent Registry is enabled but disabled at runtime
+  because credentials are absent. Neither counts as Avatar participation.
+- Existing model storage was inventoried without download: Ollama 16 GiB,
+  Hugging Face cache 133 GiB, and LM Studio 260 GiB.
+
+## Backup and test baseline
+
+- A SQLite Online Backup API snapshot was written to the timestamped report
+  directory (ignored by Git). SHA-256:
+  `c57c7dacfdb43a6ab365f0fd576fb78facc3d16f2a3c4ef856a5043b613a2ff9`.
+- A temporary restore reported `PRAGMA integrity_check=ok` and 81 tables.
+- The unchanged suite passed: 930 tests in 227.065 seconds. A prior sandboxed
+  run produced 180 loopback permission errors; these disappeared with local
+  socket permission. A worktree-only catalog symlink was required to reproduce
+  the live repository's sibling-source layout.
+
+## Capability map
+
+| Capability | State | Evidence |
+| --- | --- | --- |
+| Deterministic Studio core | `live_executed` | live `/health`; full suite pass |
+| Catalog source/import | `live_executed` | digest and 160 x 19 shape verified |
+| Card protocol/routing provider | `configured` | selected model absent; current canary false |
+| Semantic distillation provider | `configured` | adapter exists; current canary false |
+| LM Studio inference | `live_executed` | model inventory endpoint answered; not integrated with Studio |
+| Agent Registry | `configured` | endpoint known; credentials unavailable |
+| Avatar executor | `implemented` | zero bindings; not probed |
+| Experience-to-recursive-memory | `unavailable` at baseline | no owner/module found |
+| Creative inheritance benchmark | `unavailable` at baseline | named creative checkpoints not found |
+
+## Change plan
+
+1. Add a minimal append-only memory owner with closed validation and exact
+   Unicode code-point evidence selectors.
+2. Import a bounded provider export into immutable occurrences and witnesses.
+3. Accept independently produced Red and Blue candidates, validate their exact
+   evidence, reconcile a Green proposal, and compact child artifacts without
+   discarding originals.
+4. Compile budgeted inheritance/context manifests with identity, authority,
+   timeline, knowledge, and omission boundaries.
+5. Expose and test the first slice through the CLI. API/UI parity and live model
+   qualification remain later gated work, not implied by this slice.

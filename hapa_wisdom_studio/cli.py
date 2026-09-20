@@ -84,6 +84,7 @@ from .experience_surfaces import (
     scoped_experience_event,
     validate_human_experience_request,
 )
+from .memory import MemoryIntegrityError, MemoryStore
 from .evidence_anchor_rebase import EvidenceAnchorError, EvidenceAnchorRebaseStore
 from .evidence_anchor_surfaces import (
     assert_evidence_project,
@@ -523,6 +524,37 @@ def parser() -> argparse.ArgumentParser:
         operation = experience_sub.add_parser(name)
         add_experience_scope(operation)
         operation.add_argument("--cursor", help="Validated checkpoint cursor JSON string or path")
+
+    memory = commands.add_parser(
+        "memory",
+        help="Import, inspect, compact, and replay append-only memory",
+    )
+    memory_sub = memory.add_subparsers(dest="memory_command", required=True)
+    memory_import = memory_sub.add_parser("import-codex")
+    memory_import.add_argument("source")
+    memory_import.add_argument("--title")
+    memory_import.add_argument("--realm", default="real-interaction")
+    memory_import.add_argument("--authority-scope", default="recorded-occurrence")
+    memory_coverage = memory_sub.add_parser("coverage")
+    memory_coverage.add_argument("import_id")
+    memory_list = memory_sub.add_parser("list")
+    memory_list.add_argument("native_conversation_id")
+    memory_list.add_argument("--offset", type=int, default=0)
+    memory_list.add_argument("--limit", type=int, default=100)
+    memory_show = memory_sub.add_parser("show")
+    memory_show.add_argument("occurrence_id")
+    memory_query = memory_sub.add_parser("query")
+    memory_query.add_argument("query")
+    memory_query.add_argument("--limit", type=int, default=20)
+    memory_capsule = memory_sub.add_parser("capsule")
+    memory_capsule.add_argument("request", help="Exact evidence capsule JSON string or path")
+    memory_artifact = memory_sub.add_parser("artifact")
+    memory_artifact.add_argument("request", help="Exact memory artifact JSON string or path")
+    memory_artifact_show = memory_sub.add_parser("artifact-show")
+    memory_artifact_show.add_argument("artifact_id")
+    memory_packet = memory_sub.add_parser("packet")
+    memory_packet.add_argument("request", help="Exact orientation packet request JSON string or path")
+    memory_sub.add_parser("replay")
 
     evidence = commands.add_parser(
         "evidence-anchor",
@@ -1712,6 +1744,46 @@ def main(argv: list[str] | None = None) -> int:
             result = provider_contract_document()
         elif command == "capabilities":
             result = capabilities_document(provider_registry, agent_registry, avatar_executor.status(probe=False))
+        elif command == "memory":
+            store = MemoryStore(db)
+            subcommand = args.memory_command
+            if subcommand == "import-codex":
+                result = store.import_codex_rollout(
+                    args.source,
+                    title=args.title,
+                    realm=args.realm,
+                    authority_scope=args.authority_scope,
+                )
+            elif subcommand == "coverage":
+                result = store.coverage(args.import_id)
+            elif subcommand == "list":
+                result = store.occurrences(
+                    args.native_conversation_id,
+                    offset=args.offset,
+                    limit=args.limit,
+                )
+            elif subcommand == "show":
+                result = store.occurrence(args.occurrence_id)
+            elif subcommand == "query":
+                result = store.query(args.query, limit=args.limit)
+            elif subcommand in {"capsule", "artifact", "packet"}:
+                request = load_json_arg(args.request)
+                if not isinstance(request, dict):
+                    raise MemoryIntegrityError(
+                        "memory_contract_invalid",
+                        "memory request must resolve to one JSON object",
+                        status=400,
+                    )
+                if subcommand == "capsule":
+                    result = store.create_capsule(request)
+                elif subcommand == "artifact":
+                    result = store.append_artifact(request)
+                else:
+                    result = store.compile_orientation_packet(request)
+            elif subcommand == "artifact-show":
+                result = store.artifact(args.artifact_id)
+            else:
+                result = store.replay()
         elif command == "experience":
             try:
                 store = ExperienceStore(db)
@@ -2977,6 +3049,9 @@ if __name__ == "__main__":
         emit(error.document())
         raise SystemExit(2)
     except ExperienceIntegrityError as error:
+        emit(error.document())
+        raise SystemExit(2)
+    except MemoryIntegrityError as error:
         emit(error.document())
         raise SystemExit(2)
     except EvidenceAnchorError as error:

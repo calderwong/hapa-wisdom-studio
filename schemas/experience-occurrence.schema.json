@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/experience-occurrence.schema.json",
+  "title": "Experience Occurrence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "occurrenceId", "provider", "nativeConversationId", "nativeEventId", "sourceOrder", "role", "eventType", "realm", "artifactKind", "status", "authorityScope", "knowledgeScope", "representation", "hapaRelevance", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.experience-occurrence.v1"},
+    "occurrenceId": {"type": "string", "minLength": 1},
+    "provider": {"type": "string", "minLength": 1},
+    "nativeConversationId": {"type": "string", "minLength": 1},
+    "nativeEventId": {"type": "string", "minLength": 1},
+    "sourceOrder": {"type": "integer", "minimum": 0},
+    "sourceTime": {"type": ["string", "null"]},
+    "ingestedAt": {"type": "string", "minLength": 1},
+    "role": {"type": "string", "minLength": 1},
+    "eventType": {"type": "string", "minLength": 1},
+    "parentNativeEventId": {"type": ["string", "null"]},
+    "realm": {"enum": ["real-interaction", "project", "fictional-universe", "simulation"]},
+    "artifactKind": {"const": "occurrence"},
+    "status": {"const": "recorded"},
+    "authorityScope": {"type": "string", "minLength": 1},
+    "world": {"type": ["string", "null"]},
+    "timeline": {"type": ["string", "null"]},
+    "branch": {"type": ["string", "null"]},
+    "knowledgeScope": {"type": "string", "minLength": 1},
+    "representation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["representationId", "transformationVersion", "selectorUnits", "text", "textDigest", "credentialRedactions"],
+      "properties": {
+        "representationId": {"type": "string", "minLength": 1},
+        "transformationVersion": {"type": "string", "minLength": 1},
+        "selectorUnits": {"const": "unicode-code-points"},
+        "text": {"type": "string"},
+        "textDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "credentialRedactions": {"type": "integer", "minimum": 0}
+      }
+    },
+    "hapaRelevance": {"enum": ["included", "unreviewed", "excluded"]},
+    "recordDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

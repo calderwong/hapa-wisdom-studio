@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/context-packet-manifest.schema.json",
+  "title": "Orientation Context Packet Manifest",
+  "type": "object",
+  "required": ["schemaVersion", "packetKind", "packetId", "identityRevision", "agentIdentityId", "characterInstanceId", "modelRevision", "timeline", "knowledgeCutoff", "structuredMemoryRoot", "structuredMemoryRootDigest", "canonSnapshotRef", "currentGoals", "openLoops", "protectedTraits", "voiceExemplarRefs", "retrievalCapabilities", "policyScope", "coverage", "staleness", "compilerVersion", "budget", "omissions", "artifacts", "provenance", "authority", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.context-packet-manifest.v1"}, "packetKind": {"const": "orientation-only"},
+    "packetId": {"type": "string"}, "identityRevision": {"type": "string"}, "agentIdentityId": {"type": "string"},
+    "characterInstanceId": {"type": "string"}, "modelRevision": {"type": "string"}, "executionId": {"type": ["string", "null"]},
+    "timeline": {"type": "string"}, "knowledgeCutoff": {"type": "string"}, "structuredMemoryRoot": {"type": "string"},
+    "structuredMemoryRootDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "canonSnapshotRef": {"type": "string"},
+    "currentGoals": {"type": "array", "items": {"type": "string"}}, "openLoops": {"type": "array", "items": {"type": "string"}},
+    "protectedTraits": {"type": "array", "items": {"type": "string"}}, "voiceExemplarRefs": {"type": "array", "items": {"type": "string"}},
+    "retrievalCapabilities": {"type": "array", "items": {"type": "string"}}, "policyScope": {"type": "string"},
+    "coverage": {"type": "object"}, "staleness": {"type": "string"}, "compilerVersion": {"type": "string"},
+    "budget": {"type": "object", "required": ["metric", "maximum", "used", "modelTokenBudgetVerified"]},
+    "omissions": {"type": "array"}, "artifacts": {"type": "array", "items": {"type": "object"}},
+    "provenance": {"type": "object"}, "authority": {"type": "object"}, "createdAt": {"type": "string"},
+    "recordDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "additionalProperties": false
+}

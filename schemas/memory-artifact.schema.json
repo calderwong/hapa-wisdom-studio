@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/memory-artifact.schema.json",
+  "title": "Memory Artifact",
+  "type": "object",
+  "required": ["schemaVersion", "artifactId", "owner", "lens", "inputSnapshotDigest", "sourceOccurrenceIds", "childArtifactIds", "summary", "assertions", "unresolvedIssues", "omissionMap", "evidenceCapsuleIds", "operationalStateRefs", "provenance", "accessPolicy", "status", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-artifact.v1"},
+    "artifactId": {"type": "string"}, "owner": {"const": "hapa-wisdom-studio-memory"},
+    "lens": {"enum": ["red", "blue", "green", "structured-perspective-state", "generated-recollection", "episode", "phase", "epoch", "root"]},
+    "inputSnapshotDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "sourceOccurrenceIds": {"type": "array", "items": {"type": "string"}},
+    "childArtifactIds": {"type": "array", "items": {"type": "string"}},
+    "summary": {"type": "string"}, "assertions": {"type": "array", "items": {"type": "object"}},
+    "unresolvedIssues": {"type": "array", "items": {"type": "string"}},
+    "omissionMap": {"type": "array", "items": {"type": "string"}},
+    "evidenceCapsuleIds": {"type": "array", "items": {"type": "string"}},
+    "operationalStateRefs": {"type": "array", "items": {"type": "string"}},
+    "provenance": {"type": "object"}, "accessPolicy": {"type": "string"},
+    "status": {"const": "candidate"}, "supersession": {"type": ["object", "null"]},
+    "createdAt": {"type": "string"}, "recordDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "additionalProperties": false
+}

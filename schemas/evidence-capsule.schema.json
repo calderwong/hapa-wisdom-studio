@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/evidence-capsule.schema.json",
+  "title": "Evidence Capsule",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "purpose", "inputSnapshotDigest", "evidence", "counterevidence", "realm", "authorityScope", "accessPolicy", "capsuleId", "status", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.evidence-capsule.v1"},
+    "purpose": {"type": "string", "minLength": 1},
+    "inputSnapshotDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/selector"}},
+    "counterevidence": {"type": "array", "items": {"$ref": "#/$defs/selector"}},
+    "realm": {"enum": ["real-interaction", "project", "fictional-universe", "simulation"]},
+    "authorityScope": {"type": "string", "minLength": 1},
+    "accessPolicy": {"type": "string", "minLength": 1},
+    "capsuleId": {"type": "string", "minLength": 1},
+    "status": {"const": "code-validated"},
+    "createdAt": {"type": "string", "minLength": 1},
+    "recordDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "$defs": {
+    "selector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owner", "nativeObjectId", "occurrenceId", "sourceRevisionDigest", "representationId", "transformationVersion", "selectorType", "units", "start", "end", "quote", "quoteDigest", "speaker", "realm", "availability", "accessPolicy", "validationResult"],
+      "properties": {
+        "owner": {"const": "hapa-wisdom-studio-memory"},
+        "nativeObjectId": {"type": "string"}, "occurrenceId": {"type": "string"},
+        "sourceRevisionDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "representationId": {"type": "string"}, "transformationVersion": {"type": "string"},
+        "selectorType": {"const": "TextPositionSelector+TextQuoteSelector"},
+        "units": {"const": "unicode-code-points"}, "start": {"type": "integer", "minimum": 0},
+        "end": {"type": "integer", "minimum": 0}, "quote": {"type": "string"},
+        "quoteDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "speaker": {"type": "string"},
+        "occurrenceTime": {"type": ["string", "null"]}, "realm": {"type": "string"},
+        "timeline": {"type": ["string", "null"]}, "availability": {"type": "string"},
+        "accessPolicy": {"type": "string"}, "validationResult": {"const": "exact"}
+      }
+    }
+  }
+}

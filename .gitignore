@@ -12,4 +12,5 @@ dist/
 *.egg-info/
 graphify-out/
 *.sqlite3
+reports/memory-wisdom/
 *.sqlite3-*
