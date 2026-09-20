@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/memory-portable-manifest.schema.json",
+  "title": "Body-free portable memory manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "owner", "generatedAt", "sourceBlobs", "originReferences", "witnessCount", "witnessRepresentationLinkCount", "collections", "custody", "authority", "manifestDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-portable-manifest.v1"},
+    "owner": {"const": "hapa-wisdom-studio-memory"},
+    "generatedAt": {"type": "string"},
+    "sourceBlobs": {"type": "array", "items": {"$ref": "#/$defs/blob"}},
+    "originReferences": {"type": "array", "items": {"$ref": "#/$defs/originReference"}},
+    "witnessCount": {"type": "integer", "minimum": 0},
+    "witnessRepresentationLinkCount": {"type": "integer", "minimum": 0},
+    "collections": {"type": "array", "items": {"$ref": "#/$defs/collection"}},
+    "custody": {"$ref": "#/$defs/custody"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "manifestDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "$defs": {
+    "blob": {
+      "type": "object", "additionalProperties": false,
+      "required": ["digest", "mediaType", "byteCount", "createdAt", "contentIncluded"],
+      "properties": {
+        "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "mediaType": {"type": "string"}, "byteCount": {"type": "integer", "minimum": 0},
+        "createdAt": {"type": "string"}, "contentIncluded": {"const": false}
+      }
+    },
+    "record": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "recordDigest", "createdAt"],
+      "properties": {
+        "id": {"type": "string"}, "recordDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "createdAt": {"type": "string"}
+      }
+    },
+    "originReference": {
+      "type": "object", "additionalProperties": false,
+      "required": ["importId", "provider", "nativeConversationId", "blobDigest", "parserVersion", "realm", "authorityScope", "recordDigest"],
+      "properties": {
+        "importId": {"type": "string"}, "provider": {"type": "string"},
+        "nativeConversationId": {"type": "string"}, "blobDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "parserVersion": {"type": "string"}, "realm": {"type": "string"}, "authorityScope": {"type": "string"},
+        "recordDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "collection": {
+      "type": "object", "additionalProperties": false,
+      "required": ["collection", "count", "records"],
+      "properties": {
+        "collection": {"type": "string"}, "count": {"type": "integer", "minimum": 0},
+        "records": {"type": "array", "items": {"$ref": "#/$defs/record"}}
+      }
+    },
+    "custody": {
+      "type": "object", "additionalProperties": false,
+      "required": ["rawBodiesIncluded", "normalizedBodiesIncluded", "absolutePathsIncluded", "credentialsIncluded", "opaqueOriginReferencesPreserved"],
+      "properties": {
+        "rawBodiesIncluded": {"const": false}, "normalizedBodiesIncluded": {"const": false},
+        "absolutePathsIncluded": {"const": false}, "credentialsIncluded": {"const": false},
+        "opaqueOriginReferencesPreserved": {"const": true}
+      }
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["readOnlyExport", "acknowledgedExternalPublication", "sourceMutationPerformed", "canonMutationPerformed"],
+      "properties": {
+        "readOnlyExport": {"const": true}, "acknowledgedExternalPublication": {"const": false},
+        "sourceMutationPerformed": {"const": false}, "canonMutationPerformed": {"const": false}
+      }
+    }
+  }
+}

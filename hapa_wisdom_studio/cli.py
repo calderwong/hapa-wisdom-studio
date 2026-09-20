@@ -85,7 +85,9 @@ from .experience_surfaces import (
     validate_human_experience_request,
 )
 from .memory import MemoryIntegrityError, MemoryStore, inventory_codex_rollouts
+from .memory_operations import MemoryOperations
 from .memory_bridge import MemoryBridgeError, MemoryBridgeStore, ownership_map
+from .novel_benchmark import OFFICIAL_PROFILES, build_suite_report, run_profile
 from .evidence_anchor_rebase import EvidenceAnchorError, EvidenceAnchorRebaseStore
 from .evidence_anchor_surfaces import (
     assert_evidence_project,
@@ -616,6 +618,21 @@ def parser() -> argparse.ArgumentParser:
     memory_sub.add_parser("bridge-replay")
     memory_packet = memory_sub.add_parser("packet")
     memory_packet.add_argument("request", help="Exact orientation packet request JSON string or path")
+    memory_sub.add_parser("doctor")
+    memory_sub.add_parser("audit")
+    memory_sub.add_parser("export")
+    memory_export_verify = memory_sub.add_parser("export-verify")
+    memory_export_verify.add_argument("manifest", help="Portable manifest JSON string or path")
+    memory_sub.add_parser("rebuild-verify")
+    memory_sub.add_parser("rollback-verify")
+    memory_benchmark = memory_sub.add_parser("benchmark")
+    memory_benchmark.add_argument(
+        "profiles",
+        nargs="+",
+        choices=tuple(OFFICIAL_PROFILES),
+        help="One or more official body-free benchmark profiles",
+    )
+    memory_benchmark.add_argument("--work-root")
     memory_sub.add_parser("replay")
 
     evidence = commands.add_parser(
@@ -1837,6 +1854,7 @@ def main(argv: list[str] | None = None) -> int:
             result = capabilities_document(provider_registry, agent_registry, avatar_executor.status(probe=False))
         elif command == "memory":
             store = MemoryStore(db)
+            operations = MemoryOperations(db)
             subcommand = args.memory_command
             if subcommand == "import-codex":
                 result = store.import_codex_rollout(
@@ -1939,6 +1957,34 @@ def main(argv: list[str] | None = None) -> int:
                 result = MemoryBridgeStore(db).cursor(args.bridge_id)
             elif subcommand == "bridge-replay":
                 result = MemoryBridgeStore(db).replay()
+            elif subcommand == "doctor":
+                result = operations.doctor()
+            elif subcommand == "audit":
+                result = operations.audit()
+            elif subcommand == "export":
+                result = operations.export_manifest()
+            elif subcommand == "export-verify":
+                manifest = load_json_arg(args.manifest)
+                if not isinstance(manifest, dict):
+                    raise MemoryIntegrityError(
+                        "memory_export_invalid",
+                        "portable manifest must resolve to one JSON object",
+                        status=400,
+                    )
+                result = operations.verify_export(manifest)
+            elif subcommand == "rebuild-verify":
+                result = operations.rebuild_verification()
+            elif subcommand == "rollback-verify":
+                result = operations.rollback_verification()
+            elif subcommand == "benchmark":
+                reports = [
+                    run_profile(
+                        profile,
+                        work_root=(Path(args.work_root) / profile) if args.work_root else None,
+                    )
+                    for profile in args.profiles
+                ]
+                result = build_suite_report(reports)
             else:
                 result = store.replay()
         elif command == "experience":

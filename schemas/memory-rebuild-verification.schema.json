@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/memory-rebuild-verification.schema.json",
+  "title": "Read-only memory rebuild verification",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "replayOk", "portableManifestDigest", "portableManifestValid", "importCount", "sourceBlobCount", "rebuildInputsAvailable", "writePerformed", "sourceMutationPerformed", "verifiedAt", "verificationDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-rebuild-verification.v1"}, "replayOk": {"type": "boolean"},
+    "portableManifestDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "portableManifestValid": {"type": "boolean"},
+    "importCount": {"type": "integer", "minimum": 0}, "sourceBlobCount": {"type": "integer", "minimum": 0},
+    "rebuildInputsAvailable": {"type": "boolean"}, "writePerformed": {"const": false}, "sourceMutationPerformed": {"const": false},
+    "verifiedAt": {"type": "string"}, "verificationDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

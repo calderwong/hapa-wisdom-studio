@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/memory-doctor.schema.json",
+  "title": "Memory subsystem doctor report",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "owner", "sqliteIntegrity", "memoryReplayOk", "recordCounts", "appendOnlyTriggersOk", "missingTriggers", "bodyFree", "writePerformed", "checkedAt", "doctorDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-doctor.v1"}, "owner": {"const": "hapa-wisdom-studio-memory"},
+    "sqliteIntegrity": {"const": "ok"}, "memoryReplayOk": {"type": "boolean"},
+    "recordCounts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "appendOnlyTriggersOk": {"type": "boolean"}, "missingTriggers": {"type": "array", "items": {"type": "string"}},
+    "bodyFree": {"const": true}, "writePerformed": {"const": false}, "checkedAt": {"type": "string"},
+    "doctorDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/memory-rollback-verification.schema.json",
+  "title": "Append-only memory rollback verification",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "invalidationCount", "replacementCount", "invalidations", "replacements", "rollbackMechanism", "destructiveDeleteRequired", "writePerformed", "verifiedAt", "verificationDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-rollback-verification.v1"},
+    "invalidationCount": {"type": "integer", "minimum": 0}, "replacementCount": {"type": "integer", "minimum": 0},
+    "invalidations": {"type": "array", "items": {"type": "object"}}, "replacements": {"type": "array", "items": {"type": "object"}},
+    "rollbackMechanism": {"const": "append-invalidation-and-compile-replacement"},
+    "destructiveDeleteRequired": {"const": false}, "writePerformed": {"const": false}, "verifiedAt": {"type": "string"},
+    "verificationDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

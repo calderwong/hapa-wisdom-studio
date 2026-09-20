@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/memory-operations-audit.schema.json",
+  "title": "Memory operations authority and custody audit",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "owner", "replay", "appendOnlyCustody", "authority", "auditedAt", "auditDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-operations-audit.v1"}, "owner": {"const": "hapa-wisdom-studio-memory"},
+    "replay": {"type": "object"}, "appendOnlyCustody": {"type": "object"},
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sourceMutationPerformed", "acceptedStateMutationPerformed", "canonMutationPerformed", "externalWritebackPerformed"],
+      "properties": {
+        "sourceMutationPerformed": {"const": false}, "acceptedStateMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false}, "externalWritebackPerformed": {"const": false}
+      }
+    },
+    "auditedAt": {"type": "string"}, "auditDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

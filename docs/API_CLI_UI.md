@@ -2123,3 +2123,13 @@ contracts are `schemas/desktop-release-bundle.schema.json`,
 `desktop-service-config.schema.json`, `desktop-service-status.schema.json`, and
 `desktop-backup.schema.json`. Full behavior and explicit paths are in
 `docs/DESKTOP_LIFECYCLE.md`.
+
+## Memory operations and Wisdom candidates
+
+The authenticated memory surface, its CLI equivalents, durable-job routing,
+portable export custody, and explicit no-authority boundaries are specified in
+`docs/MEMORY_OPERATIONS_API_CLI_2026-09-20.md`. Memory/Wisdom routes reuse the
+same global HTTP security envelope as every other `/v1/*` route. Long-running
+import, compaction, role inference, benchmark, actor, and scene work use the
+restart-safe AI-job plane; bounded inspection and compilation primitives use
+the same origin stores directly.

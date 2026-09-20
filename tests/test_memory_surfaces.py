@@ -1,0 +1,175 @@
+from __future__ import annotations
+
+import io
+import json
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from contextlib import redirect_stdout
+from http.cookies import SimpleCookie
+from pathlib import Path
+
+from hapa_wisdom_studio import cli
+from hapa_wisdom_studio.db import Database
+from hapa_wisdom_studio.memory import MemoryStore
+from hapa_wisdom_studio.server import (
+    CSRF_COOKIE_NAME,
+    CSRF_HEADER_NAME,
+    WisdomHTTPServer,
+)
+
+
+TOKEN = "memory-surface-test-token"
+
+
+class MemorySurfaceTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.db_path = self.root / "studio.sqlite3"
+        rollout = self.root / "rollout.jsonl"
+        records = [
+            {
+                "timestamp": "2026-09-20T00:00:00Z", "type": "session_meta", "ordinal": 0,
+                "payload": {"session_id": "surface-memory-fixture"},
+            },
+            {
+                "timestamp": "2026-09-20T00:00:01Z", "type": "response_item", "ordinal": 1,
+                "payload": {
+                    "type": "message", "id": "message-1", "role": "user",
+                    "content": [{"type": "input_text", "text": "The brass key remains under the lantern."}],
+                },
+            },
+        ]
+        rollout.write_text("\n".join(json.dumps(item) for item in records) + "\n", encoding="utf-8")
+        with Database(self.db_path) as db:
+            self.imported = MemoryStore(db).import_codex_rollout(rollout, title="Surface fixture")
+        self.server = WisdomHTTPServer(
+            ("127.0.0.1", 0), db_path=self.db_path, token=TOKEN
+        )
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.base = f"http://127.0.0.1:{self.server.server_address[1]}"
+        self.bearer = {
+            "Authorization": f"Bearer {TOKEN}",
+            "Content-Type": "application/json",
+        }
+
+    def tearDown(self) -> None:
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(timeout=3)
+        self.temp.cleanup()
+
+    def request(self, path: str, method: str = "GET", body=None, headers=None):
+        data = json.dumps(body).encode("utf-8") if body is not None else None
+        request = urllib.request.Request(
+            self.base + path,
+            data=data,
+            method=method,
+            headers=headers or {},
+        )
+        try:
+            response = urllib.request.urlopen(request, timeout=5)
+        except urllib.error.HTTPError as error:
+            response = error
+        raw = response.read()
+        return response.code, json.loads(raw), response.headers
+
+    def invoke_cli(self, *args: str) -> dict:
+        output = io.StringIO()
+        with redirect_stdout(output):
+            code = cli.main(["--db", str(self.db_path), *args])
+        self.assertEqual(0, code)
+        return json.loads(output.getvalue())
+
+    def test_authenticated_reads_are_closed_and_match_cli(self) -> None:
+        status, error, _ = self.request("/v1/memory/doctor")
+        self.assertEqual(401, status)
+        self.assertEqual("authentication_required", error["code"])
+
+        status, doctor, _ = self.request("/v1/memory/doctor", headers=self.bearer)
+        self.assertEqual(200, status)
+        self.assertEqual(
+            self.invoke_cli("memory", "doctor")["recordCounts"],
+            doctor["recordCounts"],
+        )
+
+        status, coverage, _ = self.request(
+            f"/v1/memory/imports/{self.imported['importId']}", headers=self.bearer
+        )
+        self.assertEqual(200, status)
+        self.assertEqual(self.imported["coverage"], coverage)
+
+        status, queried, _ = self.request(
+            "/v1/memory/query?q=brass%20key&limit=5", headers=self.bearer
+        )
+        self.assertEqual(200, status)
+        self.assertTrue(queried["items"])
+
+        status, error, _ = self.request(
+            "/v1/memory/doctor?surprise=1", headers=self.bearer
+        )
+        self.assertEqual(400, status)
+        self.assertEqual("memory_surface_contract_invalid", error["code"])
+
+        status, candidates, _ = self.request(
+            "/v1/wisdom-candidates", headers=self.bearer
+        )
+        self.assertEqual(200, status)
+        self.assertEqual([], candidates["items"])
+
+    def test_portable_export_and_browser_mutation_preserve_security_boundaries(self) -> None:
+        status, manifest, _ = self.request("/v1/memory/export", headers=self.bearer)
+        self.assertEqual(200, status)
+        encoded = json.dumps(manifest, sort_keys=True)
+        self.assertNotIn(str(self.root), encoded)
+        self.assertNotIn("brass key", encoded)
+
+        status, session, headers = self.request("/session")
+        self.assertEqual(200, status)
+        self.assertEqual(CSRF_HEADER_NAME, session["csrfHeader"])
+        cookies = SimpleCookie()
+        for value in headers.get_all("Set-Cookie"):
+            cookies.load(value)
+        cookie_header = "; ".join(
+            f"{name}={morsel.value}" for name, morsel in cookies.items()
+        )
+        browser = {"Cookie": cookie_header, "Content-Type": "application/json"}
+        status, error, _ = self.request(
+            "/v1/memory/export-verifications",
+            "POST",
+            {"manifest": manifest},
+            browser,
+        )
+        self.assertEqual(403, status)
+        self.assertEqual("csrf_validation_failed", error["code"])
+
+        status, verified, _ = self.request(
+            "/v1/memory/export-verifications",
+            "POST",
+            {"manifest": manifest},
+            {
+                **browser,
+                "Origin": self.base,
+                "Sec-Fetch-Site": "same-origin",
+                CSRF_HEADER_NAME: cookies[CSRF_COOKIE_NAME].value,
+            },
+        )
+        self.assertEqual(200, status)
+        self.assertTrue(verified["valid"])
+
+        status, verified_bearer, _ = self.request(
+            "/v1/memory/export-verifications",
+            "POST",
+            {"manifest": manifest},
+            {**self.bearer, "Origin": "https://attacker.invalid"},
+        )
+        self.assertEqual(200, status)
+        self.assertEqual(manifest["manifestDigest"], verified_bearer["manifestDigest"])
+
+
+if __name__ == "__main__":
+    unittest.main()

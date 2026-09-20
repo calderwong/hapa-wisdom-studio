@@ -884,3 +884,14 @@ Port conflicts distinguish the managed Studio, an unmanaged Studio, and an
 unrelated listener. The lifecycle never kills or adopts an unknown process;
 bounded open-port repair is explicit and recorded. See
 `docs/DESKTOP_LIFECYCLE.md`.
+
+## Memory operations plane
+
+The Studio owns a single append-only memory store. Authenticated API and CLI
+operations are thin surfaces over that store, while long-running work enters
+the durable AI-job plane and commits only validated unit outputs. Doctor,
+audit, portable export, rebuild verification, and rollback verification are
+read-only projections. A portable manifest contains digests and origin
+metadata, never source bodies, absolute custody paths, or credentials. Details
+and the complete surface map are in
+`docs/MEMORY_OPERATIONS_API_CLI_2026-09-20.md`.

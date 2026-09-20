@@ -1,0 +1,319 @@
+from __future__ import annotations
+
+import copy
+import hashlib
+import re
+from typing import Any, Mapping
+
+from .db import Database, json_dump, json_load, utc_now
+from .memory import MemoryIntegrityError, MemoryStore
+
+
+EXPORT_VERSION = "hapa.memory-portable-manifest.v1"
+VERIFY_VERSION = "hapa.memory-portable-manifest-verification.v1"
+DOCTOR_VERSION = "hapa.memory-doctor.v1"
+AUDIT_VERSION = "hapa.memory-operations-audit.v1"
+REBUILD_VERSION = "hapa.memory-rebuild-verification.v1"
+ROLLBACK_VERSION = "hapa.memory-rollback-verification.v1"
+
+_DIGEST = re.compile(r"^[a-f0-9]{64}$")
+_PORTABLE_TABLES = (
+    ("memory_imports", "import_id"),
+    ("memory_occurrences", "occurrence_id"),
+    ("memory_occurrence_representations", "representation_id"),
+    ("memory_evidence_capsules", "capsule_id"),
+    ("memory_assertion_reconciliations", "reconciliation_id"),
+    ("memory_artifacts", "artifact_id"),
+    ("memory_role_receipts", "receipt_id"),
+    ("memory_role_qualifications", "qualification_id"),
+    ("memory_structured_states", "state_id"),
+    ("memory_compaction_manifests", "manifest_id"),
+    ("memory_compaction_nodes", "node_id"),
+    ("memory_compaction_invalidations", "invalidation_id"),
+    ("memory_compaction_retrieval_evaluations", "evaluation_id"),
+    ("memory_inheritance_packets", "packet_id"),
+    ("memory_generated_recollections", "generation_id"),
+    ("memory_packets", "packet_id"),
+)
+
+
+def _digest(value: Any) -> str:
+    return hashlib.sha256(json_dump(value).encode("utf-8")).hexdigest()
+
+
+def _seal(value: dict[str, Any], field: str) -> dict[str, Any]:
+    result = copy.deepcopy(value)
+    result[field] = _digest({key: item for key, item in result.items() if key != field})
+    return result
+
+
+class MemoryOperations:
+    """Read-only operational verification and body-free portable manifests."""
+
+    def __init__(self, db: Database):
+        self.db = db
+        self.store = MemoryStore(db)
+
+    def _trigger_audit(self) -> dict[str, Any]:
+        expected = {
+            f"{table}_{suffix}"
+            for table, _ in _PORTABLE_TABLES
+            for suffix in ("no_update", "no_delete")
+        }
+        expected.update(
+            {
+                "memory_source_blobs_no_update",
+                "memory_source_blobs_no_delete",
+                "memory_occurrence_witnesses_no_update",
+                "memory_occurrence_witnesses_no_delete",
+                "memory_witness_representations_no_update",
+                "memory_witness_representations_no_delete",
+            }
+        )
+        actual = {
+            row["name"]
+            for row in self.db.all(
+                "SELECT name FROM sqlite_master WHERE type='trigger' AND name LIKE 'memory_%'"
+            )
+        }
+        return {
+            "expectedTriggerCount": len(expected),
+            "presentTriggerCount": len(expected & actual),
+            "missingTriggers": sorted(expected - actual),
+            "unexpectedMemoryTriggers": sorted(actual - expected),
+        }
+
+    def doctor(self) -> dict[str, Any]:
+        integrity = self.db.connection.execute("PRAGMA integrity_check").fetchone()[0]
+        replay = self.store.replay()
+        triggers = self._trigger_audit()
+        result = {
+            "schemaVersion": DOCTOR_VERSION,
+            "owner": "hapa-wisdom-studio-memory",
+            "sqliteIntegrity": integrity,
+            "memoryReplayOk": replay["ok"],
+            "recordCounts": replay["counts"],
+            "appendOnlyTriggersOk": not triggers["missingTriggers"],
+            "missingTriggers": triggers["missingTriggers"],
+            "bodyFree": True,
+            "writePerformed": False,
+            "checkedAt": utc_now(),
+            "doctorDigest": "",
+        }
+        result = _seal(result, "doctorDigest")
+        return result
+
+    def audit(self) -> dict[str, Any]:
+        replay = self.store.replay()
+        triggers = self._trigger_audit()
+        result = {
+            "schemaVersion": AUDIT_VERSION,
+            "owner": "hapa-wisdom-studio-memory",
+            "replay": replay,
+            "appendOnlyCustody": triggers,
+            "authority": {
+                "sourceMutationPerformed": False,
+                "acceptedStateMutationPerformed": False,
+                "canonMutationPerformed": False,
+                "externalWritebackPerformed": False,
+            },
+            "auditedAt": utc_now(),
+            "auditDigest": "",
+        }
+        return _seal(result, "auditDigest")
+
+    def export_manifest(self) -> dict[str, Any]:
+        collections: list[dict[str, Any]] = []
+        for table, identity in _PORTABLE_TABLES:
+            rows = self.db.all(
+                f"SELECT {identity},record_digest,created_at FROM {table} ORDER BY created_at,{identity}"
+            )
+            collections.append(
+                {
+                    "collection": table,
+                    "count": len(rows),
+                    "records": [
+                        {
+                            "id": row[identity],
+                            "recordDigest": row["record_digest"],
+                            "createdAt": row["created_at"],
+                        }
+                        for row in rows
+                    ],
+                }
+            )
+        blobs = self.db.all(
+            "SELECT digest,media_type,byte_count,created_at FROM memory_source_blobs ORDER BY created_at,digest"
+        )
+        witnesses = self.db.one("SELECT count(*) AS n FROM memory_occurrence_witnesses")["n"]
+        links = self.db.one("SELECT count(*) AS n FROM memory_witness_representations")["n"]
+        origin_references = []
+        for row in self.db.all(
+            "SELECT record_json FROM memory_imports ORDER BY created_at,import_id"
+        ):
+            record = json_load(row["record_json"], {})
+            origin_references.append(
+                {
+                    "importId": record["importId"],
+                    "provider": record["provider"],
+                    "nativeConversationId": record["nativeConversationId"],
+                    "blobDigest": record["blobDigest"],
+                    "parserVersion": record["parserVersion"],
+                    "realm": record["realm"],
+                    "authorityScope": record["authorityScope"],
+                    "recordDigest": record["recordDigest"],
+                }
+            )
+        result = {
+            "schemaVersion": EXPORT_VERSION,
+            "owner": "hapa-wisdom-studio-memory",
+            "generatedAt": utc_now(),
+            "sourceBlobs": [
+                {
+                    "digest": row["digest"],
+                    "mediaType": row["media_type"],
+                    "byteCount": row["byte_count"],
+                    "createdAt": row["created_at"],
+                    "contentIncluded": False,
+                }
+                for row in blobs
+            ],
+            "originReferences": origin_references,
+            "witnessCount": witnesses,
+            "witnessRepresentationLinkCount": links,
+            "collections": collections,
+            "custody": {
+                "rawBodiesIncluded": False,
+                "normalizedBodiesIncluded": False,
+                "absolutePathsIncluded": False,
+                "credentialsIncluded": False,
+                "opaqueOriginReferencesPreserved": True,
+            },
+            "authority": {
+                "readOnlyExport": True,
+                "acknowledgedExternalPublication": False,
+                "sourceMutationPerformed": False,
+                "canonMutationPerformed": False,
+            },
+            "manifestDigest": "",
+        }
+        return _seal(result, "manifestDigest")
+
+    @staticmethod
+    def verify_export(value: Mapping[str, Any]) -> dict[str, Any]:
+        if not isinstance(value, Mapping):
+            raise MemoryIntegrityError(
+                "memory_export_invalid", "portable manifest must be an object", status=400
+            )
+        manifest = copy.deepcopy(dict(value))
+        required = {
+            "schemaVersion", "owner", "generatedAt", "sourceBlobs", "originReferences", "witnessCount",
+            "witnessRepresentationLinkCount", "collections", "custody", "authority",
+            "manifestDigest",
+        }
+        if set(manifest) != required or manifest.get("schemaVersion") != EXPORT_VERSION:
+            raise MemoryIntegrityError(
+                "memory_export_invalid", "portable manifest does not match its closed contract", status=400
+            )
+        supplied = manifest.get("manifestDigest")
+        if not isinstance(supplied, str) or not _DIGEST.fullmatch(supplied):
+            raise MemoryIntegrityError(
+                "memory_export_invalid", "portable manifest digest is invalid", status=400
+            )
+        expected = _digest({key: item for key, item in manifest.items() if key != "manifestDigest"})
+        custody = manifest.get("custody")
+        if supplied != expected or custody != {
+            "rawBodiesIncluded": False,
+            "normalizedBodiesIncluded": False,
+            "absolutePathsIncluded": False,
+            "credentialsIncluded": False,
+            "opaqueOriginReferencesPreserved": True,
+        }:
+            raise MemoryIntegrityError(
+                "memory_export_invalid", "portable manifest digest or custody boundary failed", status=409
+            )
+        serialized = json_dump(manifest).lower()
+        forbidden = ("sourcepath", "databasepath", "api_key", "access_token", "private_key")
+        if any(marker in serialized for marker in forbidden):
+            raise MemoryIntegrityError(
+                "memory_export_secret_risk", "portable manifest contains a forbidden custody field", status=409
+            )
+        result = {
+            "schemaVersion": VERIFY_VERSION,
+            "manifestDigest": supplied,
+            "valid": True,
+            "writePerformed": False,
+            "verifiedAt": utc_now(),
+            "verificationDigest": "",
+        }
+        return _seal(result, "verificationDigest")
+
+    def rebuild_verification(self) -> dict[str, Any]:
+        replay = self.store.replay()
+        export = self.export_manifest()
+        verified = self.verify_export(export)
+        import_count = self.db.one("SELECT count(*) AS n FROM memory_imports")["n"]
+        source_blob_count = self.db.one(
+            "SELECT count(*) AS n FROM memory_source_blobs"
+        )["n"]
+        result = {
+            "schemaVersion": REBUILD_VERSION,
+            "replayOk": replay["ok"],
+            "portableManifestDigest": export["manifestDigest"],
+            "portableManifestValid": verified["valid"],
+            "importCount": import_count,
+            "sourceBlobCount": source_blob_count,
+            "rebuildInputsAvailable": import_count == 0 or source_blob_count > 0,
+            "writePerformed": False,
+            "sourceMutationPerformed": False,
+            "verifiedAt": utc_now(),
+            "verificationDigest": "",
+        }
+        return _seal(result, "verificationDigest")
+
+    def rollback_verification(self) -> dict[str, Any]:
+        invalidations = []
+        for row in self.db.all(
+            "SELECT invalidation_id,node_id,reason,record_digest,created_at FROM memory_compaction_invalidations ORDER BY created_at,invalidation_id"
+        ):
+            invalidations.append(
+                {
+                    "invalidationId": row["invalidation_id"],
+                    "nodeId": row["node_id"],
+                    "reason": row["reason"],
+                    "recordDigest": row["record_digest"],
+                    "createdAt": row["created_at"],
+                }
+            )
+        replacements = []
+        for row in self.db.all(
+            "SELECT node_id,record_json,record_digest FROM memory_compaction_nodes ORDER BY created_at,node_id"
+        ):
+            record = json_load(row["record_json"], {})
+            if record.get("supersedesNodeId"):
+                replacements.append(
+                    {
+                        "nodeId": row["node_id"],
+                        "supersedesNodeId": record["supersedesNodeId"],
+                        "recordDigest": row["record_digest"],
+                    }
+                )
+        result = {
+            "schemaVersion": ROLLBACK_VERSION,
+            "invalidationCount": len(invalidations),
+            "replacementCount": len(replacements),
+            "invalidations": invalidations,
+            "replacements": replacements,
+            "rollbackMechanism": "append-invalidation-and-compile-replacement",
+            "destructiveDeleteRequired": False,
+            "writePerformed": False,
+            "verifiedAt": utc_now(),
+            "verificationDigest": "",
+        }
+        return _seal(result, "verificationDigest")
+
+
+__all__ = [
+    "AUDIT_VERSION", "DOCTOR_VERSION", "EXPORT_VERSION", "MemoryOperations",
+    "REBUILD_VERSION", "ROLLBACK_VERSION", "VERIFY_VERSION",
+]

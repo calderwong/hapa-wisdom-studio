@@ -92,6 +92,8 @@ from .heuristic_semantic_migration_surfaces import (
     handle_heuristic_semantic_migration_get,
     handle_heuristic_semantic_migration_post,
 )
+from .memory import MemoryIntegrityError
+from .memory_surfaces import handle_memory_get, handle_memory_post
 from .evidence_anchor_surfaces import (
     assert_evidence_project,
     create_anchor_from_request,
@@ -167,6 +169,7 @@ from .storyboard_workbench_surfaces import (
     handle_storyboard_workbench_post,
 )
 from .writer_generation import WriterGenerationError, WriterGenerationStore
+from .wisdom_candidates import WisdomCandidateError
 
 
 CAPABILITIES = {
@@ -178,6 +181,11 @@ CAPABILITIES = {
         "explicit-card-route-validation", "verified-semantic-card-routing", "honest-no-card-routing",
         "avatar-role-templates", "revision-transaction-packaging", "story-object-revisions",
         "append-only-card-experience", "hash-linked-card-experience-v2",
+        "content-addressed-codex-memory-import", "append-only-experience-occurrences",
+        "exact-unicode-evidence-capsules", "independent-red-blue-green-memory-lenses",
+        "recursive-bounded-memory-compaction", "orientation-only-context-packet-compilation",
+        "deterministic-memory-replay", "authenticated-memory-api-cli-parity",
+        "body-free-portable-memory-manifests", "read-only-memory-rebuild-rollback-verification",
         "experience-correction-and-supersession", "deterministic-card-health-replay-and-recovery",
         "lineage-events", "ui-api-cli-parity", "provider-neutral-avatar-contract",
         "provider-adapter-runtime", "semantic-output-contracts", "append-only-semantic-ledger",
@@ -2167,6 +2175,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
                 or "/mode-runs" in path
                 or "/tool-authority" in path
                 or "/heuristic-semantic-" in path
+                or path.startswith("/v1/memory")
+                or path.startswith("/v1/wisdom-candidates")
             ):
                 query = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
             if path == "/health":
@@ -2199,6 +2209,12 @@ class WisdomHandler(BaseHTTPRequestHandler):
                 return
             if not self._require_auth():
                 return
+            if path.startswith("/v1/memory") or path.startswith("/v1/wisdom-candidates"):
+                with Database(self.server.db_path) as db:
+                    memory_result = handle_memory_get(db, path, query)
+                if memory_result is not None:
+                    self._json(memory_result.status, memory_result.document)
+                    return
             path_parts = path.strip("/").split("/")
             if (
                 len(path_parts) >= 4
@@ -2620,6 +2636,10 @@ class WisdomHandler(BaseHTTPRequestHandler):
         except RequestSecurityError as error:
             self._json(error.status, error.document(), error.headers)
         except AIJobError as error:
+            self._json(error.status, error.document())
+        except MemoryIntegrityError as error:
+            self._json(error.status, error.document())
+        except WisdomCandidateError as error:
             self._json(error.status, error.document())
         except ModeOrchestrationError as error:
             self._json(error.status, error.document())
@@ -3746,6 +3766,19 @@ class WisdomHandler(BaseHTTPRequestHandler):
                         status=400,
                     ) from error
                 raise
+            if path.startswith("/v1/memory") or path.startswith("/v1/wisdom-candidates"):
+                with Database(self.server.db_path) as db:
+                    memory_result = handle_memory_post(
+                        db,
+                        self.server.provider_registry,
+                        path,
+                        urllib.parse.parse_qs(parsed.query, keep_blank_values=True),
+                        body,
+                        actor_id=REVISION_HUMAN_ACTOR,
+                    )
+                if memory_result is not None:
+                    self._json(memory_result.status, memory_result.document)
+                    return
             path_parts = path.strip("/").split("/")
             if (
                 len(path_parts) >= 4
@@ -4055,6 +4088,10 @@ class WisdomHandler(BaseHTTPRequestHandler):
         except RequestSecurityError as error:
             self._json(error.status, error.document(), error.headers)
         except AIJobError as error:
+            self._json(error.status, error.document())
+        except MemoryIntegrityError as error:
+            self._json(error.status, error.document())
+        except WisdomCandidateError as error:
             self._json(error.status, error.document())
         except ModeOrchestrationError as error:
             self._json(error.status, error.document())

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/memory-portable-manifest-verification.schema.json",
+  "title": "Portable memory manifest verification",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "manifestDigest", "valid", "writePerformed", "verifiedAt", "verificationDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-portable-manifest-verification.v1"},
+    "manifestDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "valid": {"const": true}, "writePerformed": {"const": false},
+    "verifiedAt": {"type": "string"}, "verificationDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}
