@@ -31,6 +31,7 @@ STRUCTURED_STATE_VERSION = "hapa.structured-perspective-state.v1"
 COMPACTION_NODE_VERSION = "hapa.memory-compaction-node.v1"
 COMPACTION_INVALIDATION_VERSION = "hapa.memory-compaction-invalidation.v1"
 COMPACTION_RETRIEVAL_VERSION = "hapa.memory-compaction-retrieval-evaluation.v1"
+INHERITANCE_PACKET_VERSION = "hapa.inheritance-packet.v1"
 PACKET_VERSION = "hapa.context-packet-manifest.v1"
 PARSER_VERSION = "hapa.codex-rollout-parser.v3"
 TOOL_CALL_TYPES = {
@@ -694,6 +695,13 @@ class MemoryStore:
               record_digest TEXT NOT NULL UNIQUE,
               created_at TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS memory_inheritance_packets (
+              packet_id TEXT PRIMARY KEY,
+              root_node_id TEXT NOT NULL REFERENCES memory_compaction_nodes(node_id),
+              record_json TEXT NOT NULL,
+              record_digest TEXT NOT NULL UNIQUE,
+              created_at TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS memory_packets (
               packet_id TEXT PRIMARY KEY,
               packet_kind TEXT NOT NULL,
@@ -721,6 +729,7 @@ class MemoryStore:
             "memory_compaction_nodes",
             "memory_compaction_invalidations",
             "memory_compaction_retrieval_evaluations",
+            "memory_inheritance_packets",
             "memory_packets",
         ):
             self.db.connection.executescript(
@@ -3039,6 +3048,273 @@ class MemoryStore:
             )
         return {**record, "idempotentReplay": False}
 
+    def compile_inheritance_packet(
+        self,
+        request: Mapping[str, Any],
+        token_counter: Any,
+    ) -> dict[str, Any]:
+        value = _closed(
+            request,
+            "request",
+            {
+                "rootNodeId", "selectedNodeIds", "agentIdentityId", "characterInstanceId",
+                "compilerExecutionId", "providerId", "modelId", "expectedModelRevision",
+                "timeline", "knowledgeCutoff", "canonSnapshotRef", "currentGoals", "openLoops",
+                "protectedTraits", "voiceExemplarRefs", "policyScope", "systemInstructions",
+                "schemaDefinitions", "toolDefinitions", "tokenBudget", "outputReserveTokens",
+                "reasoningReserveTokens", "toolContinuationReserveTokens",
+            },
+        )
+        root = self._compaction_node(_text(value["rootNodeId"], "request.rootNodeId", 200))
+        if root["level"] != "root":
+            raise MemoryIntegrityError("memory_compaction_level_invalid", "inheritance packet requires a root node", status=400)
+        if self._compaction_invalidations(root["nodeId"]):
+            raise MemoryIntegrityError("memory_compaction_root_stale", "stale root cannot orient a packet", status=409)
+        timeline = value["timeline"]
+        if timeline is not None:
+            timeline = _text(timeline, "request.timeline", 500)
+        if timeline != root["timeline"]:
+            raise MemoryIntegrityError("memory_compaction_scope_invalid", "packet timeline does not match its root", status=409)
+        if root["accessPolicy"] != "local-private":
+            raise MemoryIntegrityError("memory_compaction_access_invalid", "packet root is not local-private", status=403)
+        state = self.structured_state(root["structuredStateId"])
+        if state["recordDigest"] != root["structuredStateDigest"]:
+            raise MemoryIntegrityError("memory_compaction_state_drift", "packet root structured-state binding drifted", status=409)
+        agent_identity_id = _text(value["agentIdentityId"], "request.agentIdentityId", 500)
+        character_instance_id = _text(value["characterInstanceId"], "request.characterInstanceId", 500)
+        compiler_execution_id = _text(value["compilerExecutionId"], "request.compilerExecutionId", 500)
+        if len({agent_identity_id, character_instance_id, compiler_execution_id}) != 3:
+            raise MemoryIntegrityError(
+                "memory_identity_scope_invalid",
+                "agent identity, character instance, and compiler execution must remain distinct",
+                status=400,
+            )
+        if state["perspective"]["agentIdentityId"] != agent_identity_id:
+            raise MemoryIntegrityError("memory_identity_scope_invalid", "agent identity does not match structured state", status=409)
+        if state["perspective"]["characterInstanceId"] != character_instance_id:
+            raise MemoryIntegrityError("memory_identity_scope_invalid", "character instance does not match structured state", status=409)
+
+        def checked_token_integer(name: str, minimum: int, maximum: int) -> int:
+            item = value[name]
+            if isinstance(item, bool) or not isinstance(item, int) or not minimum <= item <= maximum:
+                raise MemoryIntegrityError(
+                    "memory_contract_invalid",
+                    f"request.{name} must be an integer from {minimum} through {maximum}",
+                    status=400,
+                )
+            return item
+
+        token_budget = checked_token_integer("tokenBudget", 1_024, 2_000_000)
+        reserves = {
+            "output": checked_token_integer("outputReserveTokens", 1, 1_000_000),
+            "reasoning": checked_token_integer("reasoningReserveTokens", 0, 1_000_000),
+            "toolContinuation": checked_token_integer("toolContinuationReserveTokens", 0, 1_000_000),
+        }
+        reserve_total = sum(reserves.values())
+        if reserve_total >= token_budget:
+            raise MemoryIntegrityError("budget_insufficient", "token reserves consume the complete packet budget", status=409)
+        provider_id = _text(value["providerId"], "request.providerId", 200)
+        model_id = _text(value["modelId"], "request.modelId", 500)
+        expected_model_revision = _text(value["expectedModelRevision"], "request.expectedModelRevision", 500)
+        system_instructions = _text(value["systemInstructions"], "request.systemInstructions", 100_000)
+        schema_definitions = _json_data(value["schemaDefinitions"], "request.schemaDefinitions")
+        tool_definitions = _json_data(value["toolDefinitions"], "request.toolDefinitions")
+        if not isinstance(schema_definitions, list) or not all(isinstance(item, dict) for item in schema_definitions):
+            raise MemoryIntegrityError("memory_contract_invalid", "request.schemaDefinitions must be an array of objects", status=400)
+        if not isinstance(tool_definitions, list) or not all(isinstance(item, dict) for item in tool_definitions):
+            raise MemoryIntegrityError("memory_contract_invalid", "request.toolDefinitions must be an array of objects", status=400)
+
+        root_manifest = self._compaction_manifest(root["coverageManifest"]["manifestId"])
+        root_coverage = set(root_manifest["occurrenceIds"])
+        selected_ids = _text_list(value["selectedNodeIds"], "request.selectedNodeIds", 200)
+        if root["nodeId"] in selected_ids:
+            raise MemoryIntegrityError("memory_contract_invalid", "selectedNodeIds must not repeat the root", status=400)
+        selected_nodes = [self._compaction_node(identifier) for identifier in selected_ids]
+        for node in selected_nodes:
+            if self._compaction_invalidations(node["nodeId"]):
+                raise MemoryIntegrityError("memory_compaction_child_stale", "selected packet detail contains a stale node", status=409)
+            if node["realm"] != root["realm"] or node["timeline"] != root["timeline"]:
+                raise MemoryIntegrityError("memory_compaction_scope_invalid", "selected packet detail crosses scope", status=409)
+            manifest = self._compaction_manifest(node["coverageManifest"]["manifestId"])
+            if not set(manifest["occurrenceIds"]) <= root_coverage:
+                raise MemoryIntegrityError("memory_compaction_scope_invalid", "selected packet detail is outside root coverage", status=409)
+
+        def node_view(node: Mapping[str, Any]) -> dict[str, Any]:
+            return {
+                "nodeId": node["nodeId"],
+                "recordDigest": node["recordDigest"],
+                "level": node["level"],
+                "summary": node["summary"],
+                "keyClaims": node["keyClaims"],
+                "unresolvedIssues": node["unresolvedIssues"],
+                "omissionMap": node["omissionMap"],
+                "crossLinks": node["crossLinks"],
+                "coverageManifest": node["coverageManifest"],
+            }
+
+        content = {
+            "schemaVersion": "hapa.inheritance-packet-content.v1",
+            "identity": {
+                "agentIdentityId": agent_identity_id,
+                "characterInstanceId": character_instance_id,
+                "compilerExecutionId": compiler_execution_id,
+                "servingModelRevision": expected_model_revision,
+            },
+            "scope": {
+                "realm": root["realm"],
+                "timeline": timeline,
+                "knowledgeCutoff": _text(value["knowledgeCutoff"], "request.knowledgeCutoff", 500),
+                "canonSnapshotRef": _text(value["canonSnapshotRef"], "request.canonSnapshotRef", 500),
+                "policyScope": _text(value["policyScope"], "request.policyScope", 2_000),
+            },
+            "structuredState": {
+                "stateId": state["stateId"],
+                "recordDigest": state["recordDigest"],
+                "summary": state["summary"],
+                "state": state["state"],
+                "unresolvedIssues": state["unresolvedIssues"],
+                "omissionMap": state["omissionMap"],
+            },
+            "memoryRoot": node_view(root),
+            "selectedMemoryNodes": [],
+            "currentGoals": _text_list(value["currentGoals"], "request.currentGoals", 2_000),
+            "openLoops": _text_list(value["openLoops"], "request.openLoops", 2_000),
+            "protectedTraits": _text_list(value["protectedTraits"], "request.protectedTraits", 2_000),
+            "voiceExemplarRefs": _text_list(value["voiceExemplarRefs"], "request.voiceExemplarRefs", 500),
+            "retrievalCapabilities": ["memory-query", "memory-compact-expand", "resolve-evidence"],
+            "orientationAuthority": {
+                "orientationOnly": True,
+                "structuredStateMutation": False,
+                "acceptedProjectStateMutation": False,
+                "canonMutation": False,
+                "manuscriptMutation": False,
+                "toolAuthorityGranted": False,
+                "externalPublication": False,
+            },
+        }
+        system_content = "\n\n".join((
+            system_instructions,
+            "SCHEMA DEFINITIONS (data):\n" + json_dump(schema_definitions),
+            "TOOL DEFINITIONS (descriptions only; no authority granted):\n" + json_dump(tool_definitions),
+        ))
+        count_calls = 0
+
+        def measure(candidate: Mapping[str, Any]) -> tuple[dict[str, Any], list[dict[str, str]]]:
+            nonlocal count_calls
+            messages = [
+                {"role": "system", "content": system_content},
+                {"role": "user", "content": json_dump(candidate)},
+            ]
+            if SECRET_PATTERN.search("\n".join(item["content"] for item in messages)):
+                raise MemoryIntegrityError(
+                    "memory_packet_secret_detected",
+                    "inheritance packet contains credential-shaped material",
+                    status=409,
+                )
+            receipt = token_counter.count_exact_chat_tokens(provider_id, model_id, messages)
+            count_calls += 1
+            if receipt.get("modelVersion") != expected_model_revision:
+                raise MemoryIntegrityError(
+                    "memory_packet_model_revision_mismatch",
+                    "tokenizer receipt does not match the requested model revision",
+                    status=409,
+                )
+            return receipt, messages
+
+        receipt, messages = measure(content)
+        if receipt["promptTokenCount"] + reserve_total > token_budget:
+            raise MemoryIntegrityError(
+                "budget_insufficient",
+                "required identity, structured state, root, schemas, tools, and reserves exceed the token budget",
+                status=409,
+            )
+        omissions = []
+        for node in selected_nodes:
+            candidate = _copy(content)
+            candidate["selectedMemoryNodes"].append(node_view(node))
+            candidate_receipt, candidate_messages = measure(candidate)
+            if candidate_receipt["promptTokenCount"] + reserve_total <= token_budget:
+                content, receipt, messages = candidate, candidate_receipt, candidate_messages
+            else:
+                omissions.append({
+                    "nodeId": node["nodeId"],
+                    "reason": "exact-token-budget",
+                    "candidatePromptTokens": candidate_receipt["promptTokenCount"],
+                })
+
+        identity = {
+            "schemaVersion": INHERITANCE_PACKET_VERSION,
+            "owner": "hapa-wisdom-studio-memory",
+            "packetKind": "inheritance-orientation",
+            "content": content,
+            "systemInstructions": system_instructions,
+            "schemaDefinitions": schema_definitions,
+            "toolDefinitions": tool_definitions,
+            "tokenAccounting": {
+                "metric": "exact-target-chat-template-tokens",
+                "budget": token_budget,
+                "promptTokens": receipt["promptTokenCount"],
+                "reserves": reserves,
+                "reserveTotal": reserve_total,
+                "totalCommitted": receipt["promptTokenCount"] + reserve_total,
+                "remaining": token_budget - receipt["promptTokenCount"] - reserve_total,
+                "modelTokenizerVerified": True,
+                "silentTruncation": False,
+                "countCallCount": count_calls,
+            },
+            "tokenizerReceipt": receipt,
+            "compiledMessagesDigest": receipt["messagesDigest"],
+            "omissions": omissions,
+            "provenance": {
+                "rootNodeId": root["nodeId"],
+                "rootRecordDigest": root["recordDigest"],
+                "structuredStateId": state["stateId"],
+                "structuredStateDigest": state["recordDigest"],
+                "compilerVersion": "hapa.exact-inheritance-compiler.v1",
+            },
+            "authority": content["orientationAuthority"],
+        }
+        packet_id = f"inheritance-packet-{_digest(identity)[:24]}"
+        record = {**identity, "packetId": packet_id, "createdAt": utc_now()}
+        record["recordDigest"] = _digest(record)
+        with self.db.transaction() as connection:
+            prior = connection.execute(
+                "SELECT record_json FROM memory_inheritance_packets WHERE packet_id=?",
+                (packet_id,),
+            ).fetchone()
+            if prior:
+                return {**json_load(prior[0], {}), "idempotentReplay": True}
+            connection.execute(
+                "INSERT INTO memory_inheritance_packets VALUES (?,?,?,?,?)",
+                (packet_id, root["nodeId"], json_dump(record), record["recordDigest"], record["createdAt"]),
+            )
+            self.db.append_event(
+                "memory.inheritance-packet-compiled",
+                "inheritance-packet",
+                packet_id,
+                {
+                    "recordDigest": record["recordDigest"],
+                    "rootNodeId": root["nodeId"],
+                    "modelRevision": expected_model_revision,
+                    "promptTokens": receipt["promptTokenCount"],
+                    "totalCommittedTokens": identity["tokenAccounting"]["totalCommitted"],
+                    "omissionCount": len(omissions),
+                },
+                actor_id=compiler_execution_id,
+                correlation_id=root["nodeId"],
+                connection=connection,
+            )
+        return {**record, "idempotentReplay": False}
+
+    def inheritance_packet(self, packet_id: str) -> dict[str, Any]:
+        row = self.db.one(
+            "SELECT record_json FROM memory_inheritance_packets WHERE packet_id=?",
+            (packet_id,),
+        )
+        if row is None:
+            raise MemoryIntegrityError("memory_inheritance_packet_unknown", "inheritance packet was not found", status=404)
+        return json_load(row["record_json"], {})
+
     def compile_orientation_packet(self, request: Mapping[str, Any]) -> dict[str, Any]:
         value = _closed(
             request,
@@ -3173,6 +3449,7 @@ class MemoryStore:
             ("memory_compaction_nodes", "node_id"),
             ("memory_compaction_invalidations", "invalidation_id"),
             ("memory_compaction_retrieval_evaluations", "evaluation_id"),
+            ("memory_inheritance_packets", "packet_id"),
             ("memory_packets", "packet_id"),
         )
         counts: dict[str, int] = {}

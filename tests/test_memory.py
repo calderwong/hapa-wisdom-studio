@@ -76,6 +76,33 @@ class MemoryRoleFixtureRegistry:
         }
 
 
+class ExactTokenFixtureCounter:
+    def __init__(self):
+        self.calls = []
+
+    def count_exact_chat_tokens(self, provider_id, model_id, messages):
+        self.calls.append(json.loads(json.dumps(messages)))
+        rendered = "<bos>" + "".join(
+            f"<turn:{message['role']}>\n{message['content']}<end>\n" for message in messages
+        ) + "<turn:assistant>\n"
+        return {
+            "schemaVersion": "hapa.exact-chat-token-count.v1",
+            "providerId": provider_id,
+            "providerVersion": "fixture-provider-1.0.0",
+            "adapterId": "fixture-exact-tokenizer",
+            "adapterVersion": "1.0.0",
+            "modelId": model_id,
+            "modelVersion": "fixture-model-sha256:exact",
+            "chatTemplateDigest": "1" * 64,
+            "promptTokenCount": len(rendered),
+            "measurementMode": "synthetic-test-codepoint-tokenizer",
+            "liveExecuted": False,
+            "messagesDigest": digest_json(messages),
+            "truthStatus": "synthetic-test",
+            "productionEligible": False,
+        }
+
+
 class MemoryStoreTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
@@ -367,6 +394,59 @@ class MemoryStoreTests(unittest.TestCase):
                 "generatedAt": "2026-09-20T04:00:00Z",
             },
             "supersedesNodeId": supersedes,
+        }
+
+    def build_compaction_hierarchy(self, state_id, rows):
+        episodes = []
+        for index in range(0, 16, 2):
+            pair = rows[index:index + 2]
+            episodes.append(self.store.compile_compaction_node(self.compaction_request(
+                "episode", state_id, pair[0]["occurrenceId"],
+                sources=[item["occurrenceId"] for item in pair], execution=f"packet-episode-{index // 2}",
+            )))
+        phases = []
+        for index in range(0, 8, 2):
+            phases.append(self.store.compile_compaction_node(self.compaction_request(
+                "phase", state_id, rows[index * 2]["occurrenceId"],
+                children=[item["nodeId"] for item in episodes[index:index + 2]], execution=f"packet-phase-{index // 2}",
+            )))
+        epochs = []
+        for index in range(0, 4, 2):
+            epochs.append(self.store.compile_compaction_node(self.compaction_request(
+                "epoch", state_id, rows[index * 4]["occurrenceId"],
+                children=[item["nodeId"] for item in phases[index:index + 2]], execution=f"packet-epoch-{index // 2}",
+            )))
+        root = self.store.compile_compaction_node(self.compaction_request(
+            "root", state_id, rows[0]["occurrenceId"],
+            children=[item["nodeId"] for item in epochs], execution="packet-root",
+        ))
+        return root, episodes, phases, epochs
+
+    def inheritance_packet_request(self, root_id, *, selected=None, execution="packet-compiler:fixture-1", budget=100_000):
+        return {
+            "rootNodeId": root_id,
+            "selectedNodeIds": selected or [],
+            "agentIdentityId": "local-agent:fixture-revision-1",
+            "characterInstanceId": "character-instance:fixture-main",
+            "compilerExecutionId": execution,
+            "providerId": "fake-test",
+            "modelId": "fake-structured-v1",
+            "expectedModelRevision": "fixture-model-sha256:exact",
+            "timeline": None,
+            "knowledgeCutoff": "2026-09-19T20:00:07Z",
+            "canonSnapshotRef": "canon-snapshot:none-fixture",
+            "currentGoals": ["Preserve exact evidence."],
+            "openLoops": ["Human review remains open."],
+            "protectedTraits": ["Do not invent unavailable facts."],
+            "voiceExemplarRefs": [],
+            "policyScope": "orientation-only-fixture",
+            "systemInstructions": "Use the supplied candidate memory only for bounded orientation.",
+            "schemaDefinitions": [{"name": "fixture-output", "type": "object"}],
+            "toolDefinitions": [{"name": "memory-expand", "description": "Read scoped exact evidence."}],
+            "tokenBudget": budget,
+            "outputReserveTokens": 200,
+            "reasoningReserveTokens": 100,
+            "toolContinuationReserveTokens": 50,
         }
 
     def test_import_preserves_raw_bytes_occurrences_order_and_redacted_projection(self) -> None:
@@ -892,6 +972,87 @@ class MemoryStoreTests(unittest.TestCase):
             ))
         self.assertEqual("memory_compaction_child_stale", stale_child_error.exception.code)
 
+    def test_exact_inheritance_packet_counts_chat_template_reserves_and_discloses_omissions(self) -> None:
+        occurrence, capsule, qualification = self.qualified_rgb_fixture()
+        state = self.store.compile_structured_state(self.structured_state_request(occurrence, capsule, qualification))
+        rows = self.store.occurrences("hapa-memory-fixture", limit=500)["items"][:16]
+        root, episodes, _, _ = self.build_compaction_hierarchy(state["stateId"], rows)
+        counter = ExactTokenFixtureCounter()
+        base = self.store.compile_inheritance_packet(
+            self.inheritance_packet_request(root["nodeId"], execution="packet-compiler:fixture-base"),
+            counter,
+        )
+        accounting = base["tokenAccounting"]
+        self.assertEqual("exact-target-chat-template-tokens", accounting["metric"])
+        self.assertEqual(
+            accounting["promptTokens"] + accounting["reserveTotal"],
+            accounting["totalCommitted"],
+        )
+        self.assertTrue(accounting["modelTokenizerVerified"])
+        self.assertFalse(accounting["silentTruncation"])
+        self.assertEqual("synthetic-test-codepoint-tokenizer", base["tokenizerReceipt"]["measurementMode"])
+        self.assertEqual(state["stateId"], base["content"]["structuredState"]["stateId"])
+        self.assertEqual(root["nodeId"], base["content"]["memoryRoot"]["nodeId"])
+        self.assertFalse(base["authority"]["structuredStateMutation"])
+        self.assertFalse(base["authority"]["canonMutation"])
+        self.assertFalse(base["authority"]["toolAuthorityGranted"])
+        self.assertEqual(base["recordDigest"], self.store.inheritance_packet(base["packetId"])["recordDigest"])
+
+        tight_budget = accounting["totalCommitted"] + 10
+        bounded = self.store.compile_inheritance_packet(
+            self.inheritance_packet_request(
+                root["nodeId"], selected=[episodes[0]["nodeId"]],
+                execution="packet-compiler:fixture-bounded", budget=tight_budget,
+            ),
+            counter,
+        )
+        self.assertEqual([], bounded["content"]["selectedMemoryNodes"])
+        self.assertEqual(episodes[0]["nodeId"], bounded["omissions"][0]["nodeId"])
+        self.assertEqual("exact-token-budget", bounded["omissions"][0]["reason"])
+        self.assertLessEqual(bounded["tokenAccounting"]["totalCommitted"], tight_budget)
+        self.assertTrue(self.store.compile_inheritance_packet(
+            self.inheritance_packet_request(
+                root["nodeId"], selected=[episodes[0]["nodeId"]],
+                execution="packet-compiler:fixture-bounded", budget=tight_budget,
+            ),
+            counter,
+        )["idempotentReplay"])
+        self.assertTrue(self.store.replay()["ok"])
+        with self.assertRaisesRegex(Exception, "append-only"):
+            self.db.connection.execute("DELETE FROM memory_inheritance_packets")
+
+    def test_exact_inheritance_packet_fails_closed_on_budget_model_secret_and_stale_root(self) -> None:
+        occurrence, capsule, qualification = self.qualified_rgb_fixture()
+        state = self.store.compile_structured_state(self.structured_state_request(occurrence, capsule, qualification))
+        rows = self.store.occurrences("hapa-memory-fixture", limit=500)["items"][:16]
+        root, episodes, _, _ = self.build_compaction_hierarchy(state["stateId"], rows)
+        counter = ExactTokenFixtureCounter()
+        with self.assertRaises(MemoryIntegrityError) as budget_error:
+            self.store.compile_inheritance_packet(
+                self.inheritance_packet_request(root["nodeId"], budget=1_024), counter,
+            )
+        self.assertEqual("budget_insufficient", budget_error.exception.code)
+        mismatched = self.inheritance_packet_request(root["nodeId"], execution="packet-compiler:mismatch")
+        mismatched["expectedModelRevision"] = "fixture-model-sha256:wrong"
+        with self.assertRaises(MemoryIntegrityError) as model_error:
+            self.store.compile_inheritance_packet(mismatched, counter)
+        self.assertEqual("memory_packet_model_revision_mismatch", model_error.exception.code)
+        secret = self.inheritance_packet_request(root["nodeId"], execution="packet-compiler:secret")
+        secret["systemInstructions"] = "password=do-not-send"
+        with self.assertRaises(MemoryIntegrityError) as secret_error:
+            self.store.compile_inheritance_packet(secret, counter)
+        self.assertEqual("memory_packet_secret_detected", secret_error.exception.code)
+        self.store.invalidate_compaction({
+            "nodeId": episodes[0]["nodeId"], "reason": "drift-audit-failure",
+            "triggerRef": "audit:fixture", "actorId": "human:fixture-reviewer",
+        })
+        with self.assertRaises(MemoryIntegrityError) as stale_error:
+            self.store.compile_inheritance_packet(
+                self.inheritance_packet_request(root["nodeId"], execution="packet-compiler:stale"), counter,
+            )
+        self.assertEqual("memory_compaction_root_stale", stale_error.exception.code)
+        self.assertEqual(0, self.db.one("SELECT count(*) AS n FROM memory_inheritance_packets")["n"])
+
     def test_evidence_capsule_binds_current_and_historical_text_data_and_scope(self) -> None:
         self.imported()
         rows = self.store.occurrences("hapa-memory-fixture", limit=500)["items"]
@@ -1100,6 +1261,10 @@ class MemoryStoreTests(unittest.TestCase):
             "schemas/memory-compaction-node.schema.json",
             manifest["interfaces"]["memoryCompactionNodeSchema"],
         )
+        self.assertEqual(
+            "schemas/inheritance-packet.schema.json",
+            manifest["interfaces"]["inheritancePacketSchema"],
+        )
         capsule = json.loads((root / "schemas/evidence-capsule.schema.json").read_text(encoding="utf-8"))
         reconciliation = json.loads((root / "schemas/assertion-reconciliation.schema.json").read_text(encoding="utf-8"))
         role_result = json.loads((root / "schemas/memory-role-result.schema.json").read_text(encoding="utf-8"))
@@ -1111,6 +1276,7 @@ class MemoryStoreTests(unittest.TestCase):
         compaction_invalidation = json.loads((root / "schemas/memory-compaction-invalidation.schema.json").read_text(encoding="utf-8"))
         compaction_expansion = json.loads((root / "schemas/memory-compaction-expansion.schema.json").read_text(encoding="utf-8"))
         compaction_evaluation = json.loads((root / "schemas/memory-compaction-retrieval-evaluation.schema.json").read_text(encoding="utf-8"))
+        inheritance_packet = json.loads((root / "schemas/inheritance-packet.schema.json").read_text(encoding="utf-8"))
         self.assertFalse(capsule["additionalProperties"])
         self.assertEqual("hapa.evidence-capsule.v2", capsule["properties"]["schemaVersion"]["const"])
         self.assertTrue(all(not item["additionalProperties"] for item in (
@@ -1137,6 +1303,12 @@ class MemoryStoreTests(unittest.TestCase):
             compaction_expansion["$defs"]["authority"], compaction_evaluation,
             compaction_evaluation["$defs"]["comparison"], compaction_evaluation["$defs"]["method"],
             compaction_evaluation["$defs"]["authority"],
+            inheritance_packet, inheritance_packet["$defs"]["identity"],
+            inheritance_packet["$defs"]["scope"], inheritance_packet["$defs"]["structuredState"],
+            inheritance_packet["$defs"]["memoryNode"], inheritance_packet["$defs"]["authority"],
+            inheritance_packet["$defs"]["content"], inheritance_packet["$defs"]["reserves"],
+            inheritance_packet["$defs"]["tokenAccounting"], inheritance_packet["$defs"]["tokenizerReceipt"],
+            inheritance_packet["$defs"]["omission"], inheritance_packet["$defs"]["provenance"],
         )))
 
     def test_immutable_tables_reject_update_and_delete(self) -> None:

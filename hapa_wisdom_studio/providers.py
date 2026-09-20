@@ -2118,6 +2118,17 @@ class ProviderAdapter:
             status=409,
         )
 
+    def count_chat_tokens(
+        self,
+        messages: list[dict[str, str]],
+        model_id: str,
+    ) -> dict[str, Any]:
+        raise ProviderRuntimeError(
+            "exact_tokenizer_not_supported",
+            "This provider adapter does not expose target-aligned exact chat token accounting.",
+            status=409,
+        )
+
 
 class OllamaAdapter(ProviderAdapter):
     provider_id = "ollama-local"
@@ -2148,6 +2159,64 @@ class OllamaAdapter(ProviderAdapter):
         if not models:
             raise ProviderRuntimeError("provider_incompatible", "Provider has no versioned compatible models.")
         return {**runtime, "models": models}
+
+    def count_chat_tokens(self, messages: list[dict[str, str]], model_id: str) -> dict[str, Any]:
+        compatible = self.compatibility()
+        model = next((item for item in compatible["models"] if item["id"] == model_id), None)
+        if not model:
+            raise ProviderRuntimeError("model_not_available", "Selected model is not available from this provider.", status=400)
+        shown = _http_json(
+            self.endpoint,
+            "/api/show",
+            method="POST",
+            payload={"model": model_id},
+            timeout=self.timeout,
+        )
+        template = shown.get("template")
+        if not isinstance(template, str) or not template:
+            raise ProviderRuntimeError(
+                "exact_tokenizer_unavailable",
+                "Provider did not expose the selected model chat template.",
+                status=409,
+            )
+        value = _http_json(
+            self.endpoint,
+            "/api/chat",
+            method="POST",
+            payload={
+                "model": model_id,
+                "stream": False,
+                "messages": messages,
+                "think": False,
+                "options": {"temperature": 0, "seed": 0, "num_predict": 1},
+            },
+            timeout=self.timeout,
+        )
+        count = value.get("prompt_eval_count")
+        if (
+            value.get("done") is not True
+            or value.get("model") != model_id
+            or isinstance(count, bool)
+            or not isinstance(count, int)
+            or count < 1
+        ):
+            raise ProviderRuntimeError(
+                "exact_tokenizer_unavailable",
+                "Provider did not return an exact prompt token count for the selected model.",
+                status=409,
+            )
+        return {
+            "providerId": self.provider_id,
+            "providerVersion": compatible["providerVersion"],
+            "adapterId": self.adapter_id,
+            "adapterVersion": ADAPTER_VERSION,
+            "modelId": model_id,
+            "modelVersion": model["version"],
+            "chatTemplateDigest": hashlib.sha256(template.encode("utf-8")).hexdigest(),
+            "promptTokenCount": count,
+            "measurementMode": "live-ollama-chat-prompt-eval",
+            "liveExecuted": True,
+        }
 
     def generate_result(self, request: Mapping[str, Any], model_id: str) -> tuple[dict[str, Any], dict[str, str]]:
         compatible = self.compatibility()
@@ -2678,6 +2747,26 @@ class FakeTestAdapter(ProviderAdapter):
 
     def compatibility(self) -> dict[str, Any]:
         return {**self.reachability(), "models": [{"id": "fake-structured-v1", "version": "fixture-1.0.0", "eligible": False}]}
+
+    def count_chat_tokens(self, messages: list[dict[str, str]], model_id: str) -> dict[str, Any]:
+        compatible = self.compatibility()
+        if model_id != "fake-structured-v1":
+            raise ProviderRuntimeError("model_not_available", "Selected model is not available from this provider.", status=400)
+        rendered = "<bos>" + "".join(
+            f"<turn:{message['role']}>\n{message['content']}<end>\n" for message in messages
+        ) + "<turn:assistant>\n"
+        return {
+            "providerId": self.provider_id,
+            "providerVersion": compatible["providerVersion"],
+            "adapterId": self.adapter_id,
+            "adapterVersion": ADAPTER_VERSION,
+            "modelId": model_id,
+            "modelVersion": "fixture-1.0.0",
+            "chatTemplateDigest": hashlib.sha256(b"fake-codepoint-chat-template-v1").hexdigest(),
+            "promptTokenCount": len(rendered),
+            "measurementMode": "synthetic-test-codepoint-tokenizer",
+            "liveExecuted": False,
+        }
 
     def generate_result(self, request: Mapping[str, Any], model_id: str) -> tuple[dict[str, Any], dict[str, str]]:
         compatible = self.compatibility()
@@ -4450,6 +4539,36 @@ class ProviderRegistry:
                 "canonMutationPerformed": False,
                 "externalMutationPerformed": False,
             },
+        }
+
+    def count_exact_chat_tokens(
+        self,
+        provider_id: str,
+        model_id: str,
+        messages: list[dict[str, str]],
+    ) -> dict[str, Any]:
+        """Count the exact provider-rendered chat prompt or fail closed."""
+
+        if not isinstance(messages, list) or not messages:
+            raise ProviderRuntimeError("exact_tokenizer_request_invalid", "Token counting requires at least one chat message.", status=400)
+        checked = []
+        for item in messages:
+            if not isinstance(item, dict) or set(item) != {"role", "content"}:
+                raise ProviderRuntimeError("exact_tokenizer_request_invalid", "Token-count messages must be closed role/content objects.", status=400)
+            if item["role"] not in {"system", "user"} or not isinstance(item["content"], str):
+                raise ProviderRuntimeError("exact_tokenizer_request_invalid", "Token-count message role or content is invalid.", status=400)
+            checked.append({"role": item["role"], "content": item["content"]})
+        adapter = self._adapter(provider_id)
+        receipt = adapter.count_chat_tokens(checked, model_id)
+        count = receipt.get("promptTokenCount")
+        if isinstance(count, bool) or not isinstance(count, int) or count < 1:
+            raise ProviderRuntimeError("exact_tokenizer_unavailable", "Tokenizer receipt did not contain a valid count.", status=409)
+        return {
+            "schemaVersion": "hapa.exact-chat-token-count.v1",
+            **receipt,
+            "messagesDigest": _digest_json(checked),
+            "truthStatus": "synthetic-test" if adapter.test_only else "observed-live-runtime",
+            "productionEligible": adapter.production_eligible,
         }
 
     def invoke_route(self, provider_id: str, request: Mapping[str, Any], *, model_id: str) -> dict[str, Any]:

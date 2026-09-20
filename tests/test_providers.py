@@ -64,6 +64,8 @@ class FixtureProviderHandler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", "0"))
         body = json.loads(self.rfile.read(length) or b"{}")
         type(self).requests.append({"method": "POST", "path": self.path, "authorization": self.headers.get("Authorization"), "body": body})
+        if self.path == "/api/show":
+            return self._send({"template": "<bos><turn>{{ messages }}<end>", "details": {"family": "fixture"}})
         is_route = (
             isinstance(body.get("format"), dict)
             and "selected" in body["format"].get("properties", {})
@@ -117,7 +119,7 @@ class FixtureProviderHandler(BaseHTTPRequestHandler):
         if self.secret:
             result["diagnosis"] = self.secret
         if self.path == "/api/chat":
-            return self._send({"model": self.model, "done": True, "message": {"role": "assistant", "content": json.dumps(result)}})
+            return self._send({"model": self.model, "done": True, "prompt_eval_count": 137, "message": {"role": "assistant", "content": json.dumps(result)}})
         if self.path == "/v1/completions":
             return self._send({"api_version": "v1", "time": "2026-07-12T00:00:00Z", "id": "cmpl-fixture", "model": self.model, "choices": [{"index": 0, "text": json.dumps(result)}]})
         return self._send({"error": "not found"}, 404)
@@ -345,6 +347,32 @@ class ProviderRuntimeTests(unittest.TestCase):
             self.assertTrue(readiness["modes"]["evaluate"]["available"])
             self.assertTrue(all(not item["available"] for mode, item in readiness["modes"].items() if mode != "evaluate"))
             self.assertFalse(readiness["operations"]["avatarParticipation"]["available"])
+        finally:
+            server.shutdown(); server.server_close(); thread.join(timeout=2)
+
+    def test_ollama_exact_chat_token_count_binds_runtime_model_and_template(self):
+        server, thread, endpoint = self._fixture_server()
+        try:
+            registry = self.registry(HAPA_WISDOM_STUDIO_OLLAMA_URL=endpoint)
+            result = registry.count_exact_chat_tokens(
+                "ollama-local",
+                "fixture-model",
+                [
+                    {"role": "system", "content": "System fixture."},
+                    {"role": "user", "content": "User fixture."},
+                ],
+            )
+            self.assertEqual(137, result["promptTokenCount"])
+            self.assertEqual("sha256:" + "a" * 64, result["modelVersion"])
+            self.assertEqual("live-ollama-chat-prompt-eval", result["measurementMode"])
+            self.assertEqual("observed-live-runtime", result["truthStatus"])
+            self.assertTrue(result["productionEligible"])
+            self.assertRegex(result["chatTemplateDigest"], r"^[0-9a-f]{64}$")
+            paths = [item["path"] for item in FixtureProviderHandler.requests]
+            self.assertIn("/api/show", paths)
+            counted = [item for item in FixtureProviderHandler.requests if item["path"] == "/api/chat"][-1]
+            self.assertEqual(1, counted["body"]["options"]["num_predict"])
+            self.assertFalse(counted["body"]["think"])
         finally:
             server.shutdown(); server.server_close(); thread.join(timeout=2)
 

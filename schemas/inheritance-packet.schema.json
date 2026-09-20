@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/inheritance-packet.schema.json",
+  "title": "Exact Target-Tokenized Inheritance Packet",
+  "type": "object",
+  "required": ["schemaVersion", "owner", "packetKind", "content", "systemInstructions", "schemaDefinitions", "toolDefinitions", "tokenAccounting", "tokenizerReceipt", "compiledMessagesDigest", "omissions", "provenance", "authority", "packetId", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.inheritance-packet.v1"},
+    "owner": {"const": "hapa-wisdom-studio-memory"},
+    "packetKind": {"const": "inheritance-orientation"},
+    "content": {"$ref": "#/$defs/content"},
+    "systemInstructions": {"type": "string"},
+    "schemaDefinitions": {"type": "array", "items": {"type": "object"}},
+    "toolDefinitions": {"type": "array", "items": {"type": "object"}},
+    "tokenAccounting": {"$ref": "#/$defs/tokenAccounting"},
+    "tokenizerReceipt": {"$ref": "#/$defs/tokenizerReceipt"},
+    "compiledMessagesDigest": {"$ref": "#/$defs/digest"},
+    "omissions": {"type": "array", "items": {"$ref": "#/$defs/omission"}},
+    "provenance": {"$ref": "#/$defs/provenance"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "packetId": {"type": "string"},
+    "createdAt": {"type": "string"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "textList": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "identity": {
+      "type": "object", "required": ["agentIdentityId", "characterInstanceId", "compilerExecutionId", "servingModelRevision"],
+      "properties": {"agentIdentityId": {"type": "string"}, "characterInstanceId": {"type": "string"}, "compilerExecutionId": {"type": "string"}, "servingModelRevision": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "scope": {
+      "type": "object", "required": ["realm", "timeline", "knowledgeCutoff", "canonSnapshotRef", "policyScope"],
+      "properties": {"realm": {"enum": ["real-interaction", "project", "fictional-universe", "simulation"]}, "timeline": {"type": ["string", "null"]}, "knowledgeCutoff": {"type": "string"}, "canonSnapshotRef": {"type": "string"}, "policyScope": {"type": "string"}},
+      "additionalProperties": false
+    },
+    "structuredState": {
+      "type": "object", "required": ["stateId", "recordDigest", "summary", "state", "unresolvedIssues", "omissionMap"],
+      "properties": {"stateId": {"type": "string"}, "recordDigest": {"$ref": "#/$defs/digest"}, "summary": {"type": "string"}, "state": {"type": "object"}, "unresolvedIssues": {"$ref": "#/$defs/textList"}, "omissionMap": {"$ref": "#/$defs/textList"}},
+      "additionalProperties": false
+    },
+    "memoryNode": {
+      "type": "object", "required": ["nodeId", "recordDigest", "level", "summary", "keyClaims", "unresolvedIssues", "omissionMap", "crossLinks", "coverageManifest"],
+      "properties": {"nodeId": {"type": "string"}, "recordDigest": {"$ref": "#/$defs/digest"}, "level": {"enum": ["episode", "phase", "epoch", "root"]}, "summary": {"type": "string"}, "keyClaims": {"type": "array", "items": {"type": "object"}}, "unresolvedIssues": {"$ref": "#/$defs/textList"}, "omissionMap": {"$ref": "#/$defs/textList"}, "crossLinks": {"type": "array", "items": {"type": "object"}}, "coverageManifest": {"type": "object"}},
+      "additionalProperties": false
+    },
+    "authority": {
+      "type": "object", "required": ["orientationOnly", "structuredStateMutation", "acceptedProjectStateMutation", "canonMutation", "manuscriptMutation", "toolAuthorityGranted", "externalPublication"],
+      "properties": {"orientationOnly": {"const": true}, "structuredStateMutation": {"const": false}, "acceptedProjectStateMutation": {"const": false}, "canonMutation": {"const": false}, "manuscriptMutation": {"const": false}, "toolAuthorityGranted": {"const": false}, "externalPublication": {"const": false}},
+      "additionalProperties": false
+    },
+    "content": {
+      "type": "object", "required": ["schemaVersion", "identity", "scope", "structuredState", "memoryRoot", "selectedMemoryNodes", "currentGoals", "openLoops", "protectedTraits", "voiceExemplarRefs", "retrievalCapabilities", "orientationAuthority"],
+      "properties": {"schemaVersion": {"const": "hapa.inheritance-packet-content.v1"}, "identity": {"$ref": "#/$defs/identity"}, "scope": {"$ref": "#/$defs/scope"}, "structuredState": {"$ref": "#/$defs/structuredState"}, "memoryRoot": {"$ref": "#/$defs/memoryNode"}, "selectedMemoryNodes": {"type": "array", "items": {"$ref": "#/$defs/memoryNode"}}, "currentGoals": {"$ref": "#/$defs/textList"}, "openLoops": {"$ref": "#/$defs/textList"}, "protectedTraits": {"$ref": "#/$defs/textList"}, "voiceExemplarRefs": {"$ref": "#/$defs/textList"}, "retrievalCapabilities": {"$ref": "#/$defs/textList"}, "orientationAuthority": {"$ref": "#/$defs/authority"}},
+      "additionalProperties": false
+    },
+    "reserves": {
+      "type": "object", "required": ["output", "reasoning", "toolContinuation"],
+      "properties": {"output": {"type": "integer", "minimum": 1}, "reasoning": {"type": "integer", "minimum": 0}, "toolContinuation": {"type": "integer", "minimum": 0}},
+      "additionalProperties": false
+    },
+    "tokenAccounting": {
+      "type": "object", "required": ["metric", "budget", "promptTokens", "reserves", "reserveTotal", "totalCommitted", "remaining", "modelTokenizerVerified", "silentTruncation", "countCallCount"],
+      "properties": {"metric": {"const": "exact-target-chat-template-tokens"}, "budget": {"type": "integer", "minimum": 1024}, "promptTokens": {"type": "integer", "minimum": 1}, "reserves": {"$ref": "#/$defs/reserves"}, "reserveTotal": {"type": "integer", "minimum": 1}, "totalCommitted": {"type": "integer", "minimum": 1}, "remaining": {"type": "integer", "minimum": 0}, "modelTokenizerVerified": {"const": true}, "silentTruncation": {"const": false}, "countCallCount": {"type": "integer", "minimum": 1}},
+      "additionalProperties": false
+    },
+    "tokenizerReceipt": {
+      "type": "object", "required": ["schemaVersion", "providerId", "providerVersion", "adapterId", "adapterVersion", "modelId", "modelVersion", "chatTemplateDigest", "promptTokenCount", "measurementMode", "liveExecuted", "messagesDigest", "truthStatus", "productionEligible"],
+      "properties": {"schemaVersion": {"const": "hapa.exact-chat-token-count.v1"}, "providerId": {"type": "string"}, "providerVersion": {"type": "string"}, "adapterId": {"type": "string"}, "adapterVersion": {"type": "string"}, "modelId": {"type": "string"}, "modelVersion": {"type": "string"}, "chatTemplateDigest": {"$ref": "#/$defs/digest"}, "promptTokenCount": {"type": "integer", "minimum": 1}, "measurementMode": {"enum": ["live-ollama-chat-prompt-eval", "synthetic-test-codepoint-tokenizer"]}, "liveExecuted": {"type": "boolean"}, "messagesDigest": {"$ref": "#/$defs/digest"}, "truthStatus": {"enum": ["observed-live-runtime", "synthetic-test"]}, "productionEligible": {"type": "boolean"}},
+      "additionalProperties": false
+    },
+    "omission": {
+      "type": "object", "required": ["nodeId", "reason", "candidatePromptTokens"],
+      "properties": {"nodeId": {"type": "string"}, "reason": {"const": "exact-token-budget"}, "candidatePromptTokens": {"type": "integer", "minimum": 1}},
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object", "required": ["rootNodeId", "rootRecordDigest", "structuredStateId", "structuredStateDigest", "compilerVersion"],
+      "properties": {"rootNodeId": {"type": "string"}, "rootRecordDigest": {"$ref": "#/$defs/digest"}, "structuredStateId": {"type": "string"}, "structuredStateDigest": {"$ref": "#/$defs/digest"}, "compilerVersion": {"const": "hapa.exact-inheritance-compiler.v1"}},
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

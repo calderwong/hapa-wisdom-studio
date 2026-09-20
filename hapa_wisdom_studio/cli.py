@@ -581,6 +581,10 @@ def parser() -> argparse.ArgumentParser:
     memory_compact_expand.add_argument("request", help="Exact scoped compaction expansion request JSON string or path")
     memory_compact_evaluate = memory_sub.add_parser("compact-evaluate")
     memory_compact_evaluate.add_argument("request", help="Exact root-only versus retrieval evaluation request JSON string or path")
+    memory_inheritance_packet = memory_sub.add_parser("inheritance-packet")
+    memory_inheritance_packet.add_argument("request", help="Exact target-tokenized inheritance packet request JSON string or path")
+    memory_inheritance_packet_show = memory_sub.add_parser("inheritance-packet-show")
+    memory_inheritance_packet_show.add_argument("packet_id")
     memory_packet = memory_sub.add_parser("packet")
     memory_packet.add_argument("request", help="Exact orientation packet request JSON string or path")
     memory_sub.add_parser("replay")
@@ -1806,7 +1810,7 @@ def main(argv: list[str] | None = None) -> int:
                 result = store.query(args.query, limit=args.limit)
             elif subcommand in {
                 "capsule", "reconcile", "artifact", "packet", "rgb-qualify", "state-compile",
-                "compact", "compact-invalidate", "compact-expand", "compact-evaluate",
+                "compact", "compact-invalidate", "compact-expand", "compact-evaluate", "inheritance-packet",
             }:
                 request = load_json_arg(args.request)
                 if not isinstance(request, dict):
@@ -1833,6 +1837,8 @@ def main(argv: list[str] | None = None) -> int:
                     result = store.expand_compaction(request)
                 elif subcommand == "compact-evaluate":
                     result = store.evaluate_compaction_retrieval(request)
+                elif subcommand == "inheritance-packet":
+                    result = store.compile_inheritance_packet(request, provider_registry)
                 else:
                     result = store.compile_orientation_packet(request)
             elif subcommand == "artifact-show":
@@ -1845,6 +1851,8 @@ def main(argv: list[str] | None = None) -> int:
                 result = store.structured_state(args.state_id)
             elif subcommand == "compact-show":
                 result = store.compaction_node(args.node_id)
+            elif subcommand == "inheritance-packet-show":
+                result = store.inheritance_packet(args.packet_id)
             else:
                 result = store.replay()
         elif command == "experience":
