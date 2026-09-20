@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "hapa.mwp060-live-projection-summary.v1",
+  "observedAt": "2026-09-20T18:57:55Z",
+  "database": "reports/memory-wisdom/2026-09-19T181302-0700/memory-97-message-recollection-v9.sqlite3",
+  "projectId": "project-ecf6c252781d4360",
+  "provider": {
+    "providerId": "omlx-local",
+    "displayName": "oMLX · Apple Silicon",
+    "modelId": "qwen38-flash-next",
+    "configured": true,
+    "reachable": true,
+    "compatible": true,
+    "verified": true,
+    "cardProtocolVerified": true,
+    "semanticRoutingVerified": true
+  },
+  "wisdomMining": {
+    "status": "executed",
+    "proposalCount": 1,
+    "candidateId": "wisdom-candidate-mwp060-nar007-boundary",
+    "candidateDigest": "759bf536baa641a9c5a8a1f08c100249e2df8d0e33d2fdebca66b27bee78a635",
+    "sourceCardId": "NAR-007",
+    "sourceCardRevisionId": "cardrev-8b1b21f2c0984b6d",
+    "supportingCaseId": "case-mwp060-nar007-live-support",
+    "supportingCaseDigest": "81e70a5d25d8e220370916f96782c353482ce9691059c6c45ff4699ca50143b5",
+    "counterexampleCaseId": "case-mwp060-nar007-quality-counterexample",
+    "counterexampleCaseDigest": "e3ff708c983e52669717f3000f8ed3f06720e308803305b47831205b1e0992f5",
+    "caseDiversityGatePassed": true,
+    "effectiveStatus": "pending-human-decision"
+  },
+  "timelineCanonReview": {
+    "liveProjectStatus": "not-executed-no-temporal-model",
+    "liveProjectModelCount": 0,
+    "deterministicFixtureStatus": "executed-and-replay-stable",
+    "reviewOnly": true,
+    "canonMutationPerformed": false,
+    "acceptedHeadMutationPerformed": false
+  },
+  "curriculumProposal": {
+    "planId": "curriculum-552b6f9d09cc46d004a8",
+    "status": "candidate-curriculum-not-promoted",
+    "cardIds": [
+      "NAR-007",
+      "NAR-019",
+      "NAR-024"
+    ],
+    "cardCount": 3,
+    "taxonomyDigest": "ffaaaee56c2d0578c8a28df51df959974be319dab46516e08cfefa2eb9b6f55b"
+  },
+  "projection": {
+    "projectionDigest": "014a0e030941600ea1f220a7b7fab7d31c3884ea56c962e7c353ae0b526b5169",
+    "recoveryDigest": "7123e30cf3d2827319d1a63b807e455a56e91b00dce578f32ce1e19fe804a52e",
+    "databaseRowsChanged": 0,
+    "deterministicForSameInputs": true,
+    "projectionRebuildable": true
+  },
+  "authority": {
+    "operationalReviewProxyUsed": true,
+    "genuineHumanLiteraryEvidenceClaimed": false,
+    "humanPromotionRequired": true,
+    "sourceMutationPerformed": false,
+    "catalogMutationPerformed": false,
+    "canonMutationPerformed": false,
+    "acceptedHeadMutationPerformed": false
+  }
+}

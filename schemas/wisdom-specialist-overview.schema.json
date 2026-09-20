@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/wisdom-specialist-overview.schema.json",
+  "title": "Wisdom specialist read-only workbench",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "project", "realm", "selectedCardIds", "wisdomMining", "timelineCanonReview", "curriculumProposal", "sourceOwners", "authority", "recovery", "projectionDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.wisdom-specialist-overview.v1"},
+    "project": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/project"}]},
+    "realm": {"enum": ["project", "project-unspecified"]},
+    "selectedCardIds": {"type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": {"type": "string"}},
+    "wisdomMining": {"$ref": "#/$defs/wisdomMining"},
+    "timelineCanonReview": {"$ref": "#/$defs/timelineCanonReview"},
+    "curriculumProposal": {"$ref": "#/$defs/curriculum"},
+    "sourceOwners": {"type": "array", "items": {"type": "string"}},
+    "authority": {"$ref": "#/$defs/authority"},
+    "recovery": {"$ref": "#/$defs/recovery"},
+    "projectionDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "project": {
+      "type": "object", "additionalProperties": false,
+      "required": ["projectId", "name", "kind", "status", "acceptedHeadVersionId", "acceptedHeadDigest"],
+      "properties": {
+        "projectId": {"type": "string"}, "name": {"type": "string"}, "kind": {"type": "string"}, "status": {"type": "string"},
+        "acceptedHeadVersionId": {"type": ["string", "null"]}, "acceptedHeadDigest": {"type": ["string", "null"]}
+      }
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["projectionOnly", "sourceMutationPerformed", "catalogMutationPerformed", "canonMutationPerformed", "acceptedHeadMutationPerformed", "humanPromotionRequired"],
+      "properties": {
+        "projectionOnly": {"const": true}, "sourceMutationPerformed": {"const": false}, "catalogMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false}, "acceptedHeadMutationPerformed": {"const": false}, "humanPromotionRequired": {"const": true}
+      }
+    },
+    "recovery": {
+      "type": "object", "additionalProperties": false,
+      "required": ["projectionRebuildable", "deterministicForSameInputs", "databaseRowsChanged", "recoveryDigest"],
+      "properties": {
+        "projectionRebuildable": {"const": true}, "deterministicForSameInputs": {"const": true}, "databaseRowsChanged": {"const": 0}, "recoveryDigest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "wisdomMining": {
+      "type": "object", "additionalProperties": false,
+      "required": ["owner", "status", "proposalCount", "proposals", "catalogMutationPerformed", "cardRevisionMutationPerformed", "humanPromotionBoundary"],
+      "properties": {
+        "owner": {"type": "string"}, "status": {"type": "string"}, "proposalCount": {"type": "integer", "minimum": 0},
+        "proposals": {"type": "array", "items": {"type": "object"}},
+        "catalogMutationPerformed": {"const": false}, "cardRevisionMutationPerformed": {"const": false}, "humanPromotionBoundary": {"type": "string"}
+      }
+    },
+    "timelineCanonReview": {
+      "type": "object", "additionalProperties": false,
+      "required": ["owner", "realm", "projectId", "status", "models", "modelCount", "conflictTicketCount", "openConflictTicketCount", "reviewDimensions", "authority"],
+      "properties": {
+        "owner": {"type": "string"}, "realm": {"enum": ["project", "project-unspecified"]}, "projectId": {"type": ["string", "null"]}, "status": {"type": "string"},
+        "models": {"type": "array", "items": {"type": "object"}}, "modelCount": {"type": "integer", "minimum": 0},
+        "conflictTicketCount": {"type": "integer", "minimum": 0}, "openConflictTicketCount": {"type": "integer", "minimum": 0},
+        "reviewDimensions": {"type": "array", "items": {"type": "string"}},
+        "authority": {
+          "type": "object", "additionalProperties": false,
+          "required": ["reviewOnly", "canonStatus", "canonMutationPerformed", "acceptedHeadMutationPerformed", "humanCanonPromotionRequired"],
+          "properties": {
+            "reviewOnly": {"const": true}, "canonStatus": {"const": "not-canon"}, "canonMutationPerformed": {"const": false},
+            "acceptedHeadMutationPerformed": {"const": false}, "humanCanonPromotionRequired": {"const": true}
+          }
+        }
+      }
+    },
+    "curriculum": {
+      "type": "object", "additionalProperties": false,
+      "required": ["planId", "owner", "realm", "projectId", "acceptedHeadVersionId", "status", "taxonomyBinding", "cardCount", "stages", "authority"],
+      "properties": {
+        "planId": {"type": "string"}, "owner": {"type": "string"}, "realm": {"enum": ["project", "project-unspecified"]},
+        "projectId": {"type": ["string", "null"]}, "acceptedHeadVersionId": {"type": ["string", "null"]}, "status": {"const": "candidate-curriculum-not-promoted"},
+        "taxonomyBinding": {
+          "type": "object", "additionalProperties": false,
+          "required": ["taxonomyId", "taxonomyVersion", "taxonomyDigest"],
+          "properties": {"taxonomyId": {"type": "string"}, "taxonomyVersion": {"type": "string"}, "taxonomyDigest": {"$ref": "#/$defs/digest"}}
+        },
+        "cardCount": {"type": "integer", "minimum": 1, "maximum": 3},
+        "stages": {"type": "array", "minItems": 1, "maxItems": 3, "items": {"type": "object"}},
+        "authority": {
+          "type": "object", "additionalProperties": false,
+          "required": ["proposalOnly", "mayRewriteCatalog", "mayMutateCanon", "mayMutateAcceptedHead", "humanPromotionRequired"],
+          "properties": {
+            "proposalOnly": {"const": true}, "mayRewriteCatalog": {"const": false}, "mayMutateCanon": {"const": false},
+            "mayMutateAcceptedHead": {"const": false}, "humanPromotionRequired": {"const": true}
+          }
+        }
+      }
+    }
+  }
+}

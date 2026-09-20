@@ -169,6 +169,12 @@ class WisdomCandidateTests(unittest.TestCase):
         with self.assertRaisesRegex(WisdomCandidateError, "exact provider"):
             self.store.propose(request)
 
+    def test_every_mined_proposal_requires_counterexample_evidence(self) -> None:
+        request = self._request("definition-change")
+        request["caseRefs"] = request["caseRefs"][:1]
+        with self.assertRaisesRegex(WisdomCandidateError, "counterexample case role"):
+            self.store.propose(request)
+
     def test_only_human_can_dispose_and_approval_still_performs_no_card_mutation(self) -> None:
         candidate = self.store.propose(self._request())
         decision = {

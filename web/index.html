@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="/memory-experience.css">
   <link rel="stylesheet" href="/memory-inspector.css">
   <link rel="stylesheet" href="/inheritance-lab.css">
+  <link rel="stylesheet" href="/wisdom-specialists.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to studio workspace</a>
@@ -280,6 +281,17 @@
           </div>
           <div class="learning-path-detail" id="learning-path-detail" aria-live="polite"><div class="empty-state">Loading the curated learning map without guessing from source labels.</div></div>
           <div class="learning-path-truth" id="learning-path-truth"><strong>Curated navigation, not source facts.</strong><p>Tracks, Families, Facets, descriptions, and learning questions are a separate Studio-authored map. Exact source Deck, Subdeck, and tag text remain unchanged and visible.</p></div>
+        </section>
+        <section class="panel wisdom-specialists-panel" id="wisdom-specialists-panel" aria-labelledby="wisdom-specialists-title">
+          <div class="panel-heading"><div><p class="kicker">SOURCE-LINKED PROPOSALS · TIMELINE/CANON REVIEW · BOUNDED CURRICULUM</p><h3 id="wisdom-specialists-title">Wisdom specialist workbench</h3></div><div class="section-actions"><span class="status-dot amber" id="wisdom-specialists-status" role="status" aria-live="polite">Loading specialist evidence…</span><button class="ghost compact" id="wisdom-specialists-verify" type="button">Verify replay</button><button class="secondary compact" id="wisdom-specialists-refresh" type="button">Refresh</button></div></div>
+          <p class="wisdom-specialists-boundary"><strong>Proposal layer only.</strong> Mined Wisdom requires both supporting and counterexample cases. Timeline review cannot promote canon. Curriculum generation uses one to three exact Card revisions and never rewrites the catalog or accepted manuscript.</p>
+          <div class="wisdom-specialists-summary" id="wisdom-specialists-summary" aria-label="Wisdom specialist counts"><div class="empty-state">Loading bounded specialist counts…</div></div>
+          <div class="wisdom-specialists-grid">
+            <section aria-labelledby="wisdom-mining-title"><h4 id="wisdom-mining-title">Mined Wisdom proposals</h4><div id="wisdom-specialists-mining" aria-live="polite"><div class="empty-state">Loading source-linked cases and counterexamples…</div></div></section>
+            <section aria-labelledby="timeline-canon-review-title"><h4 id="timeline-canon-review-title">Timeline & canon review</h4><div id="wisdom-specialists-temporal" aria-live="polite"><div class="empty-state">Loading temporal review state…</div></div></section>
+          </div>
+          <section class="wisdom-curriculum" aria-labelledby="wisdom-curriculum-title"><h4 id="wisdom-curriculum-title">Generated curriculum proposal</h4><div id="wisdom-specialists-curriculum" aria-live="polite"><div class="empty-state">Loading an exact-revision curriculum…</div></div></section>
+          <p class="fine-print wisdom-specialists-receipt" id="wisdom-specialists-receipt"></p>
         </section>
         <section class="panel tag-registry-panel" aria-labelledby="tag-registry-title">
           <div class="panel-heading tag-registry-heading"><div><p class="kicker">CANONICAL FACETS · ORIGINAL LABELS PRESERVED</p><h3 id="tag-registry-title">Wisdom Tag Registry</h3></div><div class="tag-registry-actions"><span class="status-dot amber" id="tag-registry-status" role="status" aria-live="polite">Loading registry audit…</span><button class="ghost compact" id="tag-registry-replay" type="button">Verify replay</button></div></div>
@@ -833,5 +845,6 @@
   <script src="/memory-experience.js" defer></script>
   <script src="/memory-inspector.js" defer></script>
   <script src="/inheritance-lab.js" defer></script>
+  <script src="/wisdom-specialists.js" defer></script>
 </body>
 </html>

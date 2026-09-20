@@ -110,6 +110,7 @@ from .partial_merge_acceptance import (
 )
 from .writer_generation import WriterGenerationError, WriterGenerationStore
 from .wisdom_candidates import WisdomCandidateError, WisdomCandidateStore
+from .wisdom_specialists import WisdomSpecialistWorkbench
 from .revision_pass_service import RevisionPassService
 from .revision_pass_store import RevisionPassStoreError
 from .revision_passes import CANONICAL_PASSES, RevisionPassPolicyError
@@ -608,6 +609,12 @@ def parser() -> argparse.ArgumentParser:
     memory_inspector.add_argument("--project-id")
     memory_inheritance_lab = memory_sub.add_parser("inheritance-lab")
     memory_inheritance_lab.add_argument("--packet-id")
+    memory_wisdom_specialists = memory_sub.add_parser("wisdom-specialists")
+    memory_wisdom_specialists.add_argument("--project-id")
+    memory_wisdom_specialists.add_argument(
+        "--card-id", action="append", dest="card_ids",
+        help="One to three exact Wisdom Card IDs; repeat for a bounded curriculum",
+    )
     memory_inspector_entries = memory_sub.add_parser("inspector-entries")
     memory_inspector_entries.add_argument("--target-type")
     memory_inspector_entries.add_argument("--target-id")
@@ -1953,6 +1960,10 @@ def main(argv: list[str] | None = None) -> int:
                 result = operations.inspector_overview(args.project_id)
             elif subcommand == "inheritance-lab":
                 result = operations.inheritance_lab_overview(args.packet_id)
+            elif subcommand == "wisdom-specialists":
+                result = WisdomSpecialistWorkbench(db).overview(
+                    args.project_id, args.card_ids
+                )
             elif subcommand == "inspector-entries":
                 result = store.inspector_annotations(
                     target_type=args.target_type,

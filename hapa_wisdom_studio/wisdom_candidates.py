@@ -175,12 +175,10 @@ def validate_proposal_request(value: Mapping[str, Any]) -> dict[str, Any]:
         raise WisdomCandidateError(
             "wisdom_candidate_evidence_required", "a proposal requires supporting case evidence", status=400
         )
-    if request["candidateType"] == "counterexample" and not any(
-        item["evidenceRole"] == "counterexample" for item in refs
-    ):
+    if not any(item["evidenceRole"] == "counterexample" for item in refs):
         raise WisdomCandidateError(
             "wisdom_candidate_evidence_required",
-            "a counterexample proposal requires an explicit counterexample case role",
+            "a mined Wisdom proposal requires an explicit counterexample case role",
             status=400,
         )
     request["caseRefs"] = refs

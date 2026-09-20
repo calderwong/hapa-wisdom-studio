@@ -9,6 +9,7 @@ from .memory import MemoryIntegrityError, MemoryStore
 from .memory_operations import MemoryOperations
 from .providers import ProviderRegistry
 from .wisdom_candidates import WisdomCandidateError, WisdomCandidateStore
+from .wisdom_specialists import WisdomSpecialistWorkbench
 
 
 @dataclass(frozen=True)
@@ -84,6 +85,19 @@ def handle_memory_get(
             values = _closed_query(query, {"packetId"}, "memory inheritance lab")
             return MemorySurfaceResult(
                 200, operations.inheritance_lab_overview(values.get("packetId"))
+            )
+        if len(parts) == 3 and parts[2] == "wisdom-specialists":
+            values = _closed_query(
+                query, {"projectId", "cardIds"}, "Wisdom specialist overview"
+            )
+            card_ids = None
+            if "cardIds" in values:
+                card_ids = [item for item in values["cardIds"].split(",") if item]
+            return MemorySurfaceResult(
+                200,
+                WisdomSpecialistWorkbench(db).overview(
+                    values.get("projectId"), card_ids
+                ),
             )
         if len(parts) == 3 and parts[2] == "inspector-annotations":
             values = _closed_query(
