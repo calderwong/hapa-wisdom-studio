@@ -3,8 +3,10 @@ from __future__ import annotations
 import copy
 import sqlite3
 import tempfile
+import time
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from hapa_wisdom_studio.ai_jobs import (
     AIJobError,
@@ -175,12 +177,48 @@ class AIJobTests(unittest.TestCase):
             actor_id="system:test-worker",
         )
 
-        recovery = service.store.recover_interrupted(actor_id="system:test-recovery")
+        with patch("hapa_wisdom_studio.ai_jobs._timestamp_is_future", return_value=False):
+            recovery = service.store.recover_interrupted(actor_id="system:test-recovery")
         recovered = service.store.get("ai-job-fixture")
         self.assertEqual(["ai-job-fixture"], recovery["recoveredJobIds"])
         self.assertEqual("partial", recovered["state"])
         self.assertEqual(1, recovered["progress"]["completedUnitCount"])
+        self.assertEqual("partial", recovered["leases"][0]["disposition"])
         self.assertTrue(service.store.replay("ai-job-fixture")["valid"])
+
+    def test_unexpired_lease_defers_recovery_and_heartbeats_are_append_only(self):
+        service = AIJobOrchestrator(self.db, {"semantic-distillation": FixtureHandler()})
+        service.submit(self.request(), actor_id="human:test")
+        running = service.store.claim("ai-job-fixture", actor_id="system:test-worker")
+        first_count = running["activeLease"]["heartbeatCount"]
+        heartbeat = service.store.heartbeat(
+            "ai-job-fixture", actor_id="system:test-worker", lease_seconds=30
+        )
+        self.assertEqual(2, heartbeat["sequence"])
+        refreshed = service.store.get("ai-job-fixture")
+        self.assertEqual(first_count + 1, refreshed["activeLease"]["heartbeatCount"])
+        recovery = service.store.recover_interrupted(actor_id="system:test-recovery")
+        self.assertEqual([], recovery["recoveredJobIds"])
+        self.assertIn("ai-job-fixture", recovery["unchangedJobIds"])
+
+    def test_long_unit_receives_periodic_persisted_heartbeats(self):
+        handler = FixtureHandler()
+        original = handler.execute_unit
+
+        def slow_unit(job, unit, state, cancelled):
+            time.sleep(0.04)
+            return original(job, unit, state, cancelled)
+
+        handler.execute_unit = slow_unit
+        service = AIJobOrchestrator(
+            self.db,
+            {handler.kind: handler},
+            heartbeat_interval_seconds=0.01,
+        )
+        service.submit(self.request(), actor_id="human:test")
+        completed = service.run("ai-job-fixture")
+        self.assertEqual("completed", completed["state"])
+        self.assertGreater(completed["leases"][0]["heartbeatCount"], 5)
 
     def test_cancel_request_is_truthful_and_acknowledged_separately(self):
         handler = FixtureHandler()
@@ -259,6 +297,44 @@ class AIJobTests(unittest.TestCase):
         self.assertNotIn("events", compact)
         self.assertTrue(expanded["events"])
         self.assertEqual(compact["recordDigest"], expanded["recordDigest"])
+
+    def test_v1_kind_check_migrates_without_breaking_child_foreign_keys(self):
+        migration_path = Path(self.temp.name) / "migration.sqlite3"
+        with Database(migration_path) as db:
+            project = StoryStudio(db).create_project("Migration fixture")
+            db.connection.executescript(
+                """
+                CREATE TABLE ai_jobs (
+                  job_id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id),
+                  kind TEXT NOT NULL CHECK(kind IN ('semantic-distillation','card-answers','card-council','storyboard-generation','rewrite-generation')),
+                  idempotency_key TEXT NOT NULL, request_json TEXT NOT NULL,
+                  request_digest TEXT NOT NULL, plan_json TEXT NOT NULL, plan_digest TEXT NOT NULL,
+                  handler_state_json TEXT NOT NULL, handler_state_digest TEXT NOT NULL,
+                  actor_id TEXT NOT NULL, created_at TEXT NOT NULL,
+                  UNIQUE(project_id,idempotency_key)
+                );
+                CREATE TABLE ai_job_attempts (
+                  attempt_id TEXT PRIMARY KEY,
+                  job_id TEXT NOT NULL REFERENCES ai_jobs(job_id),
+                  attempt_number INTEGER NOT NULL, parent_attempt_id TEXT,
+                  trigger TEXT NOT NULL, idempotency_key TEXT NOT NULL,
+                  actor_id TEXT NOT NULL, created_at TEXT NOT NULL,
+                  UNIQUE(job_id,attempt_number), UNIQUE(job_id,idempotency_key), UNIQUE(parent_attempt_id)
+                );
+                """
+            )
+            db.connection.commit()
+            AIJobStore(db)
+            table_sql = db.one(
+                "SELECT sql FROM sqlite_master WHERE type='table' AND name='ai_jobs'"
+            )["sql"]
+            self.assertIn("memory-import", table_sql)
+            self.assertEqual(
+                "ai_jobs",
+                db.connection.execute("PRAGMA foreign_key_list(ai_job_attempts)").fetchone()[2],
+            )
+            self.assertEqual([], db.connection.execute("PRAGMA foreign_key_check").fetchall())
+            self.assertIsNotNone(project["id"])
 
 
 if __name__ == "__main__":

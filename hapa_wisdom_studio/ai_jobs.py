@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import copy
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 import hashlib
 import math
 import time
 import re
+import threading
 from typing import Any, Callable, Mapping, Protocol, Sequence
 
 from .db import Database, json_dump, json_load, new_id, utc_now
@@ -23,7 +24,9 @@ OUTPUT_SCHEMA_VERSION = "hapa.ai-job-output.v1"
 EVENT_SCHEMA_VERSION = "hapa.ai-job-event.v1"
 REPLAY_SCHEMA_VERSION = "hapa.ai-job-replay.v1"
 RECOVERY_SCHEMA_VERSION = "hapa.ai-job-recovery.v1"
-STORE_VERSION = "hapa-ai-job-store/1.0.0"
+LEASE_SCHEMA_VERSION = "hapa.ai-job-lease.v1"
+HEARTBEAT_SCHEMA_VERSION = "hapa.ai-job-heartbeat.v1"
+STORE_VERSION = "hapa-ai-job-store/1.1.0"
 
 JOB_KINDS = (
     "semantic-distillation",
@@ -31,6 +34,12 @@ JOB_KINDS = (
     "card-council",
     "storyboard-generation",
     "rewrite-generation",
+    "memory-import",
+    "memory-compaction",
+    "memory-role-inference",
+    "memory-benchmark",
+    "creative-actor",
+    "scene-work",
 )
 JOB_STATES = (
     "queued",
@@ -45,6 +54,7 @@ RESUMABLE_STATES = {"partial", "failed", "cancelled"}
 ACTIVE_STATES = {"queued", "running", "retry"}
 ATTEMPT_TRIGGERS = {"initial", "retry", "resume-recovery"}
 MAX_UNITS = 20_000
+DEFAULT_LEASE_SECONDS = 120
 
 AUTHORITY = {
     "scope": "durable-ai-work-coordination-only",
@@ -199,6 +209,16 @@ def _timestamp(value: Any, path: str) -> str:
             status=400,
         )
     return text
+
+
+def _future_timestamp(seconds: int) -> str:
+    return (datetime.now(timezone.utc) + timedelta(seconds=seconds)).isoformat().replace(
+        "+00:00", "Z"
+    )
+
+
+def _timestamp_is_future(value: str) -> bool:
+    return datetime.fromisoformat(value.replace("Z", "+00:00")) > datetime.now(timezone.utc)
 
 
 def validate_submit_request(value: Mapping[str, Any]) -> dict[str, Any]:
@@ -445,7 +465,59 @@ class AIJobStore:
         self.db = db
         self._init_schema()
 
+    def _migrate_job_kind_check(self) -> None:
+        row = self.db.connection.execute(
+            "SELECT sql FROM sqlite_master WHERE type='table' AND name='ai_jobs'"
+        ).fetchone()
+        if row is None or "memory-import" in (row[0] or ""):
+            return
+        connection = self.db.connection
+        connection.commit()
+        connection.execute("PRAGMA foreign_keys=OFF")
+        connection.execute("PRAGMA legacy_alter_table=ON")
+        try:
+            connection.executescript(
+                """
+                DROP TRIGGER IF EXISTS ai_jobs_no_update;
+                DROP TRIGGER IF EXISTS ai_jobs_no_delete;
+                ALTER TABLE ai_jobs RENAME TO ai_jobs_legacy_v1;
+                CREATE TABLE ai_jobs (
+                  job_id TEXT PRIMARY KEY,
+                  project_id TEXT NOT NULL REFERENCES projects(id),
+                  kind TEXT NOT NULL CHECK(kind IN (
+                    'semantic-distillation','card-answers','card-council',
+                    'storyboard-generation','rewrite-generation','memory-import',
+                    'memory-compaction','memory-role-inference','memory-benchmark',
+                    'creative-actor','scene-work'
+                  )),
+                  idempotency_key TEXT NOT NULL,
+                  request_json TEXT NOT NULL,
+                  request_digest TEXT NOT NULL CHECK(length(request_digest)=64),
+                  plan_json TEXT NOT NULL,
+                  plan_digest TEXT NOT NULL CHECK(length(plan_digest)=64),
+                  handler_state_json TEXT NOT NULL,
+                  handler_state_digest TEXT NOT NULL CHECK(length(handler_state_digest)=64),
+                  actor_id TEXT NOT NULL,
+                  created_at TEXT NOT NULL,
+                  UNIQUE(project_id,idempotency_key)
+                );
+                INSERT INTO ai_jobs SELECT * FROM ai_jobs_legacy_v1;
+                DROP TABLE ai_jobs_legacy_v1;
+                """
+            )
+            violations = connection.execute("PRAGMA foreign_key_check").fetchall()
+            if violations:
+                raise AIJobError(
+                    "ai_job_migration_invalid",
+                    "AI job kind migration violated foreign-key custody",
+                )
+            connection.commit()
+        finally:
+            connection.execute("PRAGMA legacy_alter_table=OFF")
+            connection.execute("PRAGMA foreign_keys=ON")
+
     def _init_schema(self) -> None:
+        self._migrate_job_kind_check()
         self.db.connection.executescript(
             """
             CREATE TABLE IF NOT EXISTS ai_jobs (
@@ -453,7 +525,9 @@ class AIJobStore:
               project_id TEXT NOT NULL REFERENCES projects(id),
               kind TEXT NOT NULL CHECK(kind IN (
                 'semantic-distillation','card-answers','card-council',
-                'storyboard-generation','rewrite-generation'
+                'storyboard-generation','rewrite-generation','memory-import',
+                'memory-compaction','memory-role-inference','memory-benchmark',
+                'creative-actor','scene-work'
               )),
               idempotency_key TEXT NOT NULL,
               request_json TEXT NOT NULL,
@@ -531,6 +605,37 @@ class AIJobStore:
               created_at TEXT NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS ai_job_leases (
+              lease_id TEXT PRIMARY KEY,
+              job_id TEXT NOT NULL REFERENCES ai_jobs(job_id),
+              attempt_id TEXT NOT NULL UNIQUE REFERENCES ai_job_attempts(attempt_id),
+              worker_actor_id TEXT NOT NULL,
+              acquired_at TEXT NOT NULL,
+              initial_expires_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_ai_job_leases_job
+              ON ai_job_leases(job_id,acquired_at);
+
+            CREATE TABLE IF NOT EXISTS ai_job_heartbeats (
+              heartbeat_id TEXT PRIMARY KEY,
+              lease_id TEXT NOT NULL REFERENCES ai_job_leases(lease_id),
+              sequence INTEGER NOT NULL CHECK(sequence > 0),
+              expires_at TEXT NOT NULL,
+              actor_id TEXT NOT NULL,
+              created_at TEXT NOT NULL,
+              UNIQUE(lease_id,sequence)
+            );
+
+            CREATE TABLE IF NOT EXISTS ai_job_lease_releases (
+              release_id TEXT PRIMARY KEY,
+              lease_id TEXT NOT NULL UNIQUE REFERENCES ai_job_leases(lease_id),
+              disposition TEXT NOT NULL CHECK(disposition IN (
+                'completed','failed','partial','cancelled','expired-recovery'
+              )),
+              actor_id TEXT NOT NULL,
+              created_at TEXT NOT NULL
+            );
+
             CREATE TRIGGER IF NOT EXISTS ai_jobs_no_update
             BEFORE UPDATE ON ai_jobs
             BEGIN SELECT RAISE(ABORT, 'AI jobs are append-only'); END;
@@ -561,6 +666,24 @@ class AIJobStore:
             CREATE TRIGGER IF NOT EXISTS ai_job_outputs_no_delete
             BEFORE DELETE ON ai_job_outputs
             BEGIN SELECT RAISE(ABORT, 'AI job outputs are append-only'); END;
+            CREATE TRIGGER IF NOT EXISTS ai_job_leases_no_update
+            BEFORE UPDATE ON ai_job_leases
+            BEGIN SELECT RAISE(ABORT, 'AI job leases are append-only'); END;
+            CREATE TRIGGER IF NOT EXISTS ai_job_leases_no_delete
+            BEFORE DELETE ON ai_job_leases
+            BEGIN SELECT RAISE(ABORT, 'AI job leases are append-only'); END;
+            CREATE TRIGGER IF NOT EXISTS ai_job_heartbeats_no_update
+            BEFORE UPDATE ON ai_job_heartbeats
+            BEGIN SELECT RAISE(ABORT, 'AI job heartbeats are append-only'); END;
+            CREATE TRIGGER IF NOT EXISTS ai_job_heartbeats_no_delete
+            BEFORE DELETE ON ai_job_heartbeats
+            BEGIN SELECT RAISE(ABORT, 'AI job heartbeats are append-only'); END;
+            CREATE TRIGGER IF NOT EXISTS ai_job_lease_releases_no_update
+            BEFORE UPDATE ON ai_job_lease_releases
+            BEGIN SELECT RAISE(ABORT, 'AI job lease releases are append-only'); END;
+            CREATE TRIGGER IF NOT EXISTS ai_job_lease_releases_no_delete
+            BEFORE DELETE ON ai_job_lease_releases
+            BEGIN SELECT RAISE(ABORT, 'AI job lease releases are append-only'); END;
             """
         )
         self.db.connection.commit()
@@ -893,6 +1016,168 @@ class AIJobStore:
                 completed[checkpoint["unitId"]] = checkpoint
         return completed
 
+    def _leases(self, job_id: str) -> list[dict[str, Any]]:
+        rows = self.db.all(
+            """SELECT l.*,r.disposition,r.created_at AS released_at
+               FROM ai_job_leases l
+               LEFT JOIN ai_job_lease_releases r ON r.lease_id=l.lease_id
+               WHERE l.job_id=? ORDER BY l.acquired_at,l.lease_id""",
+            (job_id,),
+        )
+        leases: list[dict[str, Any]] = []
+        for row in rows:
+            heartbeats = self.db.all(
+                "SELECT * FROM ai_job_heartbeats WHERE lease_id=? ORDER BY sequence",
+                (row["lease_id"],),
+            )
+            latest_expiry = (
+                heartbeats[-1]["expires_at"] if heartbeats else row["initial_expires_at"]
+            )
+            lease = {
+                "schemaVersion": LEASE_SCHEMA_VERSION,
+                "leaseId": row["lease_id"],
+                "jobId": row["job_id"],
+                "attemptId": row["attempt_id"],
+                "workerActorId": row["worker_actor_id"],
+                "acquiredAt": row["acquired_at"],
+                "expiresAt": latest_expiry,
+                "releasedAt": row["released_at"],
+                "disposition": row["disposition"],
+                "active": row["released_at"] is None,
+                "heartbeatCount": len(heartbeats),
+                "heartbeats": [
+                    {
+                        "schemaVersion": HEARTBEAT_SCHEMA_VERSION,
+                        "heartbeatId": item["heartbeat_id"],
+                        "leaseId": item["lease_id"],
+                        "sequence": item["sequence"],
+                        "expiresAt": item["expires_at"],
+                        "actorId": item["actor_id"],
+                        "createdAt": item["created_at"],
+                    }
+                    for item in heartbeats
+                ],
+            }
+            leases.append(lease)
+        return leases
+
+    def heartbeat(
+        self,
+        job_id: str,
+        *,
+        actor_id: str,
+        lease_seconds: int = DEFAULT_LEASE_SECONDS,
+    ) -> dict[str, Any]:
+        actor_id = _identifier(actor_id, "actorId")
+        if isinstance(lease_seconds, bool) or not isinstance(lease_seconds, int) or not 5 <= lease_seconds <= 3600:
+            raise AIJobError(
+                "ai_job_contract_invalid",
+                "lease seconds must be an integer between 5 and 3600",
+                status=400,
+            )
+        job = self.get(job_id)
+        attempt_id = job["currentAttempt"]["attemptId"]
+        with self.db.transaction() as connection:
+            lease = connection.execute(
+                "SELECT * FROM ai_job_leases WHERE attempt_id=?",
+                (attempt_id,),
+            ).fetchone()
+            if lease is None:
+                raise AIJobError("ai_job_lease_missing", "active attempt has no durable lease")
+            if lease["worker_actor_id"] != actor_id:
+                raise AIJobError("ai_job_lease_owner_mismatch", "worker does not own the durable lease")
+            released = connection.execute(
+                "SELECT 1 FROM ai_job_lease_releases WHERE lease_id=?",
+                (lease["lease_id"],),
+            ).fetchone()
+            if released is not None:
+                raise AIJobError("ai_job_lease_released", "durable lease is already released")
+            latest = connection.execute(
+                "SELECT expires_at FROM ai_job_heartbeats WHERE lease_id=? ORDER BY sequence DESC LIMIT 1",
+                (lease["lease_id"],),
+            ).fetchone()
+            if latest is None or not _timestamp_is_future(latest["expires_at"]):
+                raise AIJobError(
+                    "ai_job_lease_expired",
+                    "durable lease expired before the worker heartbeat",
+                    retryable=True,
+                )
+            previous = connection.execute(
+                "SELECT COALESCE(MAX(sequence),0) AS sequence FROM ai_job_heartbeats WHERE lease_id=?",
+                (lease["lease_id"],),
+            ).fetchone()
+            sequence = int(previous["sequence"]) + 1
+            heartbeat_id = f"{lease['lease_id']}:heartbeat:{sequence}"
+            created_at = utc_now()
+            expires_at = _future_timestamp(lease_seconds)
+            connection.execute(
+                "INSERT INTO ai_job_heartbeats VALUES(?,?,?,?,?,?)",
+                (heartbeat_id, lease["lease_id"], sequence, expires_at, actor_id, created_at),
+            )
+            self._append_event(
+                connection,
+                job_id=job_id,
+                attempt_id=attempt_id,
+                event_key=f"heartbeat:{lease['lease_id']}:{sequence}",
+                event_type="ai-job.heartbeat",
+                state=None,
+                payload={"leaseId": lease["lease_id"], "sequence": sequence, "expiresAt": expires_at},
+                actor_id=actor_id,
+            )
+        return self._leases(job_id)[-1]["heartbeats"][-1]
+
+    def _release_lease(
+        self,
+        connection: Any,
+        *,
+        job_id: str,
+        attempt_id: str,
+        disposition: str,
+        actor_id: str,
+    ) -> None:
+        lease = connection.execute(
+            "SELECT lease_id FROM ai_job_leases WHERE attempt_id=?",
+            (attempt_id,),
+        ).fetchone()
+        if lease is None:
+            return
+        existing = connection.execute(
+            "SELECT disposition FROM ai_job_lease_releases WHERE lease_id=?",
+            (lease["lease_id"],),
+        ).fetchone()
+        if existing is not None:
+            return
+        created_at = utc_now()
+        connection.execute(
+            "INSERT INTO ai_job_lease_releases VALUES(?,?,?,?,?)",
+            (new_id("ai-job-lease-release"), lease["lease_id"], disposition, actor_id, created_at),
+        )
+        self._append_event(
+            connection,
+            job_id=job_id,
+            attempt_id=attempt_id,
+            event_key=f"lease-release:{lease['lease_id']}",
+            event_type="ai-job.lease-released",
+            state=None,
+            payload={"leaseId": lease["lease_id"], "disposition": disposition},
+            actor_id=actor_id,
+        )
+
+    @staticmethod
+    def _attempt_lease_expired(connection: Any, attempt_id: str) -> bool:
+        row = connection.execute(
+            """SELECT h.expires_at,r.release_id
+               FROM ai_job_leases l
+               LEFT JOIN ai_job_heartbeats h ON h.lease_id=l.lease_id
+               LEFT JOIN ai_job_lease_releases r ON r.lease_id=l.lease_id
+               WHERE l.attempt_id=?
+               ORDER BY h.sequence DESC LIMIT 1""",
+            (attempt_id,),
+        ).fetchone()
+        if row is None or row["release_id"] is not None:
+            return True
+        return not _timestamp_is_future(row["expires_at"])
+
     def get(self, job_id: str, *, include_events: bool = False) -> dict[str, Any]:
         row = self._job_row(job_id)
         request = validate_submit_request(json_load(row["request_json"], {}))
@@ -911,6 +1196,7 @@ class AIJobStore:
         projection = self._projection(job_id)
         attempts = self._attempts(job_id)
         checkpoints = self._checkpoints(job_id)
+        leases = self._leases(job_id)
         completed = self._completed_by_unit(job_id)
         failed_units = {
             checkpoint["unitId"]
@@ -969,6 +1255,8 @@ class AIJobStore:
             "attempts": attempts,
             "progress": progress,
             "checkpoints": checkpoints,
+            "leases": leases,
+            "activeLease": next((item for item in reversed(leases) if item["active"]), None),
             "output": output,
             "lastEventSequence": projection.events[-1]["sequence"],
             "lastEventDigest": projection.events[-1]["eventDigest"],
@@ -1097,8 +1385,16 @@ class AIJobStore:
         assert row is not None
         return row
 
-    def claim(self, job_id: str, *, actor_id: str) -> dict[str, Any]:
+    def claim(
+        self,
+        job_id: str,
+        *,
+        actor_id: str,
+        lease_seconds: int = DEFAULT_LEASE_SECONDS,
+    ) -> dict[str, Any]:
         actor_id = _identifier(actor_id, "actorId")
+        if isinstance(lease_seconds, bool) or not isinstance(lease_seconds, int) or not 5 <= lease_seconds <= 3600:
+            raise AIJobError("ai_job_contract_invalid", "lease seconds must be between 5 and 3600", status=400)
         with self.db.transaction() as connection:
             row = connection.execute(
                 "SELECT job_id FROM ai_jobs WHERE job_id=?", (job_id,)
@@ -1116,6 +1412,23 @@ class AIJobStore:
                 (job_id,),
             ).fetchone()
             assert attempt is not None
+            existing_lease = connection.execute(
+                "SELECT lease_id FROM ai_job_leases WHERE attempt_id=?",
+                (attempt["attempt_id"],),
+            ).fetchone()
+            if existing_lease is not None:
+                raise AIJobError("ai_job_lease_conflict", "attempt is already bound to a durable lease")
+            lease_id = f"{attempt['attempt_id']}:lease"
+            acquired_at = utc_now()
+            expires_at = _future_timestamp(lease_seconds)
+            connection.execute(
+                "INSERT INTO ai_job_leases VALUES(?,?,?,?,?,?)",
+                (lease_id, job_id, attempt["attempt_id"], actor_id, acquired_at, expires_at),
+            )
+            connection.execute(
+                "INSERT INTO ai_job_heartbeats VALUES(?,?,?,?,?,?)",
+                (f"{lease_id}:heartbeat:1", lease_id, 1, expires_at, actor_id, acquired_at),
+            )
             self._append_event(
                 connection,
                 job_id=job_id,
@@ -1123,7 +1436,11 @@ class AIJobStore:
                 event_key=f"attempt-start:{attempt['attempt_id']}",
                 event_type="ai-job.running",
                 state="running",
-                payload={"attemptNumber": attempt["attempt_number"]},
+                payload={
+                    "attemptNumber": attempt["attempt_number"],
+                    "leaseId": lease_id,
+                    "leaseExpiresAt": expires_at,
+                },
                 actor_id=actor_id,
             )
         return self.get(job_id)
@@ -1172,11 +1489,28 @@ class AIJobStore:
             )
         return {"job": self.get(job_id), "idempotentReplay": False}
 
-    def _finish_cancelled(self, job_id: str, *, actor_id: str) -> dict[str, Any]:
+    def _finish_cancelled(
+        self,
+        job_id: str,
+        *,
+        actor_id: str,
+        require_expired_lease: bool = False,
+    ) -> dict[str, Any]:
         job = self.get(job_id)
         if job["state"] == "cancelled":
             return job
         with self.db.transaction() as connection:
+            if require_expired_lease and not self._attempt_lease_expired(
+                connection, job["currentAttempt"]["attemptId"]
+            ):
+                return job
+            self._release_lease(
+                connection,
+                job_id=job_id,
+                attempt_id=job["currentAttempt"]["attemptId"],
+                disposition="cancelled",
+                actor_id=actor_id,
+            )
             self._append_event(
                 connection,
                 job_id=job_id,
@@ -1199,10 +1533,22 @@ class AIJobStore:
         *,
         failure: Mapping[str, Any],
         actor_id: str,
+        require_expired_lease: bool = False,
     ) -> dict[str, Any]:
         job = self.get(job_id)
         state = "partial" if job["progress"]["completedUnitCount"] else "failed"
         with self.db.transaction() as connection:
+            if require_expired_lease and not self._attempt_lease_expired(
+                connection, job["currentAttempt"]["attemptId"]
+            ):
+                return job
+            self._release_lease(
+                connection,
+                job_id=job_id,
+                attempt_id=job["currentAttempt"]["attemptId"],
+                disposition=state,
+                actor_id=actor_id,
+            )
             self._append_event(
                 connection,
                 job_id=job_id,
@@ -1269,6 +1615,13 @@ class AIJobStore:
                         created_at,
                     ),
                 )
+            self._release_lease(
+                connection,
+                job_id=job_id,
+                attempt_id=job["currentAttempt"]["attemptId"],
+                disposition="completed",
+                actor_id=actor_id,
+            )
             self._append_event(
                 connection,
                 job_id=job_id,
@@ -1384,16 +1737,30 @@ class AIJobStore:
             if job["state"] != "running" or job["jobId"] in excluded:
                 unchanged.append(job["jobId"])
                 continue
+            active_lease = job["activeLease"]
+            if active_lease is not None and _timestamp_is_future(active_lease["expiresAt"]):
+                unchanged.append(job["jobId"])
+                continue
             if job["cancelRequested"]:
-                self._finish_cancelled(job["jobId"], actor_id=actor_id)
+                result = self._finish_cancelled(
+                    job["jobId"], actor_id=actor_id, require_expired_lease=True
+                )
             else:
                 failure = {
                     "code": "ai_job_process_interrupted",
                     "message": "The process stopped before the active attempt reached a terminal event.",
                     "retryable": True,
                 }
-                self._finish_failed(job["jobId"], failure=failure, actor_id=actor_id)
-            recovered.append(job["jobId"])
+                result = self._finish_failed(
+                    job["jobId"],
+                    failure=failure,
+                    actor_id=actor_id,
+                    require_expired_lease=True,
+                )
+            if result["state"] == "running":
+                unchanged.append(job["jobId"])
+            else:
+                recovered.append(job["jobId"])
         result = {
             "schemaVersion": RECOVERY_SCHEMA_VERSION,
             "storeVersion": STORE_VERSION,
@@ -1439,6 +1806,21 @@ class AIJobStore:
             expected_parent = attempts[index - 1]["attemptId"] if index else None
             if attempt["parentAttemptId"] != expected_parent:
                 errors.append("attempt parent drifted")
+        attempt_ids = {attempt["attemptId"] for attempt in attempts}
+        lease_attempt_ids: set[str] = set()
+        for lease in job["leases"]:
+            if lease["attemptId"] not in attempt_ids:
+                errors.append("lease references an unknown attempt")
+            if lease["attemptId"] in lease_attempt_ids:
+                errors.append("attempt has multiple leases")
+            lease_attempt_ids.add(lease["attemptId"])
+            if lease["heartbeatCount"] != len(lease["heartbeats"]):
+                errors.append("lease heartbeat count drifted")
+            for expected_sequence, heartbeat in enumerate(lease["heartbeats"], start=1):
+                if heartbeat["sequence"] != expected_sequence:
+                    errors.append("heartbeat sequence drifted")
+                if heartbeat["leaseId"] != lease["leaseId"]:
+                    errors.append("heartbeat lease reference drifted")
         unit_ids = {unit["unitId"] for unit in job["plan"]["units"]}
         for checkpoint in self._checkpoints(job_id, include_private=True):
             if checkpoint["unitId"] not in unit_ids:
@@ -1477,11 +1859,49 @@ class AIJobOrchestrator:
         handlers: Mapping[str, AIJobHandler],
         *,
         worker_actor_id: str = "system:ai-job-worker",
+        heartbeat_interval_seconds: float = 30.0,
     ):
         self.db = db
         self.store = AIJobStore(db)
         self.handlers = dict(handlers)
         self.worker_actor_id = _identifier(worker_actor_id, "workerActorId")
+        self.heartbeat_interval_seconds = max(0.01, float(heartbeat_interval_seconds))
+
+    def _run_with_heartbeats(self, job_id: str, operation: Callable[[], Any]) -> Any:
+        stop = threading.Event()
+        failures: list[Exception] = []
+
+        def pulse() -> None:
+            while not stop.wait(self.heartbeat_interval_seconds):
+                try:
+                    with Database(self.db.path) as lease_db:
+                        AIJobStore(lease_db).heartbeat(
+                            job_id,
+                            actor_id=self.worker_actor_id,
+                            lease_seconds=DEFAULT_LEASE_SECONDS,
+                        )
+                except Exception as error:
+                    failures.append(error)
+                    stop.set()
+
+        thread = threading.Thread(
+            target=pulse,
+            name=f"hapa-ai-job-heartbeat-{job_id[-20:]}",
+            daemon=True,
+        )
+        thread.start()
+        try:
+            result = operation()
+        finally:
+            stop.set()
+            thread.join(timeout=min(5.0, self.heartbeat_interval_seconds + 1.0))
+        if failures:
+            raise AIJobError(
+                "ai_job_heartbeat_failed",
+                f"durable worker heartbeat failed ({type(failures[0]).__name__})",
+                retryable=True,
+            ) from failures[0]
+        return result
 
     def submit(
         self,
@@ -1536,11 +1956,15 @@ class AIJobOrchestrator:
                     job_id, actor_id=self.worker_actor_id
                 )
             try:
-                raw_output = handler.execute_unit(
-                    job,
-                    unit,
-                    handler_state,
-                    lambda: self.store.cancellation_requested(job_id),
+                self.store.heartbeat(job_id, actor_id=self.worker_actor_id)
+                raw_output = self._run_with_heartbeats(
+                    job_id,
+                    lambda: handler.execute_unit(
+                        job,
+                        unit,
+                        handler_state,
+                        lambda: self.store.cancellation_requested(job_id),
+                    ),
                 )
                 if not isinstance(raw_output, Mapping):
                     raise AIJobError(
@@ -1549,6 +1973,7 @@ class AIJobOrchestrator:
                         retryable=False,
                     )
                 output = _copy(dict(raw_output))
+                self.store.heartbeat(job_id, actor_id=self.worker_actor_id)
                 public = handler.public_checkpoint(unit, output)
                 if not isinstance(public, Mapping):
                     raise AIJobError(
@@ -1580,7 +2005,11 @@ class AIJobOrchestrator:
                     attempt_id=attempt_id,
                     unit_id=unit["unitId"],
                     status="failed",
-                    public_result={"failureCode": failure["code"]},
+                    public_result={
+                        "failureCode": failure["code"],
+                        "quarantined": True,
+                        "outputCommitted": False,
+                    },
                     output=None,
                     error=failure,
                     actor_id=self.worker_actor_id,
@@ -1596,7 +2025,11 @@ class AIJobOrchestrator:
             ordered[unit["unitId"]]["output"] for unit in refreshed["plan"]["units"]
         ]
         try:
-            private = handler.finalize(refreshed, handler_state, completed_outputs)
+            self.store.heartbeat(job_id, actor_id=self.worker_actor_id)
+            private = self._run_with_heartbeats(
+                job_id,
+                lambda: handler.finalize(refreshed, handler_state, completed_outputs),
+            )
             if not isinstance(private, Mapping):
                 raise AIJobError(
                     "ai_job_handler_invalid",

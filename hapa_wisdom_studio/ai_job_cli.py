@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from .ai_job_handlers import build_default_ai_job_handlers
-from .ai_jobs import AIJobError, AIJobOrchestrator, AIJobStore
+from .ai_jobs import AIJobError, AIJobOrchestrator, AIJobStore, JOB_KINDS
 from .ai_job_runtime import prepare_job_action, prepare_job_submission
 from .db import Database, new_id
 from .providers import ProviderRegistry
@@ -15,7 +15,7 @@ from .providers import ProviderRegistry
 def add_ai_job_parser(commands: argparse._SubParsersAction) -> None:
     jobs = commands.add_parser(
         "ai-job",
-        help="Run and inspect restart-safe semantic, Card, storyboard, and rewrite jobs",
+        help="Run and inspect restart-safe writing, memory, benchmark, actor, and scene jobs",
     )
     sub = jobs.add_subparsers(dest="ai_job_command", required=True)
 
@@ -23,13 +23,7 @@ def add_ai_job_parser(commands: argparse._SubParsersAction) -> None:
     submit.add_argument("project_id")
     submit.add_argument(
         "kind",
-        choices=[
-            "semantic-distillation",
-            "card-answers",
-            "card-council",
-            "storyboard-generation",
-            "rewrite-generation",
-        ],
+        choices=list(JOB_KINDS),
     )
     submit.add_argument("input", help="Closed job input JSON string or path")
     submit.add_argument("--idempotency-key", required=True)
@@ -48,13 +42,7 @@ def add_ai_job_parser(commands: argparse._SubParsersAction) -> None:
     )
     listing.add_argument(
         "--kind",
-        choices=[
-            "semantic-distillation",
-            "card-answers",
-            "card-council",
-            "storyboard-generation",
-            "rewrite-generation",
-        ],
+        choices=list(JOB_KINDS),
     )
 
     show = sub.add_parser("show")

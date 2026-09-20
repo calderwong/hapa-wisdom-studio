@@ -1816,7 +1816,9 @@ closed schemas and full integrity model are documented in
 
 The Studio work queue coordinates novel-scale provider work without holding one
 browser request open. It supports `semantic-distillation`, `card-answers`,
-`card-council`, `storyboard-generation`, and `rewrite-generation`. Each job
+`card-council`, `storyboard-generation`, `rewrite-generation`, `memory-import`,
+`memory-compaction`, `memory-role-inference`, `memory-benchmark`,
+`creative-actor`, and `scene-work`. Each job
 pins an immutable plan of exact units and records append-only attempts,
 checkpoints, state events, and one sealed output.
 
@@ -1841,9 +1843,11 @@ Projected states are `queued`, `running`, `partial`, `failed`, `completed`,
 `cancelled`, and `retry`. Cancellation is cooperative: a running job first
 shows `cancelRequested`; no remote provider stop is claimed. Resume creates a
 new linked attempt while successful checkpoints remain authoritative.
-Server recovery leaves its own live workers unchanged. Use standalone CLI
-recovery only after the prior server/worker process has stopped; an existing
-Studio database is recovered automatically when the server runtime starts.
+Every attempt exposes its append-only worker lease and heartbeat history.
+Server and CLI recovery leave unexpired leases unchanged and close only expired
+running attempts. Successful unit checkpoints remain authoritative across a
+linked retry, including actor-before-narrator scene work and multi-node memory
+compaction. An existing Studio database is inspected when the runtime starts.
 
 The UI displays exact completed, failed, pending, and total unit counts,
 attempt/checkpoint lineage, bounded affected-unit labels, and only public

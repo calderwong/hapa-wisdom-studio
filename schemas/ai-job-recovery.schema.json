@@ -5,7 +5,7 @@
   "type": "object", "additionalProperties": false,
   "required": ["schemaVersion", "storeVersion", "projectId", "inspectedJobCount", "recoveredJobIds", "unchangedJobIds", "appendOnlyRecovery", "acceptedHeadMutationPerformed", "canonMutationPerformed", "recoveryDigest"],
   "properties": {
-    "schemaVersion": {"const": "hapa.ai-job-recovery.v1"}, "storeVersion": {"const": "hapa-ai-job-store/1.0.0"},
+    "schemaVersion": {"const": "hapa.ai-job-recovery.v1"}, "storeVersion": {"const": "hapa-ai-job-store/1.1.0"},
     "projectId": {"type": ["string", "null"]}, "inspectedJobCount": {"type": "integer", "minimum": 0},
     "recoveredJobIds": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
     "unchangedJobIds": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},

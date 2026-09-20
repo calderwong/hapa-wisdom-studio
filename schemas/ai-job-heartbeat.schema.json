@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.ai-job-heartbeat.v1.json",
+  "title": "Hapa durable AI job heartbeat",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "heartbeatId", "leaseId", "sequence", "expiresAt", "actorId", "createdAt"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.ai-job-heartbeat.v1"},
+    "heartbeatId": {"$ref": "#/$defs/id"}, "leaseId": {"$ref": "#/$defs/id"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "expiresAt": {"type": "string", "format": "date-time"},
+    "actorId": {"$ref": "#/$defs/id"}, "createdAt": {"type": "string", "format": "date-time"}
+  },
+  "$defs": {"id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,399}$"}}
+}

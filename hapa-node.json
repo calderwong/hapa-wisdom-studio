@@ -317,6 +317,8 @@
     "aiJobListSchema": "schemas/ai-job-list.schema.json",
     "aiJobReplaySchema": "schemas/ai-job-replay.schema.json",
     "aiJobRecoverySchema": "schemas/ai-job-recovery.schema.json",
+    "aiJobLeaseSchema": "schemas/ai-job-lease.schema.json",
+    "aiJobHeartbeatSchema": "schemas/ai-job-heartbeat.schema.json",
     "modeOrchestrationCommandSchema": "schemas/mode-orchestration-command.schema.json",
     "modeOrchestrationResultSchema": "schemas/mode-orchestration-result.schema.json",
     "modeOrchestrationRunSchema": "schemas/mode-orchestration-run.schema.json",
@@ -626,7 +628,13 @@
       "card-answers",
       "card-council",
       "storyboard-generation",
-      "rewrite-generation"
+      "rewrite-generation",
+      "memory-import",
+      "memory-compaction",
+      "memory-role-inference",
+      "memory-benchmark",
+      "creative-actor",
+      "scene-work"
     ],
     "states": [
       "queued",
@@ -648,10 +656,11 @@
     },
     "cli": "ai-job submit|list|show|wait|cancel|resume|replay|recover",
     "commitBoundary": "one exact unit output is durably checkpointed before the next unit begins; already successful units are not reinvoked on resume",
+    "leaseBoundary": "each attempt has one immutable worker lease, append-only heartbeats extend expiry, terminal disposition releases it, and recovery changes only running work whose persisted lease has expired",
     "idempotencyBoundary": "project plus submission idempotency key derives a stable default job ID; a conflicting immutable request fails closed",
     "cancellationBoundary": "cancellation is cooperative; late local results are rejected and no remote provider stop is claimed",
     "authorityBoundary": "job completion coordinates proposal-only domain outputs and never by itself accepts prose, moves the accepted head, promotes canon, appends Card Experience, or proves Avatar participation",
-    "recoveryBoundary": "startup and explicit recovery close interrupted running attempts append-only while live workers owned by the current server remain unchanged; an explicit resume creates a linked retry attempt"
+    "recoveryBoundary": "startup and explicit recovery close interrupted running attempts append-only only after the persisted lease expires; an explicit resume creates a linked retry attempt"
   },
   "modeOrchestrationPlane": {
     "owner": "hapa-wisdom-studio",

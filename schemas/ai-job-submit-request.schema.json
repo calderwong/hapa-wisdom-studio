@@ -9,7 +9,7 @@
     "schemaVersion": {"const": "hapa.ai-job-submit-request.v1"},
     "jobId": {"$ref": "#/$defs/identifier"},
     "projectId": {"$ref": "#/$defs/identifier"},
-    "kind": {"enum": ["semantic-distillation", "card-answers", "card-council", "storyboard-generation", "rewrite-generation"]},
+    "kind": {"enum": ["semantic-distillation", "card-answers", "card-council", "storyboard-generation", "rewrite-generation", "memory-import", "memory-compaction", "memory-role-inference", "memory-benchmark", "creative-actor", "scene-work"]},
     "idempotencyKey": {"$ref": "#/$defs/identifier"},
     "input": {"type": "object"}
   },
@@ -18,7 +18,13 @@
     {"if": {"properties": {"kind": {"const": "card-answers"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/cardAnswerInput"}}}},
     {"if": {"properties": {"kind": {"const": "card-council"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/cardCouncilInput"}}}},
     {"if": {"properties": {"kind": {"const": "storyboard-generation"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/storyboardInput"}}}},
-    {"if": {"properties": {"kind": {"const": "rewrite-generation"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/rewriteInput"}}}}
+    {"if": {"properties": {"kind": {"const": "rewrite-generation"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/rewriteInput"}}}},
+    {"if": {"properties": {"kind": {"const": "memory-import"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/memoryImportInput"}}}},
+    {"if": {"properties": {"kind": {"const": "memory-compaction"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/memoryCompactionInput"}}}},
+    {"if": {"properties": {"kind": {"const": "memory-role-inference"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/memoryRoleInput"}}}},
+    {"if": {"properties": {"kind": {"const": "memory-benchmark"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/memoryBenchmarkInput"}}}},
+    {"if": {"properties": {"kind": {"const": "creative-actor"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/creativeActorInput"}}}},
+    {"if": {"properties": {"kind": {"const": "scene-work"}}}, "then": {"properties": {"input": {"$ref": "#/$defs/sceneWorkInput"}}}}
   ],
   "$defs": {
     "identifier": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,299}$"},
@@ -85,6 +91,49 @@
         "command": {"type": "object"},
         "allowTest": {"type": "boolean"}
       }
-    }
+    },
+    "memoryImportInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sourcePath", "expectedSha256"],
+      "properties": {
+        "sourcePath": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "expectedSha256": {"$ref": "#/$defs/digest"},
+        "realm": {"enum": ["real-interaction", "project", "fictional-universe", "simulation"]},
+        "authorityScope": {"type": "string", "minLength": 1, "maxLength": 200},
+        "title": {"type": ["string", "null"], "maxLength": 4000}
+      }
+    },
+    "memoryCompactionInput": {
+      "type": "object", "additionalProperties": false, "required": ["requests"],
+      "properties": {"requests": {"type": "array", "minItems": 1, "maxItems": 2000, "items": {"type": "object"}}}
+    },
+    "memoryRoleInput": {
+      "type": "object", "additionalProperties": false, "required": ["request"],
+      "properties": {"request": {"type": "object"}}
+    },
+    "memoryBenchmarkInput": {
+      "type": "object", "additionalProperties": false, "required": ["profiles", "workRoot"],
+      "properties": {
+        "profiles": {"type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": {"enum": ["novel-50k", "epic-150k", "serial-500k"]}},
+        "workRoot": {"type": "string", "minLength": 1, "maxLength": 4000}
+      }
+    },
+    "creativeActorInput": {
+      "type": "object", "additionalProperties": false, "required": ["providerId", "modelId"],
+      "properties": {
+        "providerId": {"type": "string", "minLength": 1, "maxLength": 200},
+        "modelId": {"type": "string", "minLength": 1, "maxLength": 500},
+        "request": {"type": "object"}
+      }
+    },
+    "sceneWorkInput": {
+      "type": "object", "additionalProperties": false, "required": ["providerId", "modelId"],
+      "properties": {
+        "providerId": {"type": "string", "minLength": 1, "maxLength": 200},
+        "modelId": {"type": "string", "minLength": 1, "maxLength": 500},
+        "actorRequest": {"type": "object"}
+      }
+    },
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
   }
 }

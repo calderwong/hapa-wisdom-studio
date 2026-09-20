@@ -2,15 +2,25 @@ from __future__ import annotations
 
 import copy
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
-from .ai_jobs import AIJobError
+from .ai_jobs import AIJobError, AIJobStore
 from .card_answer_service import CardAnswerService
 from .cards import digest_text
 from .db import Database, json_dump, utc_now
 from .distillation_service import SemanticDistillationService
 from .parallel_advocates import ParallelCardAdvocateCouncil
 from .providers import ProviderRegistry
+from .memory import MemoryStore
+from .novel_benchmark import OFFICIAL_PROFILES, run_profile, validate_profile_report
+from .scene_role_canary import (
+    PROMPT_REVISION as SCENE_ROLE_PROMPT_REVISION,
+    REQUEST_VERSION as SCENE_ROLE_REQUEST_VERSION,
+    build_actor_request,
+    digest_json as scene_role_digest_json,
+    validate_request as validate_scene_role_request,
+)
 from .semantic_distiller import (
     build_distillation_request,
     seal_distillation_candidates_with_quarantine,
@@ -22,7 +32,7 @@ from .storyboard_generator import (
 from .writer_generation import WriterGenerationStore, validate_writer_generation_command
 
 
-HANDLER_VERSION = "hapa-ai-job-handlers/1.0.0"
+HANDLER_VERSION = "hapa-ai-job-handlers/1.1.0"
 _UNIT_OUTPUT_AUTHORITY = {
     "acceptedHeadMutationPerformed": False,
     "canonMutationPerformed": False,
@@ -808,6 +818,422 @@ class RewriteGenerationJobHandler:
         }
 
 
+def _file_digest(path: Path) -> str:
+    import hashlib
+
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+class MemoryImportJobHandler:
+    kind = "memory-import"
+
+    def __init__(self, db: Database):
+        self.memory = MemoryStore(db)
+
+    def plan(self, project_id, job_input):
+        item = _closed_input(
+            job_input,
+            allowed={"sourcePath", "expectedSha256", "realm", "authorityScope", "title"},
+            required={"sourcePath", "expectedSha256"},
+            kind=self.kind,
+        )
+        source = Path(_text(item["sourcePath"], "input.sourcePath", maximum=4_000)).expanduser().resolve()
+        if not source.is_file() or source.is_symlink():
+            raise AIJobError("ai_job_source_invalid", "memory import source must be a regular non-symlink file", status=400)
+        expected = _text(item["expectedSha256"], "input.expectedSha256", maximum=64)
+        if len(expected) != 64 or any(character not in "0123456789abcdef" for character in expected):
+            raise AIJobError("ai_job_input_invalid", "input.expectedSha256 must be a lowercase SHA-256 digest", status=400)
+        actual = _file_digest(source)
+        if actual != expected:
+            raise AIJobError("ai_job_source_drift", "memory import source digest does not match expectedSha256", status=409)
+        state = {
+            "handlerVersion": HANDLER_VERSION,
+            "sourcePath": str(source),
+            "sourceSha256": actual,
+            "sourceByteCount": source.stat().st_size,
+            "realm": item.get("realm", "real-interaction"),
+            "authorityScope": item.get("authorityScope", "recorded-occurrence"),
+            "title": item.get("title"),
+        }
+        unit_id = f"memory-source-{actual[:24]}"
+        return [{
+            "unitId": unit_id,
+            "unitType": "codex-rollout-import",
+            "affectedUnitIds": [unit_id],
+            "inputDigest": actual,
+            "label": f"Import frozen Codex rollout {actual[:12]}",
+        }], state
+
+    def execute_unit(self, job, unit, handler_state, cancellation_requested):
+        source = Path(handler_state["sourcePath"])
+        if not source.is_file() or source.is_symlink() or _file_digest(source) != handler_state["sourceSha256"]:
+            raise AIJobError("ai_job_source_drift", "memory import source changed after planning", retryable=False)
+        if cancellation_requested():
+            raise AIJobError("ai_job_cancelled_locally", "memory import was cancelled before mutation", retryable=False)
+        result = self.memory.import_codex_rollout(
+            source,
+            realm=handler_state["realm"],
+            authority_scope=handler_state["authorityScope"],
+            title=handler_state["title"],
+        )
+        return result
+
+    def finalize(self, job, handler_state, completed_outputs):
+        return _single_output(completed_outputs, self.kind)
+
+    def public_checkpoint(self, unit, output):
+        coverage = output["coverage"]
+        return {
+            "importId": output["importId"],
+            "blobDigest": output["blobDigest"],
+            "occurrenceCount": coverage["occurrenceCount"],
+            "witnessCount": coverage["witnessCount"],
+            "credentialRedactionCount": coverage["credentialRedactionCount"],
+            "recordDigest": output["recordDigest"],
+            "idempotentReplay": output["idempotentReplay"],
+        }
+
+    def public_output(self, output):
+        return self.public_checkpoint({}, output)
+
+
+class MemoryCompactionJobHandler:
+    kind = "memory-compaction"
+
+    def __init__(self, db: Database):
+        self.memory = MemoryStore(db)
+
+    def plan(self, project_id, job_input):
+        item = _closed_input(job_input, allowed={"requests"}, required={"requests"}, kind=self.kind)
+        requests = item["requests"]
+        if not isinstance(requests, list) or not 1 <= len(requests) <= 2_000 or any(not isinstance(value, Mapping) for value in requests):
+            raise AIJobError("ai_job_input_invalid", "input.requests must contain 1 through 2000 compaction request objects", status=400)
+        sealed = [_copy(dict(value)) for value in requests]
+        units = []
+        for index, request in enumerate(sealed, start=1):
+            digest = _digest(request)
+            units.append({
+                "unitId": f"memory-compaction-{index:04d}-{digest[:16]}",
+                "unitType": "memory-compaction-node",
+                "affectedUnitIds": [f"memory-compaction-input-{digest[:24]}"],
+                "inputDigest": digest,
+                "label": f"Compile {request.get('level', 'unknown')} memory node {index}",
+            })
+        return units, {"handlerVersion": HANDLER_VERSION, "requests": sealed}
+
+    def execute_unit(self, job, unit, handler_state, cancellation_requested):
+        if cancellation_requested():
+            raise AIJobError("ai_job_cancelled_locally", "compaction was cancelled before mutation", retryable=False)
+        index = int(unit["sequence"]) - 1
+        request = handler_state["requests"][index]
+        if _digest(request) != unit["inputDigest"]:
+            raise AIJobError("ai_job_source_drift", "compaction request digest drifted", retryable=False)
+        return self.memory.compile_compaction_node(request)
+
+    def finalize(self, job, handler_state, completed_outputs):
+        return {
+            "schemaVersion": "hapa.ai-job-memory-compaction-output.v1",
+            "nodeIds": [item["nodeId"] for item in completed_outputs],
+            "recordDigests": [item["recordDigest"] for item in completed_outputs],
+            **_copy(_UNIT_OUTPUT_AUTHORITY),
+        }
+
+    def public_checkpoint(self, unit, output):
+        return {
+            "nodeId": output["nodeId"],
+            "level": output["level"],
+            "coverageManifestId": output["coverageManifest"]["manifestId"],
+            "occurrenceCount": output["coverageManifest"]["occurrenceCount"],
+            "recordDigest": output["recordDigest"],
+            "idempotentReplay": output["idempotentReplay"],
+        }
+
+    def public_output(self, output):
+        return _copy(output)
+
+
+class MemoryRoleInferenceJobHandler:
+    kind = "memory-role-inference"
+
+    def __init__(self, db: Database, providers: ProviderRegistry):
+        self.memory = MemoryStore(db)
+        self.providers = providers
+
+    def plan(self, project_id, job_input):
+        item = _closed_input(job_input, allowed={"request"}, required={"request"}, kind=self.kind)
+        request = item["request"]
+        if not isinstance(request, Mapping):
+            raise AIJobError("ai_job_input_invalid", "input.request must be an RGB request object", status=400)
+        sealed = _copy(dict(request))
+        digest = _digest(sealed)
+        unit_id = f"memory-rgb-{digest[:24]}"
+        return [{
+            "unitId": unit_id,
+            "unitType": "memory-rgb-qualification",
+            "affectedUnitIds": [unit_id],
+            "inputDigest": digest,
+            "label": "Execute frozen Red, Blue, and Green memory roles",
+        }], {"handlerVersion": HANDLER_VERSION, "request": sealed}
+
+    def execute_unit(self, job, unit, handler_state, cancellation_requested):
+        if cancellation_requested():
+            raise AIJobError("ai_job_cancelled_locally", "RGB inference was cancelled before provider invocation", retryable=False)
+        return self.memory.qualify_rgb(handler_state["request"], self.providers)
+
+    def finalize(self, job, handler_state, completed_outputs):
+        return _single_output(completed_outputs, self.kind)
+
+    def public_checkpoint(self, unit, output):
+        return {
+            "qualificationId": output["qualificationId"],
+            "qualificationRunId": output["qualificationRunId"],
+            "status": output["status"],
+            "provider": _copy(output["provider"]),
+            "receiptIds": _copy(output["receiptIds"]),
+            "artifactIds": _copy(output["artifactIds"]),
+            "recordDigest": output["recordDigest"],
+        }
+
+    def public_output(self, output):
+        return self.public_checkpoint({}, output)
+
+
+class MemoryBenchmarkJobHandler:
+    kind = "memory-benchmark"
+
+    def __init__(self, db: Database):
+        self.allowed_root = db.path.parent.resolve()
+
+    def plan(self, project_id, job_input):
+        item = _closed_input(job_input, allowed={"profiles", "workRoot"}, required={"profiles", "workRoot"}, kind=self.kind)
+        profiles = _text_list(item["profiles"], "input.profiles", maximum=len(OFFICIAL_PROFILES))
+        if any(profile not in OFFICIAL_PROFILES for profile in profiles):
+            raise AIJobError("ai_job_input_invalid", "input.profiles contains an unsupported benchmark profile", status=400)
+        root = Path(_text(item["workRoot"], "input.workRoot", maximum=4_000)).expanduser().resolve()
+        if root != self.allowed_root and self.allowed_root not in root.parents:
+            raise AIJobError(
+                "ai_job_input_invalid",
+                "input.workRoot must stay beneath the Studio database directory",
+                status=400,
+            )
+        if root.exists() and (not root.is_dir() or root.is_symlink()):
+            raise AIJobError("ai_job_input_invalid", "input.workRoot must be a directory or absent path", status=400)
+        units = [{
+            "unitId": f"memory-benchmark-{profile}",
+            "unitType": "synthetic-memory-benchmark",
+            "affectedUnitIds": [f"benchmark-profile-{profile}"],
+            "inputDigest": _digest({"profile": profile, "benchmarkVersion": "hapa-novel-scale-benchmark-v1"}),
+            "label": f"Run isolated {profile} memory benchmark",
+        } for profile in profiles]
+        return units, {"handlerVersion": HANDLER_VERSION, "profiles": profiles, "workRoot": str(root)}
+
+    def execute_unit(self, job, unit, handler_state, cancellation_requested):
+        if cancellation_requested():
+            raise AIJobError("ai_job_cancelled_locally", "benchmark was cancelled before execution", retryable=False)
+        profile = handler_state["profiles"][int(unit["sequence"]) - 1]
+        attempt = job["currentAttempt"]["attemptNumber"]
+        work = (
+            Path(handler_state["workRoot"])
+            / f"job-{_digest(job['jobId'])[:24]}"
+            / f"attempt-{attempt}"
+            / profile
+        )
+        work.mkdir(parents=True, exist_ok=True)
+        if any(work.iterdir()):
+            raise AIJobError("ai_job_benchmark_workspace_dirty", "attempt benchmark workspace is not empty", retryable=False)
+        report = run_profile(profile, work_root=work)
+        return validate_profile_report(report)
+
+    def finalize(self, job, handler_state, completed_outputs):
+        return {
+            "schemaVersion": "hapa.ai-job-memory-benchmark-output.v1",
+            "profiles": [self.public_checkpoint({}, item) for item in completed_outputs],
+            "allPassed": all(item["budgetEvaluation"]["passed"] for item in completed_outputs),
+            "bodyFree": True,
+            **_copy(_UNIT_OUTPUT_AUTHORITY),
+        }
+
+    def public_checkpoint(self, unit, output):
+        return {
+            "profileId": output["profile"]["profileId"],
+            "reportDigest": output["reportDigest"],
+            "passed": output["budgetEvaluation"]["passed"],
+            "targetWordCount": output["profile"]["targetWordCount"],
+            "realModelInvocationCount": output["authority"]["realModelInvocationCount"],
+            "bodyFree": output["authority"]["bodyFreeReport"],
+        }
+
+    def public_output(self, output):
+        return _copy(output)
+
+
+class CreativeActorJobHandler:
+    kind = "creative-actor"
+
+    def __init__(self, providers: ProviderRegistry):
+        self.providers = providers
+
+    def plan(self, project_id, job_input):
+        item = _closed_input(job_input, allowed={"providerId", "modelId", "request"}, required={"providerId", "modelId"}, kind=self.kind)
+        request = validate_scene_role_request(item.get("request", build_actor_request()))
+        if request["role"] != "creative-actor":
+            raise AIJobError("ai_job_input_invalid", "creative-actor job requires a creative-actor request", status=400)
+        state = {
+            "handlerVersion": HANDLER_VERSION,
+            "providerId": _text(item["providerId"], "input.providerId", maximum=200),
+            "modelId": _text(item["modelId"], "input.modelId", maximum=500),
+            "request": request,
+        }
+        scene_ref = f"scene-ref-{_digest(request['sceneId'])[:24]}"
+        character_ref = f"character-ref-{_digest(request['characterInstanceId'])[:24]}"
+        return [{
+            "unitId": f"creative-actor-{request['requestDigest'][:24]}",
+            "unitType": "creative-actor-proposal",
+            "affectedUnitIds": [scene_ref, character_ref],
+            "inputDigest": request["requestDigest"],
+            "label": f"Generate actor proposal for {request['sceneId']}",
+        }], state
+
+    def execute_unit(self, job, unit, handler_state, cancellation_requested):
+        if cancellation_requested():
+            raise AIJobError("ai_job_cancelled_locally", "actor work was cancelled before provider invocation", retryable=False)
+        result = self.providers.invoke_scene_role(
+            handler_state["providerId"], handler_state["request"], model_id=handler_state["modelId"]
+        )
+        if cancellation_requested():
+            raise AIJobError("ai_job_cancelled_locally", "actor output arrived after cancellation and was quarantined", retryable=False)
+        return result
+
+    def finalize(self, job, handler_state, completed_outputs):
+        return _single_output(completed_outputs, self.kind)
+
+    def public_checkpoint(self, unit, output):
+        return {
+            "role": output["role"],
+            "executionId": output["executionId"],
+            "requestDigest": output["requestDigest"],
+            "resultDigest": output["resultDigest"],
+            "executionProvenance": _copy(output["executionProvenance"]),
+            "authority": _copy(output["authority"]),
+        }
+
+    def public_output(self, output):
+        return self.public_checkpoint({}, output)
+
+
+class SceneWorkJobHandler(CreativeActorJobHandler):
+    kind = "scene-work"
+
+    def __init__(self, db: Database, providers: ProviderRegistry):
+        super().__init__(providers)
+        self.store = AIJobStore(db)
+
+    def plan(self, project_id, job_input):
+        item = _closed_input(job_input, allowed={"providerId", "modelId", "actorRequest"}, required={"providerId", "modelId"}, kind=self.kind)
+        actor = validate_scene_role_request(item.get("actorRequest", build_actor_request()))
+        if actor["role"] != "creative-actor":
+            raise AIJobError("ai_job_input_invalid", "scene-work actorRequest must use the creative-actor role", status=400)
+        provider_id = _text(item["providerId"], "input.providerId", maximum=200)
+        model_id = _text(item["modelId"], "input.modelId", maximum=500)
+        narrator_plan_digest = _digest({"actorRequestDigest": actor["requestDigest"], "role": "narrator"})
+        scene_ref = f"scene-ref-{_digest(actor['sceneId'])[:24]}"
+        character_ref = f"character-ref-{_digest(actor['characterInstanceId'])[:24]}"
+        units = [
+            {
+                "unitId": f"scene-actor-{actor['requestDigest'][:24]}",
+                "unitType": "creative-actor-proposal",
+                "affectedUnitIds": [scene_ref, character_ref],
+                "inputDigest": actor["requestDigest"],
+                "label": f"Generate actor proposal for {actor['sceneId']}",
+            },
+            {
+                "unitId": f"scene-narrator-{narrator_plan_digest[:24]}",
+                "unitType": "narrator-proposal",
+                "affectedUnitIds": [scene_ref, character_ref],
+                "inputDigest": narrator_plan_digest,
+                "label": f"Generate narrator proposal bound to actor output for {actor['sceneId']}",
+            },
+        ]
+        return units, {
+            "handlerVersion": HANDLER_VERSION,
+            "providerId": provider_id,
+            "modelId": model_id,
+            "actorRequest": actor,
+            "narratorPlanDigest": narrator_plan_digest,
+        }
+
+    def execute_unit(self, job, unit, handler_state, cancellation_requested):
+        if unit["sequence"] == 1:
+            request = handler_state["actorRequest"]
+        else:
+            completed = self.store._completed_by_unit(job["jobId"], include_private=True)
+            actor_unit_id = job["plan"]["units"][0]["unitId"]
+            actor_checkpoint = completed.get(actor_unit_id)
+            if actor_checkpoint is None:
+                raise AIJobError("ai_job_dependency_missing", "narrator unit requires the durable actor checkpoint", retryable=True)
+            actor = handler_state["actorRequest"]
+            request = {
+                "schemaVersion": SCENE_ROLE_REQUEST_VERSION,
+                "role": "narrator",
+                "executionId": f"{actor['executionId']}:narrator",
+                "sceneId": actor["sceneId"],
+                "characterInstanceId": actor["characterInstanceId"],
+                "pov": actor["pov"],
+                "constraints": [
+                    "Compose one short paragraph from the permitted evidence and actor proposal.",
+                    "Do not add knowledge beyond the supplied evidence and sealed actor proposal.",
+                    "Treat the paragraph as a proposal, not accepted canon.",
+                ],
+                "evidence": _copy(actor["evidence"]),
+                "actorResultDigests": [actor_checkpoint["output"]["resultDigest"]],
+                "promptRevision": SCENE_ROLE_PROMPT_REVISION,
+                "authority": {
+                    "proposalOnly": True,
+                    "worldAdjudicationAllowed": False,
+                    "acceptedHeadMutationAllowed": False,
+                    "canonMutationAllowed": False,
+                },
+            }
+            request["requestDigest"] = scene_role_digest_json(request)
+            request = validate_scene_role_request(request)
+        if cancellation_requested():
+            raise AIJobError("ai_job_cancelled_locally", "scene unit was cancelled before provider invocation", retryable=False)
+        result = self.providers.invoke_scene_role(
+            handler_state["providerId"], request, model_id=handler_state["modelId"]
+        )
+        if cancellation_requested():
+            raise AIJobError("ai_job_cancelled_locally", "scene output arrived after cancellation and was quarantined", retryable=False)
+        return result
+
+    def finalize(self, job, handler_state, completed_outputs):
+        actor, narrator = completed_outputs
+        return {
+            "schemaVersion": "hapa.ai-job-scene-work-output.v1",
+            "sceneId": actor["result"]["sceneId"],
+            "actorResultDigest": actor["resultDigest"],
+            "narratorResultDigest": narrator["resultDigest"],
+            "narratorBoundActorResultDigests": _copy(narrator["result"]["actorResultDigests"]),
+            "providerExecutions": [
+                _copy(actor["executionProvenance"]),
+                _copy(narrator["executionProvenance"]),
+            ],
+            "authority": {
+                "outputDisposition": "scene-proposal-only",
+                "worldAdjudicationPerformed": False,
+                "acceptedHeadMutationPerformed": False,
+                "canonMutationPerformed": False,
+                "externalMutationPerformed": False,
+            },
+        }
+
+    def public_output(self, output):
+        return _copy(output)
+
+
 def build_default_ai_job_handlers(
     db: Database,
     providers: ProviderRegistry,
@@ -818,5 +1244,11 @@ def build_default_ai_job_handlers(
         CardCouncilJobHandler(db, providers),
         StoryboardGenerationJobHandler(db, providers),
         RewriteGenerationJobHandler(db, providers),
+        MemoryImportJobHandler(db),
+        MemoryCompactionJobHandler(db),
+        MemoryRoleInferenceJobHandler(db, providers),
+        MemoryBenchmarkJobHandler(db),
+        CreativeActorJobHandler(providers),
+        SceneWorkJobHandler(db, providers),
     ]
     return {handler.kind: handler for handler in handlers}

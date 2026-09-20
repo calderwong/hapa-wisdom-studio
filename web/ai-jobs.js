@@ -30,11 +30,11 @@
         <div><p class="kicker">DURABLE AI WORK · RESTART SAFE</p><h3 id="ai-job-title">Studio work queue</h3></div>
         <div class="ai-job-actions"><span class="status-dot amber" id="ai-job-summary" role="status" aria-live="polite">Choose a project</span><button class="ghost compact" id="ai-job-refresh" type="button">Refresh</button></div>
       </div>
-      <p class="ai-job-boundary"><strong>Long work survives a restart.</strong> Each pass records exact units, attempts, checkpoints, and result lineage. Cancelling rejects late local results; it does not claim a remote provider was stopped. Completion never accepts prose, moves the manuscript head, changes canon, appends Card Experience, or proves Avatar participation.</p>
+      <p class="ai-job-boundary"><strong>Long work survives a restart.</strong> Each pass records exact units, worker leases, heartbeats, attempts, checkpoints, and result lineage. Cancelling rejects late local results; it does not claim a remote provider was stopped. Completion never accepts prose, moves the manuscript head, changes canon, appends Card Experience, or proves Avatar participation.</p>
       <div class="ai-job-starters" aria-label="Start common background work">
         <button class="secondary compact" type="button" data-ai-job-start="semantic-distillation">Distill manuscript in background</button>
         <button class="secondary compact" type="button" data-ai-job-start="card-answers">Answer all Wisdom Cards in background</button>
-        <span>Card councils, storyboards, and rewrites also appear here when started from their bounded Studio workflow, API, or CLI.</span>
+        <span>Memory import, compaction, RGB inference, benchmarks, actor/scene work, Card councils, storyboards, and rewrites appear here when started from their bounded Studio workflow, API, or CLI.</span>
       </div>
       <div class="ai-job-list" id="ai-job-list" aria-live="polite"><div class="empty-state">No project is selected.</div></div>`;
     metrics.insertAdjacentElement('afterend', section);
@@ -157,7 +157,7 @@
       <p>${formatNumber(progress.completedUnitCount)} completed · ${formatNumber(progress.failedUnitCount)} failed · ${formatNumber(progress.totalUnitCount)} exact units · attempt ${formatNumber(job.attemptCount)}</p>
       <p class="ai-job-next">${unitLabel}</p>
       <small>${participantLine(checkpoint)}</small>
-      <details><summary>Attempt and checkpoint lineage</summary><div class="ai-job-lineage">${(job.attempts || []).map(attempt => `<span>Attempt ${attempt.attemptNumber} · ${esc(attempt.trigger)} · ${esc(attempt.attemptId)}</span>`).join('') || '<span>No attempt record.</span>'}${(job.checkpoints || []).slice(-8).map(item => `<span>${esc(item.status)} · ${esc(item.unitId)} · attempt ${item.attemptNumber}</span>`).join('')}</div></details>
+      <details><summary>Lease, attempt, and checkpoint lineage</summary><div class="ai-job-lineage">${(job.leases || []).map(lease => `<span>Lease · ${esc(lease.disposition || 'unreleased')} · ${lease.heartbeatCount || 0} heartbeats · expires ${esc(lease.expiresAt)}</span>`).join('')}${(job.attempts || []).map(attempt => `<span>Attempt ${attempt.attemptNumber} · ${esc(attempt.trigger)} · ${esc(attempt.attemptId)}</span>`).join('') || '<span>No attempt record.</span>'}${(job.checkpoints || []).slice(-8).map(item => `<span>${esc(item.status)} · ${esc(item.unitId)} · attempt ${item.attemptNumber}</span>`).join('')}</div></details>
     </article>`;
   }
 

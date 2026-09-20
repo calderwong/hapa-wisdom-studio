@@ -5,7 +5,7 @@
   "type": "object", "additionalProperties": false,
   "required": ["schemaVersion", "storeVersion", "jobId", "projectId", "state", "attemptCount", "checkpointCount", "lastEventDigest", "valid", "errors", "writePerformed", "acceptedHeadMutationPerformed", "canonMutationPerformed", "replayDigest"],
   "properties": {
-    "schemaVersion": {"const": "hapa.ai-job-replay.v1"}, "storeVersion": {"const": "hapa-ai-job-store/1.0.0"},
+    "schemaVersion": {"const": "hapa.ai-job-replay.v1"}, "storeVersion": {"const": "hapa-ai-job-store/1.1.0"},
     "jobId": {"type": "string"}, "projectId": {"type": "string"},
     "state": {"enum": ["queued", "running", "partial", "failed", "completed", "cancelled", "retry"]},
     "attemptCount": {"type": "integer", "minimum": 1}, "checkpointCount": {"type": "integer", "minimum": 0},

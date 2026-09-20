@@ -148,7 +148,7 @@ class AIJobHandlerIntegrationTests(unittest.TestCase):
             completed["output"]["publicResult"]["acceptedHeadMutationPerformed"]
         )
 
-    def test_default_registry_covers_all_five_workflow_kinds(self):
+    def test_default_registry_covers_every_durable_workflow_kind(self):
         handlers = build_default_ai_job_handlers(self.db, self.registry)
         self.assertEqual(
             {
@@ -157,6 +157,12 @@ class AIJobHandlerIntegrationTests(unittest.TestCase):
                 "card-council",
                 "storyboard-generation",
                 "rewrite-generation",
+                "memory-import",
+                "memory-compaction",
+                "memory-role-inference",
+                "memory-benchmark",
+                "creative-actor",
+                "scene-work",
             },
             set(handlers),
         )
@@ -225,6 +231,8 @@ class AIJobHandlerIntegrationTests(unittest.TestCase):
             "ai-job-list.schema.json",
             "ai-job-replay.schema.json",
             "ai-job-recovery.schema.json",
+            "ai-job-lease.schema.json",
+            "ai-job-heartbeat.schema.json",
         ):
             document = json.loads((schema_root / name).read_text(encoding="utf-8"))
             self.assertEqual(

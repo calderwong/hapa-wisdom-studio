@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.ai-job-lease.v1.json",
+  "title": "Hapa durable AI job lease",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "leaseId", "jobId", "attemptId", "workerActorId", "acquiredAt", "expiresAt", "releasedAt", "disposition", "active", "heartbeatCount", "heartbeats"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.ai-job-lease.v1"},
+    "leaseId": {"$ref": "#/$defs/id"}, "jobId": {"$ref": "#/$defs/id"},
+    "attemptId": {"$ref": "#/$defs/id"}, "workerActorId": {"$ref": "#/$defs/id"},
+    "acquiredAt": {"type": "string", "format": "date-time"},
+    "expiresAt": {"type": "string", "format": "date-time"},
+    "releasedAt": {"type": ["string", "null"], "format": "date-time"},
+    "disposition": {"enum": [null, "completed", "failed", "partial", "cancelled", "expired-recovery"]},
+    "active": {"type": "boolean"}, "heartbeatCount": {"type": "integer", "minimum": 1},
+    "heartbeats": {"type": "array", "minItems": 1, "items": {"$ref": "ai-job-heartbeat.schema.json"}}
+  },
+  "$defs": {"id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,399}$"}}
+}
