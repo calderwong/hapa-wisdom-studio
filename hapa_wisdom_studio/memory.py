@@ -16,7 +16,7 @@ OCCURRENCE_VERSION = "hapa.experience-occurrence.v1"
 CAPSULE_VERSION = "hapa.evidence-capsule.v1"
 ARTIFACT_VERSION = "hapa.memory-artifact.v1"
 PACKET_VERSION = "hapa.context-packet-manifest.v1"
-PARSER_VERSION = "hapa.codex-rollout-parser.v2"
+PARSER_VERSION = "hapa.codex-rollout-parser.v3"
 TOOL_CALL_TYPES = {
     "custom_tool_call",
     "function_call",
@@ -150,6 +150,64 @@ def _is_human_user_message(text: str) -> bool:
     if remainder.startswith("## My request:"):
         remainder = remainder[len("## My request:"):].strip()
     return bool(remainder)
+
+
+def _native_event_id(item: Mapping[str, Any], source_order: int) -> str:
+    payload = item.get("payload") if isinstance(item.get("payload"), dict) else {}
+    payload_type = str(payload.get("type") or item.get("type") or "event")
+    for key in ("id", "call_id"):
+        value = payload.get(key)
+        if isinstance(value, str) and value:
+            return f"{payload_type}:{key}:{value}"
+    nested_item = payload.get("item")
+    if isinstance(nested_item, dict):
+        nested_id = nested_item.get("id") or nested_item.get("client_id")
+        if isinstance(nested_id, str) and nested_id:
+            return f"{payload_type}:nested-item-id:{nested_id}"
+    comp_hash = payload.get("comp_hash")
+    if isinstance(comp_hash, str) and comp_hash:
+        return f"{payload_type}:comp-hash:{comp_hash}"
+    if payload_type in {"task_started", "task_complete"}:
+        turn_id = payload.get("turn_id")
+        if isinstance(turn_id, str) and turn_id:
+            return f"{payload_type}:turn-id:{turn_id}"
+    item_id = item.get("id")
+    if isinstance(item_id, str) and item_id:
+        return f"{payload_type}:item-id:{item_id}"
+    return f"{payload_type}:source-order:{source_order}"
+
+
+def _attachment_references(payload: Mapping[str, Any]) -> list[dict[str, Any]]:
+    content = payload.get("content")
+    if not isinstance(content, list):
+        return []
+    result: list[dict[str, Any]] = []
+    text_block_types = {"text", "input_text", "output_text"}
+    for index, block in enumerate(content):
+        if not isinstance(block, dict):
+            continue
+        block_type = str(block.get("type") or "unknown")
+        if block_type in text_block_types:
+            continue
+        source_value = next((
+            block.get(key) for key in ("image_url", "url", "file_id", "path", "data")
+            if block.get(key) is not None
+        ), None)
+        if isinstance(source_value, str) and source_value.startswith("data:"):
+            availability = "embedded-in-raw-source"
+        elif source_value is not None:
+            availability = "referenced-not-opened"
+        else:
+            availability = "metadata-only"
+        result.append({
+            "index": index,
+            "blockType": block_type,
+            "mediaType": block.get("mime_type") or block.get("media_type"),
+            "name": block.get("name") if isinstance(block.get("name"), str) else None,
+            "availability": availability,
+            "rawBlockDigest": _digest(block),
+        })
+    return result
 
 
 def _normalized_codex_payload(item: Mapping[str, Any]) -> tuple[str, str, str, str | None]:
@@ -421,6 +479,23 @@ class MemoryStore:
               created_at TEXT NOT NULL,
               UNIQUE(import_id,source_line)
             );
+            CREATE TABLE IF NOT EXISTS memory_occurrence_representations (
+              representation_id TEXT PRIMARY KEY,
+              occurrence_id TEXT NOT NULL REFERENCES memory_occurrences(occurrence_id),
+              parser_version TEXT NOT NULL,
+              normalized_text TEXT NOT NULL,
+              normalized_digest TEXT NOT NULL,
+              record_json TEXT NOT NULL,
+              record_digest TEXT NOT NULL UNIQUE,
+              created_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_memory_representation_occurrence
+              ON memory_occurrence_representations(occurrence_id,created_at,representation_id);
+            CREATE TABLE IF NOT EXISTS memory_witness_representations (
+              witness_id TEXT PRIMARY KEY REFERENCES memory_occurrence_witnesses(witness_id),
+              representation_id TEXT NOT NULL REFERENCES memory_occurrence_representations(representation_id),
+              created_at TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS memory_evidence_capsules (
               capsule_id TEXT PRIMARY KEY,
               record_json TEXT NOT NULL,
@@ -452,6 +527,8 @@ class MemoryStore:
             "memory_imports",
             "memory_occurrences",
             "memory_occurrence_witnesses",
+            "memory_occurrence_representations",
+            "memory_witness_representations",
             "memory_evidence_capsules",
             "memory_artifacts",
             "memory_packets",
@@ -520,19 +597,38 @@ class MemoryStore:
             return {**result, "idempotentReplay": True}
 
         created_at = utc_now()
-        occurrence_records: list[dict[str, Any]] = []
+        occurrence_by_id: dict[str, dict[str, Any]] = {}
+        representation_records: list[dict[str, Any]] = []
         witness_rows: list[tuple[Any, ...]] = []
+        witness_representation_rows: list[tuple[Any, ...]] = []
         redaction_count = 0
+        duplicate_occurrence_count = 0
         hapa_relevant = bool(title and re.search(r"\bhapa\b", title, re.IGNORECASE))
+        prior_occurrence_rows = self.db.all(
+            "SELECT occurrence_id,normalized_digest FROM memory_occurrences WHERE native_conversation_id=?",
+            (session_id,),
+        )
+        prior_occurrence_ids = {row["occurrence_id"] for row in prior_occurrence_rows}
+        prior_representation_ids: dict[str, set[str]] = {
+            row["occurrence_id"]: set() for row in prior_occurrence_rows
+        }
+        for row in self.db.all(
+            """SELECT r.occurrence_id,r.representation_id
+               FROM memory_occurrence_representations r
+               JOIN memory_occurrences o ON o.occurrence_id=r.occurrence_id
+               WHERE o.native_conversation_id=?""",
+            (session_id,),
+        ):
+            prior_representation_ids.setdefault(row["occurrence_id"], set()).add(row["representation_id"])
         for line_number, item in enumerate(parsed, start=1):
             ordinal = item.get("ordinal")
             source_order = ordinal if isinstance(ordinal, int) and ordinal >= 0 else line_number - 1
             payload = item.get("payload") if isinstance(item.get("payload"), dict) else {}
-            payload_id = payload.get("id")
-            native_event_id = f"{source_order}:{payload_id or item.get('type') or 'event'}"
+            native_event_id = _native_event_id(item, source_order)
             role, event_type, normalized, parent = _normalized_codex_payload(item)
             normalized, item_redactions = _redact(normalized)
             redaction_count += item_redactions
+            attachments = _attachment_references(payload)
             item_hapa = hapa_relevant or bool(re.search(r"\bhapa\b", normalized, re.IGNORECASE))
             timestamp = item.get("timestamp") if isinstance(item.get("timestamp"), str) else None
             identity = {
@@ -541,7 +637,27 @@ class MemoryStore:
                 "nativeEventId": native_event_id,
             }
             occurrence_id = f"occurrence-{_digest(identity)[:24]}"
-            representation_id = f"representation-{_digest({**identity, 'version': PARSER_VERSION})[:24]}"
+            normalized_digest = _digest_bytes(normalized.encode("utf-8"))
+            representation_identity = {
+                **identity,
+                "version": PARSER_VERSION,
+                "role": role,
+                "eventType": event_type,
+                "parentNativeEventId": parent,
+                "sourceTime": timestamp,
+                "normalizedDigest": normalized_digest,
+                "attachmentDigest": _digest(attachments),
+            }
+            representation_id = f"representation-{_digest(representation_identity)[:24]}"
+            representation = {
+                "representationId": representation_id,
+                "transformationVersion": PARSER_VERSION,
+                "selectorUnits": "unicode-code-points",
+                "text": normalized,
+                "textDigest": normalized_digest,
+                "credentialRedactions": item_redactions,
+                "attachmentReferences": attachments,
+            }
             record = {
                 "schemaVersion": OCCURRENCE_VERSION,
                 "occurrenceId": occurrence_id,
@@ -562,18 +678,27 @@ class MemoryStore:
                 "timeline": None,
                 "branch": None,
                 "knowledgeScope": "source-record",
-                "representation": {
-                    "representationId": representation_id,
-                    "transformationVersion": PARSER_VERSION,
-                    "selectorUnits": "unicode-code-points",
-                    "text": normalized,
-                    "textDigest": _digest_bytes(normalized.encode("utf-8")),
-                    "credentialRedactions": item_redactions,
-                },
+                "representation": representation,
                 "hapaRelevance": "included" if item_hapa else "unreviewed",
             }
             record["recordDigest"] = _digest(record)
-            occurrence_records.append(record)
+            if occurrence_id in occurrence_by_id:
+                duplicate_occurrence_count += 1
+            else:
+                occurrence_by_id[occurrence_id] = record
+            representation_record = {
+                "schemaVersion": "hapa.occurrence-representation.v1",
+                "occurrenceId": occurrence_id,
+                "nativeEventId": native_event_id,
+                "role": role,
+                "eventType": event_type,
+                "parentNativeEventId": parent,
+                "sourceTime": timestamp,
+                **representation,
+                "createdAt": created_at,
+            }
+            representation_record["recordDigest"] = _digest(representation_record)
+            representation_records.append(representation_record)
             raw_line = lines[line_number - 1]
             witness_id = f"witness-{_digest({'importId': import_id, 'line': line_number})[:24]}"
             witness_rows.append((
@@ -584,6 +709,27 @@ class MemoryStore:
                 _digest_bytes(raw_line),
                 created_at,
             ))
+            witness_representation_rows.append((witness_id, representation_id, created_at))
+
+        occurrence_records = list(occurrence_by_id.values())
+        current_occurrence_ids = set(occurrence_by_id)
+        late_added_ids = current_occurrence_ids - prior_occurrence_ids
+        deleted_since_prior_ids = prior_occurrence_ids - current_occurrence_ids
+        changed_representation_count = sum(
+            1 for representation in representation_records
+            if representation["occurrenceId"] in prior_occurrence_ids
+            and prior_representation_ids.get(representation["occurrenceId"])
+            and representation["representationId"] not in prior_representation_ids[representation["occurrenceId"]]
+        )
+        repeated_prior_witness_count = sum(
+            1 for representation in representation_records
+            if representation["occurrenceId"] in prior_occurrence_ids
+        )
+        attachment_availability: dict[str, int] = {}
+        for representation in representation_records:
+            for attachment in representation["attachmentReferences"]:
+                availability = attachment["availability"]
+                attachment_availability[availability] = attachment_availability.get(availability, 0) + 1
 
         coverage = {
             "schemaVersion": "hapa.import-coverage.v1",
@@ -592,11 +738,30 @@ class MemoryStore:
             "title": title,
             "sourceCount": len(lines),
             "occurrenceCount": len(occurrence_records),
-            "duplicateOccurrenceCount": 0,
+            "witnessCount": len(witness_rows),
+            "duplicateOccurrenceCount": duplicate_occurrence_count,
+            "priorOccurrenceCount": len(prior_occurrence_ids),
+            "lateAddedOccurrenceCount": len(late_added_ids),
+            "repeatedPriorWitnessCount": repeated_prior_witness_count,
+            "changedRepresentationCount": changed_representation_count,
+            "deletedSincePriorCount": len(deleted_since_prior_ids),
+            "deletedSincePriorNativeEventIds": sorted(
+                occurrence_by_id_value["nativeEventId"]
+                for occurrence_id in sorted(deleted_since_prior_ids)
+                if (occurrence_by_id_value := self.occurrence(occurrence_id))
+            )[:100],
             "credentialRedactionCount": redaction_count,
             "ambiguousOrderCount": sum(1 for record in occurrence_records if record["sourceTime"] is None),
-            "missingRanges": [],
-            "unresolvedArtifacts": [],
+            "missingRanges": ([{
+                "kind": "events-present-in-prior-import-but-absent-now",
+                "count": len(deleted_since_prior_ids),
+                "truncated": len(deleted_since_prior_ids) > 100,
+            }] if deleted_since_prior_ids else []),
+            "unresolvedArtifacts": ([{
+                "kind": "attachment-reference-not-opened",
+                "count": sum(value for key,value in attachment_availability.items() if key != "embedded-in-raw-source"),
+            }] if any(key != "embedded-in-raw-source" for key in attachment_availability) else []),
+            "attachmentAvailability": dict(sorted(attachment_availability.items())),
             "completeClaim": False,
             "actualMessageCount": structural_inventory["actualMessageCount"],
             "userMessageCount": structural_inventory["userMessageCount"],
@@ -669,10 +834,30 @@ class MemoryStore:
                             created_at,
                         ),
                     )
+                for representation in representation_records:
+                    connection.execute(
+                        """INSERT OR IGNORE INTO memory_occurrence_representations VALUES
+                        (?,?,?,?,?,?,?,?)""",
+                        (
+                            representation["representationId"],
+                            representation["occurrenceId"],
+                            representation["transformationVersion"],
+                            representation["text"],
+                            representation["textDigest"],
+                            json_dump(representation),
+                            representation["recordDigest"],
+                            representation["createdAt"],
+                        ),
+                    )
                 for witness in witness_rows:
                     connection.execute(
                         "INSERT INTO memory_occurrence_witnesses VALUES (?,?,?,?,?,?)",
                         witness,
+                    )
+                for witness_representation in witness_representation_rows:
+                    connection.execute(
+                        "INSERT INTO memory_witness_representations VALUES (?,?,?)",
+                        witness_representation,
                     )
                 self.db.append_event(
                     "memory.imported",
@@ -683,6 +868,7 @@ class MemoryStore:
                         "nativeConversationId": session_id,
                         "blobDigest": blob_digest,
                         "occurrenceCount": len(occurrence_records),
+                        "witnessCount": len(witness_rows),
                         "recordDigest": import_record["recordDigest"],
                     },
                     actor_id="system:memory-importer",
@@ -704,6 +890,20 @@ class MemoryStore:
         if row is None:
             raise MemoryIntegrityError("memory_occurrence_unknown", "occurrence was not found", status=404)
         return json_load(row["record_json"], {})
+
+    def representations(self, occurrence_id: str) -> dict[str, Any]:
+        self.occurrence(occurrence_id)
+        rows = self.db.all(
+            """SELECT record_json FROM memory_occurrence_representations
+               WHERE occurrence_id=? ORDER BY created_at,representation_id""",
+            (occurrence_id,),
+        )
+        return {
+            "schemaVersion": "hapa.occurrence-representation-list.v1",
+            "occurrenceId": occurrence_id,
+            "count": len(rows),
+            "items": [json_load(row["record_json"], {}) for row in rows],
+        }
 
     def occurrences(self, native_conversation_id: str, *, offset: int = 0, limit: int = 100) -> dict[str, Any]:
         checked_limit = max(1, min(int(limit), 500))
@@ -1076,6 +1276,7 @@ class MemoryStore:
         checks = (
             ("memory_imports", "import_id"),
             ("memory_occurrences", "occurrence_id"),
+            ("memory_occurrence_representations", "representation_id"),
             ("memory_evidence_capsules", "capsule_id"),
             ("memory_artifacts", "artifact_id"),
             ("memory_packets", "packet_id"),
@@ -1089,6 +1290,29 @@ class MemoryStore:
                 stored = record.pop("recordDigest", None)
                 if stored != row["record_digest"] or _digest(record) != stored:
                     failures.append({"table": table, "id": row[identity], "reason": "record-digest-drift"})
+        orphan_witnesses = self.db.one(
+            """SELECT count(*) AS n FROM memory_occurrence_witnesses w
+               JOIN memory_imports i ON i.import_id=w.import_id
+               LEFT JOIN memory_witness_representations wr ON wr.witness_id=w.witness_id
+               WHERE i.parser_version=? AND wr.witness_id IS NULL""",
+            (PARSER_VERSION,),
+        )
+        orphan_representations = self.db.one(
+            """SELECT count(*) AS n FROM memory_witness_representations wr
+               LEFT JOIN memory_occurrence_representations r
+               ON r.representation_id=wr.representation_id
+               WHERE r.representation_id IS NULL"""
+        )
+        counts["memory_occurrence_witnesses"] = self.db.one(
+            "SELECT count(*) AS n FROM memory_occurrence_witnesses"
+        )["n"]
+        counts["memory_witness_representations"] = self.db.one(
+            "SELECT count(*) AS n FROM memory_witness_representations"
+        )["n"]
+        if orphan_witnesses and orphan_witnesses["n"]:
+            failures.append({"table": "memory_occurrence_witnesses", "id": "*", "reason": "representation-link-missing"})
+        if orphan_representations and orphan_representations["n"]:
+            failures.append({"table": "memory_witness_representations", "id": "*", "reason": "representation-missing"})
         return {
             "schemaVersion": "hapa.memory-replay.v1",
             "ok": not failures,

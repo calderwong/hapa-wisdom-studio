@@ -15,8 +15,12 @@
 - Earlier bounded pilot: 414 occurrences imported; exact capsule, non-live RGB
   candidate chain, two compaction levels, and one bounded packet created and
   replayed successfully.
-- Verification: all 936 repository tests passed after the real-message import
-  changes; the earlier slice also passed a 160-card smoke run.
+- Import hardening: parser v3 separates logical occurrences, versioned
+  representations, and per-line witnesses; the real source resolves to 2,525
+  logical occurrences, 2,718 representations, and all 2,747 witnesses. See
+  `docs/MEMORY_IMPORT_HARDENING_2026-09-19.md`.
+- Verification: all 937 repository tests passed after the occurrence/witness
+  hardening; the earlier slice also passed a 160-card smoke run.
 
 ## Scaffolded or partial
 

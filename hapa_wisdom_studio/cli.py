@@ -548,6 +548,8 @@ def parser() -> argparse.ArgumentParser:
     memory_list.add_argument("--limit", type=int, default=100)
     memory_show = memory_sub.add_parser("show")
     memory_show.add_argument("occurrence_id")
+    memory_representations = memory_sub.add_parser("representations")
+    memory_representations.add_argument("occurrence_id")
     memory_query = memory_sub.add_parser("query")
     memory_query.add_argument("query")
     memory_query.add_argument("--limit", type=int, default=20)
@@ -1776,6 +1778,8 @@ def main(argv: list[str] | None = None) -> int:
                 )
             elif subcommand == "show":
                 result = store.occurrence(args.occurrence_id)
+            elif subcommand == "representations":
+                result = store.representations(args.occurrence_id)
             elif subcommand == "query":
                 result = store.query(args.query, limit=args.limit)
             elif subcommand in {"capsule", "artifact", "packet"}:
