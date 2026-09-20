@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/memory-bridge-receipt.schema.json",
+  "title": "Memory ownership bridge receiver receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "receiptId", "outboxId", "bridgeId", "originCommitId", "payloadDigest", "receiverReceipt", "requestDigest", "acknowledgementScope", "identityResolved", "publicationAcknowledged", "crossStoreAtomicityClaimed", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-bridge-receipt.v1"},
+    "receiptId": {"type": "string", "pattern": "^bridge-receipt-"},
+    "outboxId": {"type": "string"},
+    "bridgeId": {"type": "string"},
+    "originCommitId": {"type": "string"},
+    "payloadDigest": {"$ref": "#/$defs/digest"},
+    "receiverReceipt": {"$ref": "#/$defs/ownerReceipt"},
+    "requestDigest": {"$ref": "#/$defs/digest"},
+    "acknowledgementScope": {"const": "receiver-intake-only"},
+    "identityResolved": {"const": false},
+    "publicationAcknowledged": {"type": "boolean"},
+    "crossStoreAtomicityClaimed": {"const": false},
+    "createdAt": {"type": "string"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "ownerReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "receiverReceiptId", "receiverNodeId", "receiverCommitId", "acceptedPayloadDigest", "recordedAt", "proofType"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.owner-receiver-receipt.v1"},
+        "receiverReceiptId": {"type": "string"},
+        "receiverNodeId": {"type": "string"},
+        "receiverCommitId": {"type": "string"},
+        "acceptedPayloadDigest": {"$ref": "#/$defs/digest"},
+        "recordedAt": {"type": "string"},
+        "proofType": {"enum": ["receiver-api-response", "owner-cli-receipt", "operator-attested-owner-receipt"]}
+      }
+    }
+  }
+}

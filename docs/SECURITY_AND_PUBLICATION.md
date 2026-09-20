@@ -54,6 +54,15 @@
   repo documents their hashes and does not silently republish or alter them.
 - Overwind publication must use an origin outbox and durable acknowledgement.
   Redis/Elasticsearch cannot be the sole lineage store.
+- The memory ownership bridge accepts reference-only payloads. It rejects raw
+  body/content/prompt/response fields, secret-bearing values, and absolute
+  paths. Enqueueing is never delivery. Only an exact owner receipt bound to the
+  receiver node and payload digest advances a contiguous acknowledgement
+  cursor; operator-attested receipts are labeled as such and are not
+  cryptographic proof.
+- Bridge revocation is append-only and changes only the local projection. It
+  never claims to retract a prior remote effect without a separate owner
+  receipt. Replay and cursor rebuild perform no external mutation.
 - Hapa Lore promotion is opt-in and should carry project/privacy scope,
   provenance, and a human approval event.
 - Before public release: scan for secrets/private absolute paths, replace local

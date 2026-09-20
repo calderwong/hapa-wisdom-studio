@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/memory-bridge-outbox.schema.json",
+  "title": "Memory ownership bridge origin outbox record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "outboxId", "bridgeId", "originNodeId", "receiverNodeId", "originSequence", "originCommitId", "previousOriginCommitId", "idempotencyKey", "requestDigest", "payloadDigest", "payload", "deliveryState", "crossStoreAtomicityClaimed", "externalMutationPerformed", "authorityEffect", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-bridge-outbox.v1"},
+    "outboxId": {"type": "string", "pattern": "^bridge-outbox-"},
+    "bridgeId": {"type": "string"},
+    "originNodeId": {"const": "hapa-wisdom-studio"},
+    "receiverNodeId": {"type": "string"},
+    "originSequence": {"type": "integer", "minimum": 1},
+    "originCommitId": {"type": "string", "pattern": "^bridge-commit-"},
+    "previousOriginCommitId": {"type": ["string", "null"]},
+    "idempotencyKey": {"type": "string"},
+    "requestDigest": {"$ref": "#/$defs/digest"},
+    "payloadDigest": {"$ref": "#/$defs/digest"},
+    "payload": {"$ref": "#/$defs/payload"},
+    "deliveryState": {"const": "pending-receiver-receipt"},
+    "crossStoreAtomicityClaimed": {"const": false},
+    "externalMutationPerformed": {"const": false},
+    "authorityEffect": {"type": "string"},
+    "createdAt": {"type": "string"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "objectRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objectType", "objectId", "objectDigest", "privacyScope", "metadata"],
+      "properties": {
+        "objectType": {"type": "string"},
+        "objectId": {"type": "string"},
+        "objectDigest": {"$ref": "#/$defs/digest"},
+        "privacyScope": {"enum": ["private-reference", "project-reference", "publication-reviewed"]},
+        "metadata": {"type": "object"}
+      }
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["payloadClass", "projectId", "objectRef"],
+      "properties": {
+        "payloadClass": {"type": "string"},
+        "projectId": {"type": "string"},
+        "objectRef": {"$ref": "#/$defs/objectRef"}
+      }
+    }
+  }
+}

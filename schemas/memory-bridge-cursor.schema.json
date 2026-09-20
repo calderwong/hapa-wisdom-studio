@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/memory-bridge-cursor.schema.json",
+  "title": "Derived stable memory bridge acknowledgement cursor",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "bridgeId", "receiverNodeId", "contiguousAcknowledgedSequence", "originCommitId", "receiptId", "derivedFromImmutableLedgers"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-bridge-cursor.v1"},
+    "bridgeId": {"type": "string"}, "receiverNodeId": {"type": "string"},
+    "contiguousAcknowledgedSequence": {"type": "integer", "minimum": 0},
+    "originCommitId": {"type": ["string", "null"]}, "receiptId": {"type": ["string", "null"]},
+    "derivedFromImmutableLedgers": {"const": true}
+  }
+}

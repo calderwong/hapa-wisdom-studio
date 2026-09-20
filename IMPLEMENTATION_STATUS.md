@@ -31,15 +31,22 @@
   uncertainty, identity, model-revision, media, secret, and false-belief
   boundaries. It remains separate from truth, canon, and autobiographical fact.
   See `docs/MEMORY_GENERATED_RECOLLECTION_2026-09-20.md`.
-- Verification: all 940 repository tests passed after evidence reconciliation
-  hardening; the earlier slice also passed a 160-card smoke run.
+- Ownership bridge contract: the real Second Brain, Registry, Overwatch,
+  Overwind, and Studio boundaries are recorded. The Studio now has an
+  append-only, hash-chained origin outbox; exact owner receipts; stable
+  contiguous cursors; revocation; replay; CLI; and closed schemas. Cross-node
+  delivery remains off. See `docs/MEMORY_OWNERSHIP_BRIDGES_2026-09-20.md`.
+- Verification: all 962 repository tests passed after the ownership bridge was
+  added; the focused memory/bridge suite passed 30/30 tests.
 
 ## Scaffolded or partial
 
-- Red/Blue/Green artifact contracts exist, but the pilot is non-live and no
-  model role is qualified.
-- Context compilation uses exact UTF-8 byte budgets; model-specific token budget
-  proof is absent.
+- Red/Blue/Green roles and a generated recollection have been qualified against
+  one exact live Ollama provider/model revision; broader provider and model
+  qualification remains open.
+- Context compilation includes exact target-tokenizer inheritance packets for
+  the qualified model path; other target runtimes still need their own exact
+  tokenizer proof.
 - Capability metadata and CLI exist; HTTP and UI parity do not.
 - Both supplied research documents are now reconciled against current source,
   the live `8800` runtime, and the disposable `8812` evaluation runtime. See
@@ -47,12 +54,15 @@
 
 ## Blocked or deferred
 
-- The configured Ollama model is absent; LM Studio has no Studio adapter;
-  Registry credentials and Avatar bindings are unavailable.
-- No compatible Second Brain owner was located, so no cross-node bridge exists.
-- M2/M3 cross-source identity reconciliation, privacy controls, cross-node
-  publication receipts, broader live-model qualification, and creative
-  inheritance benchmarks remain deferred.
+- The real Second Brain owner is verified by its CLI, but its HTTP service was
+  offline at discovery. Agent Registry is installed but its runtime and owner
+  receipt path were offline; Avatar bindings remain unavailable.
+- Cross-node transport and real owner receipts are not yet implemented or
+  exercised. The local bridge ledger is contract-verified only and makes no
+  delivery, Registry-identity, board-mutation, or publication claim.
+- M2/M3 cross-source identity reconciliation, remaining privacy controls,
+  broader live-model qualification, and creative inheritance benchmarks remain
+  deferred to their board cards.
 
 ## Rollback
 

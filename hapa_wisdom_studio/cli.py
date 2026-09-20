@@ -85,6 +85,7 @@ from .experience_surfaces import (
     validate_human_experience_request,
 )
 from .memory import MemoryIntegrityError, MemoryStore, inventory_codex_rollouts
+from .memory_bridge import MemoryBridgeError, MemoryBridgeStore, ownership_map
 from .evidence_anchor_rebase import EvidenceAnchorError, EvidenceAnchorRebaseStore
 from .evidence_anchor_surfaces import (
     assert_evidence_project,
@@ -589,6 +590,18 @@ def parser() -> argparse.ArgumentParser:
     memory_recollection.add_argument("request", help="Exact evidence-linked generated recollection request JSON string or path")
     memory_recollection_show = memory_sub.add_parser("recollection-show")
     memory_recollection_show.add_argument("generation_id")
+    memory_sub.add_parser("bridge-map")
+    memory_bridge_enqueue = memory_sub.add_parser("bridge-enqueue")
+    memory_bridge_enqueue.add_argument("request", help="Exact portable memory bridge enqueue request JSON string or path")
+    memory_bridge_ack = memory_sub.add_parser("bridge-ack")
+    memory_bridge_ack.add_argument("request", help="Exact owner receiver receipt request JSON string or path")
+    memory_bridge_revoke = memory_sub.add_parser("bridge-revoke")
+    memory_bridge_revoke.add_argument("request", help="Exact bridge revocation request JSON string or path")
+    memory_bridge_show = memory_sub.add_parser("bridge-show")
+    memory_bridge_show.add_argument("outbox_id")
+    memory_bridge_cursor = memory_sub.add_parser("bridge-cursor")
+    memory_bridge_cursor.add_argument("bridge_id")
+    memory_sub.add_parser("bridge-replay")
     memory_packet = memory_sub.add_parser("packet")
     memory_packet.add_argument("request", help="Exact orientation packet request JSON string or path")
     memory_sub.add_parser("replay")
@@ -1862,6 +1875,29 @@ def main(argv: list[str] | None = None) -> int:
                 result = store.inheritance_packet(args.packet_id)
             elif subcommand == "recollection-show":
                 result = store.generated_recollection(args.generation_id)
+            elif subcommand == "bridge-map":
+                result = ownership_map()
+            elif subcommand in {"bridge-enqueue", "bridge-ack", "bridge-revoke"}:
+                request = load_json_arg(args.request)
+                if not isinstance(request, dict):
+                    raise MemoryBridgeError(
+                        "memory_bridge_contract_invalid",
+                        "memory bridge request must resolve to one JSON object",
+                        status=400,
+                    )
+                bridge = MemoryBridgeStore(db)
+                if subcommand == "bridge-enqueue":
+                    result = bridge.enqueue(request)
+                elif subcommand == "bridge-ack":
+                    result = bridge.acknowledge(request)
+                else:
+                    result = bridge.revoke(request)
+            elif subcommand == "bridge-show":
+                result = MemoryBridgeStore(db).projection(args.outbox_id)
+            elif subcommand == "bridge-cursor":
+                result = MemoryBridgeStore(db).cursor(args.bridge_id)
+            elif subcommand == "bridge-replay":
+                result = MemoryBridgeStore(db).replay()
             else:
                 result = store.replay()
         elif command == "experience":
@@ -3132,6 +3168,9 @@ if __name__ == "__main__":
         emit(error.document())
         raise SystemExit(2)
     except MemoryIntegrityError as error:
+        emit(error.document())
+        raise SystemExit(2)
+    except MemoryBridgeError as error:
         emit(error.document())
         raise SystemExit(2)
     except EvidenceAnchorError as error:

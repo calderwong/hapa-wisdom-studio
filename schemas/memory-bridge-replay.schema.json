@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/memory-bridge-replay.schema.json",
+  "title": "Memory bridge replay and rebuild audit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "ok", "counts", "failures", "cursors", "externalMutationPerformed", "checkedAt"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-bridge-replay.v1"}, "ok": {"type": "boolean"},
+    "counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "failures": {"type": "array", "items": {"$ref": "#/$defs/failure"}},
+    "cursors": {"type": "array", "items": {"$ref": "memory-bridge-cursor.schema.json"}},
+    "externalMutationPerformed": {"const": false}, "checkedAt": {"type": "string"}
+  },
+  "$defs": {
+    "failure": {
+      "type": "object", "additionalProperties": false,
+      "required": ["table", "id", "reason"],
+      "properties": {"table": {"type": "string"}, "id": {"type": "string"}, "reason": {"type": "string"}}
+    }
+  }
+}
