@@ -381,6 +381,205 @@ class MemoryStoreTests(unittest.TestCase):
                 self.artifact_request("green", occurrences=[], children=[red["artifactId"], blue["artifactId"]], capsule_id=capsule["capsuleId"], execution="green", summary="Invalid Green fixture.")
             )
 
+    def test_evidence_capsule_binds_current_and_historical_text_data_and_scope(self) -> None:
+        self.imported()
+        rows = self.store.occurrences("hapa-memory-fixture", limit=500)["items"]
+        target = rows[7]
+        old_representation = target["representation"]["representationId"]
+        lines = [json.loads(line) for line in self.rollout.read_text(encoding="utf-8").splitlines()]
+        for item in lines:
+            if item.get("payload", {}).get("id") == "message-7":
+                item["payload"]["content"][0]["text"] = "Hapa revised detail: the brass key moved to the cedar box."
+        late = self.root / "evidence-late.jsonl"
+        late.write_text("\n".join(json.dumps(item) for item in lines) + "\n", encoding="utf-8")
+        self.store.import_codex_rollout(late, title="Hapa evidence late import")
+
+        base = {
+            "purpose": "Exercise exact evidence rejection boundaries.",
+            "counterevidence": [],
+            "realm": "real-interaction",
+            "authorityScope": "fixture-only",
+            "accessPolicy": "local-private",
+            "actorId": "human:fixture-reviewer",
+            "timeline": None,
+            "accessScope": "local-private",
+            "permittedAccessScopes": ["local-private"],
+        }
+        with self.assertRaises(MemoryIntegrityError) as stale:
+            self.store.create_capsule({
+                **base,
+                "evidence": [{
+                    "occurrenceId": target["occurrenceId"],
+                    "representationId": old_representation,
+                    "start": 17,
+                    "end": 26,
+                    "quote": "brass key",
+                }],
+            })
+        self.assertEqual("evidence_stale", stale.exception.code)
+        historical = self.store.create_capsule({
+            **base,
+            "evidence": [{
+                "occurrenceId": target["occurrenceId"],
+                "representationId": old_representation,
+                "revisionMode": "historical",
+                "start": 21,
+                "end": 30,
+                "quote": "brass key",
+            }],
+        })
+        self.assertFalse(historical["evidence"][0]["isCurrentRepresentation"])
+        self.assertEqual("human:fixture-reviewer", historical["evidence"][0]["sealedByActorId"])
+        self.assertEqual("local-private", historical["evidence"][0]["accessScope"])
+
+        current = next(
+            item for item in self.store.representations(target["occurrenceId"])["items"]
+            if "revised detail" in item["text"]
+        )
+        current_text = current["text"]
+        current_start = current_text.index("brass key")
+        with self.assertRaises(MemoryIntegrityError) as fabricated:
+            self.store.create_capsule({
+                **base,
+                "evidence": [{
+                    "occurrenceId": target["occurrenceId"],
+                    "representationId": current["representationId"],
+                    "start": current_start,
+                    "end": current_start + 9,
+                    "quote": "brass lie",
+                }],
+            })
+        self.assertEqual("evidence_fabricated", fabricated.exception.code)
+        with self.assertRaises(MemoryIntegrityError) as revision:
+            self.store.create_capsule({
+                **base,
+                "evidence": [{
+                    "occurrenceId": target["occurrenceId"],
+                    "sourceRevisionDigest": "0" * 64,
+                    "start": current_start,
+                    "end": current_start + 9,
+                    "quote": "brass key",
+                }],
+            })
+        self.assertEqual("evidence_stale", revision.exception.code)
+        with self.assertRaises(MemoryIntegrityError) as cross_realm:
+            self.store.create_capsule({**base, "realm": "project", "evidence": [{
+                "occurrenceId": target["occurrenceId"], "start": current_start,
+                "end": current_start + 9, "quote": "brass key",
+            }]})
+        self.assertEqual("evidence_cross_realm", cross_realm.exception.code)
+        with self.assertRaises(MemoryIntegrityError) as cross_timeline:
+            self.store.create_capsule({**base, "timeline": "alternate", "evidence": [{
+                "occurrenceId": target["occurrenceId"], "start": current_start,
+                "end": current_start + 9, "quote": "brass key",
+            }]})
+        self.assertEqual("evidence_cross_timeline", cross_timeline.exception.code)
+        with self.assertRaises(MemoryIntegrityError) as inaccessible:
+            self.store.create_capsule({
+                **base,
+                "accessScope": "public-read",
+                "permittedAccessScopes": ["public-read"],
+                "evidence": [{
+                    "occurrenceId": target["occurrenceId"], "start": current_start,
+                    "end": current_start + 9, "quote": "brass key",
+                }],
+            })
+        self.assertEqual("evidence_inaccessible", inaccessible.exception.code)
+
+        tool_result = rows[-1]
+        data = self.store.create_capsule({
+            **base,
+            "purpose": "Seal exact tool result data.",
+            "evidence": [{
+                "occurrenceId": tool_result["occurrenceId"],
+                "selectorType": "data",
+                "jsonPointer": "/output",
+                "expectedValue": "{\"ok\":true}",
+            }],
+        })
+        self.assertEqual("DataPositionSelector", data["evidence"][0]["selectorType"])
+        self.assertEqual("rfc6901-json-pointer", data["evidence"][0]["units"])
+
+    def test_typed_assertion_reconciliation_is_candidate_only_and_append_only(self) -> None:
+        self.imported()
+        occurrence = self.store.occurrences("hapa-memory-fixture", limit=20)["items"][7]
+        text = occurrence["representation"]["text"]
+        start = text.index("brass key")
+        capsule = self.store.create_capsule({
+            "purpose": "Ground typed reconciliation fixture.",
+            "evidence": [{
+                "occurrenceId": occurrence["occurrenceId"],
+                "start": start,
+                "end": start + len("brass key"),
+                "quote": "brass key",
+            }],
+            "counterevidence": [],
+            "realm": "real-interaction",
+            "authorityScope": "fixture-only",
+            "accessPolicy": "local-private",
+        })
+        evidence = [capsule["capsuleId"]]
+        common = {
+            "subject": "fixture:key-location",
+            "holderActorId": None,
+            "knowledgeCutoff": None,
+            "evidenceCapsuleIds": evidence,
+            "boundedSearchScope": None,
+            "confidence": None,
+        }
+        request = {
+            "actorId": "human:fixture-reviewer",
+            "purpose": "Keep epistemic kinds and relations distinct.",
+            "realm": "real-interaction",
+            "timeline": None,
+            "accessScope": "local-private",
+            "assertions": [
+                {**common, "localId": "claim-a", "kind": "claim", "content": "The speaker placed the key under the lantern.", "value": "under-lantern", "confidence": 1},
+                {**common, "localId": "belief-a", "kind": "belief", "content": "The character believes the key is under the lantern.", "value": "under-lantern", "holderActorId": "character:fixture", "knowledgeCutoff": "2026-09-19T20:00:07Z", "confidence": 0.8},
+                {**common, "localId": "hypothesis-a", "kind": "hypothesis", "content": "The key may later move.", "value": "may-move", "confidence": 0.35},
+                {**common, "localId": "unknown-a", "kind": "unknown", "content": "Its later location is unknown.", "value": None, "evidenceCapsuleIds": [], "confidence": None},
+                {**common, "localId": "absence-a", "kind": "absence", "content": "No second key occurs in this bounded fixture selection.", "value": None, "boundedSearchScope": {
+                    "query": "second key", "corpusRef": "fixture-selection", "coverageStatement": "One selected occurrence was searched.", "complete": True, "universalClaim": False,
+                }, "confidence": 1},
+            ],
+            "relations": [
+                {"localId": "conflict-a", "type": "conflicts", "sourceLocalId": "hypothesis-a", "targetLocalId": "claim-a", "rationale": "The candidate future differs from the observed placement.", "evidenceCapsuleIds": evidence},
+                {"localId": "supersession-a", "type": "supersedes", "sourceLocalId": "claim-a", "targetLocalId": "belief-a", "rationale": "Observed speaker claim takes precedence over character belief for this candidate projection.", "evidenceCapsuleIds": evidence},
+            ],
+        }
+        result = self.store.reconcile_assertions(request)
+        self.assertEqual({"claim", "belief", "hypothesis", "unknown", "absence"}, {item["kind"] for item in result["assertions"]})
+        self.assertEqual({"conflicts", "supersedes"}, {item["type"] for item in result["relations"]})
+        self.assertEqual("candidate-not-canon", result["status"])
+        self.assertFalse(result["authority"]["acceptedCanonMutation"])
+        self.assertTrue(self.store.reconcile_assertions(request)["idempotentReplay"])
+        self.assertEqual(result["recordDigest"], self.store.assertion_reconciliation(result["reconciliationId"])["recordDigest"])
+        with self.assertRaisesRegex(Exception, "append-only"):
+            self.db.connection.execute("DELETE FROM memory_assertion_reconciliations")
+        self.assertTrue(self.store.replay()["ok"])
+
+    def test_memory_evidence_schemas_are_closed_and_registered(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        manifest = json.loads((root / "hapa-node.json").read_text(encoding="utf-8"))
+        self.assertEqual(
+            "schemas/evidence-capsule.schema.json",
+            manifest["interfaces"]["evidenceCapsuleSchema"],
+        )
+        self.assertEqual(
+            "schemas/assertion-reconciliation.schema.json",
+            manifest["interfaces"]["assertionReconciliationSchema"],
+        )
+        capsule = json.loads((root / "schemas/evidence-capsule.schema.json").read_text(encoding="utf-8"))
+        reconciliation = json.loads((root / "schemas/assertion-reconciliation.schema.json").read_text(encoding="utf-8"))
+        self.assertFalse(capsule["additionalProperties"])
+        self.assertEqual("hapa.evidence-capsule.v2", capsule["properties"]["schemaVersion"]["const"])
+        self.assertTrue(all(not item["additionalProperties"] for item in (
+            capsule["$defs"]["textSelector"], capsule["$defs"]["dataSelector"],
+            reconciliation, reconciliation["properties"]["authority"],
+            reconciliation["$defs"]["assertion"], reconciliation["$defs"]["relation"],
+            reconciliation["$defs"]["boundedSearchScope"],
+        )))
+
     def test_immutable_tables_reject_update_and_delete(self) -> None:
         result = self.imported()
         with self.assertRaisesRegex(Exception, "append-only"):
@@ -410,6 +609,44 @@ class MemoryStoreTests(unittest.TestCase):
         self.assertEqual(1, inventory["eligibleFileCount"])
         queried = invoke("query", "brass key")
         self.assertEqual(1, len(queried["items"]))
+        occurrence_id = queried["items"][0]["occurrenceId"]
+        text = queried["items"][0]["text"]
+        start = text.index("brass key")
+        capsule = invoke("capsule", json.dumps({
+            "purpose": "CLI exact-evidence fixture.",
+            "evidence": [{
+                "occurrenceId": occurrence_id,
+                "start": start,
+                "end": start + len("brass key"),
+                "quote": "brass key",
+            }],
+            "counterevidence": [],
+            "realm": "real-interaction",
+            "authorityScope": "fixture-only",
+            "accessPolicy": "local-private",
+        }))
+        reconciliation = invoke("reconcile", json.dumps({
+            "actorId": "human:cli-fixture",
+            "purpose": "CLI typed assertion fixture.",
+            "realm": "real-interaction",
+            "timeline": None,
+            "accessScope": "local-private",
+            "assertions": [{
+                "localId": "claim",
+                "kind": "claim",
+                "subject": "fixture:key",
+                "content": "The recorded fixture mentions the brass key.",
+                "value": "mentioned",
+                "holderActorId": None,
+                "knowledgeCutoff": None,
+                "evidenceCapsuleIds": [capsule["capsuleId"]],
+                "boundedSearchScope": None,
+                "confidence": 1,
+            }],
+            "relations": [],
+        }))
+        shown = invoke("reconciliation-show", reconciliation["reconciliationId"])
+        self.assertEqual(reconciliation["recordDigest"], shown["recordDigest"])
         replay = invoke("replay")
         self.assertTrue(replay["ok"])
 

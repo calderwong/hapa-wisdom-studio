@@ -92,3 +92,22 @@ and imports one Hapa conversation containing 97 human/assistant messages. The
 occurrences plus witnesses, including 507 typed tool calls and 507 results.
 Coverage, limitations, digests, idempotent replay, and unavailable provider
 formats are recorded in `docs/MEMORY_IMPORT_PILOT_2026-09-19.md`.
+
+## Evidence and epistemic reconciliation hardening
+
+`MWP-012` upgrades the first capsule contract to `hapa.evidence-capsule.v2`.
+Text selectors bind exact Unicode code-point spans; data selectors bind exact
+RFC 6901 paths by canonical value digest. Both seal owner, immutable occurrence,
+occurrence and representation revision digests, transformation version, actor,
+source time, realm, timeline, and access scope. Current representation is the
+default. A historical representation is valid only with an explicit historical
+mode; stale revision claims, fabricated selectors, inaccessible scopes, and
+cross-realm or cross-timeline requests have distinct fail-closed codes.
+
+The same pass adds append-only `hapa.assertion-reconciliation.v1` records.
+Claim, belief, hypothesis, unknown, and bounded absence remain distinct;
+beliefs bind a holder and knowledge cutoff, absence requires a non-universal
+bounded search statement, and conflict/supersession are explicit relations.
+The authority projection permanently denies accepted-canon, accepted-manuscript,
+and external-publication mutation. Real-source verification and exact counts
+are recorded in `docs/MEMORY_EVIDENCE_RECONCILIATION_2026-09-19.md`.

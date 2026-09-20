@@ -555,6 +555,10 @@ def parser() -> argparse.ArgumentParser:
     memory_query.add_argument("--limit", type=int, default=20)
     memory_capsule = memory_sub.add_parser("capsule")
     memory_capsule.add_argument("request", help="Exact evidence capsule JSON string or path")
+    memory_reconcile = memory_sub.add_parser("reconcile")
+    memory_reconcile.add_argument("request", help="Typed assertion reconciliation JSON string or path")
+    memory_reconciliation_show = memory_sub.add_parser("reconciliation-show")
+    memory_reconciliation_show.add_argument("reconciliation_id")
     memory_artifact = memory_sub.add_parser("artifact")
     memory_artifact.add_argument("request", help="Exact memory artifact JSON string or path")
     memory_artifact_show = memory_sub.add_parser("artifact-show")
@@ -1782,7 +1786,7 @@ def main(argv: list[str] | None = None) -> int:
                 result = store.representations(args.occurrence_id)
             elif subcommand == "query":
                 result = store.query(args.query, limit=args.limit)
-            elif subcommand in {"capsule", "artifact", "packet"}:
+            elif subcommand in {"capsule", "reconcile", "artifact", "packet"}:
                 request = load_json_arg(args.request)
                 if not isinstance(request, dict):
                     raise MemoryIntegrityError(
@@ -1792,12 +1796,16 @@ def main(argv: list[str] | None = None) -> int:
                     )
                 if subcommand == "capsule":
                     result = store.create_capsule(request)
+                elif subcommand == "reconcile":
+                    result = store.reconcile_assertions(request)
                 elif subcommand == "artifact":
                     result = store.append_artifact(request)
                 else:
                     result = store.compile_orientation_packet(request)
             elif subcommand == "artifact-show":
                 result = store.artifact(args.artifact_id)
+            elif subcommand == "reconciliation-show":
+                result = store.assertion_reconciliation(args.reconciliation_id)
             else:
                 result = store.replay()
         elif command == "experience":

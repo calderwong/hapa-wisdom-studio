@@ -5,9 +5,9 @@
 - M0: audit, ownership boundary, online backup/restore verification, and clean
   baseline regression.
 - M1 first slice: content-addressed Codex JSONL import, append-only occurrences,
-  coverage, query/retrieval, exact evidence capsules, candidate RGB records,
-  recursive fan-in compaction, bounded orientation packets, replay, CLI, schemas,
-  and tests.
+  coverage, query/retrieval, exact text/data evidence capsules, typed assertion
+  reconciliation, candidate RGB records, recursive fan-in compaction, bounded
+  orientation packets, replay, CLI, schemas, and tests.
 - Real import pilot: one Hapa ecosystem conversation with 97 human/assistant
   messages was imported as 2,747 immutable occurrences and witnesses, including
   507 tool calls and 507 results; idempotent re-import, replay, and SQLite
@@ -19,7 +19,14 @@
   representations, and per-line witnesses; the real source resolves to 2,525
   logical occurrences, 2,718 representations, and all 2,747 witnesses. See
   `docs/MEMORY_IMPORT_HARDENING_2026-09-19.md`.
-- Verification: all 937 repository tests passed after the occurrence/witness
+- Evidence hardening: capsule v2 binds exact selectors to owner, occurrence and
+  representation revisions, transformation, actor, source time, realm,
+  timeline, and access scope; stale, fabricated, inaccessible, cross-realm,
+  and cross-timeline requests fail with distinct codes. Claims, beliefs,
+  hypotheses, unknowns, bounded absences, conflicts, and supersession are
+  append-only candidate records. See
+  `docs/MEMORY_EVIDENCE_RECONCILIATION_2026-09-19.md`.
+- Verification: all 940 repository tests passed after evidence reconciliation
   hardening; the earlier slice also passed a 160-card smoke run.
 
 ## Scaffolded or partial
@@ -38,9 +45,9 @@
 - The configured Ollama model is absent; LM Studio has no Studio adapter;
   Registry credentials and Avatar bindings are unavailable.
 - No compatible Second Brain owner was located, so no cross-node bridge exists.
-- M2/M3 generated recollection, multi-source reconciliation, privacy controls,
-  cross-node publication receipts, live-model qualification, and creative
-  inheritance benchmarks remain deferred.
+- M2/M3 generated recollection, cross-source identity reconciliation, privacy
+  controls, cross-node publication receipts, live-model qualification, and
+  creative inheritance benchmarks remain deferred.
 
 ## Rollback
 

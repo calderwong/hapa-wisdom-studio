@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import math
 import re
 import sqlite3
 from pathlib import Path
@@ -13,7 +14,8 @@ from .db import Database, json_dump, json_load, utc_now
 
 IMPORT_VERSION = "hapa.experience-import.v1"
 OCCURRENCE_VERSION = "hapa.experience-occurrence.v1"
-CAPSULE_VERSION = "hapa.evidence-capsule.v1"
+CAPSULE_VERSION = "hapa.evidence-capsule.v2"
+ASSERTION_RECONCILIATION_VERSION = "hapa.assertion-reconciliation.v1"
 ARTIFACT_VERSION = "hapa.memory-artifact.v1"
 PACKET_VERSION = "hapa.context-packet-manifest.v1"
 PARSER_VERSION = "hapa.codex-rollout-parser.v3"
@@ -49,6 +51,8 @@ EVIDENCE_STATUSES = {
     "contradicted",
     "unknown",
 }
+ASSERTION_KINDS = {"claim", "belief", "hypothesis", "unknown", "absence"}
+ASSERTION_RELATIONS = {"conflicts", "supersedes"}
 SECRET_PATTERN = re.compile(
     r"(?i)(?:api[_-]?key|access[_-]?token|refresh[_-]?token|bearer|password|private[_-]?key)"
     r"\s*[:=]\s*[^\s,;]+"
@@ -123,6 +127,59 @@ def _redact(value: str) -> tuple[str, int]:
         return "[REDACTED_CREDENTIAL]"
 
     return SECRET_PATTERN.sub(replace, value), redactions
+
+
+def _json_pointer(value: Any, pointer: str, path: str) -> Any:
+    if pointer == "":
+        return value
+    if not pointer.startswith("/"):
+        raise MemoryIntegrityError(
+            "evidence_selector_invalid",
+            f"{path} must be an RFC 6901 JSON Pointer",
+            status=400,
+        )
+    current = value
+    for raw_token in pointer[1:].split("/"):
+        if re.search(r"~(?:[^01]|$)", raw_token):
+            raise MemoryIntegrityError(
+                "evidence_selector_invalid",
+                f"{path} contains an invalid JSON Pointer escape",
+                status=400,
+            )
+        token = raw_token.replace("~1", "/").replace("~0", "~")
+        if isinstance(current, list):
+            if not token.isdigit() or int(token) >= len(current):
+                raise MemoryIntegrityError(
+                    "evidence_fabricated",
+                    f"{path} does not resolve in the selected representation",
+                    status=400,
+                )
+            current = current[int(token)]
+        elif isinstance(current, dict) and token in current:
+            current = current[token]
+        else:
+            raise MemoryIntegrityError(
+                "evidence_fabricated",
+                f"{path} does not resolve in the selected representation",
+                status=400,
+            )
+    return current
+
+
+def _json_data(value: Any, path: str) -> Any:
+    if value is None or isinstance(value, (bool, str, int)):
+        return _copy(value)
+    if isinstance(value, float):
+        if not math.isfinite(value):
+            raise MemoryIntegrityError("memory_contract_invalid", f"{path} must be finite JSON data", status=400)
+        return value
+    if isinstance(value, list):
+        return [_json_data(item, f"{path}[{index}]") for index, item in enumerate(value)]
+    if isinstance(value, dict):
+        if not all(isinstance(key, str) for key in value):
+            raise MemoryIntegrityError("memory_contract_invalid", f"{path} keys must be strings", status=400)
+        return {key: _json_data(item, f"{path}.{key}") for key, item in value.items()}
+    raise MemoryIntegrityError("memory_contract_invalid", f"{path} must be JSON data", status=400)
 
 
 def _message_text(payload: Mapping[str, Any]) -> str:
@@ -502,6 +559,13 @@ class MemoryStore:
               record_digest TEXT NOT NULL UNIQUE,
               created_at TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS memory_assertion_reconciliations (
+              reconciliation_id TEXT PRIMARY KEY,
+              realm TEXT NOT NULL,
+              record_json TEXT NOT NULL,
+              record_digest TEXT NOT NULL UNIQUE,
+              created_at TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS memory_artifacts (
               artifact_id TEXT PRIMARY KEY,
               lens TEXT NOT NULL,
@@ -530,6 +594,7 @@ class MemoryStore:
             "memory_occurrence_representations",
             "memory_witness_representations",
             "memory_evidence_capsules",
+            "memory_assertion_reconciliations",
             "memory_artifacts",
             "memory_packets",
         ):
@@ -950,43 +1015,169 @@ class MemoryStore:
             ],
         }
 
-    def _validated_selector(self, value: Any, path: str) -> dict[str, Any]:
-        selector = _closed(value, path, {"occurrenceId", "start", "end", "quote"})
+    def _representation(self, occurrence_id: str, representation_id: str | None) -> tuple[dict[str, Any], bool]:
+        rows = self.db.all(
+            """SELECT r.record_json,MAX(w.rowid) AS last_witness_rowid
+               FROM memory_occurrence_representations r
+               JOIN memory_witness_representations wr ON wr.representation_id=r.representation_id
+               JOIN memory_occurrence_witnesses w ON w.witness_id=wr.witness_id
+               WHERE r.occurrence_id=?
+               GROUP BY r.representation_id
+               ORDER BY last_witness_rowid DESC""",
+            (occurrence_id,),
+        )
+        if not rows:
+            raise MemoryIntegrityError(
+                "evidence_representation_unknown",
+                "occurrence has no available representation",
+                status=404,
+            )
+        records = [json_load(row["record_json"], {}) for row in rows]
+        if representation_id is None:
+            return records[0], True
+        for index, record in enumerate(records):
+            if record["representationId"] == representation_id:
+                return record, index == 0
+        raise MemoryIntegrityError(
+            "evidence_representation_unknown",
+            "representation does not belong to the selected occurrence",
+            status=404,
+        )
+
+    def _validated_selector(
+        self,
+        value: Any,
+        path: str,
+        *,
+        actor_id: str,
+        realm: str,
+        timeline: str | None,
+        permitted_access_scopes: list[str],
+    ) -> dict[str, Any]:
+        selector = _closed(
+            value,
+            path,
+            {"occurrenceId"},
+            {
+                "selectorType", "representationId", "sourceRevisionDigest", "revisionMode",
+                "start", "end", "quote", "jsonPointer", "expectedValue", "realm", "timeline",
+                "accessScope",
+            },
+        )
         occurrence = self.occurrence(_text(selector["occurrenceId"], f"{path}.occurrenceId", 200))
-        start, end = selector["start"], selector["end"]
-        if isinstance(start, bool) or isinstance(end, bool) or not isinstance(start, int) or not isinstance(end, int):
-            raise MemoryIntegrityError("evidence_selector_invalid", f"{path} offsets must be integers", status=400)
-        text = occurrence["representation"]["text"]
-        quote = _text(selector["quote"], f"{path}.quote", 20_000, allow_empty=True)
-        if start < 0 or end < start or end > len(text) or text[start:end] != quote:
-            raise MemoryIntegrityError("evidence_selector_invalid", f"{path} does not resolve exactly", status=400)
-        return {
+        if occurrence["realm"] != realm or ("realm" in selector and selector["realm"] != occurrence["realm"]):
+            raise MemoryIntegrityError(
+                "evidence_cross_realm",
+                f"{path} belongs to realm {occurrence['realm']!r}, not {realm!r}",
+                status=403,
+            )
+        selected_timeline = selector.get("timeline", timeline)
+        if selected_timeline != occurrence["timeline"]:
+            raise MemoryIntegrityError(
+                "evidence_cross_timeline",
+                f"{path} belongs to timeline {occurrence['timeline']!r}, not {selected_timeline!r}",
+                status=403,
+            )
+        access_scope = _text(selector.get("accessScope", "local-private"), f"{path}.accessScope", 200)
+        if access_scope not in permitted_access_scopes or access_scope != "local-private":
+            raise MemoryIntegrityError(
+                "evidence_inaccessible",
+                f"{path} requires the local-private access scope",
+                status=403,
+            )
+        representation_id = selector.get("representationId")
+        if representation_id is not None:
+            representation_id = _text(representation_id, f"{path}.representationId", 200)
+        representation, is_current = self._representation(occurrence["occurrenceId"], representation_id)
+        revision_mode = selector.get("revisionMode", "current")
+        if revision_mode not in {"current", "historical"}:
+            raise MemoryIntegrityError("evidence_selector_invalid", f"{path}.revisionMode is unsupported", status=400)
+        if not is_current and revision_mode != "historical":
+            raise MemoryIntegrityError(
+                "evidence_stale",
+                f"{path} selects a historical representation without revisionMode=historical",
+                status=409,
+            )
+        expected_revision = selector.get("sourceRevisionDigest")
+        if expected_revision is not None and expected_revision != representation["recordDigest"]:
+            raise MemoryIntegrityError(
+                "evidence_stale",
+                f"{path}.sourceRevisionDigest does not match the selected representation",
+                status=409,
+            )
+        selector_type = selector.get("selectorType", "text")
+        sealed = {
             "owner": "hapa-wisdom-studio-memory",
             "nativeObjectId": occurrence["nativeEventId"],
             "occurrenceId": occurrence["occurrenceId"],
-            "sourceRevisionDigest": occurrence["recordDigest"],
-            "representationId": occurrence["representation"]["representationId"],
-            "transformationVersion": occurrence["representation"]["transformationVersion"],
-            "selectorType": "TextPositionSelector+TextQuoteSelector",
-            "units": "unicode-code-points",
-            "start": start,
-            "end": end,
-            "quote": quote,
-            "quoteDigest": _digest_bytes(quote.encode("utf-8")),
+            "occurrenceRevisionDigest": occurrence["recordDigest"],
+            "sourceRevisionDigest": representation["recordDigest"],
+            "representationId": representation["representationId"],
+            "transformationVersion": representation["transformationVersion"],
+            "revisionMode": revision_mode,
+            "isCurrentRepresentation": is_current,
+            "sealedByActorId": actor_id,
             "speaker": occurrence["role"],
             "occurrenceTime": occurrence["sourceTime"],
             "realm": occurrence["realm"],
             "timeline": occurrence["timeline"],
             "availability": "redacted-derived-representation",
             "accessPolicy": "local-private",
+            "accessScope": access_scope,
             "validationResult": "exact",
         }
+        if selector_type == "text":
+            required = {"start", "end", "quote"}
+            if not required <= set(selector) or {"jsonPointer", "expectedValue"} & set(selector):
+                raise MemoryIntegrityError("evidence_selector_invalid", f"{path} is not a closed text selector", status=400)
+            start, end = selector["start"], selector["end"]
+            if isinstance(start, bool) or isinstance(end, bool) or not isinstance(start, int) or not isinstance(end, int):
+                raise MemoryIntegrityError("evidence_selector_invalid", f"{path} offsets must be integers", status=400)
+            text_value = representation["text"]
+            quote = _text(selector["quote"], f"{path}.quote", 20_000, allow_empty=True)
+            if start < 0 or end < start or end > len(text_value) or text_value[start:end] != quote:
+                raise MemoryIntegrityError("evidence_fabricated", f"{path} text does not resolve exactly", status=400)
+            return {
+                **sealed,
+                "selectorType": "TextPositionSelector+TextQuoteSelector",
+                "units": "unicode-code-points",
+                "start": start,
+                "end": end,
+                "quote": quote,
+                "quoteDigest": _digest_bytes(quote.encode("utf-8")),
+            }
+        if selector_type == "data":
+            if "jsonPointer" not in selector or "expectedValue" not in selector or {"start", "end", "quote"} & set(selector):
+                raise MemoryIntegrityError("evidence_selector_invalid", f"{path} is not a closed data selector", status=400)
+            pointer = _text(selector["jsonPointer"], f"{path}.jsonPointer", 2000, allow_empty=True)
+            try:
+                document = json.loads(representation["text"])
+            except json.JSONDecodeError as error:
+                raise MemoryIntegrityError(
+                    "evidence_selector_invalid",
+                    f"{path} selects data from a non-JSON representation",
+                    status=400,
+                ) from error
+            expected_value = _json_data(selector["expectedValue"], f"{path}.expectedValue")
+            actual = _json_pointer(document, pointer, f"{path}.jsonPointer")
+            if actual != expected_value or type(actual) is not type(expected_value):
+                raise MemoryIntegrityError("evidence_fabricated", f"{path}.expectedValue does not match", status=400)
+            return {
+                **sealed,
+                "selectorType": "DataPositionSelector",
+                "units": "rfc6901-json-pointer",
+                "jsonPointer": pointer,
+                "valueType": type(actual).__name__,
+                "valueDigest": _digest(actual),
+            }
+        raise MemoryIntegrityError("evidence_selector_invalid", f"{path}.selectorType is unsupported", status=400)
 
     def create_capsule(self, request: Mapping[str, Any]) -> dict[str, Any]:
         value = _closed(
             request,
             "request",
             {"purpose", "evidence", "counterevidence", "realm", "authorityScope", "accessPolicy"},
+            {"actorId", "timeline", "accessScope", "permittedAccessScopes"},
         )
         realm = value["realm"]
         if realm not in REALMS:
@@ -997,8 +1188,26 @@ class MemoryStore:
             raise MemoryIntegrityError("memory_contract_invalid", "request.evidence must be non-empty", status=400)
         if not isinstance(counter_input, list):
             raise MemoryIntegrityError("memory_contract_invalid", "request.counterevidence must be an array", status=400)
-        evidence = [self._validated_selector(item, f"request.evidence[{index}]") for index, item in enumerate(evidence_input)]
-        counter = [self._validated_selector(item, f"request.counterevidence[{index}]") for index, item in enumerate(counter_input)]
+        actor_id = _text(value.get("actorId", "system:evidence-sealer"), "request.actorId", 500)
+        timeline = value.get("timeline")
+        if timeline is not None:
+            timeline = _text(timeline, "request.timeline", 500)
+        access_scope = _text(value.get("accessScope", value["accessPolicy"]), "request.accessScope", 200)
+        permitted_access_scopes = _text_list(
+            value.get("permittedAccessScopes", [access_scope]),
+            "request.permittedAccessScopes",
+            200,
+        )
+        if access_scope not in permitted_access_scopes:
+            raise MemoryIntegrityError("evidence_inaccessible", "request.accessScope is not permitted", status=403)
+        selector_context = {
+            "actor_id": actor_id,
+            "realm": realm,
+            "timeline": timeline,
+            "permitted_access_scopes": permitted_access_scopes,
+        }
+        evidence = [self._validated_selector(item, f"request.evidence[{index}]", **selector_context) for index, item in enumerate(evidence_input)]
+        counter = [self._validated_selector(item, f"request.counterevidence[{index}]", **selector_context) for index, item in enumerate(counter_input)]
         snapshot = sorted({item["sourceRevisionDigest"] for item in evidence + counter})
         identity = {
             "schemaVersion": CAPSULE_VERSION,
@@ -1006,8 +1215,11 @@ class MemoryStore:
             "inputSnapshotDigest": _digest(snapshot),
             "evidence": evidence,
             "counterevidence": counter,
+            "sealedByActorId": actor_id,
             "realm": realm,
+            "timeline": timeline,
             "authorityScope": _text(value["authorityScope"], "request.authorityScope", 500),
+            "accessScope": access_scope,
             "accessPolicy": _text(value["accessPolicy"], "request.accessPolicy", 200),
         }
         capsule_id = f"evidence-capsule-{_digest(identity)[:24]}"
@@ -1029,7 +1241,259 @@ class MemoryStore:
                 "evidence-capsule",
                 capsule_id,
                 {"recordDigest": record["recordDigest"], "evidenceCount": len(evidence), "counterevidenceCount": len(counter)},
-                actor_id="system:evidence-sealer",
+                actor_id=actor_id,
+                connection=connection,
+            )
+        return {**record, "idempotentReplay": False}
+
+    def _capsule(self, capsule_id: str) -> dict[str, Any]:
+        row = self.db.one(
+            "SELECT record_json FROM memory_evidence_capsules WHERE capsule_id=?",
+            (capsule_id,),
+        )
+        if row is None:
+            raise MemoryIntegrityError("memory_evidence_unknown", "evidence capsule was not found", status=404)
+        return json_load(row["record_json"], {})
+
+    def assertion_reconciliation(self, reconciliation_id: str) -> dict[str, Any]:
+        row = self.db.one(
+            "SELECT record_json FROM memory_assertion_reconciliations WHERE reconciliation_id=?",
+            (reconciliation_id,),
+        )
+        if row is None:
+            raise MemoryIntegrityError(
+                "memory_reconciliation_unknown",
+                "assertion reconciliation was not found",
+                status=404,
+            )
+        return json_load(row["record_json"], {})
+
+    def reconcile_assertions(self, request: Mapping[str, Any]) -> dict[str, Any]:
+        value = _closed(
+            request,
+            "request",
+            {"actorId", "purpose", "realm", "timeline", "accessScope", "assertions", "relations"},
+        )
+        actor_id = _text(value["actorId"], "request.actorId", 500)
+        purpose = _text(value["purpose"], "request.purpose", 2000)
+        realm = value["realm"]
+        if realm not in REALMS:
+            raise MemoryIntegrityError("memory_contract_invalid", "request.realm is unsupported", status=400)
+        timeline = value["timeline"]
+        if timeline is not None:
+            timeline = _text(timeline, "request.timeline", 500)
+        access_scope = _text(value["accessScope"], "request.accessScope", 200)
+        assertion_input = value["assertions"]
+        relation_input = value["relations"]
+        if not isinstance(assertion_input, list) or not assertion_input:
+            raise MemoryIntegrityError("memory_contract_invalid", "request.assertions must be non-empty", status=400)
+        if not isinstance(relation_input, list):
+            raise MemoryIntegrityError("memory_contract_invalid", "request.relations must be an array", status=400)
+
+        assertions: list[dict[str, Any]] = []
+        local_ids: set[str] = set()
+        for index, raw in enumerate(assertion_input):
+            path = f"request.assertions[{index}]"
+            assertion = _closed(
+                raw,
+                path,
+                {
+                    "localId", "kind", "subject", "content", "value", "holderActorId",
+                    "knowledgeCutoff", "evidenceCapsuleIds", "boundedSearchScope", "confidence",
+                },
+            )
+            local_id = _text(assertion["localId"], f"{path}.localId", 200)
+            if local_id in local_ids:
+                raise MemoryIntegrityError("memory_contract_invalid", "assertion localId values must be unique", status=400)
+            local_ids.add(local_id)
+            kind = assertion["kind"]
+            if kind not in ASSERTION_KINDS:
+                raise MemoryIntegrityError("memory_contract_invalid", f"{path}.kind is unsupported", status=400)
+            evidence_ids = _text_list(assertion["evidenceCapsuleIds"], f"{path}.evidenceCapsuleIds", 200)
+            capsules = [self._capsule(identifier) for identifier in evidence_ids]
+            for capsule in capsules:
+                if capsule["realm"] != realm:
+                    raise MemoryIntegrityError("evidence_cross_realm", f"{path} cites a capsule from another realm", status=403)
+                if capsule.get("timeline") != timeline:
+                    raise MemoryIntegrityError("evidence_cross_timeline", f"{path} cites a capsule from another timeline", status=403)
+                if capsule.get("accessScope", capsule["accessPolicy"]) != access_scope:
+                    raise MemoryIntegrityError("evidence_inaccessible", f"{path} cites a capsule outside its access scope", status=403)
+            if kind in {"claim", "belief", "hypothesis", "absence"} and not evidence_ids:
+                raise MemoryIntegrityError(
+                    "assertion_evidence_required",
+                    f"{path} requires at least one exact Evidence Capsule",
+                    status=400,
+                )
+            holder = assertion["holderActorId"]
+            cutoff = assertion["knowledgeCutoff"]
+            bounded = assertion["boundedSearchScope"]
+            confidence = assertion["confidence"]
+            if holder is not None:
+                holder = _text(holder, f"{path}.holderActorId", 500)
+            if cutoff is not None:
+                cutoff = _text(cutoff, f"{path}.knowledgeCutoff", 500)
+            if confidence is not None and (
+                isinstance(confidence, bool) or not isinstance(confidence, (int, float)) or not 0 <= confidence <= 1
+            ):
+                raise MemoryIntegrityError("memory_contract_invalid", f"{path}.confidence must be within 0..1", status=400)
+            if kind == "belief" and (holder is None or cutoff is None):
+                raise MemoryIntegrityError(
+                    "assertion_belief_unbound",
+                    f"{path} belief requires holderActorId and knowledgeCutoff",
+                    status=400,
+                )
+            if kind != "belief" and holder is not None:
+                raise MemoryIntegrityError("memory_contract_invalid", f"{path}.holderActorId is belief-only", status=400)
+            if kind in {"unknown", "absence"} and assertion["value"] is not None:
+                raise MemoryIntegrityError(
+                    "memory_contract_invalid",
+                    f"{path}.value must be null for {kind}",
+                    status=400,
+                )
+            checked_scope = None
+            if kind == "absence":
+                if not isinstance(bounded, dict):
+                    raise MemoryIntegrityError(
+                        "assertion_absence_unbounded",
+                        f"{path} absence requires a boundedSearchScope",
+                        status=400,
+                    )
+                checked_scope = _closed(
+                    bounded,
+                    f"{path}.boundedSearchScope",
+                    {"query", "corpusRef", "coverageStatement", "complete", "universalClaim"},
+                )
+                for key in ("query", "corpusRef", "coverageStatement"):
+                    checked_scope[key] = _text(checked_scope[key], f"{path}.boundedSearchScope.{key}", 2000)
+                if not isinstance(checked_scope["complete"], bool) or checked_scope["universalClaim"] is not False:
+                    raise MemoryIntegrityError(
+                        "assertion_absence_unbounded",
+                        f"{path} absence must declare bounded completeness and universalClaim=false",
+                        status=400,
+                    )
+            elif bounded is not None:
+                raise MemoryIntegrityError(
+                    "memory_contract_invalid",
+                    f"{path}.boundedSearchScope is absence-only",
+                    status=400,
+                )
+            normalized = {
+                "localId": local_id,
+                "kind": kind,
+                "subject": _text(assertion["subject"], f"{path}.subject", 5000),
+                "content": _text(assertion["content"], f"{path}.content", 10_000),
+                "value": _json_data(assertion["value"], f"{path}.value"),
+                "holderActorId": holder,
+                "knowledgeCutoff": cutoff,
+                "evidenceCapsuleIds": evidence_ids,
+                "boundedSearchScope": checked_scope,
+                "confidence": confidence,
+                "realm": realm,
+                "timeline": timeline,
+                "accessScope": access_scope,
+                "status": "candidate-not-canon",
+            }
+            normalized["assertionId"] = f"memory-assertion-{_digest(normalized)[:24]}"
+            assertions.append(normalized)
+
+        relations: list[dict[str, Any]] = []
+        relation_local_ids: set[str] = set()
+        for index, raw in enumerate(relation_input):
+            path = f"request.relations[{index}]"
+            relation = _closed(
+                raw,
+                path,
+                {"localId", "type", "sourceLocalId", "targetLocalId", "rationale", "evidenceCapsuleIds"},
+            )
+            local_id = _text(relation["localId"], f"{path}.localId", 200)
+            if local_id in relation_local_ids:
+                raise MemoryIntegrityError("memory_contract_invalid", "relation localId values must be unique", status=400)
+            relation_local_ids.add(local_id)
+            relation_type = relation["type"]
+            if relation_type not in ASSERTION_RELATIONS:
+                raise MemoryIntegrityError("memory_contract_invalid", f"{path}.type is unsupported", status=400)
+            source = _text(relation["sourceLocalId"], f"{path}.sourceLocalId", 200)
+            target = _text(relation["targetLocalId"], f"{path}.targetLocalId", 200)
+            if source == target or source not in local_ids or target not in local_ids:
+                raise MemoryIntegrityError(
+                    "assertion_relation_invalid",
+                    f"{path} must link two distinct assertions in this reconciliation",
+                    status=400,
+                )
+            evidence_ids = _text_list(relation["evidenceCapsuleIds"], f"{path}.evidenceCapsuleIds", 200)
+            for capsule_id in evidence_ids:
+                capsule = self._capsule(capsule_id)
+                if capsule["realm"] != realm:
+                    raise MemoryIntegrityError("evidence_cross_realm", f"{path} cites a capsule from another realm", status=403)
+                if capsule.get("timeline") != timeline:
+                    raise MemoryIntegrityError("evidence_cross_timeline", f"{path} cites a capsule from another timeline", status=403)
+                if capsule.get("accessScope", capsule["accessPolicy"]) != access_scope:
+                    raise MemoryIntegrityError("evidence_inaccessible", f"{path} cites a capsule outside its access scope", status=403)
+            normalized = {
+                "localId": local_id,
+                "type": relation_type,
+                "sourceLocalId": source,
+                "targetLocalId": target,
+                "rationale": _text(relation["rationale"], f"{path}.rationale", 5000),
+                "evidenceCapsuleIds": evidence_ids,
+            }
+            normalized["relationId"] = f"memory-assertion-relation-{_digest(normalized)[:24]}"
+            relations.append(normalized)
+
+        identity = {
+            "schemaVersion": ASSERTION_RECONCILIATION_VERSION,
+            "owner": "hapa-wisdom-studio-memory",
+            "actorId": actor_id,
+            "purpose": purpose,
+            "realm": realm,
+            "timeline": timeline,
+            "accessScope": access_scope,
+            "assertions": assertions,
+            "relations": relations,
+            "authority": {
+                "candidateOnly": True,
+                "acceptedCanonMutation": False,
+                "acceptedManuscriptMutation": False,
+                "externalPublication": False,
+            },
+        }
+        reconciliation_id = f"assertion-reconciliation-{_digest(identity)[:24]}"
+        record = {
+            **identity,
+            "reconciliationId": reconciliation_id,
+            "status": "candidate-not-canon",
+            "createdAt": utc_now(),
+        }
+        record["recordDigest"] = _digest(record)
+        with self.db.transaction() as connection:
+            prior = connection.execute(
+                "SELECT record_json FROM memory_assertion_reconciliations WHERE reconciliation_id=?",
+                (reconciliation_id,),
+            ).fetchone()
+            if prior:
+                return {**json_load(prior[0], {}), "idempotentReplay": True}
+            connection.execute(
+                "INSERT INTO memory_assertion_reconciliations VALUES (?,?,?,?,?)",
+                (
+                    reconciliation_id,
+                    realm,
+                    json_dump(record),
+                    record["recordDigest"],
+                    record["createdAt"],
+                ),
+            )
+            self.db.append_event(
+                "memory.assertions-reconciled",
+                "assertion-reconciliation",
+                reconciliation_id,
+                {
+                    "recordDigest": record["recordDigest"],
+                    "assertionCount": len(assertions),
+                    "relationCount": len(relations),
+                    "kinds": sorted({item["kind"] for item in assertions}),
+                },
+                actor_id=actor_id,
+                correlation_id=reconciliation_id,
                 connection=connection,
             )
         return {**record, "idempotentReplay": False}
@@ -1278,6 +1742,7 @@ class MemoryStore:
             ("memory_occurrences", "occurrence_id"),
             ("memory_occurrence_representations", "representation_id"),
             ("memory_evidence_capsules", "capsule_id"),
+            ("memory_assertion_reconciliations", "reconciliation_id"),
             ("memory_artifacts", "artifact_id"),
             ("memory_packets", "packet_id"),
         )
@@ -1323,6 +1788,7 @@ class MemoryStore:
 
 
 __all__ = [
+    "ASSERTION_RECONCILIATION_VERSION",
     "ARTIFACT_VERSION",
     "CAPSULE_VERSION",
     "IMPORT_VERSION",

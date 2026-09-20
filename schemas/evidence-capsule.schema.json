@@ -4,15 +4,18 @@
   "title": "Evidence Capsule",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "purpose", "inputSnapshotDigest", "evidence", "counterevidence", "realm", "authorityScope", "accessPolicy", "capsuleId", "status", "createdAt", "recordDigest"],
+  "required": ["schemaVersion", "purpose", "inputSnapshotDigest", "evidence", "counterevidence", "sealedByActorId", "realm", "timeline", "authorityScope", "accessScope", "accessPolicy", "capsuleId", "status", "createdAt", "recordDigest"],
   "properties": {
-    "schemaVersion": {"const": "hapa.evidence-capsule.v1"},
+    "schemaVersion": {"const": "hapa.evidence-capsule.v2"},
     "purpose": {"type": "string", "minLength": 1},
     "inputSnapshotDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/selector"}},
     "counterevidence": {"type": "array", "items": {"$ref": "#/$defs/selector"}},
+    "sealedByActorId": {"type": "string", "minLength": 1},
     "realm": {"enum": ["real-interaction", "project", "fictional-universe", "simulation"]},
+    "timeline": {"type": ["string", "null"]},
     "authorityScope": {"type": "string", "minLength": 1},
+    "accessScope": {"type": "string", "minLength": 1},
     "accessPolicy": {"type": "string", "minLength": 1},
     "capsuleId": {"type": "string", "minLength": 1},
     "status": {"const": "code-validated"},
@@ -20,23 +23,28 @@
     "recordDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
   },
   "$defs": {
-    "selector": {
+    "textSelector": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["owner", "nativeObjectId", "occurrenceId", "sourceRevisionDigest", "representationId", "transformationVersion", "selectorType", "units", "start", "end", "quote", "quoteDigest", "speaker", "realm", "availability", "accessPolicy", "validationResult"],
+      "required": ["owner", "nativeObjectId", "occurrenceId", "occurrenceRevisionDigest", "sourceRevisionDigest", "representationId", "transformationVersion", "revisionMode", "isCurrentRepresentation", "sealedByActorId", "speaker", "occurrenceTime", "realm", "timeline", "availability", "accessPolicy", "accessScope", "validationResult", "selectorType", "units", "start", "end", "quote", "quoteDigest"],
       "properties": {
-        "owner": {"const": "hapa-wisdom-studio-memory"},
-        "nativeObjectId": {"type": "string"}, "occurrenceId": {"type": "string"},
-        "sourceRevisionDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "representationId": {"type": "string"}, "transformationVersion": {"type": "string"},
+        "owner": {"const": "hapa-wisdom-studio-memory"}, "nativeObjectId": {"type": "string"}, "occurrenceId": {"type": "string"}, "occurrenceRevisionDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "sourceRevisionDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "representationId": {"type": "string"}, "transformationVersion": {"type": "string"}, "revisionMode": {"enum": ["current", "historical"]}, "isCurrentRepresentation": {"type": "boolean"}, "sealedByActorId": {"type": "string"}, "speaker": {"type": "string"}, "occurrenceTime": {"type": ["string", "null"]}, "realm": {"type": "string"}, "timeline": {"type": ["string", "null"]}, "availability": {"type": "string"}, "accessPolicy": {"type": "string"}, "accessScope": {"type": "string"}, "validationResult": {"const": "exact"},
         "selectorType": {"const": "TextPositionSelector+TextQuoteSelector"},
-        "units": {"const": "unicode-code-points"}, "start": {"type": "integer", "minimum": 0},
-        "end": {"type": "integer", "minimum": 0}, "quote": {"type": "string"},
-        "quoteDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "speaker": {"type": "string"},
-        "occurrenceTime": {"type": ["string", "null"]}, "realm": {"type": "string"},
-        "timeline": {"type": ["string", "null"]}, "availability": {"type": "string"},
-        "accessPolicy": {"type": "string"}, "validationResult": {"const": "exact"}
+        "units": {"const": "unicode-code-points"},
+        "start": {"type": "integer", "minimum": 0}, "end": {"type": "integer", "minimum": 0}, "quote": {"type": "string"}, "quoteDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
       }
-    }
+    },
+    "dataSelector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owner", "nativeObjectId", "occurrenceId", "occurrenceRevisionDigest", "sourceRevisionDigest", "representationId", "transformationVersion", "revisionMode", "isCurrentRepresentation", "sealedByActorId", "speaker", "occurrenceTime", "realm", "timeline", "availability", "accessPolicy", "accessScope", "validationResult", "selectorType", "units", "jsonPointer", "valueType", "valueDigest"],
+      "properties": {
+        "owner": {"const": "hapa-wisdom-studio-memory"}, "nativeObjectId": {"type": "string"}, "occurrenceId": {"type": "string"}, "occurrenceRevisionDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "sourceRevisionDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "representationId": {"type": "string"}, "transformationVersion": {"type": "string"}, "revisionMode": {"enum": ["current", "historical"]}, "isCurrentRepresentation": {"type": "boolean"}, "sealedByActorId": {"type": "string"}, "speaker": {"type": "string"}, "occurrenceTime": {"type": ["string", "null"]}, "realm": {"type": "string"}, "timeline": {"type": ["string", "null"]}, "availability": {"type": "string"}, "accessPolicy": {"type": "string"}, "accessScope": {"type": "string"}, "validationResult": {"const": "exact"},
+        "selectorType": {"const": "DataPositionSelector"},
+        "units": {"const": "rfc6901-json-pointer"},
+        "jsonPointer": {"type": "string"}, "valueType": {"type": "string"}, "valueDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "selector": {"oneOf": [{"$ref": "#/$defs/textSelector"}, {"$ref": "#/$defs/dataSelector"}]}
   }
 }

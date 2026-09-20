@@ -64,6 +64,14 @@ experience records.
 - Publishes the frozen `hapa.source-registry.v1` mapping for S1–S6, exact
   report-section and report-local opaque-citation locators, deterministic
   replay, and path-safe Card provenance without exposing custody paths.
+- Imports native Codex history into content-addressed local witnesses and
+  append-only logical occurrences with versioned redacted representations.
+  Evidence Capsule v2 seals exact text spans or JSON data paths to immutable
+  revision, transformation, actor, source-time, realm, timeline, and access
+  boundaries. Typed candidate reconciliation keeps claims, beliefs,
+  hypotheses, unknowns, bounded absences, conflicts, and supersession distinct;
+  it cannot change accepted prose, canon, or an external system. See
+  `docs/MEMORY_EVIDENCE_RECONCILIATION_2026-09-19.md`.
 - Publishes the replayable `hapa.wisdom-tag-registry.v1`: 387 exact source
   labels across 906 Card mentions, 383 canonical tags after four explicitly
   audited inflection redirects, original-label recovery, opaque row/field
