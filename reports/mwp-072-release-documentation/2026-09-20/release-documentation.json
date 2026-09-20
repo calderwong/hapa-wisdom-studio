@@ -1,0 +1,147 @@
+{
+  "schemaVersion": "hapa.release-documentation.v1",
+  "owner": "hapa-wisdom-studio",
+  "cardId": "MWP-072",
+  "publishedAt": "2026-09-20T23:11:28.283100Z",
+  "documents": [
+    {
+      "path": "AUDIT.md",
+      "sha256": "abb45089466859bbf78fb320eeb171a094cfab095a98b81a614d69f69e9221c0",
+      "byteCount": 7378
+    },
+    {
+      "path": "OWNERSHIP_AND_INTEGRATION.md",
+      "sha256": "b4f5a79fa820724bcee21078fea3f98bff0e87efc2b27575fa0942f96770f9aa",
+      "byteCount": 3418
+    },
+    {
+      "path": "PROTOCOL_EXTENSIONS.md",
+      "sha256": "0ef1bd1594746a9e619995292d5b8ad4ab44c65fb08e18a53e0c95eb9bb749a8",
+      "byteCount": 3449
+    },
+    {
+      "path": "MEMORY_COMPACTION_AND_CONTEXT.md",
+      "sha256": "11477bc481f436da33191424d07887aa331f5c02117d8c64a365bd329092b6a8",
+      "byteCount": 1732
+    },
+    {
+      "path": "WISDOM_INTEGRATION.md",
+      "sha256": "d837afc43ab53c68169e2c6dd6219fd44e3655774437d1119120b9d22c7bd8eb",
+      "byteCount": 1740
+    },
+    {
+      "path": "IDENTITY_AND_KNOWLEDGE.md",
+      "sha256": "6813237b183ac0ec1442cc8b3cd757988e6d3b2a99cc5433c0969e46fa70f1ed",
+      "byteCount": 1693
+    },
+    {
+      "path": "MODEL_ROLE_QUALIFICATION.md",
+      "sha256": "5901f6f32026381597ec088f51b156852f881d802e98afbdc0caacf0bae9c3de",
+      "byteCount": 2175
+    },
+    {
+      "path": "BENCHMARK_RESULTS.md",
+      "sha256": "5b77c680aa9a92f7177f68dbbf1428881f439c95ed5b214b14bbbbada7897bac",
+      "byteCount": 2028
+    },
+    {
+      "path": "IMPORT_COVERAGE.md",
+      "sha256": "7775a5826303adc351df502558987662737b9b297b47c31687e99e46c97e7eae",
+      "byteCount": 1358
+    },
+    {
+      "path": "SECURITY_AND_AUTHORITY_TESTS.md",
+      "sha256": "9d125cd3f919806a5fe202da72554d8fd3e8aa33fe7a501e8bcd8c8986e8529f",
+      "byteCount": 1717
+    },
+    {
+      "path": "RUNBOOK.md",
+      "sha256": "fbd98cbf10fa90ac7f5d483e60ca478e02d430fd9e4565bab46b36cdc31b9bd7",
+      "byteCount": 4278
+    },
+    {
+      "path": "ROLLBACK.md",
+      "sha256": "ca4fe3a1dcff6fe5232603e1df09c21fa1eaf0b38612160b870080416083bae0",
+      "byteCount": 1935
+    },
+    {
+      "path": "IMPLEMENTATION_STATUS.md",
+      "sha256": "3e176773d0e673fbc852546e1daf7cf6f596d6cda7d8295a012696b22fbeb5f6",
+      "byteCount": 4307
+    }
+  ],
+  "manifest": {
+    "path": "hapa-node.json",
+    "sha256": "87612a9f72164ca2760fc3fb0d925200984fdfab586445c5a610926f15d30565",
+    "requiredDocumentsDeclared": true
+  },
+  "memoryVerification": {
+    "doctorOk": true,
+    "doctorDigest": "1daf4e87b757755fc9bed7c45d78cb48648eec37a93de73d97ee826bc4a1f903",
+    "recordCounts": {
+      "memory_imports": 1,
+      "memory_occurrences": 2525,
+      "memory_occurrence_representations": 2718,
+      "memory_evidence_capsules": 1,
+      "memory_assertion_reconciliations": 1,
+      "memory_artifacts": 8,
+      "memory_role_receipts": 6,
+      "memory_role_qualifications": 2,
+      "memory_structured_states": 1,
+      "memory_compaction_manifests": 15,
+      "memory_compaction_nodes": 19,
+      "memory_compaction_invalidations": 4,
+      "memory_compaction_retrieval_evaluations": 1,
+      "memory_inheritance_packets": 1,
+      "memory_generated_recollections": 2,
+      "memory_packets": 0,
+      "memory_occurrence_witnesses": 2747,
+      "memory_witness_representations": 2747
+    },
+    "auditReplayOk": true,
+    "auditDigest": "771ec5dda06983b7f953a083d7aa3142566e547742e70315d8fe4148953b060b",
+    "portableManifestDigest": "61fed0d5a21d795ea2240fe6e4ace94c1ca750c68ba2d57e0b61ccb1f554c3c7",
+    "portableManifestValid": true,
+    "portableCustody": {
+      "rawBodiesIncluded": false,
+      "normalizedBodiesIncluded": false,
+      "absolutePathsIncluded": false,
+      "credentialsIncluded": false,
+      "opaqueOriginReferencesPreserved": true
+    },
+    "unsafePortableValues": [],
+    "rebuildInputsAvailable": true,
+    "rebuildVerificationDigest": "2a9c5d7054f168a8724497f45116921e8054d16c8e48c5224da303b1434fb690",
+    "rollbackMechanism": "append-invalidation-and-compile-replacement",
+    "rollbackInvalidationCount": 4,
+    "rollbackReplacementCount": 4,
+    "rollbackVerificationDigest": "7512a684e013e13a5c92b3b91e0e160774b2ba7be37f778edcf7b85a39fcb640",
+    "databaseRowsChanged": 0
+  },
+  "liveEvaluation": {
+    "url": "http://127.0.0.1:8812/health",
+    "status": "live-executed",
+    "httpStatus": 200,
+    "reportedOk": true,
+    "providerReadinessBoundary": "A saved provider configuration is not live readiness; re-probe and reverify after every server start."
+  },
+  "operatorProcedures": {
+    "launchDoctorResumeCancelAuditExportRestoreCleanup": "RUNBOOK.md",
+    "codeDatabaseMemoryWorkflowRollback": "ROLLBACK.md"
+  },
+  "review": {
+    "operationalProxyAuthorized": true,
+    "reviewedBy": "codex:operational-review-proxy",
+    "genuineHumanLiteraryAcceptanceClaimed": false,
+    "humanCanonJudgmentClaimed": false,
+    "creativeBenefitClaimed": false
+  },
+  "authority": {
+    "readOnlyVerification": true,
+    "sourceMutationPerformed": false,
+    "acceptedStateMutationPerformed": false,
+    "canonMutationPerformed": false,
+    "externalWritebackPerformed": false
+  },
+  "receiptDigest": "bb4dbfcdf893a78d13793274c61c0b4d625c1959b62259863e832bd40ea84961"
+}

@@ -3,6 +3,27 @@
 Audit date: 2026-09-19 (America/Los_Angeles). Baseline commit:
 `d95c4e7bc9cbc82caec074fc85e4b67610dd4d85`.
 
+## Release reconciliation — 2026-09-20
+
+The baseline below is retained as a historical observation, not current
+runtime truth. The current primary Apple-Silicon runtime is oMLX, with exact
+live receipts for Qwen3.8 Flash Next plus independent oMLX, LM Studio, and
+Ollama comparison artifacts recorded in `MODEL_ROLE_QUALIFICATION.md`.
+
+M0 through M6 implementation is complete. The live memory database passes
+SQLite integrity, 40/40 append-only trigger checks, deterministic replay,
+body-free portable export verification, rebuild-input verification, and
+append-only rollback verification with zero writes. The final pre-release
+regression before this reconciliation passed 1,085 tests. The required release
+documents, current endpoints, receipts, recovery procedures, and explicit
+not-tested axes are reconciled by MWP-072; MWP-073 owns final regression,
+package/deployment smoke, clean-diff proof, and completion review.
+
+Calder authorized Codex as an operational-review proxy. That authority closes
+machine-verifiable engineering gates only and is never evidence of genuine
+human literary acceptance, canon judgment, reader effect, media quality,
+creative benefit, Card governance, or remote-owner acknowledgement.
+
 ## Inputs and discrepancies
 
 - The requested implementation brief was read in full.

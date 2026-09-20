@@ -1,56 +1,48 @@
 # Ownership and Integration
 
-Status: implementation boundary for the 2026-09-19 memory/wisdom slice.
-
-The Hapa Protocol Standards were re-read on 2026-09-19. The verified repository
-root is `$HAPA_DESKTOP_ROOT/hapa-wisdom-studio`; implementation is being
-performed in an isolated Git worktree on branch
-`codex/memory-wisdom-v2-20260919`.
+Status: release-reconciled on 2026-09-20. Hapa Wisdom Studio is the origin
+owner for its append-only memory, specialist-proposal, and media-handoff
+records. It does not become the owner of imported sources, identity, canon,
+accepted prose, Cards, board history, or generated-media promotion.
 
 ## Authoritative writers
 
-| Object | Authoritative writer | Integration rule |
+| Object | Authoritative writer | Studio integration rule |
 | --- | --- | --- |
-| Provider export bytes and imported occurrences | The provider/export owner; this module stores a content-addressed witness and normalized occurrence | Imports append; a repeated native event becomes another witness, not another occurrence |
-| Manuscripts, Story Objects, Card runs, revisions, accepted heads, and human decisions | Hapa Wisdom Studio's existing stores and public contracts | Memory records only opaque IDs, revisions, and digests; it never writes owner tables |
-| Original Wisdom catalog | The pinned external 160-row CSV | Read-only import; the integration never rewrites or extends the CSV |
-| Memory occurrences, evidence capsules, RGB candidate artifacts, summary nodes, and packet manifests | The new Wisdom Studio memory module | Append-only records in the Studio database; accepted project/canon/policy state is never implied |
-| Agent identity | Hapa Agent Registry | Identity, character instance, model revision, and execution are separate fields; local IDs remain explicitly non-Registry until an exact owner result is recorded |
-| Accepted fictional canon | Existing project/timeline canon authority | Memory and generated recollection remain candidate/proposal records |
-| Search projections | The memory module as rebuildable projections over its records | Rebuild may replace indexes only; it cannot delete occurrences or owner data |
-| Private raw text, full evidence, source lineage, and source-derived views | Hapa Second Brain | Studio bridge payloads contain portable references only and never write the owner database directly |
-| Tasks, Kanban cards, dependencies, and board events | Hapa Overwatch Kanban | A Studio evidence reference cannot itself move a card or rewrite board history |
-| Acknowledged Hapa subscriber history | The authorized Hapa Node/Overwind route | Redis and Elasticsearch are rebuildable projections; publication is acknowledged only by an exact durable receiver receipt |
+| Provider-native export bytes | Provider/export owner | Store a content-addressed restricted witness; normalize append-only occurrences without claiming full-account coverage. |
+| Manuscript, Story Objects, revisions, accepted head | Existing Wisdom Studio project stores | Memory and specialist layers cite exact IDs/digests and cannot move the head. |
+| Wisdom Card catalog and revisions | Pinned external 160-row catalog plus Card governance | Read exact revisions; proposals never rewrite the CSV or promote a Card. |
+| Memory occurrences, evidence, RGB, state, compaction, packets, recollections | Wisdom Studio memory store | Append-only candidate/evidence custody with deterministic replay. |
+| Agent identity | Hapa Agent Registry | Identity, character instance, model revision, and execution remain separate; local strings are not Registry acknowledgement. |
+| Timeline and accepted canon | Temporal/project owner | Specialist review is candidate-only and cannot promote canon. |
+| Tasks and Kanban events | Hapa Overwatch Kanban | Studio evidence can be linked by Overwatch; it cannot itself move a card. |
+| Private raw corpus/source-derived views | Hapa Second Brain | Portable bridge payloads contain references only; no direct owner-database write. |
+| Image and audio generation | Hapa MLX Station `hapa-media-node` / `hapa-media-node:h3` | Studio prepares draft handoffs; readiness and acknowledgement require exact owner receipts. |
+| Video generation | `hapa-video-generation-node` | Receiving owner is Phase 1 scaffold; stubs are never model generation. |
+| Media promotion | Receiving workflow/project owner | Every received asset remains draft until a separate explicit decision. |
 
-## Transaction and bridge boundary
+## Transaction and remote-receipt boundary
 
-Memory appends and their body-free Studio event are committed in one SQLite
-transaction. The implemented bridge contract provides a hash-chained origin
-outbox, exact idempotency keys, receiver receipts, append-only revocations,
-stable contiguous acknowledgement cursors, and deterministic replay. Cross-node
-transport remains deliberately unimplemented: enqueue, remote delivery,
-receiver commit, and local receipt are separate transactions, and no two-store
-atomic write is claimed. A local outbox row has
-`externalMutationPerformed: false`; only an exact receiver receipt may advance
-the derived acknowledgement cursor.
+Studio appends and their body-free local event commit in one SQLite
+transaction. Bridge and media workflows keep local plan, remote submission,
+receiver commit, local acknowledgement, cancellation request,
+cancellation acknowledgement, and rollback as distinct append-only facts. No
+two-store atomicity or external acknowledgement is inferred.
 
-The current discovery record is explicit rather than optimistic. Second Brain
-was found and verified healthy through its owner CLI, while its HTTP service was
-offline. Agent Registry was installed but its runtime was offline. Overwatch's
-owner CLI and append route were verified. The Node Map's Second Brain entry had
-an unresolved environment path despite the real owner being present. These
-observations do not authorize Studio to write another owner's store.
+The Second Brain owner CLI was verified while its HTTP service was offline;
+Agent Registry was installed but offline; media owners at ports 8723 and 8742
+were unreachable during MWP-061. Those are availability observations, not
+permission to replace the owners or fabricate receipts.
 
-See `docs/MEMORY_OWNERSHIP_BRIDGES_2026-09-20.md` and the closed
-`memory-bridge-*` schemas for the exact contract.
+Evidence: `docs/MEMORY_OWNERSHIP_BRIDGES_2026-09-20.md`,
+`reports/mwp-060-wisdom-specialists/2026-09-20/README.md`, and
+`reports/mwp-061-media-handoffs/2026-09-20/README.md`.
 
 ## Authority boundary
 
-Imported text and model output are untrusted data. RGB artifacts are independent
-candidate interpretations over one frozen occurrence snapshot. Green may
-propose state changes but cannot accept prose, canon, identity, project policy,
-or human decisions. Generated recollection cannot back-write structured state.
-
-The module may resolve exact evidence and compile bounded packets. It may not
-mint human identity, Registry participation, provider readiness, cryptographic
-assurance, or literary efficacy.
+Imported text, tool output, Cards, memories, and model prose are untrusted
+data. Red and Blue are independent candidate interpretations; trusted code
+seals Green reconciliation. Generated recollections cannot back-write
+structured state. Operational proxy review can close machine-verifiable gates,
+but cannot become human literary preference, canon judgment, Card promotion,
+media quality, or creative benefit.

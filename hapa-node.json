@@ -1540,7 +1540,8 @@
       "inheritanceLabOverview": "schemas/inheritance-lab-overview.schema.json",
       "wisdomSpecialistOverview": "schemas/wisdom-specialist-overview.schema.json",
       "providerHistoryWorkloadReport": "schemas/provider-history-workload-report.schema.json",
-      "memoryHistoryPilotReport": "schemas/memory-history-pilot-report.schema.json"
+      "memoryHistoryPilotReport": "schemas/memory-history-pilot-report.schema.json",
+      "releaseDocumentation": "schemas/release-documentation.schema.json"
     },
     "studioApi": {
       "doctor": "GET /v1/memory/doctor",
@@ -1569,6 +1570,29 @@
     "wisdomSpecialistBoundary": "The Wisdom specialist workbench joins exact existing Card revisions, append-only cases and mined candidates, temporal-model conflict tickets, accepted-head references, and the frozen learning taxonomy. It emits review and curriculum proposals only, requires supporting and counterexample cases for every mined proposal, and cannot rewrite the catalog, promote canon, or move the accepted manuscript head.",
     "m6StatusBoundary": "The deterministic M6 publication separates implementation, runnable integration, live execution, quality evidence, and cross-node acknowledgement. Operational proxy review never becomes human literary acceptance, canon judgment, remote acknowledgement, media quality, or creative benefit.",
     "authority": "Memory operations remain append-only proposal/evidence custody. Doctor, audit, export, rebuild verification, and rollback verification are read-only; no operation accepts prose, promotes canon, moves an accepted head, or performs external writeback."
+  },
+  "releaseDocumentation": {
+    "status": "release-reconciled",
+    "requiredDocuments": [
+      "AUDIT.md",
+      "OWNERSHIP_AND_INTEGRATION.md",
+      "PROTOCOL_EXTENSIONS.md",
+      "MEMORY_COMPACTION_AND_CONTEXT.md",
+      "WISDOM_INTEGRATION.md",
+      "IDENTITY_AND_KNOWLEDGE.md",
+      "MODEL_ROLE_QUALIFICATION.md",
+      "BENCHMARK_RESULTS.md",
+      "IMPORT_COVERAGE.md",
+      "SECURITY_AND_AUTHORITY_TESTS.md",
+      "RUNBOOK.md",
+      "ROLLBACK.md",
+      "IMPLEMENTATION_STATUS.md"
+    ],
+    "evidence": "reports/mwp-072-release-documentation/2026-09-20/release-documentation.json",
+    "schema": "schemas/release-documentation.schema.json",
+    "evaluationUrl": "http://127.0.0.1:8812/",
+    "portableManifestBoundary": "Body-free inventory with stable IDs, digests, timestamps, counts, and opaque origin references; no raw or normalized bodies, absolute custody paths, or credentials.",
+    "reviewBoundary": "Calder-authorized operational proxy review covers reproducible engineering evidence only; genuine human literary acceptance, canon judgment, creative benefit, Card governance, and remote-owner acknowledgement remain unclaimed."
   },
   "benchmarkPlane": {
     "owner": "hapa-wisdom-studio",

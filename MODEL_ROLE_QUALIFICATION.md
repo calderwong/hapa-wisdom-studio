@@ -1,37 +1,47 @@
 # Model Role Qualification
 
-## Current state
+## Selected architecture
 
-Red, Blue, and Green passed one bounded live qualification for
-**candidate-memory-role use**, not production, on 2026-09-20. The exact runtime
-was Ollama `0.34.2` with model revision
-`sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab`.
-Qualification `memory-rgb-qualification-8bfdfa2201c7fda480de2e18` binds three
-live receipts, a single frozen input snapshot, independent Red and Blue
-execution IDs, and Green's exact peer references. Trusted code—not Green—sealed
-the result. All outputs remain candidate-only.
+The current Apple-Silicon primary is oMLX `0.7.0.dev2` with
+`Jundot/Qwen3.8-Flash-Next-oQ4e-mtp` revision
+`2615fc0e976e65c2f3b55daca3a948f1cdc5b9f8`, exposed as
+`omlx-local/qwen38-flash-next`. This replaces the legacy implication that
+absent Qwen 3.5 through Ollama is the target architecture. Ollama remains an
+independent comparison runtime and the owner of one qualified creative
+candidate, not the primary Studio architecture.
 
-The service's saved default selection still names absent `qwen3.5:27b`, so the
-general Studio readiness document remains degraded until a later provider
-configuration card changes that setting and runs the capability-specific
-canaries. LM Studio exposes local models but still has no Studio adapter. Hapa
-LLaDA was unavailable during this check, and Hermes has no Wisdom Studio
-executor binding. This is one qualified triad on one evidence-bound workload,
-not a multi-model or fleet-readiness claim.
+## Red, Blue, and Green
 
-## Qualification gate
+The live database contains two complete RGB qualifications and six role
+receipts. The current oMLX qualification is
+`memory-rgb-qualification-57eb3899070f1dce880483df`; Red and Blue used
+independent execution IDs over one frozen evidence snapshot, Green bound their
+exact peer digests, and trusted code sealed the result. Outputs remain
+candidate-only.
 
-A role becomes qualified only after its exact provider and immutable model
-revision pass: schema compliance, exact-evidence citation, contradiction
-handling, same-snapshot replay, latency/resource recording, prompt-injection
-resistance, and role-specific quality thresholds. Red and Blue must run as
-independent executions. Green must validate rather than merely echo them.
+The combined oMLX provider qualification
+`provider-qualification-1275a987b5236910c67775aa` passed reachability,
+compatibility, exact target tokenization, RGB, Card/routing/distillation,
+creative actor, and narrator contracts. A capability pass is never transitive
+to another model or role.
 
-The MWP-013 gate covers live execution, immutable provenance, required
-dimensions, independence, Green peer binding, and fail-closed behavior.
-Broader latency/resource benchmarks, injection suites, and per-role quality
-thresholds remain later board work; this file must not be read as evidence that
-those later gates have passed.
+## Multi-model evidence
 
-Named creative inheritance checkpoints were not present in the audited local
-model stores, so StyleTunes/Orion inheritance quality remains untested.
+- oMLX Qwen3.8 Flash Next: qualified instruction baseline and current Red/Blue/
+  Green path.
+- oMLX Qwen3.8 Flash Next Abliterated: creative candidate; bounded Card,
+  distillation, answer, Storyboard, and Writer canaries passed on isolated port
+  8001.
+- LM Studio Qwen3.8 27B: Card/routing/distillation/answer/Storyboard passed;
+  Writer failed and stays unavailable.
+- LM Studio Gemma 4 E4B: Card/routing/distillation passed; answer, Storyboard,
+  and Writer failed.
+- Ollama MeroMero 26B: exact-revision full qualification passed and remains the
+  measured latency-frontier creative comparison candidate.
+
+The user-authorized simulated proxy admitted bounded operational roles but is
+not genuine human literary evidence. No universal winner, voice-preservation
+claim, or general literary-improvement claim exists. See
+`docs/LOCAL_MODEL_MATRIX_2026-09-20.md`,
+`reports/mwp-030-frozen-model-set/2026-09-20/frozen-model-set.md`, and
+`reports/mwp-036-creative-admission/2026-09-20/README.md`.

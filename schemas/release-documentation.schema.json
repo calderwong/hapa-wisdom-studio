@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/release-documentation.schema.json",
+  "title": "Hapa Wisdom Studio release documentation receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "owner", "cardId", "publishedAt", "documents", "manifest", "memoryVerification", "liveEvaluation", "operatorProcedures", "review", "authority", "receiptDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.release-documentation.v1"},
+    "owner": {"const": "hapa-wisdom-studio"},
+    "cardId": {"const": "MWP-072"},
+    "publishedAt": {"type": "string", "minLength": 1},
+    "documents": {"type": "array", "minItems": 13, "maxItems": 13},
+    "manifest": {"type": "object"},
+    "memoryVerification": {"type": "object"},
+    "liveEvaluation": {"type": "object"},
+    "operatorProcedures": {"type": "object"},
+    "review": {"type": "object"},
+    "authority": {"type": "object"},
+    "receiptDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

@@ -30,31 +30,24 @@ frozen-packet, multi-seed, blinded M3 comparison and human review.
   compiler rejects that standard keyword; trusted validators still enforce the
   unmodified contract.
 
-## Clean gate map
+## Resolved gate map
 
-### Immediate human input required
+- Calder selected `NAR-007 — Causal Chain Integrity`; MWP-022 and the dependent
+  real-Card workflow are complete.
+- Per-role provider/model bindings and exact checkpoint evidence exist. Red,
+  Blue, and Green retain independent execution receipts even where a tested
+  profile reuses one checkpoint.
+- MWP-036 used the authorized operational-review proxy to admit only the
+  engineering-qualified profile. This is not human literary-quality evidence.
+- MWP-053 used the same narrow proxy boundary to keep corpus-scale expansion
+  unauthorized. MWP-051 remains bounded and `expansionAuthorized=false`.
+- Codex native-fidelity import and Hapa-native custody are implemented. Hermes,
+  ChatGPT, Gemini, and Grok were inventoried under the user's transfer
+  authorization, but their adapters remain explicitly `not-implemented`; no
+  unsupported body was silently coerced or imported.
+- MWP-072 reconciles manifests, exports, operator documentation, and recovery.
+  MWP-073 is the sole remaining completion/deployment review.
 
-`MWP-022` requires a genuine human-selected Wisdom Card. The prompt explicitly
-forbids the implementation agent from synthesizing that choice. Until a Card is
-named, the real M2 Card workflow, MWP-025 integration proof, dependent M3 work,
-and parts of M4 cannot complete.
-
-### Engineering work owned by the implementation
-
-- Add per-role provider/model bindings so Red, Blue, and Green can use different
-  exact checkpoints rather than three independent executions of one checkpoint.
-- Freeze the M3 packet and run the instruction baseline plus both creative
-  candidates under the same seeds, prompts, and blinded review contract.
-- Implement native-fidelity adapters for Hermes, ChatGPT, Gemini, and Grok.
-  Transfer authorization is now present; parser fidelity is the remaining gap.
-- Promote the tested provider config and feature-branch process to the live
-  `:8812` Studio only after regression and smoke verification.
-
-### Later explicit human gates
-
-- MWP-036: creative-model admission after blinded evidence.
-- MWP-053: scope/budget decision before any corpus-scale history expansion.
-- MWP-073: final completion review.
-
-The former private-history consent gate is resolved. MWP-051 is complete, but
-its receipt deliberately keeps `expansionAuthorized=false`.
+No operational proxy result is relabeled as a genuine human literary verdict,
+canon judgment, Card-governance decision, reader-effect result, or creative
+benefit measurement.

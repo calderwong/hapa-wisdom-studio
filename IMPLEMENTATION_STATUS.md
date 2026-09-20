@@ -27,9 +27,11 @@ facts.
   unavailable. Stub output is not model generation.
 - The proposed consolidated Media Generation Node is a future proposal, not an
   implemented owner.
-- Security/privacy gates and runtime-integrity gates are closed. The remaining
-  goal work is the consolidated documentation/manifest/export release card and
-  final regression, deployment proof, and explicit completion review.
+- Security/privacy gates and runtime-integrity gates are closed. MWP-072
+  reconciles the consolidated documentation, node manifest, path-safe portable
+  export, and recovery procedures. After its receipt, only MWP-073 final
+  regression, package/deployment proof, clean-diff proof, and explicit
+  completion review remain.
 
 ## M6 truth matrix
 

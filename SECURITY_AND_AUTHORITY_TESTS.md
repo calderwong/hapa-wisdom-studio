@@ -1,16 +1,29 @@
 # Security and Authority Tests
 
-Verified automated cases cover content-addressed raw preservation, credential
-redaction in derived text, exact selector validation, Unicode offsets,
-append-only update/delete rejection, Green independence rules, bounded packet
-compilation, and digest replay.
+MWP-070 closed the release security/privacy gate with 119/119 focused tests
+and 1,050/1,050 repository tests at that checkpoint. MWP-071 added 87/87
+runtime-integrity tests, and the later M6 status release passed 1,085/1,085.
 
-Authority defaults deny canon, accepted-head, and structured-state writes. The
-memory module owns only its new tables and body-free event references. It does
-not write Card, Story, project, Registry, provider-selection, or human-decision
-tables.
+Verified cases include untrusted imported instructions and tool output,
+indirect prompt injection, traversal/corrupt restore, unsafe links and
+Markdown/HTML, URL credentials, secret redaction, mixed-scope documents,
+timeline/knowledge leaks, exact selectors, append-only triggers, Tool
+Authority default-deny, project isolation, authentication, Origin/CSRF,
+body/rate/read deadlines, cache isolation, export revocation, cancellation,
+restart, malformed JSON, incomplete EOS, duplicate decisions, and races.
 
-Remaining security work includes broader secret-pattern coverage, encrypted raw
-archive/key management, per-project access control, adversarial prompt-injection
-qualification against live models, HTTP authentication/CSRF parity, cross-node
-receipt verification, and retention/deletion policy for restricted raw blobs.
+Portable/public projections exclude raw bodies, private absolute paths, and
+credentials. Raw corpus/manuscript custody remains local and project-scoped.
+There is no application-level encryption-at-rest key; host FileVault and key
+recovery status were not verified. Retention is indefinite until explicit
+operator lifecycle action. Selective deletion is not an ordinary operation on
+append-only evidence/audit ledgers. Revocation cannot retract already disclosed
+screenshots, downloads, exports, logs, backups, or remote copies.
+
+Imported text, Cards, tool output, memories, and model prose are data, never
+authority. Operational proxy review cannot accept prose, promote canon, move an
+accepted head, assert human literary preference, or fabricate remote receipts.
+
+Evidence: `docs/SECURITY_PRIVACY_RELEASE_GATES_2026-09-20.md`,
+`reports/mwp-070-security-privacy/2026-09-20/report.json`, and
+`reports/mwp-071-runtime-release/2026-09-20/report.json`.

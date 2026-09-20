@@ -878,8 +878,8 @@ python3 -m hapa_wisdom_studio status
 python3 -m hapa_wisdom_studio readiness
 python3 -m hapa_wisdom_studio capabilities
 python3 -m hapa_wisdom_studio providers list
-python3 -m hapa_wisdom_studio providers probe ollama-local --depth compatibility
-python3 -m hapa_wisdom_studio providers select ollama-local qwen3.5:2b
+python3 -m hapa_wisdom_studio providers probe omlx-local --depth compatibility
+python3 -m hapa_wisdom_studio providers select omlx-local qwen38-flash-next
 python3 -m hapa_wisdom_studio agent-registry status
 python3 -m hapa_wisdom_studio agent-registry list
 python3 -m hapa_wisdom_studio agent-registry resolve agent-... \
