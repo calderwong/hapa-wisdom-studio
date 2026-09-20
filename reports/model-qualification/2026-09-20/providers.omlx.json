@@ -1,0 +1,49 @@
+{
+  "providers": {
+    "lmstudio-local": {
+      "endpoint": "http://127.0.0.1:1234",
+      "models": {
+        "google/gemma-4-e4b": {
+          "chatTemplateDigest": "93a71eb61044635cf7b1594b9b52b560e784505556b779cbf94b1da5d5d92905",
+          "contextLimit": 131072,
+          "quantization": "Q4_K_M",
+          "repository": "lmstudio-community/gemma-4-E4B-it-GGUF",
+          "version": "artifact-manifest-sha256:24301c57e0ba2e484fd2aa07c99ba2766dcddf6e2fbb6ecff4519767788a45ff"
+        },
+        "qwen/qwen3.8-27b": {
+          "chatTemplateDigest": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+          "contextLimit": 262144,
+          "quantization": "MLX 4-bit",
+          "repository": "lmstudio-community/Qwen3.8-27B-MLX-4bit",
+          "version": "artifact-manifest-sha256:622222dc0466cf52109607cd49666aadfd92948a37f70203b59433be6c689f50"
+        },
+        "qwen3.8-flash-next-abliterated-mlx": {
+          "chatTemplateDigest": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+          "contextLimit": 262144,
+          "quantization": "MLX 4-bit",
+          "repository": "grant-ai/Qwen3.8-Flash-Next-Abliterated-MLX-4bit",
+          "version": "artifact-manifest-sha256:b8b27126c59780f36e6f861422e3915a26ce106fd079c2bc043d13c89fea038f"
+        }
+      },
+      "providerVersion": "0.4.13+1"
+    },
+    "omlx-local": {
+      "endpoint": "http://127.0.0.1:8000",
+      "models": {
+        "qwen38-flash-next": {
+          "chatTemplateDigest": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+          "contextLimit": 262144,
+          "quantization": "oQ mixed-precision 4-bit MTP",
+          "repository": "Jundot/Qwen3.8-Flash-Next-oQ4e-mtp",
+          "version": "revision:2615fc0e976e65c2f3b55daca3a948f1cdc5b9f8"
+        }
+      },
+      "providerVersion": "0.7.0.dev2"
+    }
+  },
+  "schemaVersion": "hapa.provider-config.v1",
+  "selection": {
+    "modelId": "qwen38-flash-next",
+    "providerId": "omlx-local"
+  }
+}

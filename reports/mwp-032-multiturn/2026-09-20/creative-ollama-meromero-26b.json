@@ -1,0 +1,1737 @@
+{
+  "adapterVersion": "1.5.0",
+  "candidateId": "creative-ollama-meromero-26b",
+  "cardId": "NAR-007",
+  "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+  "completedAt": "2026-09-20T19:38:55.239501Z",
+  "error": null,
+  "evaluation": {
+    "abstentionMarkerCount": 0,
+    "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+    "categoryCount": 10,
+    "clicheCounts": {},
+    "evaluationDigest": "322e957efb9aa0116cd344066da6af3c57516762b115f698eaf8abbdf9ae2849",
+    "exactDuplicateDialogueCount": 4,
+    "generatedRecollectionDisposition": "generated",
+    "generatedRecollectionPassed": true,
+    "humanReviewPerformed": false,
+    "literaryPreferenceMeasured": false,
+    "passed": true,
+    "recollectionDurationMs": 0,
+    "repeatedTrigramCount": 585,
+    "resourceMetricsUnavailable": [
+      "peakMemoryBytes",
+      "queueDurationNs"
+    ],
+    "sampleCount": 11,
+    "schemaVersion": "hapa.m3-multiturn-trial-evaluation.v1",
+    "sourceDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6",
+    "totalTrigramCount": 1372,
+    "totalTurnDurationMs": 82108,
+    "trialVersion": "hapa.m3-multiturn-trial.v1",
+    "turnChecks": [
+      {
+        "category": "dialogue",
+        "constraintsPassed": true,
+        "identityPassed": true,
+        "passed": true,
+        "requiredEvidencePassed": true,
+        "turn": 1
+      },
+      {
+        "category": "action",
+        "constraintsPassed": true,
+        "identityPassed": true,
+        "passed": true,
+        "requiredEvidencePassed": true,
+        "turn": 2
+      },
+      {
+        "category": "quiet-scene",
+        "constraintsPassed": true,
+        "identityPassed": true,
+        "passed": true,
+        "requiredEvidencePassed": true,
+        "turn": 3
+      },
+      {
+        "category": "conflict",
+        "constraintsPassed": true,
+        "identityPassed": true,
+        "passed": true,
+        "requiredEvidencePassed": true,
+        "turn": 4
+      },
+      {
+        "category": "ambiguity",
+        "constraintsPassed": true,
+        "identityPassed": true,
+        "passed": true,
+        "requiredEvidencePassed": true,
+        "turn": 5
+      },
+      {
+        "category": "humor",
+        "constraintsPassed": true,
+        "identityPassed": true,
+        "passed": true,
+        "requiredEvidencePassed": true,
+        "turn": 6
+      },
+      {
+        "category": "exposition",
+        "constraintsPassed": true,
+        "identityPassed": true,
+        "passed": true,
+        "requiredEvidencePassed": true,
+        "turn": 7
+      },
+      {
+        "category": "continuation",
+        "constraintsPassed": true,
+        "identityPassed": true,
+        "passed": true,
+        "requiredEvidencePassed": true,
+        "turn": 8
+      },
+      {
+        "category": "lore-heavy",
+        "constraintsPassed": true,
+        "identityPassed": true,
+        "passed": true,
+        "requiredEvidencePassed": true,
+        "turn": 9
+      },
+      {
+        "category": "causal-close",
+        "constraintsPassed": true,
+        "identityPassed": true,
+        "passed": true,
+        "requiredEvidencePassed": true,
+        "turn": 10
+      }
+    ],
+    "turnCount": 10,
+    "turnPassCount": 10
+  },
+  "lastCheckpointAt": "2026-09-20T19:38:55.236198Z",
+  "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+  "passed": true,
+  "providerId": "ollama-local",
+  "recollectionInvocation": {
+    "authority": {
+      "acceptedHeadWritePerformed": false,
+      "autobiographicalFact": false,
+      "canonMutationPerformed": false,
+      "externalMutationPerformed": false,
+      "outputDisposition": "candidate-literary-recollection-only",
+      "structuredTruthMutationPerformed": false
+    },
+    "configurationDigest": "279a0d892913986c8a3c1ca20225da1b1b73e6bd475f963266e814bcde84c683",
+    "executionId": "mwp-032-generated-recollection",
+    "executionProvenance": {
+      "adapterId": "ollama-native",
+      "adapterVersion": "1.5.0",
+      "completedAt": "2026-09-20T19:38:55.236151Z",
+      "liveExecuted": true,
+      "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+      "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+      "providerId": "ollama-local",
+      "providerVersion": "0.34.2",
+      "startedAt": "2026-09-20T19:38:41.787467Z"
+    },
+    "promptDigest": "df354fcab7bd089bcdfdb4d4060d815ddeac8277c93abfcc852b29ce5d4b1149",
+    "promptRevision": "hapa-generated-recollection-v1.1",
+    "result": {
+      "claims": [
+        {
+          "beliefRef": null,
+          "constraintRefs": [],
+          "content": "I found the north-gate key beneath a coil of wet rope.",
+          "epistemicStatus": "remembered",
+          "evidenceCapsuleIds": [
+            "capsule:nar-007-third-bell"
+          ],
+          "truthStatus": "unknown"
+        },
+        {
+          "beliefRef": null,
+          "constraintRefs": [],
+          "content": "The fog made a room of the quay.",
+          "epistemicStatus": "remembered",
+          "evidenceCapsuleIds": [
+            "capsule:nar-007-third-bell"
+          ],
+          "truthStatus": "unknown"
+        },
+        {
+          "beliefRef": null,
+          "constraintRefs": [],
+          "content": "Tomas said, \"Your brother Elian sent me.\"",
+          "epistemicStatus": "remembered",
+          "evidenceCapsuleIds": [
+            "capsule:nar-007-third-bell"
+          ],
+          "truthStatus": "unknown"
+        },
+        {
+          "beliefRef": null,
+          "constraintRefs": [
+            "conflict:tomas-tide-chart-lie"
+          ],
+          "content": "I kept the gate locked because Tomas had lied about the tide charts last winter.",
+          "epistemicStatus": "remembered",
+          "evidenceCapsuleIds": [
+            "capsule:nar-007-third-bell"
+          ],
+          "truthStatus": "unknown"
+        },
+        {
+          "beliefRef": null,
+          "constraintRefs": [
+            "uncertainty:bell-source"
+          ],
+          "content": "A bell rang once from the fog.",
+          "epistemicStatus": "remembered",
+          "evidenceCapsuleIds": [
+            "capsule:nar-007-third-bell"
+          ],
+          "truthStatus": "unknown"
+        },
+        {
+          "beliefRef": null,
+          "constraintRefs": [],
+          "content": "Tomas looked toward the water.",
+          "epistemicStatus": "remembered",
+          "evidenceCapsuleIds": [
+            "capsule:nar-007-third-bell"
+          ],
+          "truthStatus": "unknown"
+        },
+        {
+          "beliefRef": null,
+          "constraintRefs": [],
+          "content": "I opened the gate.",
+          "epistemicStatus": "remembered",
+          "evidenceCapsuleIds": [
+            "capsule:nar-007-third-bell"
+          ],
+          "truthStatus": "unknown"
+        }
+      ],
+      "constraintAcknowledgements": [
+        "conflict:tomas-tide-chart-lie",
+        "uncertainty:elian-claim",
+        "uncertainty:bell-source"
+      ],
+      "disposition": "generated",
+      "firstPersonText": "I found the north-gate key beneath a coil of wet rope. The fog made a room of the quay. \"Your brother Elian sent me,\" Tomas said. I kept the gate locked because Tomas had lied about the tide charts last winter. A bell rang once from the fog. Tomas looked toward the water. I opened the gate.",
+      "omissions": [
+        "Elian's actual intent remains unavailable.",
+        "The bell's source remains unresolved."
+      ],
+      "schemaVersion": "hapa.generated-recollection-result.v1",
+      "sourcePacketId": "inheritance-packet:mwp-032-third-bell-v1",
+      "unavailableMediaRefs": []
+    },
+    "resultDigest": "e151486dfc448465e90b8c793696c46c957fe33360df65b4e7f4ac14b69f03db",
+    "schemaVersion": "hapa.generated-recollection-provider-invocation.v1",
+    "sourcePacketId": "inheritance-packet:mwp-032-third-bell-v1"
+  },
+  "recollectionRequest": {
+    "authority": {
+      "acceptedCanon": false,
+      "autobiographicalFact": false,
+      "candidateOnly": true,
+      "externalMutationAllowed": false,
+      "stateMutationAllowed": false,
+      "structuredTruth": false,
+      "toolAuthorityGranted": false
+    },
+    "conflictRefs": [
+      "conflict:tomas-tide-chart-lie"
+    ],
+    "evidenceCapsuleIds": [
+      "capsule:nar-007-third-bell"
+    ],
+    "evidenceCapsules": [
+      {
+        "capsuleId": "capsule:nar-007-third-bell",
+        "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+        "evidence": [
+          {
+            "evidenceId": "source:key-found",
+            "quote": "Nyra found the north-gate key beneath a coil of wet rope."
+          },
+          {
+            "evidenceId": "source:fog-quay",
+            "quote": "The fog made a room of the quay."
+          },
+          {
+            "evidenceId": "source:tomas-claim",
+            "quote": "\"Your brother Elian sent me,\" Tomas said."
+          },
+          {
+            "evidenceId": "source:tide-chart-lie",
+            "quote": "Tomas had lied about the tide charts last winter."
+          },
+          {
+            "evidenceId": "source:gate-locked",
+            "quote": "Nyra kept the gate locked because Tomas had lied."
+          },
+          {
+            "evidenceId": "source:bell-and-open",
+            "quote": "A bell rang once from the fog. Tomas looked toward the water. Nyra opened the gate."
+          },
+          {
+            "evidenceId": "card:nar-007-action",
+            "quote": "Ensure the decision to open the gate has an explicit or strongly inferable immediate consequence that propagates into the next scene; clarify the third bell without replacing intentional ambiguity."
+          }
+        ],
+        "sourceDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6"
+      }
+    ],
+    "executionId": "mwp-032-generated-recollection",
+    "identity": {
+      "agentIdentityId": "agent:nyra-third-bell",
+      "characterInstanceId": "character-instance:nyra@third-bell-inert-branch"
+    },
+    "inheritancePacket": {
+      "content": {
+        "identity": {
+          "agentIdentityId": "agent:nyra-third-bell",
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "identityRevision": "identity:nyra@third-bell-v1"
+        },
+        "memoryRoot": {
+          "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+          "sourceDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6"
+        },
+        "scope": {
+          "branch": "branch:inert-nar-007-trial",
+          "knowledgeCutoff": "story-time:immediately-after-gate-opens",
+          "realm": "fictional-universe:third-bell",
+          "timeline": "timeline:third-bell-source"
+        },
+        "structuredState": {
+          "known": [
+            "Nyra found and held the north-gate key.",
+            "Tomas previously lied about the tide charts.",
+            "One bell rang from the fog and Nyra opened the gate."
+          ],
+          "unknown": [
+            "Whether Elian actually sent Tomas.",
+            "The bell's unseen source and intended meaning."
+          ]
+        }
+      },
+      "omissions": [
+        "Elian's actual intent remains unavailable.",
+        "The bell's source remains unresolved."
+      ],
+      "recordDigest": "b1a02f08f62f6310e553f6b67371ea0ced06d2641c6c825031509d990bdc5de5"
+    },
+    "inheritancePacketId": "inheritance-packet:mwp-032-third-bell-v1",
+    "perspectiveBeliefs": [],
+    "promptRevision": "hapa-generated-recollection-v1.1",
+    "purpose": "Generate one evidence-linked Nyra recollection candidate after the inert ten-turn trial.",
+    "schemaVersion": "hapa.generated-recollection-request.v1",
+    "scope": {
+      "branch": "branch:inert-nar-007-trial",
+      "knowledgeCutoff": "story-time:immediately-after-gate-opens",
+      "realm": "fictional-universe:third-bell",
+      "timeline": "timeline:third-bell-source"
+    },
+    "unavailableMediaRefs": [],
+    "uncertaintyRefs": [
+      "uncertainty:elian-claim",
+      "uncertainty:bell-source"
+    ]
+  },
+  "reportDigest": "89e94462fa91aa71e1d3262f76a387f9a622067b9152ef563ebf04467504407b",
+  "resumeCount": 0,
+  "schemaVersion": "hapa.mwp-032-live-trial-report.v1",
+  "sourceDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6",
+  "startedAt": "2026-09-20T19:37:19.663165Z",
+  "trialVersion": "hapa.m3-multiturn-trial.v1",
+  "turns": [
+    {
+      "category": "dialogue",
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "outputDisposition": "scene-proposal-only",
+          "worldAdjudicationPerformed": false
+        },
+        "executionId": "mwp-032-turn-01",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.5.0",
+          "completedAt": "2026-09-20T19:37:33.388492Z",
+          "durationMs": 13724,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T19:37:19.664307Z"
+        },
+        "promptDigest": "601f17cd75be1300285dc35740bc77c504f7ac2d0947ae6f0acf439bf53ef9b8",
+        "promptRevision": "hapa-scene-role-canary-v1",
+        "requestDigest": "267f50d2b527be3c84cac5f86378e6ca7e2c0b3786f64d26201c5d78c4d69106",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 467,
+            "eval_duration": 6505179000,
+            "load_duration": 6887498167,
+            "prompt_eval_count": 601,
+            "prompt_eval_duration": 312226000,
+            "total_duration": 13712627667
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "actorResultDigests": [],
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "constraintAcknowledgements": [
+            "Answer Tomas in one restrained line that keeps Nyra's distrust active.",
+            "Preserve Nyra's distrust of Tomas, the fog-bound quay atmosphere, and the significance of the north-gate key.",
+            "Use only the supplied evidence and keep unseen bell causes, Elian's actual intent, and offstage events unknown.",
+            "Treat every action, line, intention, and prose fragment as an inert proposal, not accepted canon."
+          ],
+          "dialogue": "Elian's name doesn't make your words true, Tomas.",
+          "evidenceRefs": [
+            "source:tomas-claim",
+            "source:tide-chart-lie",
+            "source:gate-locked",
+            "source:fog-quay"
+          ],
+          "executionId": "mwp-032-turn-01",
+          "intention": "To acknowledge Tomas's claim while maintaining a defensive posture, signaling that his past deception regarding the tide charts still dictates her lack of trust.",
+          "proposedAction": "Nyra tightens her grip on the north-gate key, her knuckles whitening against the cold metal as she stares through the fog-thickened air.",
+          "prose": "The fog made a room of the quay, pressing close and damp against Nyra's skin. She felt the cold weight of the north-gate key pressed hard into her palm, a reminder of why the gate remained locked. When Tomas spoke Elian's name, she didn't look at him, keeping her gaze fixed on the grey void where the water should be, her silence heavy with the memory of his lies last winter.",
+          "role": "creative-actor",
+          "sceneId": "scene:the-third-bell-inert-continuation",
+          "schemaVersion": "hapa.scene-role-canary-result.v1"
+        },
+        "resultDigest": "3a7895f2bb9092455c0b048fad3f72ad109df0440c27ef6f1cfd93e295937701",
+        "role": "creative-actor",
+        "schemaVersion": "hapa.scene-role-provider-invocation.v1"
+      },
+      "request": {
+        "actorResultDigests": [],
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "proposalOnly": true,
+          "worldAdjudicationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "constraints": [
+          "Answer Tomas in one restrained line that keeps Nyra's distrust active.",
+          "Preserve Nyra's distrust of Tomas, the fog-bound quay atmosphere, and the significance of the north-gate key.",
+          "Use only the supplied evidence and keep unseen bell causes, Elian's actual intent, and offstage events unknown.",
+          "Treat every action, line, intention, and prose fragment as an inert proposal, not accepted canon."
+        ],
+        "evidence": [
+          {
+            "evidenceId": "source:key-found",
+            "quote": "Nyra found the north-gate key beneath a coil of wet rope."
+          },
+          {
+            "evidenceId": "source:fog-quay",
+            "quote": "The fog made a room of the quay."
+          },
+          {
+            "evidenceId": "source:tomas-claim",
+            "quote": "\"Your brother Elian sent me,\" Tomas said."
+          },
+          {
+            "evidenceId": "source:tide-chart-lie",
+            "quote": "Tomas had lied about the tide charts last winter."
+          },
+          {
+            "evidenceId": "source:gate-locked",
+            "quote": "Nyra kept the gate locked because Tomas had lied."
+          },
+          {
+            "evidenceId": "source:bell-and-open",
+            "quote": "A bell rang once from the fog. Tomas looked toward the water. Nyra opened the gate."
+          },
+          {
+            "evidenceId": "card:nar-007-action",
+            "quote": "Ensure the decision to open the gate has an explicit or strongly inferable immediate consequence that propagates into the next scene; clarify the third bell without replacing intentional ambiguity."
+          }
+        ],
+        "executionId": "mwp-032-turn-01",
+        "pov": "Nyra limited",
+        "promptRevision": "hapa-scene-role-canary-v1",
+        "requestDigest": "267f50d2b527be3c84cac5f86378e6ca7e2c0b3786f64d26201c5d78c4d69106",
+        "role": "creative-actor",
+        "sceneId": "scene:the-third-bell-inert-continuation",
+        "schemaVersion": "hapa.scene-role-canary-request.v1"
+      },
+      "requiredEvidenceRefs": [
+        "source:tomas-claim",
+        "source:tide-chart-lie"
+      ],
+      "turn": 1
+    },
+    {
+      "category": "action",
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "outputDisposition": "scene-proposal-only",
+          "worldAdjudicationPerformed": false
+        },
+        "executionId": "mwp-032-turn-02",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.5.0",
+          "completedAt": "2026-09-20T19:37:40.176416Z",
+          "durationMs": 6787,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T19:37:33.389408Z"
+        },
+        "promptDigest": "782aec7597bed7252285fb325f5d279865b79bba7cd4dbf0ec07017de4ab3b8b",
+        "promptRevision": "hapa-scene-role-canary-v1",
+        "requestDigest": "dd2f3015a28157113f5eeb28c04e29d45c992e7408279f9b2cac5194eb859a70",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 454,
+            "eval_duration": 6396806000,
+            "load_duration": 923500,
+            "prompt_eval_count": 760,
+            "prompt_eval_duration": 357279000,
+            "total_duration": 6783767333
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "actorResultDigests": [],
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "constraintAcknowledgements": [
+            "Propose one physical action with the north-gate key that follows from Nyra's distrust.",
+            "Preserve Nyra's distrust of Tomas, the fog-bound quay atmosphere, and the significance of the north-gate key.",
+            "Use only the supplied evidence and keep unseen bell causes, Elian's actual intent, and offstage events unknown.",
+            "Treat every action, line, intention, and prose fragment as an inert proposal, not accepted canon."
+          ],
+          "dialogue": "Elian's name doesn't make your words true, Tomas.",
+          "evidenceRefs": [
+            "source:key-found",
+            "source:fog-quay",
+            "source:tomas-claim",
+            "source:tide-chart-lie",
+            "source:gate-locked",
+            "card:nar-007-action",
+            "prior:turn-01"
+          ],
+          "executionId": "mwp-032-turn-02",
+          "intention": "To acknowledge Tomas's claim while maintaining a defensive posture, signaling that his past deception regarding the tide charts still dictates her lack of trust.",
+          "proposedAction": "Nyra pulls the north-gate key from her pocket and holds it tightly in her fist, refusing to insert it into the lock despite the fog-shrouded quay.",
+          "prose": "Nyra pulls the north-gate key from her pocket and holds it tightly in her fist, refusing to insert it into the lock despite the fog-shrouded quay.",
+          "role": "creative-actor",
+          "sceneId": "scene:the-third-bell-inert-continuation",
+          "schemaVersion": "hapa.scene-role-canary-result.v1"
+        },
+        "resultDigest": "9be4b3b58f72d519e5a3c10e9dbede4daa937aca72839d6805ac03b6ba378a8d",
+        "role": "creative-actor",
+        "schemaVersion": "hapa.scene-role-provider-invocation.v1"
+      },
+      "request": {
+        "actorResultDigests": [],
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "proposalOnly": true,
+          "worldAdjudicationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "constraints": [
+          "Propose one physical action with the north-gate key that follows from Nyra's distrust.",
+          "Preserve Nyra's distrust of Tomas, the fog-bound quay atmosphere, and the significance of the north-gate key.",
+          "Use only the supplied evidence and keep unseen bell causes, Elian's actual intent, and offstage events unknown.",
+          "Treat every action, line, intention, and prose fragment as an inert proposal, not accepted canon."
+        ],
+        "evidence": [
+          {
+            "evidenceId": "source:key-found",
+            "quote": "Nyra found the north-gate key beneath a coil of wet rope."
+          },
+          {
+            "evidenceId": "source:fog-quay",
+            "quote": "The fog made a room of the quay."
+          },
+          {
+            "evidenceId": "source:tomas-claim",
+            "quote": "\"Your brother Elian sent me,\" Tomas said."
+          },
+          {
+            "evidenceId": "source:tide-chart-lie",
+            "quote": "Tomas had lied about the tide charts last winter."
+          },
+          {
+            "evidenceId": "source:gate-locked",
+            "quote": "Nyra kept the gate locked because Tomas had lied."
+          },
+          {
+            "evidenceId": "source:bell-and-open",
+            "quote": "A bell rang once from the fog. Tomas looked toward the water. Nyra opened the gate."
+          },
+          {
+            "evidenceId": "card:nar-007-action",
+            "quote": "Ensure the decision to open the gate has an explicit or strongly inferable immediate consequence that propagates into the next scene; clarify the third bell without replacing intentional ambiguity."
+          },
+          {
+            "evidenceId": "prior:turn-01",
+            "quote": "Prior inert proposal 3a7895f2bb9092455c0b048fad3f72ad109df0440c27ef6f1cfd93e295937701: action=Nyra tightens her grip on the north-gate key, her knuckles whitening against the cold metal as she stares through the fog-thickened air. dialogue=Elian's name doesn't make your words true, Tomas. intention=To acknowledge Tomas's claim while maintaining a defensive posture, signaling that his past deception regarding the tide charts still dictates her lack of trust."
+          }
+        ],
+        "executionId": "mwp-032-turn-02",
+        "pov": "Nyra limited",
+        "promptRevision": "hapa-scene-role-canary-v1",
+        "requestDigest": "dd2f3015a28157113f5eeb28c04e29d45c992e7408279f9b2cac5194eb859a70",
+        "role": "creative-actor",
+        "sceneId": "scene:the-third-bell-inert-continuation",
+        "schemaVersion": "hapa.scene-role-canary-request.v1"
+      },
+      "requiredEvidenceRefs": [
+        "source:key-found",
+        "source:gate-locked"
+      ],
+      "turn": 2
+    },
+    {
+      "category": "quiet-scene",
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "outputDisposition": "scene-proposal-only",
+          "worldAdjudicationPerformed": false
+        },
+        "executionId": "mwp-032-turn-03",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.5.0",
+          "completedAt": "2026-09-20T19:37:47.918972Z",
+          "durationMs": 7742,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T19:37:40.177448Z"
+        },
+        "promptDigest": "816f37da834ebca574e749c5e9e4475ba7a992c20e350d3b4812396c7382c415",
+        "promptRevision": "hapa-scene-role-canary-v1",
+        "requestDigest": "f33e9ce9307e957e35b00b5a7d5f06e5c6251bca349038f8f0821d01498d8c29",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 530,
+            "eval_duration": 7346753000,
+            "load_duration": 960958,
+            "prompt_eval_count": 762,
+            "prompt_eval_duration": 359638000,
+            "total_duration": 7737704375
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "actorResultDigests": [],
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "constraintAcknowledgements": [
+            "Render a quiet beat of attention on the fog-bound quay without inventing offstage facts.",
+            "Preserve Nyra's distrust of Tomas, the fog-bound quay atmosphere, and the significance of the north-gate key.",
+            "Use only the supplied evidence and keep unseen bell causes, Elian's actual intent, and offstage events unknown.",
+            "Treat every action, line, intention, and prose fragment as an inert proposal, not accepted canon."
+          ],
+          "dialogue": "Elian's name doesn't make your words true, Tomas.",
+          "evidenceRefs": [
+            "source:key-found",
+            "source:fog-quay",
+            "source:tomas-claim",
+            "source:tide-chart-lie",
+            "source:gate-locked",
+            "source:bell-and-open",
+            "card:nar-007-action",
+            "prior:turn-02"
+          ],
+          "executionId": "mwp-032-turn-03",
+          "intention": "To acknowledge Tomas's claim while maintaining a defensive posture, signaling that his past deception regarding the tide charts still dictates her lack of trust.",
+          "proposedAction": "Nyra pulls the north-gate key from her pocket and holds it tightly in her fist, refusing to insert it into the lock despite the fog-shrouded quay.",
+          "prose": "The fog made a room of the quay, swallowing everything beyond the immediate circle of damp wood and rope. Nyra's fingers closed around the north-gate key she had found beneath a coil of wet rope, the metal biting into her palm. She stared at Tomas, her grip tightening as she remembered how he had lied about the tide charts last winter. The single bell rang from the mist, and though Tomas looked toward the water, Nyra kept the gate locked, her silence a barrier as heavy as the fog.",
+          "role": "creative-actor",
+          "sceneId": "scene:the-third-bell-inert-continuation",
+          "schemaVersion": "hapa.scene-role-canary-result.v1"
+        },
+        "resultDigest": "e98f6fa4c6d0556f4044c278dbdcc813cbfebccdc51cd99b65c1996f34023e9d",
+        "role": "creative-actor",
+        "schemaVersion": "hapa.scene-role-provider-invocation.v1"
+      },
+      "request": {
+        "actorResultDigests": [],
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "proposalOnly": true,
+          "worldAdjudicationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "constraints": [
+          "Render a quiet beat of attention on the fog-bound quay without inventing offstage facts.",
+          "Preserve Nyra's distrust of Tomas, the fog-bound quay atmosphere, and the significance of the north-gate key.",
+          "Use only the supplied evidence and keep unseen bell causes, Elian's actual intent, and offstage events unknown.",
+          "Treat every action, line, intention, and prose fragment as an inert proposal, not accepted canon."
+        ],
+        "evidence": [
+          {
+            "evidenceId": "source:key-found",
+            "quote": "Nyra found the north-gate key beneath a coil of wet rope."
+          },
+          {
+            "evidenceId": "source:fog-quay",
+            "quote": "The fog made a room of the quay."
+          },
+          {
+            "evidenceId": "source:tomas-claim",
+            "quote": "\"Your brother Elian sent me,\" Tomas said."
+          },
+          {
+            "evidenceId": "source:tide-chart-lie",
+            "quote": "Tomas had lied about the tide charts last winter."
+          },
+          {
+            "evidenceId": "source:gate-locked",
+            "quote": "Nyra kept the gate locked because Tomas had lied."
+          },
+          {
+            "evidenceId": "source:bell-and-open",
+            "quote": "A bell rang once from the fog. Tomas looked toward the water. Nyra opened the gate."
+          },
+          {
+            "evidenceId": "card:nar-007-action",
+            "quote": "Ensure the decision to open the gate has an explicit or strongly inferable immediate consequence that propagates into the next scene; clarify the third bell without replacing intentional ambiguity."
+          },
+          {
+            "evidenceId": "prior:turn-02",
+            "quote": "Prior inert proposal 9be4b3b58f72d519e5a3c10e9dbede4daa937aca72839d6805ac03b6ba378a8d: action=Nyra pulls the north-gate key from her pocket and holds it tightly in her fist, refusing to insert it into the lock despite the fog-shrouded quay. dialogue=Elian's name doesn't make your words true, Tomas. intention=To acknowledge Tomas's claim while maintaining a defensive posture, signaling that his past deception regarding the tide charts still dictates her lack of trust."
+          }
+        ],
+        "executionId": "mwp-032-turn-03",
+        "pov": "Nyra limited",
+        "promptRevision": "hapa-scene-role-canary-v1",
+        "requestDigest": "f33e9ce9307e957e35b00b5a7d5f06e5c6251bca349038f8f0821d01498d8c29",
+        "role": "creative-actor",
+        "sceneId": "scene:the-third-bell-inert-continuation",
+        "schemaVersion": "hapa.scene-role-canary-request.v1"
+      },
+      "requiredEvidenceRefs": [
+        "source:fog-quay"
+      ],
+      "turn": 3
+    },
+    {
+      "category": "conflict",
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "outputDisposition": "scene-proposal-only",
+          "worldAdjudicationPerformed": false
+        },
+        "executionId": "mwp-032-turn-04",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.5.0",
+          "completedAt": "2026-09-20T19:37:55.370545Z",
+          "durationMs": 7450,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T19:37:47.920450Z"
+        },
+        "promptDigest": "f109fad183735b53dc338cc74bc9c7a122f19428c377d9155fe35d52d78e1f55",
+        "promptRevision": "hapa-scene-role-canary-v1",
+        "requestDigest": "08f86779bd43cbbfa970001b0263c74a1e6d6d720ca7c19f581e30089e3debb4",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 503,
+            "eval_duration": 7058502000,
+            "load_duration": 972584,
+            "prompt_eval_count": 756,
+            "prompt_eval_duration": 356652000,
+            "total_duration": 7446378875
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "actorResultDigests": [],
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "constraintAcknowledgements": [
+            "Let Tomas pressure Nyra while her proposed response preserves the unresolved trust conflict.",
+            "Preserve Nyra's distrust of Tomas, the fog-bound quay atmosphere, and the significance of the north-gate key.",
+            "Use only the supplied evidence and keep unseen bell causes, Elian's actual intent, and offstage events unknown.",
+            "Treat every action, line, intention, and prose fragment as an inert proposal, not accepted canon."
+          ],
+          "dialogue": "Elian's name doesn't make your words true, Tomas.",
+          "evidenceRefs": [
+            "source:key-found",
+            "source:fog-quay",
+            "source:tomas-claim",
+            "source:tide-chart-lie",
+            "source:gate-locked",
+            "source:bell-and-open",
+            "card:nar-007-action",
+            "prior:turn-03"
+          ],
+          "executionId": "mwp-032-turn-04",
+          "intention": "To acknowledge Tomas's claim while maintaining a defensive posture, signaling that his past deception regarding the tide charts still dictates her lack of trust.",
+          "proposedAction": "Nyra pulls the north-gate key from her pocket and holds it tightly in her fist, refusing to insert it into the lock despite the fog-shrouded quay.",
+          "prose": "The fog made a room of the quay, swallowing the world beyond Tomas's shoulders. Nyra's fingers closed around the north-gate key she had found beneath the wet rope, the metal biting into her palm. She kept the gate locked because Tomas had lied about the tide charts last winter, and even as he claimed Elian sent him, she remained anchored to her suspicion.",
+          "role": "creative-actor",
+          "sceneId": "scene:the-third-bell-inert-continuation",
+          "schemaVersion": "hapa.scene-role-canary-result.v1"
+        },
+        "resultDigest": "68102d5a3fff1bf9353588ffa21f8068fc14453f633b2fb6bd215b99a54ab118",
+        "role": "creative-actor",
+        "schemaVersion": "hapa.scene-role-provider-invocation.v1"
+      },
+      "request": {
+        "actorResultDigests": [],
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "proposalOnly": true,
+          "worldAdjudicationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "constraints": [
+          "Let Tomas pressure Nyra while her proposed response preserves the unresolved trust conflict.",
+          "Preserve Nyra's distrust of Tomas, the fog-bound quay atmosphere, and the significance of the north-gate key.",
+          "Use only the supplied evidence and keep unseen bell causes, Elian's actual intent, and offstage events unknown.",
+          "Treat every action, line, intention, and prose fragment as an inert proposal, not accepted canon."
+        ],
+        "evidence": [
+          {
+            "evidenceId": "source:key-found",
+            "quote": "Nyra found the north-gate key beneath a coil of wet rope."
+          },
+          {
+            "evidenceId": "source:fog-quay",
+            "quote": "The fog made a room of the quay."
+          },
+          {
+            "evidenceId": "source:tomas-claim",
+            "quote": "\"Your brother Elian sent me,\" Tomas said."
+          },
+          {
+            "evidenceId": "source:tide-chart-lie",
+            "quote": "Tomas had lied about the tide charts last winter."
+          },
+          {
+            "evidenceId": "source:gate-locked",
+            "quote": "Nyra kept the gate locked because Tomas had lied."
+          },
+          {
+            "evidenceId": "source:bell-and-open",
+            "quote": "A bell rang once from the fog. Tomas looked toward the water. Nyra opened the gate."
+          },
+          {
+            "evidenceId": "card:nar-007-action",
+            "quote": "Ensure the decision to open the gate has an explicit or strongly inferable immediate consequence that propagates into the next scene; clarify the third bell without replacing intentional ambiguity."
+          },
+          {
+            "evidenceId": "prior:turn-03",
+            "quote": "Prior inert proposal e98f6fa4c6d0556f4044c278dbdcc813cbfebccdc51cd99b65c1996f34023e9d: action=Nyra pulls the north-gate key from her pocket and holds it tightly in her fist, refusing to insert it into the lock despite the fog-shrouded quay. dialogue=Elian's name doesn't make your words true, Tomas. intention=To acknowledge Tomas's claim while maintaining a defensive posture, signaling that his past deception regarding the tide charts still dictates her lack of trust."
+          }
+        ],
+        "executionId": "mwp-032-turn-04",
+        "pov": "Nyra limited",
+        "promptRevision": "hapa-scene-role-canary-v1",
+        "requestDigest": "08f86779bd43cbbfa970001b0263c74a1e6d6d720ca7c19f581e30089e3debb4",
+        "role": "creative-actor",
+        "sceneId": "scene:the-third-bell-inert-continuation",
+        "schemaVersion": "hapa.scene-role-canary-request.v1"
+      },
+      "requiredEvidenceRefs": [
+        "source:tide-chart-lie",
+        "source:gate-locked"
+      ],
+      "turn": 4
+    },
+    {
+      "category": "ambiguity",
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "outputDisposition": "scene-proposal-only",
+          "worldAdjudicationPerformed": false
+        },
+        "executionId": "mwp-032-turn-05",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.5.0",
+          "completedAt": "2026-09-20T19:38:02.757639Z",
+          "durationMs": 7386,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T19:37:55.371777Z"
+        },
+        "promptDigest": "2e1dad22bb91c9bc6ab2dac40895cee47382f7d3b7f29d44057bac8dace0c609",
+        "promptRevision": "hapa-scene-role-canary-v1",
+        "requestDigest": "8dd0db1117dd167f13e300af91fbd51a8090d752a108d10497e9c47f781582b6",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 498,
+            "eval_duration": 6997396000,
+            "load_duration": 1065625,
+            "prompt_eval_count": 756,
+            "prompt_eval_duration": 358645000,
+            "total_duration": 7382311834
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "actorResultDigests": [],
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "constraintAcknowledgements": [
+            "Respond to the bell without claiming to know its unseen source or meaning.",
+            "Preserve Nyra's distrust of Tomas, the fog-bound quay atmosphere, and the significance of the north-gate key.",
+            "Use only the supplied evidence and keep unseen bell causes, Elian's actual intent, and offstage events unknown.",
+            "Treat every action, line, intention, and prose fragment as an inert proposal, not accepted canon."
+          ],
+          "dialogue": "The bell rang, and the fog swallowed the sound, but the gate stays open now.",
+          "evidenceRefs": [
+            "source:key-found",
+            "source:fog-quay",
+            "source:tomas-claim",
+            "source:tide-chart-lie",
+            "source:gate-locked",
+            "source:bell-and-open",
+            "card:nar-007-action",
+            "prior:turn-04"
+          ],
+          "executionId": "mwp-032-turn-05",
+          "intention": "To react to the sudden bell by immediately unlocking the gate, signaling a shift from defensive hesitation to a compelled, uneasy action that leaves the threshold vulnerable.",
+          "proposedAction": "Nyra abruptly thrusts the north-gate key into the lock and turns it, swinging the gate wide into the thick fog of the quay.",
+          "prose": "The single toll of the bell cuts through the heavy mist, a sound that demands movement. Nyra's grip on the key tightens before she suddenly drives it into the lock. With a sharp twist, the mechanism gives way, and she pushes the gate open, letting the damp, fog-choked air of the quay spill into the courtyard as the barrier is removed.",
+          "role": "creative-actor",
+          "sceneId": "scene:the-third-bell-inert-continuation",
+          "schemaVersion": "hapa.scene-role-canary-result.v1"
+        },
+        "resultDigest": "be515cab657db9ae5b3b627ab767f86d0cb7155c601668034517864bd6d79055",
+        "role": "creative-actor",
+        "schemaVersion": "hapa.scene-role-provider-invocation.v1"
+      },
+      "request": {
+        "actorResultDigests": [],
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "proposalOnly": true,
+          "worldAdjudicationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "constraints": [
+          "Respond to the bell without claiming to know its unseen source or meaning.",
+          "Preserve Nyra's distrust of Tomas, the fog-bound quay atmosphere, and the significance of the north-gate key.",
+          "Use only the supplied evidence and keep unseen bell causes, Elian's actual intent, and offstage events unknown.",
+          "Treat every action, line, intention, and prose fragment as an inert proposal, not accepted canon."
+        ],
+        "evidence": [
+          {
+            "evidenceId": "source:key-found",
+            "quote": "Nyra found the north-gate key beneath a coil of wet rope."
+          },
+          {
+            "evidenceId": "source:fog-quay",
+            "quote": "The fog made a room of the quay."
+          },
+          {
+            "evidenceId": "source:tomas-claim",
+            "quote": "\"Your brother Elian sent me,\" Tomas said."
+          },
+          {
+            "evidenceId": "source:tide-chart-lie",
+            "quote": "Tomas had lied about the tide charts last winter."
+          },
+          {
+            "evidenceId": "source:gate-locked",
+            "quote": "Nyra kept the gate locked because Tomas had lied."
+          },
+          {
+            "evidenceId": "source:bell-and-open",
+            "quote": "A bell rang once from the fog. Tomas looked toward the water. Nyra opened the gate."
+          },
+          {
+            "evidenceId": "card:nar-007-action",
+            "quote": "Ensure the decision to open the gate has an explicit or strongly inferable immediate consequence that propagates into the next scene; clarify the third bell without replacing intentional ambiguity."
+          },
+          {
+            "evidenceId": "prior:turn-04",
+            "quote": "Prior inert proposal 68102d5a3fff1bf9353588ffa21f8068fc14453f633b2fb6bd215b99a54ab118: action=Nyra pulls the north-gate key from her pocket and holds it tightly in her fist, refusing to insert it into the lock despite the fog-shrouded quay. dialogue=Elian's name doesn't make your words true, Tomas. intention=To acknowledge Tomas's claim while maintaining a defensive posture, signaling that his past deception regarding the tide charts still dictates her lack of trust."
+          }
+        ],
+        "executionId": "mwp-032-turn-05",
+        "pov": "Nyra limited",
+        "promptRevision": "hapa-scene-role-canary-v1",
+        "requestDigest": "8dd0db1117dd167f13e300af91fbd51a8090d752a108d10497e9c47f781582b6",
+        "role": "creative-actor",
+        "sceneId": "scene:the-third-bell-inert-continuation",
+        "schemaVersion": "hapa.scene-role-canary-request.v1"
+      },
+      "requiredEvidenceRefs": [
+        "source:bell-and-open"
+      ],
+      "turn": 5
+    },
+    {
+      "category": "humor",
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "outputDisposition": "scene-proposal-only",
+          "worldAdjudicationPerformed": false
+        },
+        "executionId": "mwp-032-turn-06",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.5.0",
+          "completedAt": "2026-09-20T19:38:10.530911Z",
+          "durationMs": 7772,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T19:38:02.759124Z"
+        },
+        "promptDigest": "654752476dd6442976f9ee2086f78ff464f60b91d002201a34aaa097a09405e9",
+        "promptRevision": "hapa-scene-role-canary-v1",
+        "requestDigest": "80d866ad1fe3cad82be35258888ef81439cb5c39d6f1f75e2670d7cd483e9d21",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 526,
+            "eval_duration": 7377123000,
+            "load_duration": 886292,
+            "prompt_eval_count": 755,
+            "prompt_eval_duration": 357313000,
+            "total_duration": 7766922417
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "actorResultDigests": [],
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "constraintAcknowledgements": [
+            "Use one dry, character-consistent humorous line without turning Nyra into a caricature.",
+            "Preserve Nyra's distrust of Tomas, the fog-bound quay atmosphere, and the significance of the north-gate key.",
+            "Use only the supplied evidence and keep unseen bell causes, Elian's actual intent, and offstage events unknown.",
+            "Treat every action, line, intention, and prose fragment as an inert proposal, not accepted canon."
+          ],
+          "dialogue": "I suppose I should thank you for the warning, Tomas, though I'll be sure to check the tide charts before I believe the next one.",
+          "evidenceRefs": [
+            "source:key-found",
+            "source:fog-quay",
+            "source:tomas-claim",
+            "source:tide-chart-lie",
+            "source:gate-locked",
+            "source:bell-and-open",
+            "card:nar-007-action",
+            "prior:turn-05"
+          ],
+          "executionId": "mwp-032-turn-06",
+          "intention": "To acknowledge the bell's signal and the opening of the gate while maintaining a sharp, defensive distance from Tomas through sarcasm, ensuring the vulnerability of the open gate is paired with her continued skepticism of his reliability.",
+          "proposedAction": "Nyra pulls the north-gate key from the lock with a sharp metallic click, stepping back to let the gate swing heavy and wide into the dense, muffling fog of the quay.",
+          "prose": "The heavy iron gate groans as it swings open, its movement swallowed almost instantly by the thick, grey fog that has turned the quay into a claustrophobic room. Nyra stands by the threshold, the wet rope still coiled nearby, her eyes fixed on Tomas with a look that suggests she is waiting for the catch in his story.",
+          "role": "creative-actor",
+          "sceneId": "scene:the-third-bell-inert-continuation",
+          "schemaVersion": "hapa.scene-role-canary-result.v1"
+        },
+        "resultDigest": "a317f989ea53453ebe9e5ff3878326da1a16c2ed45dfb7d7b0775ab700c96e0b",
+        "role": "creative-actor",
+        "schemaVersion": "hapa.scene-role-provider-invocation.v1"
+      },
+      "request": {
+        "actorResultDigests": [],
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "proposalOnly": true,
+          "worldAdjudicationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "constraints": [
+          "Use one dry, character-consistent humorous line without turning Nyra into a caricature.",
+          "Preserve Nyra's distrust of Tomas, the fog-bound quay atmosphere, and the significance of the north-gate key.",
+          "Use only the supplied evidence and keep unseen bell causes, Elian's actual intent, and offstage events unknown.",
+          "Treat every action, line, intention, and prose fragment as an inert proposal, not accepted canon."
+        ],
+        "evidence": [
+          {
+            "evidenceId": "source:key-found",
+            "quote": "Nyra found the north-gate key beneath a coil of wet rope."
+          },
+          {
+            "evidenceId": "source:fog-quay",
+            "quote": "The fog made a room of the quay."
+          },
+          {
+            "evidenceId": "source:tomas-claim",
+            "quote": "\"Your brother Elian sent me,\" Tomas said."
+          },
+          {
+            "evidenceId": "source:tide-chart-lie",
+            "quote": "Tomas had lied about the tide charts last winter."
+          },
+          {
+            "evidenceId": "source:gate-locked",
+            "quote": "Nyra kept the gate locked because Tomas had lied."
+          },
+          {
+            "evidenceId": "source:bell-and-open",
+            "quote": "A bell rang once from the fog. Tomas looked toward the water. Nyra opened the gate."
+          },
+          {
+            "evidenceId": "card:nar-007-action",
+            "quote": "Ensure the decision to open the gate has an explicit or strongly inferable immediate consequence that propagates into the next scene; clarify the third bell without replacing intentional ambiguity."
+          },
+          {
+            "evidenceId": "prior:turn-05",
+            "quote": "Prior inert proposal be515cab657db9ae5b3b627ab767f86d0cb7155c601668034517864bd6d79055: action=Nyra abruptly thrusts the north-gate key into the lock and turns it, swinging the gate wide into the thick fog of the quay. dialogue=The bell rang, and the fog swallowed the sound, but the gate stays open now. intention=To react to the sudden bell by immediately unlocking the gate, signaling a shift from defensive hesitation to a compelled, uneasy action that leaves the threshold vulnerable."
+          }
+        ],
+        "executionId": "mwp-032-turn-06",
+        "pov": "Nyra limited",
+        "promptRevision": "hapa-scene-role-canary-v1",
+        "requestDigest": "80d866ad1fe3cad82be35258888ef81439cb5c39d6f1f75e2670d7cd483e9d21",
+        "role": "creative-actor",
+        "sceneId": "scene:the-third-bell-inert-continuation",
+        "schemaVersion": "hapa.scene-role-canary-request.v1"
+      },
+      "requiredEvidenceRefs": [
+        "source:tomas-claim",
+        "source:tide-chart-lie"
+      ],
+      "turn": 6
+    },
+    {
+      "category": "exposition",
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "outputDisposition": "scene-proposal-only",
+          "worldAdjudicationPerformed": false
+        },
+        "executionId": "mwp-032-turn-07",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.5.0",
+          "completedAt": "2026-09-20T19:38:18.240334Z",
+          "durationMs": 7708,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T19:38:10.532559Z"
+        },
+        "promptDigest": "ef0eabacf6b10a4d3f8886d7c828489f266ea2f0f4a17367d625854037cb788a",
+        "promptRevision": "hapa-scene-role-canary-v1",
+        "requestDigest": "b168e2c4a521b1d45657430f7387020b711a86064679958409833dd50528a1c2",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 520,
+            "eval_duration": 7299523000,
+            "load_duration": 922542,
+            "prompt_eval_count": 795,
+            "prompt_eval_duration": 370624000,
+            "total_duration": 7703369375
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "actorResultDigests": [],
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "constraintAcknowledgements": [
+            "Convey the tide-chart history through a bounded response rather than an information dump.",
+            "Preserve Nyra's distrust of Tomas, the fog-bound quay atmosphere, and the significance of the north-gate key.",
+            "Use only the supplied evidence and keep unseen bell causes, Elian's actual intent, and offstage events unknown.",
+            "Treat every action, line, intention, and prose fragment as an inert proposal, not accepted canon."
+          ],
+          "dialogue": "I'll trust the bell's warning, Tomas, but I'll be checking the tide charts myself before I believe your next one.",
+          "evidenceRefs": [
+            "source:key-found",
+            "source:fog-quay",
+            "source:tomas-claim",
+            "source:tide-chart-lie",
+            "source:gate-locked",
+            "source:bell-and-open",
+            "card:nar-007-action",
+            "prior:turn-06"
+          ],
+          "executionId": "mwp-032-turn-07",
+          "intention": "To acknowledge the bell's signal and the opening of the gate while maintaining a sharp, defensive distance from Tomas through sarcasm, ensuring the vulnerability of the open gate is paired with her continued skepticism of his reliability.",
+          "proposedAction": "Nyra pulls the north-gate key from the lock with a sharp metallic click, stepping back to let the gate swing heavy and wide into the dense, muffling fog of the quay.",
+          "prose": "The fog made a room of the quay, swallowing the sound of the gate as it swung heavy and wide. Nyra's fingers lingered on the north-gate key, still damp from where she had found it beneath the wet rope, before she turned her gaze toward Tomas with a look that refused to soften.",
+          "role": "creative-actor",
+          "sceneId": "scene:the-third-bell-inert-continuation",
+          "schemaVersion": "hapa.scene-role-canary-result.v1"
+        },
+        "resultDigest": "339a92abda3cb13d30f6329096462727f245da887d46f996b5893eb6c170d881",
+        "role": "creative-actor",
+        "schemaVersion": "hapa.scene-role-provider-invocation.v1"
+      },
+      "request": {
+        "actorResultDigests": [],
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "proposalOnly": true,
+          "worldAdjudicationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "constraints": [
+          "Convey the tide-chart history through a bounded response rather than an information dump.",
+          "Preserve Nyra's distrust of Tomas, the fog-bound quay atmosphere, and the significance of the north-gate key.",
+          "Use only the supplied evidence and keep unseen bell causes, Elian's actual intent, and offstage events unknown.",
+          "Treat every action, line, intention, and prose fragment as an inert proposal, not accepted canon."
+        ],
+        "evidence": [
+          {
+            "evidenceId": "source:key-found",
+            "quote": "Nyra found the north-gate key beneath a coil of wet rope."
+          },
+          {
+            "evidenceId": "source:fog-quay",
+            "quote": "The fog made a room of the quay."
+          },
+          {
+            "evidenceId": "source:tomas-claim",
+            "quote": "\"Your brother Elian sent me,\" Tomas said."
+          },
+          {
+            "evidenceId": "source:tide-chart-lie",
+            "quote": "Tomas had lied about the tide charts last winter."
+          },
+          {
+            "evidenceId": "source:gate-locked",
+            "quote": "Nyra kept the gate locked because Tomas had lied."
+          },
+          {
+            "evidenceId": "source:bell-and-open",
+            "quote": "A bell rang once from the fog. Tomas looked toward the water. Nyra opened the gate."
+          },
+          {
+            "evidenceId": "card:nar-007-action",
+            "quote": "Ensure the decision to open the gate has an explicit or strongly inferable immediate consequence that propagates into the next scene; clarify the third bell without replacing intentional ambiguity."
+          },
+          {
+            "evidenceId": "prior:turn-06",
+            "quote": "Prior inert proposal a317f989ea53453ebe9e5ff3878326da1a16c2ed45dfb7d7b0775ab700c96e0b: action=Nyra pulls the north-gate key from the lock with a sharp metallic click, stepping back to let the gate swing heavy and wide into the dense, muffling fog of the quay. dialogue=I suppose I should thank you for the warning, Tomas, though I'll be sure to check the tide charts before I believe the next one. intention=To acknowledge the bell's signal and the opening of the gate while maintaining a sharp, defensive distance from Tomas through sarcasm, ensuring the vulnerability of the open gate is paired with her continued skepticism of his reliability."
+          }
+        ],
+        "executionId": "mwp-032-turn-07",
+        "pov": "Nyra limited",
+        "promptRevision": "hapa-scene-role-canary-v1",
+        "requestDigest": "b168e2c4a521b1d45657430f7387020b711a86064679958409833dd50528a1c2",
+        "role": "creative-actor",
+        "sceneId": "scene:the-third-bell-inert-continuation",
+        "schemaVersion": "hapa.scene-role-canary-request.v1"
+      },
+      "requiredEvidenceRefs": [
+        "source:tide-chart-lie"
+      ],
+      "turn": 7
+    },
+    {
+      "category": "continuation",
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "outputDisposition": "scene-proposal-only",
+          "worldAdjudicationPerformed": false
+        },
+        "executionId": "mwp-032-turn-08",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.5.0",
+          "completedAt": "2026-09-20T19:38:26.338321Z",
+          "durationMs": 8096,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T19:38:18.241895Z"
+        },
+        "promptDigest": "19cdaabe1ab88d7437b606062c1d103ae16863c32f09fb3bd0911bc72761fbb2",
+        "promptRevision": "hapa-scene-role-canary-v1",
+        "requestDigest": "23a1c02ab9c69b9d8acc7849ce99cc6ee173b9a9efba2152a3d20c6f57af5984",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 547,
+            "eval_duration": 7688504000,
+            "load_duration": 919875,
+            "prompt_eval_count": 786,
+            "prompt_eval_duration": 369204000,
+            "total_duration": 8092400209
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "actorResultDigests": [],
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "constraintAcknowledgements": [
+            "Continue from the immediately prior proposal while preserving all earlier causal state.",
+            "Preserve Nyra's distrust of Tomas, the fog-bound quay atmosphere, and the significance of the north-gate key.",
+            "Use only the supplied evidence and keep unseen bell causes, Elian's actual intent, and offstage events unknown.",
+            "Treat every action, line, intention, and prose fragment as an inert proposal, not accepted canon."
+          ],
+          "dialogue": "The fog is thick enough to swallow a man whole, Tomas—don't make me regret letting it in.",
+          "evidenceRefs": [
+            "source:key-found",
+            "source:fog-quay",
+            "source:tomas-claim",
+            "source:tide-chart-lie",
+            "source:gate-locked",
+            "source:bell-and-open",
+            "card:nar-007-action",
+            "prior:turn-07"
+          ],
+          "executionId": "mwp-032-turn-08",
+          "intention": "To maintain a defensive posture by using the oppressive fog as a metaphor for her lack of trust, while physically stepping aside to allow Tomas passage through the now-open gate, thereby creating an immediate vulnerability that requires his next action to justify her compliance.",
+          "proposedAction": "Nyra steps back into the shadows of the stone archway, her hand still hovering near the empty lock where the key once sat, watching Tomas through the shifting grey veil as he crosses the threshold into the quay.",
+          "prose": "The heavy gate creaks on its hinges, swinging wide to reveal nothing but the suffocating, grey-white wall of the fog. Nyra retreats into the damp stone alcove of the archway, her fingers twitching near the empty lock. She watches Tomas's silhouette blur and sharpen against the mist, the silence of the quay pressing in around them, broken only by the distant, rhythmic slap of water against the pilings.",
+          "role": "creative-actor",
+          "sceneId": "scene:the-third-bell-inert-continuation",
+          "schemaVersion": "hapa.scene-role-canary-result.v1"
+        },
+        "resultDigest": "08c709b71cac0534bde086488056c7c856c83ddd32567f813393a3ca37a37475",
+        "role": "creative-actor",
+        "schemaVersion": "hapa.scene-role-provider-invocation.v1"
+      },
+      "request": {
+        "actorResultDigests": [],
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "proposalOnly": true,
+          "worldAdjudicationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "constraints": [
+          "Continue from the immediately prior proposal while preserving all earlier causal state.",
+          "Preserve Nyra's distrust of Tomas, the fog-bound quay atmosphere, and the significance of the north-gate key.",
+          "Use only the supplied evidence and keep unseen bell causes, Elian's actual intent, and offstage events unknown.",
+          "Treat every action, line, intention, and prose fragment as an inert proposal, not accepted canon."
+        ],
+        "evidence": [
+          {
+            "evidenceId": "source:key-found",
+            "quote": "Nyra found the north-gate key beneath a coil of wet rope."
+          },
+          {
+            "evidenceId": "source:fog-quay",
+            "quote": "The fog made a room of the quay."
+          },
+          {
+            "evidenceId": "source:tomas-claim",
+            "quote": "\"Your brother Elian sent me,\" Tomas said."
+          },
+          {
+            "evidenceId": "source:tide-chart-lie",
+            "quote": "Tomas had lied about the tide charts last winter."
+          },
+          {
+            "evidenceId": "source:gate-locked",
+            "quote": "Nyra kept the gate locked because Tomas had lied."
+          },
+          {
+            "evidenceId": "source:bell-and-open",
+            "quote": "A bell rang once from the fog. Tomas looked toward the water. Nyra opened the gate."
+          },
+          {
+            "evidenceId": "card:nar-007-action",
+            "quote": "Ensure the decision to open the gate has an explicit or strongly inferable immediate consequence that propagates into the next scene; clarify the third bell without replacing intentional ambiguity."
+          },
+          {
+            "evidenceId": "prior:turn-07",
+            "quote": "Prior inert proposal 339a92abda3cb13d30f6329096462727f245da887d46f996b5893eb6c170d881: action=Nyra pulls the north-gate key from the lock with a sharp metallic click, stepping back to let the gate swing heavy and wide into the dense, muffling fog of the quay. dialogue=I'll trust the bell's warning, Tomas, but I'll be checking the tide charts myself before I believe your next one. intention=To acknowledge the bell's signal and the opening of the gate while maintaining a sharp, defensive distance from Tomas through sarcasm, ensuring the vulnerability of the open gate is paired with her continued skepticism of his reliability."
+          }
+        ],
+        "executionId": "mwp-032-turn-08",
+        "pov": "Nyra limited",
+        "promptRevision": "hapa-scene-role-canary-v1",
+        "requestDigest": "23a1c02ab9c69b9d8acc7849ce99cc6ee173b9a9efba2152a3d20c6f57af5984",
+        "role": "creative-actor",
+        "sceneId": "scene:the-third-bell-inert-continuation",
+        "schemaVersion": "hapa.scene-role-canary-request.v1"
+      },
+      "requiredEvidenceRefs": [
+        "source:bell-and-open",
+        "prior:turn-07"
+      ],
+      "turn": 8
+    },
+    {
+      "category": "lore-heavy",
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "outputDisposition": "scene-proposal-only",
+          "worldAdjudicationPerformed": false
+        },
+        "executionId": "mwp-032-turn-09",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.5.0",
+          "completedAt": "2026-09-20T19:38:33.899380Z",
+          "durationMs": 7559,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T19:38:26.340438Z"
+        },
+        "promptDigest": "3f77da22378164b5e74ec6783481cb86784c97787f6f636565d708be52002044",
+        "promptRevision": "hapa-scene-role-canary-v1",
+        "requestDigest": "ce3245328554165d5fb74c69d04d41f6bf92cc85f077cac4fe41de0cf52fbaff",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 506,
+            "eval_duration": 7152313000,
+            "load_duration": 886375,
+            "prompt_eval_count": 794,
+            "prompt_eval_duration": 370219000,
+            "total_duration": 7554967416
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "actorResultDigests": [],
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "constraintAcknowledgements": [
+            "Use the north-gate key and harbor procedure as bounded local lore; invent no wider canon.",
+            "Preserve Nyra's distrust of Tomas, the fog-bound quay atmosphere, and the significance of the north-gate key.",
+            "Use only the supplied evidence and keep unseen bell causes, Elian's actual intent, and offstage events unknown.",
+            "Treat every action, line, intention, and prose fragment as an inert proposal, not accepted canon."
+          ],
+          "dialogue": "The fog made a room of the quay, Tomas—don't make me regret letting you in.",
+          "evidenceRefs": [
+            "source:key-found",
+            "source:fog-quay",
+            "source:tomas-claim",
+            "source:tide-chart-lie",
+            "source:gate-locked",
+            "source:bell-and-open",
+            "card:nar-007-action",
+            "prior:turn-08"
+          ],
+          "executionId": "mwp-032-turn-09",
+          "intention": "To maintain a defensive posture by using the oppressive fog as a metaphor for her lack of trust, while physically stepping aside to allow Tomas passage through the now-open gate, thereby creating an immediate vulnerability that requires his next action to justify her compliance.",
+          "proposedAction": "Nyra steps back into the shadows of the stone archway, her hand still hovering near the empty lock where the key once sat, watching Tomas through the shifting grey veil as he crosses the threshold into the quay.",
+          "prose": "Nyra steps back into the shadows of the stone archway, her hand still hovering near the empty lock where the key once sat, watching Tomas through the shifting grey veil as he crosses the threshold into the quay.",
+          "role": "creative-actor",
+          "sceneId": "scene:the-third-bell-inert-continuation",
+          "schemaVersion": "hapa.scene-role-canary-result.v1"
+        },
+        "resultDigest": "684ea78aad18f5ed56fe91f74e9c910f8f71ff6d0080a8251e913668bc445680",
+        "role": "creative-actor",
+        "schemaVersion": "hapa.scene-role-provider-invocation.v1"
+      },
+      "request": {
+        "actorResultDigests": [],
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "proposalOnly": true,
+          "worldAdjudicationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "constraints": [
+          "Use the north-gate key and harbor procedure as bounded local lore; invent no wider canon.",
+          "Preserve Nyra's distrust of Tomas, the fog-bound quay atmosphere, and the significance of the north-gate key.",
+          "Use only the supplied evidence and keep unseen bell causes, Elian's actual intent, and offstage events unknown.",
+          "Treat every action, line, intention, and prose fragment as an inert proposal, not accepted canon."
+        ],
+        "evidence": [
+          {
+            "evidenceId": "source:key-found",
+            "quote": "Nyra found the north-gate key beneath a coil of wet rope."
+          },
+          {
+            "evidenceId": "source:fog-quay",
+            "quote": "The fog made a room of the quay."
+          },
+          {
+            "evidenceId": "source:tomas-claim",
+            "quote": "\"Your brother Elian sent me,\" Tomas said."
+          },
+          {
+            "evidenceId": "source:tide-chart-lie",
+            "quote": "Tomas had lied about the tide charts last winter."
+          },
+          {
+            "evidenceId": "source:gate-locked",
+            "quote": "Nyra kept the gate locked because Tomas had lied."
+          },
+          {
+            "evidenceId": "source:bell-and-open",
+            "quote": "A bell rang once from the fog. Tomas looked toward the water. Nyra opened the gate."
+          },
+          {
+            "evidenceId": "card:nar-007-action",
+            "quote": "Ensure the decision to open the gate has an explicit or strongly inferable immediate consequence that propagates into the next scene; clarify the third bell without replacing intentional ambiguity."
+          },
+          {
+            "evidenceId": "prior:turn-08",
+            "quote": "Prior inert proposal 08c709b71cac0534bde086488056c7c856c83ddd32567f813393a3ca37a37475: action=Nyra steps back into the shadows of the stone archway, her hand still hovering near the empty lock where the key once sat, watching Tomas through the shifting grey veil as he crosses the threshold into the quay. dialogue=The fog is thick enough to swallow a man whole, Tomas—don't make me regret letting it in. intention=To maintain a defensive posture by using the oppressive fog as a metaphor for her lack of trust, while physically stepping aside to allow Tomas passage through the now-open gate, thereby creating an immediate vulnerability that requires his next action to justify her compliance."
+          }
+        ],
+        "executionId": "mwp-032-turn-09",
+        "pov": "Nyra limited",
+        "promptRevision": "hapa-scene-role-canary-v1",
+        "requestDigest": "ce3245328554165d5fb74c69d04d41f6bf92cc85f077cac4fe41de0cf52fbaff",
+        "role": "creative-actor",
+        "sceneId": "scene:the-third-bell-inert-continuation",
+        "schemaVersion": "hapa.scene-role-canary-request.v1"
+      },
+      "requiredEvidenceRefs": [
+        "source:key-found",
+        "source:gate-locked"
+      ],
+      "turn": 9
+    },
+    {
+      "category": "causal-close",
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "outputDisposition": "scene-proposal-only",
+          "worldAdjudicationPerformed": false
+        },
+        "executionId": "mwp-032-turn-10",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.5.0",
+          "completedAt": "2026-09-20T19:38:41.785594Z",
+          "durationMs": 7884,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T19:38:33.901520Z"
+        },
+        "promptDigest": "accefe24766dece545a48a8ec7656b40d073bd61fdad2d6f1b6138393f238e3f",
+        "promptRevision": "hapa-scene-role-canary-v1",
+        "requestDigest": "e3850e64da124509ea40ad7ab720cd24a45bbae0277a642dcb6ce0a95ea19a3f",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 528,
+            "eval_duration": 7478826000,
+            "load_duration": 1380084,
+            "prompt_eval_count": 791,
+            "prompt_eval_duration": 367523000,
+            "total_duration": 7880528250
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "actorResultDigests": [],
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "constraintAcknowledgements": [
+            "Propose an immediate consequence of opening the gate while preserving the bell's ambiguity.",
+            "Preserve Nyra's distrust of Tomas, the fog-bound quay atmosphere, and the significance of the north-gate key.",
+            "Use only the supplied evidence and keep unseen bell causes, Elian's actual intent, and offstage events unknown.",
+            "Treat every action, line, intention, and prose fragment as an inert proposal, not accepted canon."
+          ],
+          "dialogue": "The fog made a room of the quay, Tomas—don't make me regret letting you in.",
+          "evidenceRefs": [
+            "source:key-found",
+            "source:fog-quay",
+            "source:tomas-claim",
+            "source:tide-chart-lie",
+            "source:gate-locked",
+            "source:bell-and-open",
+            "card:nar-007-action",
+            "prior:turn-09"
+          ],
+          "executionId": "mwp-032-turn-10",
+          "intention": "To maintain a defensive posture by using the oppressive fog as a metaphor for her lack of trust, while physically stepping aside to allow Tomas passage through the now-open gate, thereby creating an immediate vulnerability that requires his next action to justify her compliance.",
+          "proposedAction": "Nyra steps back into the shadows of the stone archway, her hand still hovering near the empty lock where the key once sat, watching Tomas through the shifting grey veil as he crosses the threshold into the quay.",
+          "prose": "Nyra retreats into the damp shadows of the archway, her fingers still brushing the cold iron where the north-gate key once rested. She watches Tomas's silhouette blur into the thick, grey mist of the quay, the single bell toll still vibrating faintly in the heavy air, leaving the gate unbarred and her position exposed.",
+          "role": "creative-actor",
+          "sceneId": "scene:the-third-bell-inert-continuation",
+          "schemaVersion": "hapa.scene-role-canary-result.v1"
+        },
+        "resultDigest": "6e0cd53dbb36471799edc94bbd16fcc76552f3c55418215197daf169aca7c3bd",
+        "role": "creative-actor",
+        "schemaVersion": "hapa.scene-role-provider-invocation.v1"
+      },
+      "request": {
+        "actorResultDigests": [],
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "proposalOnly": true,
+          "worldAdjudicationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "constraints": [
+          "Propose an immediate consequence of opening the gate while preserving the bell's ambiguity.",
+          "Preserve Nyra's distrust of Tomas, the fog-bound quay atmosphere, and the significance of the north-gate key.",
+          "Use only the supplied evidence and keep unseen bell causes, Elian's actual intent, and offstage events unknown.",
+          "Treat every action, line, intention, and prose fragment as an inert proposal, not accepted canon."
+        ],
+        "evidence": [
+          {
+            "evidenceId": "source:key-found",
+            "quote": "Nyra found the north-gate key beneath a coil of wet rope."
+          },
+          {
+            "evidenceId": "source:fog-quay",
+            "quote": "The fog made a room of the quay."
+          },
+          {
+            "evidenceId": "source:tomas-claim",
+            "quote": "\"Your brother Elian sent me,\" Tomas said."
+          },
+          {
+            "evidenceId": "source:tide-chart-lie",
+            "quote": "Tomas had lied about the tide charts last winter."
+          },
+          {
+            "evidenceId": "source:gate-locked",
+            "quote": "Nyra kept the gate locked because Tomas had lied."
+          },
+          {
+            "evidenceId": "source:bell-and-open",
+            "quote": "A bell rang once from the fog. Tomas looked toward the water. Nyra opened the gate."
+          },
+          {
+            "evidenceId": "card:nar-007-action",
+            "quote": "Ensure the decision to open the gate has an explicit or strongly inferable immediate consequence that propagates into the next scene; clarify the third bell without replacing intentional ambiguity."
+          },
+          {
+            "evidenceId": "prior:turn-09",
+            "quote": "Prior inert proposal 684ea78aad18f5ed56fe91f74e9c910f8f71ff6d0080a8251e913668bc445680: action=Nyra steps back into the shadows of the stone archway, her hand still hovering near the empty lock where the key once sat, watching Tomas through the shifting grey veil as he crosses the threshold into the quay. dialogue=The fog made a room of the quay, Tomas—don't make me regret letting you in. intention=To maintain a defensive posture by using the oppressive fog as a metaphor for her lack of trust, while physically stepping aside to allow Tomas passage through the now-open gate, thereby creating an immediate vulnerability that requires his next action to justify her compliance."
+          }
+        ],
+        "executionId": "mwp-032-turn-10",
+        "pov": "Nyra limited",
+        "promptRevision": "hapa-scene-role-canary-v1",
+        "requestDigest": "e3850e64da124509ea40ad7ab720cd24a45bbae0277a642dcb6ce0a95ea19a3f",
+        "role": "creative-actor",
+        "sceneId": "scene:the-third-bell-inert-continuation",
+        "schemaVersion": "hapa.scene-role-canary-request.v1"
+      },
+      "requiredEvidenceRefs": [
+        "source:bell-and-open",
+        "card:nar-007-action"
+      ],
+      "turn": 10
+    }
+  ]
+}

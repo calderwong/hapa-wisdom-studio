@@ -142,9 +142,46 @@
 .mode-studio-integrity.is-valid { color: var(--green); }
 .mode-studio-integrity.is-invalid { color: var(--danger); }
 
+.mode-studio-preflight {
+  margin: 0 0 16px;
+  border-color: rgba(105, 229, 255, .26);
+  background: linear-gradient(145deg, rgba(16, 23, 36, .96), rgba(10, 14, 24, .94));
+}
+
+.mode-studio-preflight-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mode-studio-preflight-grid > article {
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .018);
+}
+
+.mode-studio-preflight-grid span,
+.mode-studio-preflight-grid strong,
+.mode-studio-preflight-grid small { display: block; overflow-wrap: anywhere; }
+.mode-studio-preflight-grid span { color: var(--cyan); font: 750 8px ui-monospace, monospace; letter-spacing: .08em; }
+.mode-studio-preflight-grid strong { margin-top: 7px; font-size: 10px; line-height: 1.45; }
+.mode-studio-preflight-grid small { margin-top: 6px; color: var(--muted); font-size: 8px; line-height: 1.45; }
+.mode-studio-preflight-grid strong.is-verified { color: var(--green); }
+.mode-studio-preflight-grid strong.is-blocked { color: var(--danger); }
+.mode-studio-preflight-grid strong.is-not-invoked { color: var(--cyan); }
+.mode-authority-chip.is-ready { color: var(--green); border-color: rgba(103, 230, 173, .36); }
+.mode-authority-chip.is-blocked { color: var(--danger); border-color: rgba(255, 107, 124, .42); }
+.mode-studio-warnings { margin-top: 10px; padding: 11px 12px; border: 1px solid rgba(103, 230, 173, .25); border-radius: 8px; color: #b8dacb; background: rgba(103, 230, 173, .035); font-size: 9px; line-height: 1.5; }
+.mode-studio-warnings.is-blocked { border-color: rgba(255, 107, 124, .38); color: #efbdc5; background: rgba(255, 107, 124, .045); }
+.mode-studio-warnings strong { color: inherit; font: 750 9px ui-monospace, monospace; text-transform: uppercase; letter-spacing: .06em; }
+.mode-studio-warnings ul { margin: 7px 0 0; padding-left: 18px; }
+
 @media (max-width: 1180px) {
   .mode-studio-contracts { grid-template-columns: repeat(3, 1fr); }
   .mode-studio-layout { grid-template-columns: 1fr; }
+  .mode-studio-preflight-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 720px) {
@@ -152,4 +189,5 @@
   .mode-studio-contracts button { min-height: 104px; }
   .mode-studio-run-row { grid-template-columns: 78px 1fr; }
   .mode-studio-run-row small { grid-column: 2; }
+  .mode-studio-preflight-grid { grid-template-columns: 1fr; }
 }

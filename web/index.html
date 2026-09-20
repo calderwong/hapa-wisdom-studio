@@ -381,6 +381,11 @@
 
       <section class="view" id="view-council" aria-labelledby="view-council-title" hidden>
         <div class="section-header"><div><p class="eyebrow">CARD EVIDENCE · BOUNDED HANDOFFS</p><h2 id="view-council-title" tabindex="-1">Card Reasoning Lab</h2></div><span class="status-dot amber">Human final authority</span></div>
+        <section class="panel card-lab-contract-panel" aria-labelledby="card-lab-contract-title">
+          <div class="panel-heading card-lab-contract-heading"><div><p class="kicker">EXACT REVISION · EVIDENCE CAPSULE · AUTHORSHIP VISIBLE</p><h3 id="card-lab-contract-title">Active Card contract</h3></div><label for="card-lab-card-select"><span>Selected Card revision</span><select id="card-lab-card-select"><option value="NAR-007">NAR-007 · Causal Chain Integrity</option></select></label></div>
+          <p class="card-lab-contract-boundary"><strong>Source and curation stay separate.</strong> Literal catalog anchors are labeled exact-source. Preserve/success instructions are labeled Studio-authored operational policy. Cases and counterexamples retain their immutable authorship and evidence role; absence is shown as absence.</p>
+          <article class="card-lab-dossier" id="card-lab-dossier" tabindex="-1" aria-live="polite"><div class="empty-state">Loading the selected exact Card revision and its evidence layers…</div></article>
+        </section>
         <section class="panel card-answer-panel" aria-labelledby="card-answer-title">
           <div class="panel-heading"><div><p class="kicker">ALL 160 WISDOM CARDS</p><h3 id="card-answer-title">Evidence-grounded answer coverage</h3></div><span class="status-dot amber" id="card-answer-status" role="status" aria-live="polite">Distinct provider verification required</span></div>
           <div class="card-answer-controls card-answer-run-controls"><label><span>Bounded manuscript unit</span><select id="card-answer-unit"><option value="">Load a manuscript to choose a unit</option></select></label><button class="primary" id="card-answer-run" type="button">Answer all 160 current revisions</button></div>
@@ -661,6 +666,7 @@
         <section class="panel blind-reader-workbench" id="blind-reader-workbench" aria-labelledby="blind-reader-title" aria-busy="false">
           <div class="panel-heading blind-reader-heading"><div><p class="kicker">3 · REVIEW OPAQUE SAMPLES</p><h3 id="blind-reader-title">Reader-role workbench</h3></div><span class="status-dot amber" id="blind-session-status" role="status" aria-live="polite">Choose a session</span></div>
           <p class="blind-review-boundary" id="blind-review-boundary">Samples A and B remain opaque until all four roles submit and a human explicitly seals the session. A provider-model appears only with verified invocation provenance and is never labeled an Avatar.</p>
+          <section class="blind-impact-preview" aria-labelledby="blind-impact-title"><h4 id="blind-impact-title">Memory · canon · identity impact preview</h4><div id="blind-impact-grid" class="boundary-impact-grid" aria-live="polite"><div class="boundary-impact-card"><span>MEMORY</span><strong>Evaluation records only</strong><p>No story-memory mutation is authorized.</p></div><div class="boundary-impact-card"><span>CANON</span><strong>No canon write</strong><p>Evaluation is not acceptance.</p></div><div class="boundary-impact-card"><span>IDENTITY</span><strong>Reader identity only</strong><p>No story identity mutation is authorized.</p></div></div></section>
           <div class="blind-samples" id="blind-samples"><div class="empty-state">Create or select a blind session to load its reviewer-safe packet.</div></div>
 
           <form class="stack-form blind-result-form" id="blind-result-form">
@@ -708,6 +714,12 @@
           <button type="button" data-mode-contract="generate" role="radio" aria-checked="false"><span>05</span><strong>Generate</strong><small>Create variants; never merge</small></button>
           <button type="button" data-mode-contract="update" role="radio" aria-checked="false"><span>06</span><strong>Update</strong><small>Select one exact target</small></button>
         </div>
+
+        <section class="panel mode-studio-preflight" id="mode-studio-preflight" aria-labelledby="mode-studio-preflight-title">
+          <div class="panel-heading"><div><p class="kicker">BEFORE GENERATION · FAIL CLOSED</p><h3 id="mode-studio-preflight-title">Role, runtime, canary, budget, and provenance</h3></div><span class="mode-authority-chip" id="mode-studio-preflight-state" role="status" aria-live="polite">CHECKING</span></div>
+          <div class="mode-studio-preflight-grid" id="mode-studio-preflight-grid" aria-live="polite"><div class="empty-state">Choose a mode to inspect its exact execution binding.</div></div>
+          <div class="mode-studio-warnings" id="mode-studio-warnings" role="status" aria-live="polite">Pre-generation warnings will appear here before execution.</div>
+        </section>
 
         <div class="mode-studio-layout">
           <section class="panel mode-studio-composer" aria-labelledby="mode-studio-composer-title">

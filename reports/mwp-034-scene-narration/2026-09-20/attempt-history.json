@@ -1,0 +1,30 @@
+{
+  "attempts": [
+    {
+      "candidateId": "creative-ollama-meromero-26b",
+      "error": {
+        "code": "scene_narrator_contract_invalid",
+        "error": "result.successAssessments did not cover the exact contract",
+        "ok": false,
+        "retryable": false
+      },
+      "filename": "rejected-v1-creative-ollama-meromero-26b.json",
+      "passed": false,
+      "promptRevision": "hapa-scene-narrator-proposal-v1",
+      "reportDigest": "65f8b2cac3ecd527bd73b798e9ed700e95d6b136b261b0efbf639636127c9625"
+    },
+    {
+      "candidateId": "baseline-omlx-qwen38-flash-next",
+      "error": null,
+      "filename": "superseded-v1-baseline-omlx-qwen38-flash-next.json",
+      "passed": true,
+      "promptRevision": "hapa-scene-narrator-proposal-v1",
+      "reportDigest": "57b975357e1bb030d52ead1ad6c771387a97401c1faf74625a41d8dacc0c1edd"
+    }
+  ],
+  "createdAt": "2026-09-20T20:03:31.972053Z",
+  "interpretation": "The v1 Ollama enhancement was rejected because its self-assessments duplicated one success instruction and omitted another. The v1 baseline pass was archived rather than compared against a different prompt. Prompt v1.1 replaced assessment arrays with closed numbered objects; all three candidates were then rerun on that same revision.",
+  "recordDigest": "cca92e637bf44a15ce2eb148f732793ace7b578bb3449b51ef467aa388c44a45",
+  "rejectedOutputAccepted": false,
+  "schemaVersion": "hapa.mwp-034-attempt-audit.v1"
+}

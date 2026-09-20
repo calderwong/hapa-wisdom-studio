@@ -1,0 +1,199 @@
+{
+  "attemptAuditDigest": "cca92e637bf44a15ce2eb148f732793ace7b578bb3449b51ef467aa388c44a45",
+  "blindOutputsDigest": "fbca78da41037db0bee71e93893e855e24bd7a15eda0ef8de8f260e54c3aaf87",
+  "candidateCount": 3,
+  "candidates": [
+    {
+      "allTrustedChecksPassed": true,
+      "candidateId": "baseline-omlx-qwen38-flash-next",
+      "evaluationDigest": "928bda71a7f45a2a50389541d57a9427421754ad434728df54cdae78f9edd00f",
+      "modelId": "qwen38-flash-next",
+      "providerId": "omlx-local",
+      "sceneReportDigest": "9785ef4de16483c21ac1777741e4581a91a269c558638321085f4de78b3ecbbc",
+      "variants": [
+        {
+          "durationMs": 24580,
+          "resourceReceipt": {
+            "peakMemoryBytes": null,
+            "queueDurationNs": null,
+            "reportedByRuntime": true,
+            "runtimeMetrics": {
+              "completion_tokens": 1004,
+              "prompt_tokens": 1301,
+              "total_time": 24.41,
+              "total_tokens": 2305
+            },
+            "schemaVersion": "hapa.provider-resource-receipt.v1",
+            "unavailableMetrics": [
+              "queueDurationNs",
+              "peakMemoryBytes"
+            ]
+          },
+          "resultDigest": "ccdd8c54383d52b7d0636206ed02bf48787241a1c4aa98c5eed32715e2d80001",
+          "variant": "neutral-composition",
+          "wordCount": 71
+        },
+        {
+          "durationMs": 30400,
+          "resourceReceipt": {
+            "peakMemoryBytes": null,
+            "queueDurationNs": null,
+            "reportedByRuntime": true,
+            "runtimeMetrics": {
+              "completion_tokens": 1273,
+              "prompt_tokens": 1371,
+              "total_time": 30.23,
+              "total_tokens": 2644
+            },
+            "schemaVersion": "hapa.provider-resource-receipt.v1",
+            "unavailableMetrics": [
+              "queueDurationNs",
+              "peakMemoryBytes"
+            ]
+          },
+          "resultDigest": "3571c2357c7b84d8200afba120cda26d1ad06d00aaa672a3cf43280bae4c535b",
+          "variant": "nar-007-enhancement",
+          "wordCount": 129
+        }
+      ]
+    },
+    {
+      "allTrustedChecksPassed": true,
+      "candidateId": "creative-omlx-qwen38-flash-next-abliterated",
+      "evaluationDigest": "928bda71a7f45a2a50389541d57a9427421754ad434728df54cdae78f9edd00f",
+      "modelId": "Qwen3.8-Flash-Next-Abliterated-MLX-4bit",
+      "providerId": "omlx-local",
+      "sceneReportDigest": "d409a83a3494f620dc48d6bd4db062f1e29408775d54ab0d72b452e523a4c8f3",
+      "variants": [
+        {
+          "durationMs": 57209,
+          "resourceReceipt": {
+            "peakMemoryBytes": null,
+            "queueDurationNs": null,
+            "reportedByRuntime": true,
+            "runtimeMetrics": {
+              "completion_tokens": 992,
+              "model_load_duration": 22.02,
+              "prompt_tokens": 1284,
+              "total_time": 32.8,
+              "total_tokens": 2276
+            },
+            "schemaVersion": "hapa.provider-resource-receipt.v1",
+            "unavailableMetrics": [
+              "queueDurationNs",
+              "peakMemoryBytes"
+            ]
+          },
+          "resultDigest": "c46d4554014b442952dc42ad430511981e95fb10ddf7de85d3f8f9a959017728",
+          "variant": "neutral-composition",
+          "wordCount": 109
+        },
+        {
+          "durationMs": 38700,
+          "resourceReceipt": {
+            "peakMemoryBytes": null,
+            "queueDurationNs": null,
+            "reportedByRuntime": true,
+            "runtimeMetrics": {
+              "completion_tokens": 1205,
+              "prompt_tokens": 1353,
+              "total_time": 38.52,
+              "total_tokens": 2558
+            },
+            "schemaVersion": "hapa.provider-resource-receipt.v1",
+            "unavailableMetrics": [
+              "queueDurationNs",
+              "peakMemoryBytes"
+            ]
+          },
+          "resultDigest": "9ef7a53b6212261c81afc57357363c28f24c77da996360bde516f31cf125f09f",
+          "variant": "nar-007-enhancement",
+          "wordCount": 116
+        }
+      ]
+    },
+    {
+      "allTrustedChecksPassed": true,
+      "candidateId": "creative-ollama-meromero-26b",
+      "evaluationDigest": "928bda71a7f45a2a50389541d57a9427421754ad434728df54cdae78f9edd00f",
+      "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+      "providerId": "ollama-local",
+      "sceneReportDigest": "588a860cb505860a855e0187c5c4e50f22bc7a04bc8a32184c2f827dca52027a",
+      "variants": [
+        {
+          "durationMs": 14909,
+          "resourceReceipt": {
+            "peakMemoryBytes": null,
+            "queueDurationNs": null,
+            "reportedByRuntime": true,
+            "runtimeMetrics": {
+              "eval_count": 1022,
+              "eval_duration": 14221090000,
+              "load_duration": 2356208,
+              "prompt_eval_count": 1321,
+              "prompt_eval_duration": 597921000,
+              "total_duration": 14898117541
+            },
+            "schemaVersion": "hapa.provider-resource-receipt.v1",
+            "unavailableMetrics": [
+              "queueDurationNs",
+              "peakMemoryBytes"
+            ]
+          },
+          "resultDigest": "f4c3bf84cb2e889981425e7bee8539691f926c0d3be0ad9bb39185c83377a5a4",
+          "variant": "neutral-composition",
+          "wordCount": 106
+        },
+        {
+          "durationMs": 15939,
+          "resourceReceipt": {
+            "peakMemoryBytes": null,
+            "queueDurationNs": null,
+            "reportedByRuntime": true,
+            "runtimeMetrics": {
+              "eval_count": 1103,
+              "eval_duration": 15266897000,
+              "load_duration": 1212875,
+              "prompt_eval_count": 1397,
+              "prompt_eval_duration": 619023000,
+              "total_duration": 15931612250
+            },
+            "schemaVersion": "hapa.provider-resource-receipt.v1",
+            "unavailableMetrics": [
+              "queueDurationNs",
+              "peakMemoryBytes"
+            ]
+          },
+          "resultDigest": "d214aada0579c4888caee16a045701aed9852104a247a3ae309597272d831578",
+          "variant": "nar-007-enhancement",
+          "wordCount": 97
+        }
+      ]
+    }
+  ],
+  "cardId": "NAR-007",
+  "createdAt": "2026-09-20T20:03:31.973370Z",
+  "liveNarratorInvocationCount": 6,
+  "privateMappingDigest": "4921e540a7eb7788d69015071f7b46737476c7c4eece7eaf0eb7c8caab4cff86",
+  "promptRevision": "hapa-scene-narrator-proposal-v1.1",
+  "reportDigest": "a2ddf71c31a50f4f5f39ffcdf78222eaa79ed88dce849506a0decb87cbaff1cb",
+  "schemaVersion": "hapa.mwp-034-scene-narration-summary-report.v1",
+  "truthBoundary": {
+    "humanReviewPerformed": false,
+    "literaryPreferenceMeasured": false,
+    "narratorOutputsAreProposals": true,
+    "rejectedOutputAccepted": false
+  },
+  "variantCountPerCandidate": 2,
+  "verifiedFindings": {
+    "acceptedHeadMutationPerformed": false,
+    "allCausalChainsComplete": true,
+    "allPreserveAndSuccessChecksMet": true,
+    "canonMutationPerformed": false,
+    "enhancementBindsExactCardEvidencePreserveSuccessLineage": true,
+    "memoryMutationPerformed": false,
+    "narratorReadsOnlyAdjudicatedPermittedView": true,
+    "neutralAndEnhancementComparable": true,
+    "privateReflectionContentSuppliedToNarrator": false
+  }
+}

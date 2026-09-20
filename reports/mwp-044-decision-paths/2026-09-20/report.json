@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "hapa.mwp044-decision-path-report.v1",
+  "taskId": "MWP-044",
+  "generatedAt": "2026-09-20",
+  "fixtureBoundary": {
+    "databaseScope": "temporary-disposable-test-databases",
+    "liveProjectMutated": false,
+    "liveProjectDecisionStatus": "awaiting-genuine-human-action",
+    "syntheticHumanDecisionAppliedToLiveProject": false
+  },
+  "paths": [
+    {
+      "path": "acceptance",
+      "passed": true,
+      "evidence": "tests.test_branch_diff.BranchDiffStoreTests.test_only_explicit_human_acceptance_moves_head_and_appends_a_new_version",
+      "boundary": "Only an explicit human actor can append the accepted version and move the accepted-head pointer."
+    },
+    {
+      "path": "partial-acceptance",
+      "passed": true,
+      "evidence": "tests.test_partial_merge.PartialMergeStoreTests.test_exact_partial_selection_projects_without_mutating_and_blocks_full_diff_accept; tests.test_partial_merge_acceptance.PartialMergeAcceptanceTests.test_reviewed_materializer_is_only_partial_derived_acceptance_path",
+      "boundary": "Selection stays inert until reviewed materialization and a separately authorized exact acceptance."
+    },
+    {
+      "path": "rejection",
+      "passed": true,
+      "evidence": "tests.test_branch_diff.BranchDiffStoreTests.test_rejection_and_rollback_are_explicit_and_never_rewind_the_pointer",
+      "boundary": "Rejection is append-only and does not silently change the accepted head."
+    },
+    {
+      "path": "rollback",
+      "passed": true,
+      "evidence": "tests.test_branch_diff.BranchDiffStoreTests.test_rejection_and_rollback_are_explicit_and_never_rewind_the_pointer; tests.test_memory_operations.MemoryOperationsTests.test_doctor_audit_export_rebuild_and_rollback_are_read_only",
+      "boundary": "Rollback is an explicit forward-appended proposal/verification path, never destructive history rewind."
+    },
+    {
+      "path": "stale-and-tampered-rejection",
+      "passed": true,
+      "evidence": "tests.test_branch_diff.BranchDiffStoreTests.test_stale_cross_project_out_of_scope_and_parent_races_fail_closed; tests.test_partial_merge_acceptance.PartialMergeAcceptanceTests.test_stale_or_tampered_bindings_append_no_acceptance",
+      "boundary": "Stale, cross-project, out-of-scope, raced, or tampered inputs append no acceptance."
+    },
+    {
+      "path": "orphan-cleanup",
+      "passed": true,
+      "evidence": "tests.test_partial_merge_acceptance.PartialMergeAcceptanceTests.test_inert_orphans_are_discovered_and_explicitly_disposed_without_deletion",
+      "boundary": "Orphans are discovered and dispositioned explicitly while the source records remain preserved."
+    },
+    {
+      "path": "no-duplicate-logical-writes",
+      "passed": true,
+      "evidence": "tests.test_branch_diff.BranchDiffStoreTests.test_branch_and_diff_are_inert_append_only_replayable_and_idempotent; tests.test_partial_merge_acceptance.PartialMergeAcceptanceTests.test_interrupted_materialization_recovers_and_retry_finishes_once; tests.test_experience_store.ExperienceStoreTests.test_idempotency_stale_tail_and_two_connection_race",
+      "boundary": "Exact retries replay one immutable result; conflicting keys, stale tails, and races fail closed or yield one winner."
+    },
+    {
+      "path": "source-expansion",
+      "passed": true,
+      "evidence": "tests.test_memory.MemoryStoreTests.test_recursive_compaction_expands_old_detail_tracks_staleness_and_recompaction_diff; tests.test_memory.MemoryStoreTests.test_exact_unicode_evidence_rgb_recursive_compaction_packet_and_retrieval",
+      "boundary": "Compacted memory expands through immutable child links to exact source evidence without a model call or source rewrite."
+    },
+    {
+      "path": "api-cli-replay-recovery-parity",
+      "passed": true,
+      "evidence": "tests.test_partial_merge_acceptance.PartialMergeAcceptanceTests.test_authenticated_api_and_cli_share_acceptance_replay_and_recovery",
+      "boundary": "Authenticated API and CLI use the same acceptance, replay, recovery, authorization, and schema contracts."
+    }
+  ],
+  "verification": {
+    "focusedTestsRun": 85,
+    "focusedTestsPassed": 85,
+    "sandboxRun": {
+      "testsPassed": 84,
+      "environmentErrors": 1,
+      "environmentError": "loopback socket bind denied by sandbox"
+    },
+    "loopbackRerun": {
+      "testsRun": 1,
+      "testsPassed": 1
+    },
+    "fullRegressionInheritedFromImmediatePrecedingSlice": {
+      "testsRun": 1038,
+      "testsPassed": 1038,
+      "elapsedSeconds": 268.866,
+      "codeChangedAfterRun": false
+    }
+  },
+  "authorityBoundary": {
+    "acceptedManuscriptChanged": false,
+    "canonChanged": false,
+    "memoryTruthChanged": false,
+    "liveAcceptanceClaimed": false,
+    "humanDecisionFabricated": false
+  }
+}

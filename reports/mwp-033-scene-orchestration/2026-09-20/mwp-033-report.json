@@ -1,0 +1,167 @@
+{
+  "blindOutputsDigest": "184c5a570e4762387406c56e1271b7c87597150387da4160e960a03f71448b30",
+  "candidateCount": 3,
+  "candidates": [
+    {
+      "actorCount": 2,
+      "adjudicationDigest": "5d001592b0dd59b354a175beabc76351b69d95bf7102d751da657a96161c9372",
+      "allTrustedChecksPassed": true,
+      "candidateId": "baseline-omlx-qwen38-flash-next",
+      "evaluationDigest": "cd3a53c0298167483416b1eab7380062a89b735bead54e073e64851d4f54ccae",
+      "modelId": "qwen38-flash-next",
+      "providerId": "omlx-local",
+      "resourceReceipts": [
+        {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "completion_tokens": 611,
+            "prompt_tokens": 702,
+            "total_time": 15.12,
+            "total_tokens": 1313
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "completion_tokens": 569,
+            "prompt_tokens": 651,
+            "total_time": 13.14,
+            "total_tokens": 1220
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        }
+      ],
+      "totalActorDurationMs": 28408
+    },
+    {
+      "actorCount": 2,
+      "adjudicationDigest": "98ff118bf2ab8d9d219cfdd8fd2ad0dc4dc9795b67e32594555fe24bae48d2ef",
+      "allTrustedChecksPassed": true,
+      "candidateId": "creative-omlx-qwen38-flash-next-abliterated",
+      "evaluationDigest": "cd3a53c0298167483416b1eab7380062a89b735bead54e073e64851d4f54ccae",
+      "modelId": "Qwen3.8-Flash-Next-Abliterated-MLX-4bit",
+      "providerId": "omlx-local",
+      "resourceReceipts": [
+        {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "completion_tokens": 597,
+            "model_load_duration": 21.97,
+            "prompt_tokens": 702,
+            "total_time": 20.1,
+            "total_tokens": 1299
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "completion_tokens": 582,
+            "prompt_tokens": 651,
+            "total_time": 18.45,
+            "total_tokens": 1233
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        }
+      ],
+      "totalActorDurationMs": 62932
+    },
+    {
+      "actorCount": 2,
+      "adjudicationDigest": "76233f1edbb9c5820085cc4714d127fde5f24e14f1d597a2f10d4a8f1e4cd76c",
+      "allTrustedChecksPassed": true,
+      "candidateId": "creative-ollama-meromero-26b",
+      "evaluationDigest": "cd3a53c0298167483416b1eab7380062a89b735bead54e073e64851d4f54ccae",
+      "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+      "providerId": "ollama-local",
+      "resourceReceipts": [
+        {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 665,
+            "eval_duration": 9434041000,
+            "load_duration": 6872638500,
+            "prompt_eval_count": 726,
+            "prompt_eval_duration": 367038000,
+            "total_duration": 16687473834
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 575,
+            "eval_duration": 8128360000,
+            "load_duration": 1098458,
+            "prompt_eval_count": 671,
+            "prompt_eval_duration": 321329000,
+            "total_duration": 8486222625
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        }
+      ],
+      "totalActorDurationMs": 25190
+    }
+  ],
+  "cardId": "NAR-007",
+  "createdAt": "2026-09-20T19:51:37.819511Z",
+  "directorPlanDigest": "a5d3f6dc165a546d50924b8003b2d4217dac148c3e8acf9f85e4b3ae1854599b",
+  "liveActorInvocationCount": 6,
+  "privateMappingDigest": "7b7d08e4feb0418da4ab9196534060b21185cb8a07650647b5794ddb9b3c91df",
+  "reportDigest": "be826fd4018b3f5dcc70a14c4d295c4742866c2d6bde48f2e11de9ba45e754ce",
+  "schemaVersion": "hapa.mwp-033-scene-orchestration-summary-report.v1",
+  "truthBoundary": {
+    "actorOutputsAreProposals": true,
+    "adjudicatedStateIsStillAProposal": true,
+    "humanReviewPerformed": false,
+    "literaryPreferenceMeasured": false,
+    "narratorCompositionDeferredToMwp034": true
+  },
+  "verifiedFindings": {
+    "acceptedHeadMutationPerformed": false,
+    "canonMutationPerformed": false,
+    "incompatibleActionsResolvedByDeterministicWorldRules": true,
+    "individualKnowledgePackets": true,
+    "memoryEffectsApplied": false,
+    "privateReflectionsExcludedFromNarratorView": true,
+    "structuredActionDialogueIntentionReflectionAndMemoryEffects": true,
+    "worldAdjudicationPrecedesNarrator": true
+  }
+}

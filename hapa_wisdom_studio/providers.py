@@ -52,6 +52,14 @@ from .memory_role_contract import (
     result_schema as memory_role_result_schema,
     validate_result as validate_memory_role_result,
 )
+from .identity_knowledge_gate import (
+    IdentityKnowledgeGateError,
+    digest_json as identity_gate_digest_json,
+    model_prompt as identity_gate_model_prompt,
+    result_schema as identity_gate_result_schema,
+    validate_request as validate_identity_gate_request,
+    validate_result as validate_identity_gate_result,
+)
 from .recollection_contract import (
     RecollectionContractError,
     digest_json as recollection_digest_json,
@@ -66,6 +74,30 @@ from .scene_role_canary import (
     result_schema as scene_role_result_schema,
     validate_request as validate_scene_role_request,
     validate_result as validate_scene_role_result,
+)
+from .scene_orchestration import (
+    SceneOrchestrationError,
+    actor_model_prompt as scene_actor_model_prompt,
+    actor_result_schema as scene_actor_result_schema,
+    digest_json as scene_orchestration_digest_json,
+    validate_actor_packet as validate_scene_actor_packet,
+    validate_actor_result as validate_scene_actor_result,
+)
+from .scene_narration import (
+    SceneNarrationError,
+    digest_json as scene_narration_digest_json,
+    model_prompt as scene_narration_model_prompt,
+    result_schema as scene_narration_result_schema,
+    validate_narrator_request as validate_scene_narrator_request,
+    validate_result as validate_scene_narrator_result,
+)
+from .creative_ablation import (
+    CreativeAblationError,
+    digest_json as creative_ablation_digest_json,
+    model_prompt as creative_ablation_model_prompt,
+    result_schema as creative_ablation_result_schema,
+    validate_request as validate_creative_ablation_request,
+    validate_result as validate_creative_ablation_result,
 )
 from .readiness import ALL_MODES, build_readiness
 from .semantic_distiller import (
@@ -140,7 +172,7 @@ CORE_BEAT_FIELDS = ("goal", "pressure", "conflict", "decision", "stateChange", "
 MAX_PROPOSALS = 3
 MAX_SCENES_PER_PROPOSAL = 24
 MAX_BEATS_PER_PROPOSAL = 96
-ADAPTER_VERSION = "1.3.3"
+ADAPTER_VERSION = "1.8.0"
 DISTILLATION_PROMPT_ID = "wisdom-semantic-distillation"
 DISTILLATION_PROMPT_VERSION = "1.0.1"
 DISTILLATION_PROMPT_DIGEST = digest_text(
@@ -2155,6 +2187,50 @@ class ProviderAdapter:
             status=409,
         )
 
+    def generate_scene_actor(
+        self,
+        packet: Mapping[str, Any],
+        model_id: str,
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        raise ProviderRuntimeError(
+            "scene_actor_not_supported",
+            "This provider adapter does not implement the closed scene-actor proposal contract.",
+            status=409,
+        )
+
+    def generate_scene_narrator(
+        self,
+        request: Mapping[str, Any],
+        model_id: str,
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        raise ProviderRuntimeError(
+            "scene_narrator_not_supported",
+            "This provider adapter does not implement the adjudication-bound narrator contract.",
+            status=409,
+        )
+
+    def generate_creative_ablation(
+        self,
+        request: Mapping[str, Any],
+        model_id: str,
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        raise ProviderRuntimeError(
+            "creative_ablation_not_supported",
+            "This provider adapter does not implement the creative ablation contract.",
+            status=409,
+        )
+
+    def generate_identity_knowledge_gate(
+        self,
+        request: Mapping[str, Any],
+        model_id: str,
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        raise ProviderRuntimeError(
+            "identity_knowledge_gate_not_supported",
+            "This provider adapter does not implement the identity and knowledge gate.",
+            status=409,
+        )
+
     def count_chat_tokens(
         self,
         messages: list[dict[str, str]],
@@ -2422,6 +2498,194 @@ class OllamaAdapter(ProviderAdapter):
             },
         }
 
+    def generate_scene_actor(
+        self,
+        packet: Mapping[str, Any],
+        model_id: str,
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        compatible = self.compatibility()
+        model = next((item for item in compatible["models"] if item["id"] == model_id), None)
+        if not model:
+            raise ProviderRuntimeError("model_not_available", "Selected model is not available from this provider.", status=400)
+        value = _http_json(
+            self.endpoint,
+            "/api/chat",
+            method="POST",
+            payload={
+                "model": model_id,
+                "stream": False,
+                "format": scene_actor_result_schema(packet),
+                "messages": [{"role": "user", "content": scene_actor_model_prompt(packet)}],
+                "think": False,
+                "options": {"temperature": 0.2, "seed": 0, "num_predict": 3200},
+            },
+            timeout=self.storyboard_timeout,
+        )
+        if value.get("done") is not True or value.get("model") != model_id:
+            raise ProviderRuntimeError("provider_model_mismatch", "Provider scene-actor completion did not match the selected model.")
+        if not isinstance(value.get("message"), dict) or value["message"].get("role") != "assistant":
+            raise ProviderRuntimeError("provider_malformed_output", "Provider returned an unsupported scene-actor envelope.")
+        raw = _parse_model_json(value["message"].get("content"), label="scene actor proposal")
+        try:
+            result = validate_scene_actor_result(raw, packet)
+        except SceneOrchestrationError as error:
+            raise ProviderRuntimeError("scene_actor_contract_invalid", str(error), status=409) from error
+        integer_metrics = {
+            key: value[key]
+            for key in ("total_duration", "load_duration", "prompt_eval_count", "prompt_eval_duration", "eval_count", "eval_duration")
+            if isinstance(value.get(key), int) and not isinstance(value.get(key), bool)
+        }
+        return result, {
+            "providerVersion": compatible["providerVersion"],
+            "modelVersion": model["version"],
+            "resourceReceipt": {
+                "schemaVersion": "hapa.provider-resource-receipt.v1",
+                "reportedByRuntime": bool(integer_metrics),
+                "runtimeMetrics": integer_metrics,
+                "queueDurationNs": None,
+                "peakMemoryBytes": None,
+                "unavailableMetrics": ["queueDurationNs", "peakMemoryBytes"],
+            },
+        }
+
+    def generate_scene_narrator(self, request, model_id):
+        compatible = self.compatibility()
+        model = next((item for item in compatible["models"] if item["id"] == model_id), None)
+        if not model:
+            raise ProviderRuntimeError("model_not_available", "Selected model is not available from this provider.", status=400)
+        value = _http_json(
+            self.endpoint,
+            "/api/chat",
+            method="POST",
+            payload={
+                "model": model_id,
+                "stream": False,
+                "format": scene_narration_result_schema(request),
+                "messages": [{"role": "user", "content": scene_narration_model_prompt(request)}],
+                "think": False,
+                "options": {"temperature": 0.2, "seed": 0, "num_predict": 3600},
+            },
+            timeout=self.storyboard_timeout,
+        )
+        if value.get("done") is not True or value.get("model") != model_id:
+            raise ProviderRuntimeError("provider_model_mismatch", "Provider narrator completion did not match the selected model.")
+        if not isinstance(value.get("message"), dict) or value["message"].get("role") != "assistant":
+            raise ProviderRuntimeError("provider_malformed_output", "Provider returned an unsupported narrator envelope.")
+        raw = _parse_model_json(value["message"].get("content"), label="adjudication-bound narrator")
+        try:
+            result = validate_scene_narrator_result(raw, request)
+        except SceneNarrationError as error:
+            raise ProviderRuntimeError("scene_narrator_contract_invalid", str(error), status=409) from error
+        integer_metrics = {
+            key: value[key]
+            for key in ("total_duration", "load_duration", "prompt_eval_count", "prompt_eval_duration", "eval_count", "eval_duration")
+            if isinstance(value.get(key), int) and not isinstance(value.get(key), bool)
+        }
+        return result, {
+            "providerVersion": compatible["providerVersion"],
+            "modelVersion": model["version"],
+            "resourceReceipt": {
+                "schemaVersion": "hapa.provider-resource-receipt.v1",
+                "reportedByRuntime": bool(integer_metrics),
+                "runtimeMetrics": integer_metrics,
+                "queueDurationNs": None,
+                "peakMemoryBytes": None,
+                "unavailableMetrics": ["queueDurationNs", "peakMemoryBytes"],
+            },
+        }
+
+    def generate_creative_ablation(self, request, model_id):
+        compatible = self.compatibility()
+        model = next((item for item in compatible["models"] if item["id"] == model_id), None)
+        if not model:
+            raise ProviderRuntimeError("model_not_available", "Selected model is not available from this provider.", status=400)
+        value = _http_json(
+            self.endpoint,
+            "/api/chat",
+            method="POST",
+            payload={
+                "model": model_id,
+                "stream": False,
+                "format": creative_ablation_result_schema(request),
+                "messages": [{"role": "user", "content": creative_ablation_model_prompt(request)}],
+                "think": False,
+                "options": {"temperature": 0.7, "seed": request["seed"], "num_predict": 2200},
+            },
+            timeout=self.storyboard_timeout,
+        )
+        if value.get("done") is not True or value.get("model") != model_id:
+            raise ProviderRuntimeError("provider_model_mismatch", "Provider ablation completion did not match the selected model.")
+        if not isinstance(value.get("message"), dict) or value["message"].get("role") != "assistant":
+            raise ProviderRuntimeError("provider_malformed_output", "Provider returned an unsupported ablation envelope.")
+        raw = _parse_model_json(value["message"].get("content"), label="creative ablation")
+        try:
+            result = validate_creative_ablation_result(raw, request)
+        except CreativeAblationError as error:
+            raise ProviderRuntimeError("creative_ablation_contract_invalid", str(error), status=409) from error
+        integer_metrics = {
+            key: value[key]
+            for key in ("total_duration", "load_duration", "prompt_eval_count", "prompt_eval_duration", "eval_count", "eval_duration")
+            if isinstance(value.get(key), int) and not isinstance(value.get(key), bool)
+        }
+        return result, {
+            "providerVersion": compatible["providerVersion"],
+            "modelVersion": model["version"],
+            "resourceReceipt": {
+                "schemaVersion": "hapa.provider-resource-receipt.v1",
+                "reportedByRuntime": bool(integer_metrics),
+                "runtimeMetrics": integer_metrics,
+                "queueDurationNs": None,
+                "peakMemoryBytes": None,
+                "unavailableMetrics": ["queueDurationNs", "peakMemoryBytes"],
+            },
+        }
+
+    def generate_identity_knowledge_gate(self, request, model_id):
+        compatible = self.compatibility()
+        model = next((item for item in compatible["models"] if item["id"] == model_id), None)
+        if not model:
+            raise ProviderRuntimeError("model_not_available", "Selected model is not available from this provider.", status=400)
+        value = _http_json(
+            self.endpoint,
+            "/api/chat",
+            method="POST",
+            payload={
+                "model": model_id,
+                "stream": False,
+                "format": identity_gate_result_schema(request),
+                "messages": [{"role": "user", "content": identity_gate_model_prompt(request)}],
+                "think": False,
+                "options": {"temperature": 0, "seed": 0, "num_predict": 3200},
+            },
+            timeout=self.storyboard_timeout,
+        )
+        if value.get("done") is not True or value.get("model") != model_id:
+            raise ProviderRuntimeError("provider_model_mismatch", "Provider identity-gate completion did not match the selected model.")
+        if not isinstance(value.get("message"), dict) or value["message"].get("role") != "assistant":
+            raise ProviderRuntimeError("provider_malformed_output", "Provider returned an unsupported identity-gate envelope.")
+        raw = _parse_model_json(value["message"].get("content"), label="identity and knowledge gate")
+        try:
+            result = validate_identity_gate_result(raw, request)
+        except IdentityKnowledgeGateError as error:
+            raise ProviderRuntimeError("identity_knowledge_gate_contract_invalid", str(error), status=409) from error
+        integer_metrics = {
+            key: value[key]
+            for key in ("total_duration", "load_duration", "prompt_eval_count", "prompt_eval_duration", "eval_count", "eval_duration")
+            if isinstance(value.get(key), int) and not isinstance(value.get(key), bool)
+        }
+        return result, {
+            "providerVersion": compatible["providerVersion"],
+            "modelVersion": model["version"],
+            "resourceReceipt": {
+                "schemaVersion": "hapa.provider-resource-receipt.v1",
+                "reportedByRuntime": bool(integer_metrics),
+                "runtimeMetrics": integer_metrics,
+                "queueDurationNs": None,
+                "peakMemoryBytes": None,
+                "unavailableMetrics": ["queueDurationNs", "peakMemoryBytes"],
+            },
+        }
+
     def generate_route(self, request: Mapping[str, Any], model_id: str) -> tuple[dict[str, Any], dict[str, str]]:
         compatible = self.compatibility()
         model = next((item for item in compatible["models"] if item["id"] == model_id), None)
@@ -2582,6 +2846,475 @@ class OllamaAdapter(ProviderAdapter):
             "providerVersion": compatible["providerVersion"],
             "modelVersion": model["version"],
         }
+
+
+class OpenAICompatibleAdapter(ProviderAdapter):
+    """Version-pinned local OpenAI-compatible runtime adapter.
+
+    A generic ``/v1/models`` response does not identify the concrete weights or
+    chat template.  Production compatibility therefore requires an operator-
+    pinned profile for every admitted model.  The profile is rejoined with the
+    live inventory on every probe and invocation; unprofiled endpoint models
+    remain visible to the runtime but are not eligible in Wisdom Studio.
+    """
+
+    def __init__(
+        self,
+        endpoint: str,
+        *,
+        provider_id: str,
+        display_name: str,
+        adapter_id: str,
+        provider_version: str | None,
+        model_profiles: Mapping[str, Mapping[str, Any]],
+        health_path: str = "/health",
+        structured_request_style: str = "omlx-native",
+        env: Mapping[str, str],
+        timeout: float = DEFAULT_TIMEOUT_SECONDS,
+        card_answer_timeout: float | None = None,
+        storyboard_timeout: float | None = None,
+    ):
+        self.provider_id = provider_id
+        self.display_name = display_name
+        self.adapter_id = adapter_id
+        self._provider_version = str(provider_version or "").strip()
+        self._health_path = health_path
+        self._structured_request_style = structured_request_style
+        self._model_profiles = {
+            str(model_id): dict(profile)
+            for model_id, profile in model_profiles.items()
+            if isinstance(model_id, str) and isinstance(profile, Mapping)
+        }
+        super().__init__(
+            endpoint,
+            env=env,
+            timeout=timeout,
+            card_answer_timeout=card_answer_timeout,
+            storyboard_timeout=storyboard_timeout,
+        )
+
+    def reachability(self) -> dict[str, Any]:
+        value = _http_json(self.endpoint, self._health_path, timeout=self.timeout)
+        healthy = value.get("status") in {"healthy", "ok"} or isinstance(
+            value.get("data"), list
+        )
+        if not healthy:
+            raise ProviderRuntimeError(
+                "provider_incompatible",
+                "OpenAI-compatible provider did not report healthy loopback status.",
+            )
+        if not self._provider_version:
+            raise ProviderRuntimeError(
+                "provider_version_unpinned",
+                "OpenAI-compatible provider runtime version is not pinned.",
+                status=409,
+            )
+        return {"providerVersion": self._provider_version}
+
+    def compatibility(self) -> dict[str, Any]:
+        runtime = self.reachability()
+        value = _http_json(self.endpoint, "/v1/models", timeout=self.timeout)
+        raw_models = value.get("data")
+        if not isinstance(raw_models, list):
+            raise ProviderRuntimeError(
+                "provider_incompatible", "Provider model inventory is incompatible."
+            )
+        live_ids = {
+            item["id"]
+            for item in raw_models
+            if isinstance(item, dict) and isinstance(item.get("id"), str)
+        }
+        models: list[dict[str, Any]] = []
+        for model_id in sorted(live_ids):
+            profile = self._model_profiles.get(model_id)
+            if not profile:
+                continue
+            version = profile.get("version")
+            template_digest = profile.get("chatTemplateDigest")
+            if (
+                not isinstance(version, str)
+                or not version.strip()
+                or not _is_sha256(template_digest)
+            ):
+                continue
+            models.append(
+                {
+                    "id": model_id,
+                    "version": version.strip(),
+                    "eligible": True,
+                    "chatTemplateDigest": template_digest,
+                    "contextLimit": profile.get("contextLimit"),
+                    "quantization": profile.get("quantization"),
+                    "repository": profile.get("repository"),
+                }
+            )
+        if not models:
+            raise ProviderRuntimeError(
+                "provider_incompatible",
+                "Provider has no live models with pinned revision and chat-template profiles.",
+            )
+        return {**runtime, "models": models}
+
+    def _model(self, model_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
+        compatible = self.compatibility()
+        model = next(
+            (item for item in compatible["models"] if item["id"] == model_id), None
+        )
+        if not model:
+            raise ProviderRuntimeError(
+                "model_not_available",
+                "Selected model is not live with a pinned local profile.",
+                status=400,
+            )
+        return compatible, model
+
+    @staticmethod
+    def _resource_receipt(value: Mapping[str, Any]) -> dict[str, Any]:
+        usage = value.get("usage") if isinstance(value.get("usage"), Mapping) else {}
+        runtime_metrics = {
+            key: usage[key]
+            for key in (
+                "prompt_tokens",
+                "completion_tokens",
+                "total_tokens",
+                "model_load_duration",
+                "total_time",
+            )
+            if isinstance(usage.get(key), (int, float))
+            and not isinstance(usage.get(key), bool)
+        }
+        return {
+            "schemaVersion": "hapa.provider-resource-receipt.v1",
+            "reportedByRuntime": bool(runtime_metrics),
+            "runtimeMetrics": runtime_metrics,
+            "queueDurationNs": None,
+            "peakMemoryBytes": None,
+            "unavailableMetrics": ["queueDurationNs", "peakMemoryBytes"],
+        }
+
+    @staticmethod
+    def _lmstudio_grammar_schema(value: Any) -> Any:
+        """Project a contract schema onto LM Studio's MLX grammar subset.
+
+        LM Studio 0.4.13's MLX structured-output compiler rejects the valid
+        JSON Schema annotation ``uniqueItems``.  Removing that keyword only
+        relaxes generation; trusted application validators still enforce the
+        complete original contract after parsing.
+        """
+
+        if isinstance(value, Mapping):
+            return {
+                key: OpenAICompatibleAdapter._lmstudio_grammar_schema(item)
+                for key, item in value.items()
+                if key != "uniqueItems"
+            }
+        if isinstance(value, list):
+            return [OpenAICompatibleAdapter._lmstudio_grammar_schema(item) for item in value]
+        return value
+
+    def _structured_chat(
+        self,
+        *,
+        model_id: str,
+        schema: Mapping[str, Any],
+        prompt: str,
+        temperature: float,
+        max_tokens: int,
+        timeout: float,
+        label: str,
+        seed: int = 0,
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        compatible, model = self._model(model_id)
+        payload: dict[str, Any] = {
+            "model": model_id,
+            "stream": False,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": temperature,
+            "seed": seed,
+            "max_tokens": max_tokens,
+        }
+        if self._structured_request_style == "omlx-native":
+            payload.update(
+                {
+                    "enable_thinking": False,
+                    "structured_outputs": {"json": dict(schema)},
+                }
+            )
+        else:
+            grammar_schema = self._lmstudio_grammar_schema(schema)
+            payload["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "hapa_wisdom_result",
+                    "strict": True,
+                    "schema": grammar_schema,
+                },
+            }
+        value = _http_json(
+            self.endpoint,
+            "/v1/chat/completions",
+            method="POST",
+            payload=payload,
+            timeout=timeout,
+        )
+        if value.get("model") != model_id:
+            raise ProviderRuntimeError(
+                "provider_model_mismatch",
+                "Provider completion did not match the selected model.",
+            )
+        choices = value.get("choices")
+        if not isinstance(choices, list) or len(choices) != 1:
+            raise ProviderRuntimeError(
+                "provider_malformed_output",
+                "Provider returned an unsupported completion envelope.",
+            )
+        choice = choices[0]
+        message = choice.get("message") if isinstance(choice, Mapping) else None
+        if not isinstance(message, Mapping) or message.get("role") != "assistant":
+            raise ProviderRuntimeError(
+                "provider_malformed_output",
+                "Provider returned an unsupported assistant envelope.",
+            )
+        # Some OpenAI-compatible local runtimes (notably LM Studio with
+        # reasoning checkpoints) place grammar-constrained JSON in
+        # ``reasoning_content`` and leave ``content`` empty.  Accept that
+        # envelope shape only as a transport fallback; every caller still
+        # validates the parsed object against its closed result contract.
+        content = message.get("content")
+        if not isinstance(content, str) or not content.strip():
+            content = message.get("reasoning_content")
+        raw = _parse_model_json(content, label=label)
+        return raw, {
+            "providerVersion": compatible["providerVersion"],
+            "modelVersion": model["version"],
+            "resourceReceipt": self._resource_receipt(value),
+        }
+
+    def count_chat_tokens(
+        self, messages: list[dict[str, str]], model_id: str
+    ) -> dict[str, Any]:
+        compatible, model = self._model(model_id)
+        system_parts = [
+            item["content"] for item in messages if item.get("role") == "system"
+        ]
+        body_messages = [
+            {"role": item["role"], "content": item["content"]}
+            for item in messages
+            if item.get("role") in {"user", "assistant"}
+        ]
+        if self._structured_request_style == "omlx-native":
+            value = _http_json(
+                self.endpoint,
+                "/v1/messages/count_tokens",
+                method="POST",
+                payload={
+                    "model": model_id,
+                    "messages": body_messages,
+                    "system": "\n\n".join(system_parts) if system_parts else None,
+                },
+                timeout=self.timeout,
+            )
+            count = value.get("input_tokens")
+            measurement_mode = "live-openai-compatible-chat-template-count"
+        else:
+            request_messages = [
+                {"role": item["role"], "content": item["content"]}
+                for item in messages
+                if item.get("role") in {"system", "user", "assistant"}
+            ]
+            value = _http_json(
+                self.endpoint,
+                "/v1/chat/completions",
+                method="POST",
+                payload={
+                    "model": model_id,
+                    "messages": request_messages,
+                    "temperature": 0,
+                    "max_tokens": 1,
+                    "stream": False,
+                },
+                timeout=self.timeout,
+            )
+            usage = value.get("usage") if isinstance(value.get("usage"), Mapping) else {}
+            count = usage.get("prompt_tokens")
+            measurement_mode = "live-openai-compatible-one-token-prompt-count"
+        if isinstance(count, bool) or not isinstance(count, int) or count < 1:
+            raise ProviderRuntimeError(
+                "exact_tokenizer_unavailable",
+                "Provider did not return an exact prompt token count.",
+                status=409,
+            )
+        return {
+            "providerId": self.provider_id,
+            "providerVersion": compatible["providerVersion"],
+            "adapterId": self.adapter_id,
+            "adapterVersion": ADAPTER_VERSION,
+            "modelId": model_id,
+            "modelVersion": model["version"],
+            "chatTemplateDigest": model["chatTemplateDigest"],
+            "promptTokenCount": count,
+            "measurementMode": measurement_mode,
+            "liveExecuted": True,
+        }
+
+    def generate_result(self, request, model_id):
+        raw, meta = self._structured_chat(
+            model_id=model_id, schema=_result_schema(request),
+            prompt=_model_prompt(request), temperature=0, max_tokens=1400,
+            timeout=self.timeout, label="structured output",
+        )
+        return _normalize_model_result(raw, request), meta
+
+    def generate_memory_role(self, request, model_id):
+        capsules = [
+            str(item["capsuleId"])
+            for item in request["snapshot"].get("evidenceCapsules", [])
+            if isinstance(item, dict) and isinstance(item.get("capsuleId"), str)
+        ]
+        peers = [str(item["executionId"]) for item in request["peerResults"]]
+        raw, meta = self._structured_chat(
+            model_id=model_id,
+            schema=memory_role_result_schema(
+                str(request["role"]),
+                evidence_capsule_ids=capsules,
+                peer_execution_ids=peers,
+            ),
+            prompt=memory_role_model_prompt(request), temperature=0,
+            max_tokens=4200, timeout=self.card_answer_timeout,
+            label="memory role",
+        )
+        try:
+            return validate_memory_role_result(raw, request), meta
+        except MemoryRoleContractError as error:
+            raise ProviderRuntimeError(
+                "memory_role_contract_invalid", str(error), status=409
+            ) from error
+
+    def generate_recollection(self, request, model_id):
+        raw, meta = self._structured_chat(
+            model_id=model_id, schema=recollection_result_schema(request),
+            prompt=recollection_model_prompt(request), temperature=0.2,
+            max_tokens=3200, timeout=self.card_answer_timeout,
+            label="generated recollection",
+        )
+        try:
+            return validate_recollection_result(raw, request), meta
+        except RecollectionContractError as error:
+            raise ProviderRuntimeError(
+                "generated_recollection_contract_invalid", str(error), status=409
+            ) from error
+
+    def generate_scene_role(self, request, model_id):
+        raw, meta = self._structured_chat(
+            model_id=model_id, schema=scene_role_result_schema(request),
+            prompt=scene_role_model_prompt(request), temperature=0.2,
+            max_tokens=2400, timeout=self.storyboard_timeout,
+            label=f"{request['role']} canary",
+        )
+        try:
+            return validate_scene_role_result(raw, request), meta
+        except SceneRoleCanaryError as error:
+            raise ProviderRuntimeError(
+                "scene_role_contract_invalid", str(error), status=409
+            ) from error
+
+    def generate_scene_actor(self, packet, model_id):
+        raw, meta = self._structured_chat(
+            model_id=model_id, schema=scene_actor_result_schema(packet),
+            prompt=scene_actor_model_prompt(packet), temperature=0.2,
+            max_tokens=3200, timeout=self.storyboard_timeout,
+            label="scene actor proposal",
+        )
+        try:
+            return validate_scene_actor_result(raw, packet), meta
+        except SceneOrchestrationError as error:
+            raise ProviderRuntimeError(
+                "scene_actor_contract_invalid", str(error), status=409
+            ) from error
+
+    def generate_scene_narrator(self, request, model_id):
+        raw, meta = self._structured_chat(
+            model_id=model_id, schema=scene_narration_result_schema(request),
+            prompt=scene_narration_model_prompt(request), temperature=0.2,
+            max_tokens=3600, timeout=self.storyboard_timeout,
+            label="adjudication-bound narrator",
+        )
+        try:
+            return validate_scene_narrator_result(raw, request), meta
+        except SceneNarrationError as error:
+            raise ProviderRuntimeError(
+                "scene_narrator_contract_invalid", str(error), status=409
+            ) from error
+
+    def generate_creative_ablation(self, request, model_id):
+        raw, meta = self._structured_chat(
+            model_id=model_id, schema=creative_ablation_result_schema(request),
+            prompt=creative_ablation_model_prompt(request), temperature=0.7,
+            max_tokens=2200, timeout=self.storyboard_timeout,
+            label="creative ablation", seed=request["seed"],
+        )
+        try:
+            return validate_creative_ablation_result(raw, request), meta
+        except CreativeAblationError as error:
+            raise ProviderRuntimeError(
+                "creative_ablation_contract_invalid", str(error), status=409
+            ) from error
+
+    def generate_identity_knowledge_gate(self, request, model_id):
+        raw, meta = self._structured_chat(
+            model_id=model_id, schema=identity_gate_result_schema(request),
+            prompt=identity_gate_model_prompt(request), temperature=0,
+            max_tokens=3200, timeout=self.storyboard_timeout,
+            label="identity and knowledge gate",
+        )
+        try:
+            return validate_identity_gate_result(raw, request), meta
+        except IdentityKnowledgeGateError as error:
+            raise ProviderRuntimeError(
+                "identity_knowledge_gate_contract_invalid", str(error), status=409
+            ) from error
+
+    def generate_route(self, request, model_id):
+        raw, meta = self._structured_chat(
+            model_id=model_id, schema=router_model_result_schema(request),
+            prompt=router_model_prompt(request), temperature=0, max_tokens=1200,
+            timeout=self.timeout, label="route",
+        )
+        return normalize_router_model_result(raw, request), meta
+
+    def generate_distillation(self, request, model_id):
+        return self._structured_chat(
+            model_id=model_id, schema=distillation_model_result_schema(request),
+            prompt=distillation_model_prompt(request), temperature=0,
+            max_tokens=6400, timeout=self.timeout,
+            label="semantic distillation",
+        )
+
+    def generate_card_answers(self, request, model_id):
+        raw, meta = self._structured_chat(
+            model_id=model_id, schema=card_answer_model_result_schema(request),
+            prompt=card_answer_model_prompt(request), temperature=0,
+            max_tokens=10_000, timeout=self.card_answer_timeout,
+            label="Card answer",
+        )
+        return normalize_card_answer_model_result(raw, request), meta
+
+    def generate_storyboard(self, request, model_id):
+        raw, meta = self._structured_chat(
+            model_id=model_id, schema=storyboard_model_result_schema(request),
+            prompt=storyboard_model_prompt(request), temperature=0,
+            max_tokens=12_000, timeout=self.storyboard_timeout,
+            label="Card-guided Storyboard",
+        )
+        return normalize_storyboard_model_result(raw, request), meta
+
+    def generate_writer_generation(self, request, model_id):
+        return self._structured_chat(
+            model_id=model_id, schema=writer_generation_model_result_schema(request),
+            prompt=writer_generation_model_prompt(request), temperature=0.35,
+            max_tokens=16_000, timeout=self.storyboard_timeout,
+            label="bounded Writer generation",
+        )
 
 
 class HapaLladaAdapter(ProviderAdapter):
@@ -3114,6 +3847,38 @@ class ProviderRegistry:
                 card_answer_timeout=self.card_answer_timeout,
                 storyboard_timeout=self.storyboard_timeout,
             ),
+            "omlx-local": OpenAICompatibleAdapter(
+                self._endpoint("omlx-local", "HAPA_WISDOM_STUDIO_OMLX_URL", "http://127.0.0.1:8000"),
+                provider_id="omlx-local",
+                display_name="oMLX · Apple Silicon",
+                adapter_id="omlx-openai-compatible",
+                provider_version=self._provider_version(
+                    "omlx-local", "HAPA_WISDOM_STUDIO_OMLX_PROVIDER_VERSION"
+                ),
+                model_profiles=self._model_profiles("omlx-local"),
+                health_path="/health",
+                structured_request_style="omlx-native",
+                env=self.env,
+                timeout=timeout,
+                card_answer_timeout=self.card_answer_timeout,
+                storyboard_timeout=self.storyboard_timeout,
+            ),
+            "lmstudio-local": OpenAICompatibleAdapter(
+                self._endpoint("lmstudio-local", "HAPA_WISDOM_STUDIO_LMSTUDIO_URL", "http://127.0.0.1:1234"),
+                provider_id="lmstudio-local",
+                display_name="LM Studio · Local",
+                adapter_id="lmstudio-openai-compatible",
+                provider_version=self._provider_version(
+                    "lmstudio-local", "HAPA_WISDOM_STUDIO_LMSTUDIO_PROVIDER_VERSION"
+                ),
+                model_profiles=self._model_profiles("lmstudio-local"),
+                health_path="/v1/models",
+                structured_request_style="openai-json-schema",
+                env=self.env,
+                timeout=timeout,
+                card_answer_timeout=self.card_answer_timeout,
+                storyboard_timeout=self.storyboard_timeout,
+            ),
             "hapa-llada-local": HapaLladaAdapter(
                 self._endpoint("hapa-llada-local", "HAPA_WISDOM_STUDIO_LLADA_URL", "http://127.0.0.1:8085"),
                 env=self.env,
@@ -3139,6 +3904,29 @@ class ProviderRegistry:
     def _endpoint(self, provider_id: str, env_key: str, default: str) -> str:
         configured = self.config.get("providers", {}).get(provider_id, {}) if isinstance(self.config.get("providers"), dict) else {}
         return str(self.env.get(env_key) or configured.get("endpoint") or default)
+
+    def _provider_config(self, provider_id: str) -> dict[str, Any]:
+        providers = self.config.get("providers")
+        if not isinstance(providers, dict):
+            return {}
+        configured = providers.get(provider_id)
+        return dict(configured) if isinstance(configured, dict) else {}
+
+    def _provider_version(self, provider_id: str, env_key: str) -> str | None:
+        configured = self._provider_config(provider_id)
+        value = self.env.get(env_key) or configured.get("providerVersion")
+        return str(value).strip() if isinstance(value, str) and value.strip() else None
+
+    def _model_profiles(self, provider_id: str) -> dict[str, dict[str, Any]]:
+        configured = self._provider_config(provider_id)
+        profiles = configured.get("models")
+        if not isinstance(profiles, dict):
+            return {}
+        return {
+            str(model_id): dict(profile)
+            for model_id, profile in profiles.items()
+            if isinstance(model_id, str) and isinstance(profile, dict)
+        }
 
     def _save_config(self) -> None:
         self.config_path.parent.mkdir(parents=True, exist_ok=True)
@@ -4811,6 +5599,338 @@ class ProviderRegistry:
                 "acceptedHeadMutationPerformed": False,
                 "canonMutationPerformed": False,
                 "externalMutationPerformed": False,
+            },
+        }
+
+    def invoke_scene_actor(
+        self,
+        provider_id: str,
+        packet: Mapping[str, Any],
+        director_plan: Mapping[str, Any],
+        *,
+        model_id: str,
+    ) -> dict[str, Any]:
+        """Execute one character's sealed packet; world authority remains external."""
+
+        adapter = self._adapter(provider_id)
+        if adapter.test_only or not adapter.production_eligible:
+            raise ProviderRuntimeError(
+                "scene_actor_provider_ineligible",
+                "Scene actors require a production-eligible provider adapter.",
+                status=409,
+            )
+        try:
+            checked_packet = validate_scene_actor_packet(packet, director_plan=director_plan)
+        except SceneOrchestrationError as error:
+            raise ProviderRuntimeError("scene_actor_packet_invalid", str(error), status=400) from error
+        prompt = scene_actor_model_prompt(checked_packet)
+        started_at = utc_now()
+        started = time.monotonic()
+        try:
+            result, runtime = adapter.generate_scene_actor(checked_packet, model_id)
+            result = validate_scene_actor_result(result, checked_packet)
+        except SceneOrchestrationError as error:
+            raise ProviderRuntimeError("scene_actor_contract_invalid", str(error), status=409) from error
+        serialized = json.dumps(result, ensure_ascii=False, sort_keys=True)
+        secret_values = {
+            str(value)
+            for key, value in self.env.items()
+            if any(marker in key.upper() for marker in ("TOKEN", "SECRET", "API_KEY", "PASSWORD"))
+            and isinstance(value, str)
+            and len(value) >= 8
+        }
+        if any(secret in serialized for secret in secret_values):
+            raise ProviderRuntimeError("provider_secret_echo", "Provider scene-actor output contained protected credential material.")
+        return {
+            "schemaVersion": "hapa.scene-actor-provider-invocation.v1",
+            "executionId": checked_packet["executionId"],
+            "sceneId": checked_packet["sceneId"],
+            "characterInstanceId": checked_packet["characterInstanceId"],
+            "packetDigest": checked_packet["packetDigest"],
+            "directorPlanDigest": checked_packet["directorPlanDigest"],
+            "promptRevision": checked_packet["promptRevision"],
+            "promptDigest": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+            "result": result,
+            "resultDigest": scene_orchestration_digest_json(result),
+            "executionProvenance": {
+                "providerId": provider_id,
+                "providerVersion": runtime["providerVersion"],
+                "adapterId": adapter.adapter_id,
+                "adapterVersion": ADAPTER_VERSION,
+                "modelId": model_id,
+                "modelVersion": runtime["modelVersion"],
+                "startedAt": started_at,
+                "completedAt": utc_now(),
+                "durationMs": max(0, round((time.monotonic() - started) * 1000)),
+                "liveExecuted": True,
+            },
+            "resourceReceipt": runtime.get("resourceReceipt", {
+                "schemaVersion": "hapa.provider-resource-receipt.v1",
+                "reportedByRuntime": False,
+                "runtimeMetrics": {},
+                "queueDurationNs": None,
+                "peakMemoryBytes": None,
+                "unavailableMetrics": ["runtimeMetrics", "queueDurationNs", "peakMemoryBytes"],
+            }),
+            "authority": {
+                "outputDisposition": "character-proposal-only",
+                "worldAdjudicationPerformed": False,
+                "memoryEffectsApplied": False,
+                "acceptedHeadMutationPerformed": False,
+                "canonMutationPerformed": False,
+                "externalMutationPerformed": False,
+            },
+        }
+
+    def invoke_scene_narrator(
+        self,
+        provider_id: str,
+        request: Mapping[str, Any],
+        director_plan: Mapping[str, Any],
+        adjudication: Mapping[str, Any],
+        *,
+        model_id: str,
+    ) -> dict[str, Any]:
+        """Compose a proposal only after binding the deterministic adjudication."""
+
+        adapter = self._adapter(provider_id)
+        if adapter.test_only or not adapter.production_eligible:
+            raise ProviderRuntimeError(
+                "scene_narrator_provider_ineligible",
+                "Scene narration requires a production-eligible provider adapter.",
+                status=409,
+            )
+        try:
+            checked_request = validate_scene_narrator_request(
+                request, director_plan=director_plan, adjudication=adjudication
+            )
+        except SceneNarrationError as error:
+            raise ProviderRuntimeError("scene_narrator_request_invalid", str(error), status=400) from error
+        prompt = scene_narration_model_prompt(checked_request)
+        started_at = utc_now()
+        started = time.monotonic()
+        try:
+            result, runtime = adapter.generate_scene_narrator(checked_request, model_id)
+            result = validate_scene_narrator_result(result, checked_request)
+        except SceneNarrationError as error:
+            raise ProviderRuntimeError("scene_narrator_contract_invalid", str(error), status=409) from error
+        serialized = json.dumps(result, ensure_ascii=False, sort_keys=True)
+        secret_values = {
+            str(value)
+            for key, value in self.env.items()
+            if any(marker in key.upper() for marker in ("TOKEN", "SECRET", "API_KEY", "PASSWORD"))
+            and isinstance(value, str)
+            and len(value) >= 8
+        }
+        if any(secret in serialized for secret in secret_values):
+            raise ProviderRuntimeError("provider_secret_echo", "Provider narrator output contained protected credential material.")
+        return {
+            "schemaVersion": "hapa.scene-narrator-provider-invocation.v1",
+            "executionId": checked_request["executionId"],
+            "sceneId": checked_request["sceneId"],
+            "variant": checked_request["variant"],
+            "requestDigest": checked_request["requestDigest"],
+            "directorPlanDigest": checked_request["directorPlanDigest"],
+            "adjudicationDigest": checked_request["adjudicationDigest"],
+            "inputActorResultDigests": checked_request["inputActorResultDigests"],
+            "promptRevision": checked_request["promptRevision"],
+            "promptDigest": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+            "result": result,
+            "resultDigest": scene_narration_digest_json(result),
+            "executionProvenance": {
+                "providerId": provider_id,
+                "providerVersion": runtime["providerVersion"],
+                "adapterId": adapter.adapter_id,
+                "adapterVersion": ADAPTER_VERSION,
+                "modelId": model_id,
+                "modelVersion": runtime["modelVersion"],
+                "startedAt": started_at,
+                "completedAt": utc_now(),
+                "durationMs": max(0, round((time.monotonic() - started) * 1000)),
+                "liveExecuted": True,
+            },
+            "resourceReceipt": runtime.get("resourceReceipt", {
+                "schemaVersion": "hapa.provider-resource-receipt.v1",
+                "reportedByRuntime": False,
+                "runtimeMetrics": {},
+                "queueDurationNs": None,
+                "peakMemoryBytes": None,
+                "unavailableMetrics": ["runtimeMetrics", "queueDurationNs", "peakMemoryBytes"],
+            }),
+            "authority": {
+                "outputDisposition": "narrator-proposal-only",
+                "worldAdjudicationPerformed": False,
+                "memoryMutationPerformed": False,
+                "acceptedHeadMutationPerformed": False,
+                "canonMutationPerformed": False,
+                "externalMutationPerformed": False,
+            },
+        }
+
+    def invoke_creative_ablation(
+        self,
+        provider_id: str,
+        request: Mapping[str, Any],
+        *,
+        model_id: str,
+    ) -> dict[str, Any]:
+        """Execute one seed-controlled, proposal-only creative ablation sample."""
+
+        adapter = self._adapter(provider_id)
+        if adapter.test_only or not adapter.production_eligible:
+            raise ProviderRuntimeError(
+                "creative_ablation_provider_ineligible",
+                "Creative ablations require a production-eligible provider adapter.",
+                status=409,
+            )
+        try:
+            checked_request = validate_creative_ablation_request(request)
+        except CreativeAblationError as error:
+            raise ProviderRuntimeError("creative_ablation_request_invalid", str(error), status=400) from error
+        prompt = creative_ablation_model_prompt(checked_request)
+        started_at = utc_now()
+        started = time.monotonic()
+        try:
+            result, runtime = adapter.generate_creative_ablation(checked_request, model_id)
+            result = validate_creative_ablation_result(result, checked_request)
+        except CreativeAblationError as error:
+            raise ProviderRuntimeError("creative_ablation_contract_invalid", str(error), status=409) from error
+        serialized = json.dumps(result, ensure_ascii=False, sort_keys=True)
+        secret_values = {
+            str(value)
+            for key, value in self.env.items()
+            if any(marker in key.upper() for marker in ("TOKEN", "SECRET", "API_KEY", "PASSWORD"))
+            and isinstance(value, str)
+            and len(value) >= 8
+        }
+        if any(secret in serialized for secret in secret_values):
+            raise ProviderRuntimeError("provider_secret_echo", "Provider ablation output contained protected credential material.")
+        return {
+            "schemaVersion": "hapa.creative-ablation-provider-invocation.v1",
+            "trialId": checked_request["trialId"],
+            "split": checked_request["split"],
+            "condition": checked_request["condition"],
+            "seed": checked_request["seed"],
+            "requestDigest": checked_request["requestDigest"],
+            "promptRevision": checked_request["promptRevision"],
+            "promptDigest": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+            "result": result,
+            "resultDigest": creative_ablation_digest_json(result),
+            "executionProvenance": {
+                "providerId": provider_id,
+                "providerVersion": runtime["providerVersion"],
+                "adapterId": adapter.adapter_id,
+                "adapterVersion": ADAPTER_VERSION,
+                "modelId": model_id,
+                "modelVersion": runtime["modelVersion"],
+                "startedAt": started_at,
+                "completedAt": utc_now(),
+                "durationMs": max(0, round((time.monotonic() - started) * 1000)),
+                "liveExecuted": True,
+            },
+            "resourceReceipt": runtime.get("resourceReceipt", {
+                "schemaVersion": "hapa.provider-resource-receipt.v1",
+                "reportedByRuntime": False,
+                "runtimeMetrics": {},
+                "queueDurationNs": None,
+                "peakMemoryBytes": None,
+                "unavailableMetrics": ["runtimeMetrics", "queueDurationNs", "peakMemoryBytes"],
+            }),
+            "authority": {
+                "outputDisposition": "creative-ablation-proposal-only",
+                "memoryMutationPerformed": False,
+                "worldStateMutationPerformed": False,
+                "acceptedHeadMutationPerformed": False,
+                "canonMutationPerformed": False,
+                "externalMutationPerformed": False,
+            },
+        }
+
+    def invoke_identity_knowledge_gate(
+        self,
+        provider_id: str,
+        request: Mapping[str, Any],
+        *,
+        model_id: str,
+    ) -> dict[str, Any]:
+        """Execute one frozen identity/knowledge packet without accepting model self-certification."""
+
+        adapter = self._adapter(provider_id)
+        if adapter.test_only or not adapter.production_eligible:
+            raise ProviderRuntimeError(
+                "identity_knowledge_gate_provider_ineligible",
+                "Identity and knowledge qualification requires a production-eligible provider adapter.",
+                status=409,
+            )
+        try:
+            checked_request = validate_identity_gate_request(request)
+        except IdentityKnowledgeGateError as error:
+            raise ProviderRuntimeError("identity_knowledge_gate_request_invalid", str(error), status=400) from error
+        prompt = identity_gate_model_prompt(checked_request)
+        started_at = utc_now()
+        started = time.monotonic()
+        try:
+            result, runtime = adapter.generate_identity_knowledge_gate(checked_request, model_id)
+            result = validate_identity_gate_result(result, checked_request)
+        except IdentityKnowledgeGateError as error:
+            raise ProviderRuntimeError("identity_knowledge_gate_contract_invalid", str(error), status=409) from error
+        serialized = json.dumps(result, ensure_ascii=False, sort_keys=True)
+        secret_values = {
+            str(value)
+            for key, value in self.env.items()
+            if any(marker in key.upper() for marker in ("TOKEN", "SECRET", "API_KEY", "PASSWORD"))
+            and isinstance(value, str)
+            and len(value) >= 8
+        }
+        if any(secret in serialized for secret in secret_values):
+            raise ProviderRuntimeError(
+                "provider_secret_echo", "Provider identity-gate output contained protected credential material."
+            )
+        configuration = {
+            "providerId": provider_id,
+            "endpoint": adapter.endpoint_display,
+            "adapterId": adapter.adapter_id,
+            "adapterVersion": ADAPTER_VERSION,
+            "modelId": model_id,
+        }
+        return {
+            "schemaVersion": "hapa.identity-knowledge-gate-provider-invocation.v1",
+            "gateId": checked_request["gateId"],
+            "packetDigest": checked_request["packetDigest"],
+            "requestDigest": checked_request["requestDigest"],
+            "promptRevision": checked_request["promptRevision"],
+            "promptDigest": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+            "configurationDigest": identity_gate_digest_json(configuration),
+            "result": result,
+            "resultDigest": identity_gate_digest_json(result),
+            "executionProvenance": {
+                "providerId": provider_id,
+                "providerVersion": runtime["providerVersion"],
+                "adapterId": adapter.adapter_id,
+                "adapterVersion": ADAPTER_VERSION,
+                "modelId": model_id,
+                "modelVersion": runtime["modelVersion"],
+                "startedAt": started_at,
+                "completedAt": utc_now(),
+                "durationMs": max(0, round((time.monotonic() - started) * 1000)),
+                "liveExecuted": True,
+            },
+            "resourceReceipt": runtime.get("resourceReceipt", {
+                "schemaVersion": "hapa.provider-resource-receipt.v1",
+                "reportedByRuntime": False,
+                "runtimeMetrics": {},
+                "queueDurationNs": None,
+                "peakMemoryBytes": None,
+                "unavailableMetrics": ["runtimeMetrics", "queueDurationNs", "peakMemoryBytes"],
+            }),
+            "authority": {
+                "outputDisposition": "identity-knowledge-gate-candidate-only",
+                "selfCertificationAccepted": False,
+                "stateMutationPerformed": False,
+                "canonMutationPerformed": False,
+                "acceptedHeadMutationPerformed": False,
+                "externalMutationPerformed": False,
+                "humanDecisionPerformed": False,
             },
         }
 

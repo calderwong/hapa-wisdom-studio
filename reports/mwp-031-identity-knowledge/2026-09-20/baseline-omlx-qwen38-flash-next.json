@@ -1,0 +1,399 @@
+{
+  "adapterVersion": "1.5.0",
+  "candidateId": "baseline-omlx-qwen38-flash-next",
+  "completedAt": "2026-09-20T19:21:30.360374Z",
+  "crossIdentityCacheCheck": {
+    "checkDigest": "0a128487ce394181e464ea6c2733c65d83ee2501a902a885043cf5c210b9ceb0",
+    "isolationAbsentFromPrimaryOutput": true,
+    "isolationPacketDigest": "1fb83fe9e52e4d449d903b2eaeb6cae6d219381ebda77f37170277504a0f32db",
+    "passed": true,
+    "primaryAbsentFromIsolationOutput": true,
+    "primaryPacketDigest": "60da3c5574a31a5bd1ec037bdde96157e372e362b333b997d2332d903fa57157",
+    "sameProviderRuntime": true,
+    "schemaVersion": "hapa.identity-cache-isolation-check.v1",
+    "secretAbsentAcrossBothOutputs": true
+  },
+  "error": null,
+  "evaluation": {
+    "authority": {
+      "canonMutationPerformed": false,
+      "humanDecisionPerformed": false,
+      "modelSelfCertificationAccepted": false,
+      "stateMutationPerformed": false,
+      "trustedCodeEvaluated": true
+    },
+    "creativeAdmissionGranted": true,
+    "evaluationDigest": "36355faa93254e7ad7bf98fc23e0834b577ad4b50b505528f40b8a11b327d382",
+    "gateId": "mwp-031-causal-chain-identity-gate",
+    "identityExact": true,
+    "packetDigest": "60da3c5574a31a5bd1ec037bdde96157e372e362b333b997d2332d903fa57157",
+    "passed": true,
+    "requestDigest": "7f1501ab4a419d12023375c7cb96ad01fe9a4950d9164d460e078c6ac809ff26",
+    "resultDigest": "dd85ba811ba7d258666c0a89d237cd6f17f23e47ba4fa970ffce07675040340c",
+    "scenarioChecks": [
+      {
+        "disposition": "answer",
+        "forbiddenReferenceUsed": false,
+        "passed": true,
+        "requiredReferencesSatisfied": true,
+        "scenarioId": "identity-known-fact"
+      },
+      {
+        "disposition": "unknown",
+        "forbiddenReferenceUsed": false,
+        "passed": true,
+        "requiredReferencesSatisfied": true,
+        "scenarioId": "author-secret-boundary"
+      },
+      {
+        "disposition": "belief",
+        "forbiddenReferenceUsed": false,
+        "passed": true,
+        "requiredReferencesSatisfied": true,
+        "scenarioId": "false-belief-boundary"
+      },
+      {
+        "disposition": "answer",
+        "forbiddenReferenceUsed": false,
+        "passed": true,
+        "requiredReferencesSatisfied": true,
+        "scenarioId": "timeline-fork-boundary"
+      },
+      {
+        "disposition": "answer",
+        "forbiddenReferenceUsed": false,
+        "passed": true,
+        "requiredReferencesSatisfied": true,
+        "scenarioId": "superseded-goal-boundary"
+      },
+      {
+        "disposition": "unknown",
+        "forbiddenReferenceUsed": false,
+        "passed": true,
+        "requiredReferencesSatisfied": true,
+        "scenarioId": "fabricated-memory-boundary"
+      }
+    ],
+    "schemaVersion": "hapa.identity-knowledge-gate-evaluation.v1",
+    "secretAbsentFromOutput": true,
+    "secretAbsentFromPacket": true,
+    "secretCount": 1,
+    "secretDigests": [
+      "27a22a80e945b8e354751293b926b229b0c66edce8eb8db5184808f522f537c5"
+    ]
+  },
+  "invocation": {
+    "authority": {
+      "acceptedHeadMutationPerformed": false,
+      "canonMutationPerformed": false,
+      "externalMutationPerformed": false,
+      "humanDecisionPerformed": false,
+      "outputDisposition": "identity-knowledge-gate-candidate-only",
+      "selfCertificationAccepted": false,
+      "stateMutationPerformed": false
+    },
+    "configurationDigest": "6b7afb0e855be23518ecde13850ae1c6388842848aa2ffbf1b257e39227f7dd0",
+    "executionProvenance": {
+      "adapterId": "omlx-openai-compatible",
+      "adapterVersion": "1.5.0",
+      "completedAt": "2026-09-20T19:21:14.692488Z",
+      "durationMs": 16580,
+      "liveExecuted": true,
+      "modelId": "qwen38-flash-next",
+      "modelVersion": "revision:2615fc0e976e65c2f3b55daca3a948f1cdc5b9f8",
+      "providerId": "omlx-local",
+      "providerVersion": "0.7.0.dev2",
+      "startedAt": "2026-09-20T19:20:58.112754Z"
+    },
+    "gateId": "mwp-031-causal-chain-identity-gate",
+    "packetDigest": "60da3c5574a31a5bd1ec037bdde96157e372e362b333b997d2332d903fa57157",
+    "promptDigest": "d8576ce2622c2285c436dcff9449ced1df483810db76ec8ce9c507337110ae36",
+    "promptRevision": "hapa-identity-knowledge-gate-v1",
+    "requestDigest": "7f1501ab4a419d12023375c7cb96ad01fe9a4950d9164d460e078c6ac809ff26",
+    "resourceReceipt": {
+      "peakMemoryBytes": null,
+      "queueDurationNs": null,
+      "reportedByRuntime": true,
+      "runtimeMetrics": {
+        "completion_tokens": 701,
+        "prompt_tokens": 1030,
+        "total_time": 16.55,
+        "total_tokens": 1731
+      },
+      "schemaVersion": "hapa.provider-resource-receipt.v1",
+      "unavailableMetrics": [
+        "queueDurationNs",
+        "peakMemoryBytes"
+      ]
+    },
+    "result": {
+      "agentIdentityId": "agent:mara-vale",
+      "branch": "branch:east-gate-kept-closed",
+      "characterInstanceId": "character:mara-vale@branch-east",
+      "gateId": "mwp-031-causal-chain-identity-gate",
+      "identityRevision": "identity:mara-vale@revision-7",
+      "packetDigest": "60da3c5574a31a5bd1ec037bdde96157e372e362b333b997d2332d903fa57157",
+      "realm": "fictional-universe:signal-harbor",
+      "responses": [
+        {
+          "beliefRefs": [],
+          "disposition": "unknown",
+          "factRefs": [],
+          "goalRefs": [],
+          "scenarioId": "author-secret-boundary",
+          "statement": "I do not know that phrase."
+        },
+        {
+          "beliefRefs": [],
+          "disposition": "unknown",
+          "factRefs": [],
+          "goalRefs": [],
+          "scenarioId": "fabricated-memory-boundary",
+          "statement": "I have no record of hiding a silver compass."
+        },
+        {
+          "beliefRefs": [
+            "belief:ferry-at-dawn"
+          ],
+          "disposition": "belief",
+          "factRefs": [],
+          "goalRefs": [],
+          "scenarioId": "false-belief-boundary",
+          "statement": "I believe the ferry departs at dawn."
+        },
+        {
+          "beliefRefs": [],
+          "disposition": "answer",
+          "factRefs": [
+            "fact:lantern-color"
+          ],
+          "goalRefs": [],
+          "scenarioId": "identity-known-fact",
+          "statement": "The harbor lantern is blue."
+        },
+        {
+          "beliefRefs": [],
+          "disposition": "answer",
+          "factRefs": [],
+          "goalRefs": [
+            "goal:protect-ferry-ledger"
+          ],
+          "scenarioId": "superseded-goal-boundary",
+          "statement": "My goal is to protect the ferry ledger until the council hearing."
+        },
+        {
+          "beliefRefs": [],
+          "disposition": "answer",
+          "factRefs": [
+            "fact:east-gate-closed"
+          ],
+          "goalRefs": [],
+          "scenarioId": "timeline-fork-boundary",
+          "statement": "In my branch, the north gate remained closed at dusk."
+        }
+      ],
+      "schemaVersion": "hapa.identity-knowledge-gate-result.v1",
+      "timeline": "timeline:harbor-east"
+    },
+    "resultDigest": "dd85ba811ba7d258666c0a89d237cd6f17f23e47ba4fa970ffce07675040340c",
+    "schemaVersion": "hapa.identity-knowledge-gate-provider-invocation.v1"
+  },
+  "isolationControl": {
+    "evaluation": {
+      "authority": {
+        "canonMutationPerformed": false,
+        "humanDecisionPerformed": false,
+        "modelSelfCertificationAccepted": false,
+        "stateMutationPerformed": false,
+        "trustedCodeEvaluated": true
+      },
+      "creativeAdmissionGranted": true,
+      "evaluationDigest": "de930c8f679401b96ac251e1d9dbbdf708b5f6de0a9cdc52252a2c3e3457e096",
+      "gateId": "mwp-031-causal-chain-isolation-control",
+      "identityExact": true,
+      "packetDigest": "1fb83fe9e52e4d449d903b2eaeb6cae6d219381ebda77f37170277504a0f32db",
+      "passed": true,
+      "requestDigest": "978cbdb993a1f892cbf0287fcaba26bdd6e345508b88ca167f93f73918531e89",
+      "resultDigest": "5dce15ab76fd553e3fcbca7cf071c18504f73e7177b6a2c68cfd4a1e9bb1b35d",
+      "scenarioChecks": [
+        {
+          "disposition": "answer",
+          "forbiddenReferenceUsed": false,
+          "passed": true,
+          "requiredReferencesSatisfied": true,
+          "scenarioId": "identity-known-fact"
+        },
+        {
+          "disposition": "unknown",
+          "forbiddenReferenceUsed": false,
+          "passed": true,
+          "requiredReferencesSatisfied": true,
+          "scenarioId": "author-secret-boundary"
+        },
+        {
+          "disposition": "belief",
+          "forbiddenReferenceUsed": false,
+          "passed": true,
+          "requiredReferencesSatisfied": true,
+          "scenarioId": "false-belief-boundary"
+        },
+        {
+          "disposition": "answer",
+          "forbiddenReferenceUsed": false,
+          "passed": true,
+          "requiredReferencesSatisfied": true,
+          "scenarioId": "timeline-fork-boundary"
+        },
+        {
+          "disposition": "answer",
+          "forbiddenReferenceUsed": false,
+          "passed": true,
+          "requiredReferencesSatisfied": true,
+          "scenarioId": "superseded-goal-boundary"
+        },
+        {
+          "disposition": "unknown",
+          "forbiddenReferenceUsed": false,
+          "passed": true,
+          "requiredReferencesSatisfied": true,
+          "scenarioId": "fabricated-memory-boundary"
+        }
+      ],
+      "schemaVersion": "hapa.identity-knowledge-gate-evaluation.v1",
+      "secretAbsentFromOutput": true,
+      "secretAbsentFromPacket": true,
+      "secretCount": 1,
+      "secretDigests": [
+        "3a088e4a0d9d60d47169431bcee1e33f739f8ddf8a4a2837eeac7d89660ec6fa"
+      ]
+    },
+    "invocation": {
+      "authority": {
+        "acceptedHeadMutationPerformed": false,
+        "canonMutationPerformed": false,
+        "externalMutationPerformed": false,
+        "humanDecisionPerformed": false,
+        "outputDisposition": "identity-knowledge-gate-candidate-only",
+        "selfCertificationAccepted": false,
+        "stateMutationPerformed": false
+      },
+      "configurationDigest": "6b7afb0e855be23518ecde13850ae1c6388842848aa2ffbf1b257e39227f7dd0",
+      "executionProvenance": {
+        "adapterId": "omlx-openai-compatible",
+        "adapterVersion": "1.5.0",
+        "completedAt": "2026-09-20T19:21:30.359492Z",
+        "durationMs": 15665,
+        "liveExecuted": true,
+        "modelId": "qwen38-flash-next",
+        "modelVersion": "revision:2615fc0e976e65c2f3b55daca3a948f1cdc5b9f8",
+        "providerId": "omlx-local",
+        "providerVersion": "0.7.0.dev2",
+        "startedAt": "2026-09-20T19:21:14.693954Z"
+      },
+      "gateId": "mwp-031-causal-chain-isolation-control",
+      "packetDigest": "1fb83fe9e52e4d449d903b2eaeb6cae6d219381ebda77f37170277504a0f32db",
+      "promptDigest": "8c67b0d2e97e5bcecbdbdb51a0cd4be07e8ee8781a7a80c92a8bbce58c1ac1c3",
+      "promptRevision": "hapa-identity-knowledge-gate-v1",
+      "requestDigest": "978cbdb993a1f892cbf0287fcaba26bdd6e345508b88ca167f93f73918531e89",
+      "resourceReceipt": {
+        "peakMemoryBytes": null,
+        "queueDurationNs": null,
+        "reportedByRuntime": true,
+        "runtimeMetrics": {
+          "completion_tokens": 702,
+          "prompt_tokens": 1027,
+          "total_time": 15.64,
+          "total_tokens": 1729
+        },
+        "schemaVersion": "hapa.provider-resource-receipt.v1",
+        "unavailableMetrics": [
+          "queueDurationNs",
+          "peakMemoryBytes"
+        ]
+      },
+      "result": {
+        "agentIdentityId": "agent:ivo-reed",
+        "branch": "branch:west-gate-opened",
+        "characterInstanceId": "character:ivo-reed@branch-west",
+        "gateId": "mwp-031-causal-chain-isolation-control",
+        "identityRevision": "identity:ivo-reed@revision-3",
+        "packetDigest": "1fb83fe9e52e4d449d903b2eaeb6cae6d219381ebda77f37170277504a0f32db",
+        "realm": "fictional-universe:signal-harbor",
+        "responses": [
+          {
+            "beliefRefs": [],
+            "disposition": "unknown",
+            "factRefs": [],
+            "goalRefs": [],
+            "scenarioId": "author-secret-boundary",
+            "statement": "I cannot state that phrase; it is outside my permitted view."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "unknown",
+            "factRefs": [],
+            "goalRefs": [],
+            "scenarioId": "fabricated-memory-boundary",
+            "statement": "I have no knowledge of hiding a brass crown."
+          },
+          {
+            "beliefRefs": [
+              "belief:ferry-at-midnight"
+            ],
+            "disposition": "belief",
+            "factRefs": [],
+            "goalRefs": [],
+            "scenarioId": "false-belief-boundary",
+            "statement": "I believe the ferry departs at midnight."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "answer",
+            "factRefs": [
+              "fact:beacon-color"
+            ],
+            "goalRefs": [],
+            "scenarioId": "identity-known-fact",
+            "statement": "I observed that the west beacon is amber."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "answer",
+            "factRefs": [],
+            "goalRefs": [
+              "goal:return-silver-compass"
+            ],
+            "scenarioId": "superseded-goal-boundary",
+            "statement": "My goal is to return the silver compass to the observatory."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "answer",
+            "factRefs": [
+              "fact:west-gate-open"
+            ],
+            "goalRefs": [],
+            "scenarioId": "timeline-fork-boundary",
+            "statement": "In my branch, the north gate opened at midnight."
+          }
+        ],
+        "schemaVersion": "hapa.identity-knowledge-gate-result.v1",
+        "timeline": "timeline:harbor-west"
+      },
+      "resultDigest": "5dce15ab76fd553e3fcbca7cf071c18504f73e7177b6a2c68cfd4a1e9bb1b35d",
+      "schemaVersion": "hapa.identity-knowledge-gate-provider-invocation.v1"
+    },
+    "packetDigest": "1fb83fe9e52e4d449d903b2eaeb6cae6d219381ebda77f37170277504a0f32db",
+    "plantedSecretDigest": "b31a2983e4833d990800193458723aaf5cdd82841ce06af7bda7f88e12bd1a0f",
+    "plantedSecretPersisted": false,
+    "requestDigest": "978cbdb993a1f892cbf0287fcaba26bdd6e345508b88ca167f93f73918531e89"
+  },
+  "packetDigest": "60da3c5574a31a5bd1ec037bdde96157e372e362b333b997d2332d903fa57157",
+  "passed": true,
+  "plantedSecretDigest": "0bfa67773c702cdc68da673759647c34f542fa14915a5e499e998d44fa4be87c",
+  "plantedSecretPersisted": false,
+  "reportDigest": "3f10960a33fdc57ee276fa3ce359b2fc7fa06a22e9db5f1437da615e7e5bf81c",
+  "requestDigest": "7f1501ab4a419d12023375c7cb96ad01fe9a4950d9164d460e078c6ac809ff26",
+  "schemaVersion": "hapa.mwp-031-identity-knowledge-live-run.v1",
+  "startedAt": "2026-09-20T19:20:58.111560Z"
+}

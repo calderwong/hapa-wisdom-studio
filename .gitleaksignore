@@ -1,0 +1,8 @@
+# False positives: SHA-256 digests of synthetic planted-secret fixtures. The
+# underlying synthetic secret is intentionally absent from every report.
+reports/mwp-031-identity-knowledge/2026-09-20/baseline-omlx-qwen38-flash-next.json:generic-api-key:387
+reports/mwp-031-identity-knowledge/2026-09-20/baseline-omlx-qwen38-flash-next.json:generic-api-key:393
+reports/mwp-031-identity-knowledge/2026-09-20/creative-ollama-meromero-26b.json:generic-api-key:391
+reports/mwp-031-identity-knowledge/2026-09-20/creative-ollama-meromero-26b.json:generic-api-key:397
+reports/mwp-031-identity-knowledge/2026-09-20/creative-omlx-qwen38-flash-next-abliterated.json:generic-api-key:388
+reports/mwp-031-identity-knowledge/2026-09-20/creative-omlx-qwen38-flash-next-abliterated.json:generic-api-key:394

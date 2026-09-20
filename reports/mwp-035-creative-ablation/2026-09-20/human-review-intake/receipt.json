@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "hapa.mwp035-human-review-intake-receipt.v1",
+  "generatedAt": "2026-09-20",
+  "cardId": "NAR-007",
+  "blindOutputCount": 48,
+  "reviewerSeatCount": 2,
+  "worksheets": [
+    {
+      "reviewerSeatId": "human:blind-literary-reviewer-a",
+      "path": "reviewer-a.json",
+      "recordDigest": "efc5358da7855be7971e13c5bef7d43a94ff18c3bb181e9d9072003d80dfeb64",
+      "fileSha256": "7630881c1bdc1a3184df1f5e7d7c2b4e07343b46f5be2c9659f3efee2e5c03ff",
+      "status": "awaiting-genuine-human-review"
+    },
+    {
+      "reviewerSeatId": "human:blind-literary-reviewer-b",
+      "path": "reviewer-b.json",
+      "recordDigest": "c1a1702637489bef8b28387a772f0ca9e9017d76a67064427a1ba579937f7fb9",
+      "fileSha256": "8309eb204fcc47b3d415746b5a1b3b38e175e898966d2412b7101fea3940cc5f",
+      "status": "awaiting-genuine-human-review"
+    }
+  ],
+  "guardrails": {
+    "candidateProviderModelConditionCardAndSeedHidden": true,
+    "completeOutputCoverageRequired": true,
+    "humanAuthorshipAttestationRequired": true,
+    "independentReviewerAttestationRequired": true,
+    "blindMappingNotViewedAttestationRequired": true,
+    "abstentionRequiresUncertainty": true,
+    "mappingReadOnlyAfterBothWorksheetsValidate": true,
+    "acceptedHeadMutationAllowed": false,
+    "canonMutationAllowed": false,
+    "memoryMutationAllowed": false,
+    "admissionDecisionAllowed": false
+  },
+  "verification": {
+    "focusedTestsRun": 4,
+    "focusedTestsPassed": 4,
+    "fullRegressionTestsRun": 1054,
+    "fullRegressionTestsPassed": 1054,
+    "fullRegressionElapsedSeconds": 265.516,
+    "idempotentPreparationVerified": true,
+    "hiddenIdentifierScanPassed": true,
+    "gitDiffCheck": "pass"
+  },
+  "status": "intake-ready-human-judgments-absent"
+}

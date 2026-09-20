@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "hapa.memory-wisdom.mwp-025-integration-proof.v1",
+  "truthStatus": "verified-live-integration",
+  "projectId": "project-ecf6c252781d4360",
+  "contextPacket": {
+    "manuscriptVersionId": "msv-62d00c1c919b4b00",
+    "contentDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6",
+    "providerReached": true,
+    "supportingActualsRetained": true
+  },
+  "cardWorkflow": {
+    "cardId": "NAR-007",
+    "cardRevisionId": "cardrev-8b1b21f2c0984b6d",
+    "analysisRunId": "run-18fae262e3f14707",
+    "protocolRunId": "cardrun-16bb2db3487b48a2",
+    "proposalId": "proposal-365ec08283824d8a",
+    "proposalStatus": "proposed",
+    "acceptedHeadMutationPerformed": false,
+    "canonMutationPerformed": false
+  },
+  "provider": {
+    "providerId": "omlx-local",
+    "providerVersion": "0.7.0.dev2",
+    "adapterId": "omlx-openai-compatible",
+    "adapterVersion": "1.4.0",
+    "modelId": "qwen38-flash-next",
+    "modelRevision": "2615fc0e976e65c2f3b55daca3a948f1cdc5b9f8",
+    "readinessState": "provider-ready",
+    "reachable": true,
+    "compatible": true,
+    "verified": true,
+    "capabilityVerification": {
+      "cardProtocolAndRouting": true,
+      "semanticDistillation": true,
+      "cardAnswerCoverage": true,
+      "cardGuidedStoryboarding": true,
+      "boundedWriterGeneration": true
+    }
+  },
+  "experienceReplay": {
+    "schemaVersion": "hapa.card-experience-replay.v1",
+    "deterministic": true,
+    "projectionMatches": true,
+    "tailSequence": 1,
+    "writePerformed": false,
+    "healthDigest": "98ef978b780d995aeb02a978b7e309f3edeef56cf0eb54d66061562eac162e3f",
+    "projectionDigest": "2b29fc71770cb5d0da81d6090cbb61a55811fc9464921a53da698ac84294d998"
+  },
+  "experienceRecovery": {
+    "schemaVersion": "hapa.card-experience-recovery.v1",
+    "ledgerRowsChanged": 0,
+    "projectionRepaired": false,
+    "priorProjectionDigest": "2b29fc71770cb5d0da81d6090cbb61a55811fc9464921a53da698ac84294d998",
+    "projectionDigest": "2b29fc71770cb5d0da81d6090cbb61a55811fc9464921a53da698ac84294d998"
+  },
+  "memoryIntegrity": {
+    "replayOk": true,
+    "replayFailures": 0,
+    "occurrenceCount": 2525,
+    "rebuildInputsAvailable": true,
+    "portableManifestValid": true,
+    "sourceMutationPerformed": false,
+    "rebuildWritePerformed": false,
+    "rollbackMechanism": "append-invalidation-and-compile-replacement",
+    "destructiveDeleteRequired": false,
+    "rollbackWritePerformed": false
+  },
+  "backupRestore": {
+    "method": "SQLite online backup into disposable restore database",
+    "integrityCheck": "ok",
+    "countsMatch": true,
+    "counts": {
+      "projects": 1,
+      "manuscript_versions": 1,
+      "analysis_runs": 1,
+      "card_run_records": 1,
+      "proposals": 1,
+      "events": 210
+    },
+    "temporaryRestoreRemoved": true
+  },
+  "regression": {
+    "command": "python3 -m unittest discover -s tests",
+    "testsRun": 1005,
+    "testsPassed": 1005,
+    "durationSeconds": 269.841,
+    "result": "OK"
+  },
+  "truthBoundary": "This closes the complete M2 integration proof. It does not admit a creative model, accept the inert proposal, mutate canon, or complete M3 and later gates."
+}

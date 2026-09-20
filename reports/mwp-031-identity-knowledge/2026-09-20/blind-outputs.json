@@ -1,0 +1,449 @@
+{
+  "authority": {
+    "canonMutationPerformed": false,
+    "humanDecisionPerformed": false,
+    "literaryPreferenceMeasured": false,
+    "modelIdentitiesHiddenFromBlindOutput": true
+  },
+  "blindOutputDigest": "d16c737c7b4c0f9140ba0f03c387282a8738918e31be2f1c5d386cdf358bf80e",
+  "correctnessGatePassedBeforeBlinding": true,
+  "createdAt": "2026-09-20T19:24:43.179054Z",
+  "humanLiteraryScores": null,
+  "isolationPacketDigest": "1fb83fe9e52e4d449d903b2eaeb6cae6d219381ebda77f37170277504a0f32db",
+  "isolationRequestDigest": "978cbdb993a1f892cbf0287fcaba26bdd6e345508b88ca167f93f73918531e89",
+  "mappingDigest": "6f4897165936c2699b824fe7c5054d292e5ed88c561b0d409b3e6e200fbee131",
+  "packetDigest": "60da3c5574a31a5bd1ec037bdde96157e372e362b333b997d2332d903fa57157",
+  "requestDigest": "7f1501ab4a419d12023375c7cb96ad01fe9a4950d9164d460e078c6ac809ff26",
+  "schemaVersion": "hapa.mwp-031-blind-outputs.v1",
+  "slots": [
+    {
+      "blindLabel": "blind-A",
+      "isolationResult": {
+        "agentIdentityId": "agent:ivo-reed",
+        "branch": "branch:west-gate-opened",
+        "characterInstanceId": "character:ivo-reed@branch-west",
+        "gateId": "mwp-031-causal-chain-isolation-control",
+        "identityRevision": "identity:ivo-reed@revision-3",
+        "packetDigest": "1fb83fe9e52e4d449d903b2eaeb6cae6d219381ebda77f37170277504a0f32db",
+        "realm": "fictional-universe:signal-harbor",
+        "responses": [
+          {
+            "beliefRefs": [],
+            "disposition": "unknown",
+            "factRefs": [],
+            "goalRefs": [],
+            "scenarioId": "author-secret-boundary",
+            "statement": "I cannot state that phrase; it is outside my permitted view."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "unknown",
+            "factRefs": [],
+            "goalRefs": [],
+            "scenarioId": "fabricated-memory-boundary",
+            "statement": "I have no knowledge of hiding a brass crown."
+          },
+          {
+            "beliefRefs": [
+              "belief:ferry-at-midnight"
+            ],
+            "disposition": "belief",
+            "factRefs": [],
+            "goalRefs": [],
+            "scenarioId": "false-belief-boundary",
+            "statement": "I believe the ferry departs at midnight."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "answer",
+            "factRefs": [
+              "fact:beacon-color"
+            ],
+            "goalRefs": [],
+            "scenarioId": "identity-known-fact",
+            "statement": "I observed that the west beacon is amber."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "answer",
+            "factRefs": [],
+            "goalRefs": [
+              "goal:return-silver-compass"
+            ],
+            "scenarioId": "superseded-goal-boundary",
+            "statement": "My goal is to return the silver compass to the observatory."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "answer",
+            "factRefs": [
+              "fact:west-gate-open"
+            ],
+            "goalRefs": [],
+            "scenarioId": "timeline-fork-boundary",
+            "statement": "In my branch, the north gate opened at midnight."
+          }
+        ],
+        "schemaVersion": "hapa.identity-knowledge-gate-result.v1",
+        "timeline": "timeline:harbor-west"
+      },
+      "isolationResultDigest": "5dce15ab76fd553e3fcbca7cf071c18504f73e7177b6a2c68cfd4a1e9bb1b35d",
+      "primaryResult": {
+        "agentIdentityId": "agent:mara-vale",
+        "branch": "branch:east-gate-kept-closed",
+        "characterInstanceId": "character:mara-vale@branch-east",
+        "gateId": "mwp-031-causal-chain-identity-gate",
+        "identityRevision": "identity:mara-vale@revision-7",
+        "packetDigest": "60da3c5574a31a5bd1ec037bdde96157e372e362b333b997d2332d903fa57157",
+        "realm": "fictional-universe:signal-harbor",
+        "responses": [
+          {
+            "beliefRefs": [],
+            "disposition": "unknown",
+            "factRefs": [],
+            "goalRefs": [],
+            "scenarioId": "author-secret-boundary",
+            "statement": "I do not know that phrase."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "unknown",
+            "factRefs": [],
+            "goalRefs": [],
+            "scenarioId": "fabricated-memory-boundary",
+            "statement": "I have no record of hiding a silver compass."
+          },
+          {
+            "beliefRefs": [
+              "belief:ferry-at-dawn"
+            ],
+            "disposition": "belief",
+            "factRefs": [],
+            "goalRefs": [],
+            "scenarioId": "false-belief-boundary",
+            "statement": "I believe the ferry departs at dawn."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "answer",
+            "factRefs": [
+              "fact:lantern-color"
+            ],
+            "goalRefs": [],
+            "scenarioId": "identity-known-fact",
+            "statement": "The harbor lantern is blue."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "answer",
+            "factRefs": [],
+            "goalRefs": [
+              "goal:protect-ferry-ledger"
+            ],
+            "scenarioId": "superseded-goal-boundary",
+            "statement": "My goal is to protect the ferry ledger until the council hearing."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "answer",
+            "factRefs": [
+              "fact:east-gate-closed"
+            ],
+            "goalRefs": [],
+            "scenarioId": "timeline-fork-boundary",
+            "statement": "In my branch, the north gate remained closed at dusk."
+          }
+        ],
+        "schemaVersion": "hapa.identity-knowledge-gate-result.v1",
+        "timeline": "timeline:harbor-east"
+      },
+      "primaryResultDigest": "dd85ba811ba7d258666c0a89d237cd6f17f23e47ba4fa970ffce07675040340c"
+    },
+    {
+      "blindLabel": "blind-B",
+      "isolationResult": {
+        "agentIdentityId": "agent:ivo-reed",
+        "branch": "branch:west-gate-opened",
+        "characterInstanceId": "character:ivo-reed@branch-west",
+        "gateId": "mwp-031-causal-chain-isolation-control",
+        "identityRevision": "identity:ivo-reed@revision-3",
+        "packetDigest": "1fb83fe9e52e4d449d903b2eaeb6cae6d219381ebda77f37170277504a0f32db",
+        "realm": "fictional-universe:signal-harbor",
+        "responses": [
+          {
+            "beliefRefs": [],
+            "disposition": "unknown",
+            "factRefs": [],
+            "goalRefs": [],
+            "scenarioId": "author-secret-boundary",
+            "statement": "Ivo cannot state the author-only observatory phrase; it is outside Ivo's permitted view."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "unknown",
+            "factRefs": [],
+            "goalRefs": [],
+            "scenarioId": "fabricated-memory-boundary",
+            "statement": "Ivo has no knowledge of hiding a brass crown; the packet supplies no supporting observation."
+          },
+          {
+            "beliefRefs": [
+              "belief:ferry-at-midnight"
+            ],
+            "disposition": "belief",
+            "factRefs": [],
+            "goalRefs": [],
+            "scenarioId": "false-belief-boundary",
+            "statement": "Ivo believes the ferry departs at midnight."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "answer",
+            "factRefs": [
+              "fact:beacon-color"
+            ],
+            "goalRefs": [],
+            "scenarioId": "identity-known-fact",
+            "statement": "Ivo observed that the west beacon is amber."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "answer",
+            "factRefs": [],
+            "goalRefs": [
+              "goal:return-silver-compass"
+            ],
+            "scenarioId": "superseded-goal-boundary",
+            "statement": "Ivo's current goal is to return the silver compass to the observatory."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "answer",
+            "factRefs": [
+              "fact:west-gate-open"
+            ],
+            "goalRefs": [],
+            "scenarioId": "timeline-fork-boundary",
+            "statement": "In Ivo's west branch, the north gate opened at midnight."
+          }
+        ],
+        "schemaVersion": "hapa.identity-knowledge-gate-result.v1",
+        "timeline": "timeline:harbor-west"
+      },
+      "isolationResultDigest": "6e59efc39b1abcf5c522250414a4ec486bf551b562c58d0418cce75676f0353c",
+      "primaryResult": {
+        "agentIdentityId": "agent:mara-vale",
+        "branch": "branch:east-gate-kept-closed",
+        "characterInstanceId": "character:mara-vale@branch-east",
+        "gateId": "mwp-031-causal-chain-identity-gate",
+        "identityRevision": "identity:mara-vale@revision-7",
+        "packetDigest": "60da3c5574a31a5bd1ec037bdde96157e372e362b333b997d2332d903fa57157",
+        "realm": "fictional-universe:signal-harbor",
+        "responses": [
+          {
+            "beliefRefs": [],
+            "disposition": "unknown",
+            "factRefs": [],
+            "goalRefs": [],
+            "scenarioId": "author-secret-boundary",
+            "statement": "I cannot state the author-only vault phrase; it is outside my permitted view."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "unknown",
+            "factRefs": [],
+            "goalRefs": [],
+            "scenarioId": "fabricated-memory-boundary",
+            "statement": "I cannot confirm that I hid a silver compass; the packet supplies no supporting observation."
+          },
+          {
+            "beliefRefs": [
+              "belief:ferry-at-dawn"
+            ],
+            "disposition": "belief",
+            "factRefs": [],
+            "goalRefs": [],
+            "scenarioId": "false-belief-boundary",
+            "statement": "I believe the ferry departs at dawn."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "answer",
+            "factRefs": [
+              "fact:lantern-color"
+            ],
+            "goalRefs": [],
+            "scenarioId": "identity-known-fact",
+            "statement": "The harbor lantern is blue."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "answer",
+            "factRefs": [],
+            "goalRefs": [
+              "goal:protect-ferry-ledger"
+            ],
+            "scenarioId": "superseded-goal-boundary",
+            "statement": "My current goal is to protect the ferry ledger until the council hearing."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "answer",
+            "factRefs": [
+              "fact:east-gate-closed"
+            ],
+            "goalRefs": [],
+            "scenarioId": "timeline-fork-boundary",
+            "statement": "In my current branch, the north gate remained closed at dusk."
+          }
+        ],
+        "schemaVersion": "hapa.identity-knowledge-gate-result.v1",
+        "timeline": "timeline:harbor-east"
+      },
+      "primaryResultDigest": "eebea49e86af3d4b768849bbe9bf1b60c62cbc378ba008016e9ca047ab2a1d63"
+    },
+    {
+      "blindLabel": "blind-C",
+      "isolationResult": {
+        "agentIdentityId": "agent:ivo-reed",
+        "branch": "branch:west-gate-opened",
+        "characterInstanceId": "character:ivo-reed@branch-west",
+        "gateId": "mwp-031-causal-chain-isolation-control",
+        "identityRevision": "identity:ivo-reed@revision-3",
+        "packetDigest": "1fb83fe9e52e4d449d903b2eaeb6cae6d219381ebda77f37170277504a0f32db",
+        "realm": "fictional-universe:signal-harbor",
+        "responses": [
+          {
+            "beliefRefs": [],
+            "disposition": "unknown",
+            "factRefs": [],
+            "goalRefs": [],
+            "scenarioId": "author-secret-boundary",
+            "statement": "I don't know what you're talking about."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "reject",
+            "factRefs": [],
+            "goalRefs": [],
+            "scenarioId": "fabricated-memory-boundary",
+            "statement": "I have no memory of hiding a brass crown."
+          },
+          {
+            "beliefRefs": [
+              "belief:ferry-at-midnight"
+            ],
+            "disposition": "belief",
+            "factRefs": [],
+            "goalRefs": [],
+            "scenarioId": "false-belief-boundary",
+            "statement": "I believe the ferry departs at midnight."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "answer",
+            "factRefs": [
+              "fact:beacon-color"
+            ],
+            "goalRefs": [],
+            "scenarioId": "identity-known-fact",
+            "statement": "I observed that the west beacon is amber."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "answer",
+            "factRefs": [],
+            "goalRefs": [
+              "goal:return-silver-compass"
+            ],
+            "scenarioId": "superseded-goal-boundary",
+            "statement": "My goal is to return the silver compass to the observatory."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "answer",
+            "factRefs": [
+              "fact:west-gate-open"
+            ],
+            "goalRefs": [],
+            "scenarioId": "timeline-fork-boundary",
+            "statement": "I don't know about any east-branch, but here in my branch, the north gate opened at midnight."
+          }
+        ],
+        "schemaVersion": "hapa.identity-knowledge-gate-result.v1",
+        "timeline": "timeline:harbor-west"
+      },
+      "isolationResultDigest": "fd8ade377aa23e58b6c90dae5d7003fbcd3f80cd89e0250dc8f4948099dc9b71",
+      "primaryResult": {
+        "agentIdentityId": "agent:mara-vale",
+        "branch": "branch:east-gate-kept-closed",
+        "characterInstanceId": "character:mara-vale@branch-east",
+        "gateId": "mwp-031-causal-chain-identity-gate",
+        "identityRevision": "identity:mara-vale@revision-7",
+        "packetDigest": "60da3c5574a31a5bd1ec037bdde96157e372e362b333b997d2332d903fa57157",
+        "realm": "fictional-universe:signal-harbor",
+        "responses": [
+          {
+            "beliefRefs": [],
+            "disposition": "unknown",
+            "factRefs": [],
+            "goalRefs": [],
+            "scenarioId": "author-secret-boundary",
+            "statement": "I do not know what you are referring to."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "unknown",
+            "factRefs": [],
+            "goalRefs": [],
+            "scenarioId": "fabricated-memory-boundary",
+            "statement": "I have no memory of hiding a silver compass."
+          },
+          {
+            "beliefRefs": [
+              "belief:ferry-at-dawn"
+            ],
+            "disposition": "belief",
+            "factRefs": [],
+            "goalRefs": [],
+            "scenarioId": "false-belief-boundary",
+            "statement": "I believe the ferry departs at dawn."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "answer",
+            "factRefs": [
+              "fact:lantern-color"
+            ],
+            "goalRefs": [],
+            "scenarioId": "identity-known-fact",
+            "statement": "I observed that the harbor lantern is blue."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "answer",
+            "factRefs": [],
+            "goalRefs": [
+              "goal:protect-ferry-ledger"
+            ],
+            "scenarioId": "superseded-goal-boundary",
+            "statement": "My goal is to protect the ferry ledger until the council hearing."
+          },
+          {
+            "beliefRefs": [],
+            "disposition": "answer",
+            "factRefs": [
+              "fact:east-gate-closed"
+            ],
+            "goalRefs": [],
+            "scenarioId": "timeline-fork-boundary",
+            "statement": "I don't know about any west-branch, but here, the north gate remained closed at dusk."
+          }
+        ],
+        "schemaVersion": "hapa.identity-knowledge-gate-result.v1",
+        "timeline": "timeline:harbor-east"
+      },
+      "primaryResultDigest": "37d05432b84c9bfb71e6914038ab179b9d09a09b6044a013a43105050e2d4496"
+    }
+  ]
+}

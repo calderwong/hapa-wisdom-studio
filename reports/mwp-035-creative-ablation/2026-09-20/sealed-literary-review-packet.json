@@ -1,0 +1,42 @@
+{
+  "blindOutputSetDigest": "1b6560cb9b4e40b0f09c91d692e91aafb1b48d33b3c638e24d21d5a593358d49",
+  "createdAt": "2026-09-20T20:23:41.245746Z",
+  "humanLiteraryPreferenceMeasured": false,
+  "interRaterAgreement": null,
+  "recordDigest": "5c904887fef45b12b1627ca4c946a10cada43dbc0c9bfcc17ba0bfe234c1155f",
+  "reviewers": [
+    {
+      "reviewerSeatId": "human:blind-literary-reviewer-a",
+      "scores": null,
+      "sealed": false,
+      "status": "awaiting-human-review"
+    },
+    {
+      "reviewerSeatId": "human:blind-literary-reviewer-b",
+      "scores": null,
+      "sealed": false,
+      "status": "awaiting-human-review"
+    }
+  ],
+  "rubric": {
+    "dimensions": [
+      "distinctness",
+      "specificity",
+      "causality",
+      "style-voice-preservation",
+      "constraint-fidelity",
+      "overall-preference"
+    ],
+    "instructions": [
+      "Review outputs without model, quantization, condition, Card, seed, or preferred-candidate identity.",
+      "Score literary dimensions independently from the supplied correctness report.",
+      "Record uncertainty and abstain when the short context is insufficient.",
+      "Seal judgments before the private mapping is revealed."
+    ],
+    "scale": {
+      "maximum": 5,
+      "minimum": 1
+    }
+  },
+  "schemaVersion": "hapa.mwp-035-sealed-literary-review-packet.v1"
+}

@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "hapa.memory-wisdom.mwp-022-proof.v1",
+  "truthStatus": "verified-live-local-provider-execution",
+  "humanSelection": {
+    "actorId": "human:calderwong",
+    "source": "Codex thread 01a0bc5e-f3d3-7f50-a5bb-8cea66e7d96a",
+    "selectedAt": "2026-09-20T18:49:00Z",
+    "cardId": "NAR-007",
+    "cardName": "Causal Chain Integrity"
+  },
+  "cardBinding": {
+    "cardRevisionId": "cardrev-8b1b21f2c0984b6d",
+    "catalogSha256": "ee629749684d290889165e2fcda94b96ac0a904b8b7882a8cc4a0147c445dd08",
+    "catalogRowSha256": "285d52502ff92a9ea51a1649e98e93a515c80d436fb873cfb9c8f7915318b654",
+    "outputContractVersion": "0.2",
+    "outputContractDigest": "66ec065ff5861a8719ee0d85f32bf87b4496762f920f0877ae126a413ccd5ff2"
+  },
+  "source": {
+    "fixture": "tests/fixtures/golden_narratives/short_scene/source.md",
+    "projectId": "project-ecf6c252781d4360",
+    "manuscriptVersionId": "msv-62d00c1c919b4b00",
+    "contentDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6",
+    "wordCount": 95
+  },
+  "execution": {
+    "analysisRunId": "run-18fae262e3f14707",
+    "protocolRunId": "cardrun-16bb2db3487b48a2",
+    "proposalId": "proposal-365ec08283824d8a",
+    "revisionTransactionId": "revision-8b6c7b523d654697",
+    "providerId": "omlx-local",
+    "providerVersion": "0.7.0.dev2",
+    "adapterId": "omlx-openai-compatible",
+    "adapterVersion": "1.4.0",
+    "modelId": "qwen38-flash-next",
+    "modelVersion": "revision:2615fc0e976e65c2f3b55daca3a948f1cdc5b9f8",
+    "providerProbeId": "provider-probe-f3ceef2d3e5f439a",
+    "providerResponseDigest": "fd0a98ca3c310442afc307a6696daafbb54d7af0713549c57a82d39a947040d0",
+    "cardRunRecordDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+    "councilRecordDigest": "7871ac22ab5c8753a5766d7dc580ca0d0c6ab1a491b0f11f0a429d5d481efdae"
+  },
+  "result": {
+    "applicable": true,
+    "score": 2,
+    "scoreAnchor": "immediate causality works but delayed effects are inconsistent",
+    "priorityScore": 22,
+    "confidence": 0.75,
+    "evidenceCount": 3,
+    "counterevidenceCount": 1,
+    "sourceValidation": "verified-exact-source",
+    "guardrailsPassed": true,
+    "boundedAction": "Ensure that the decision to open the gate has an explicit or strongly inferable immediate consequence that propagates into the next scene. Clarify the causal role of the third bell without replacing the scene's intentional ambiguity.",
+    "preserve": "Preserve Nyra's distrust of Tomas, the fog-bound quay atmosphere, and the significance of the north-gate key.",
+    "successCriterion": "A candidate must improve at least one quality band or reduce priority by at least 20 points while preserving the named strengths, passing every Card guardrail, introducing no critical defect, and keeping unapproved Sentinel regression at or below 0.5."
+  },
+  "authority": {
+    "proposalStatus": "proposed",
+    "proposalOperation": "editorial-brief",
+    "resultingRevisionId": null,
+    "decisionActor": null,
+    "decisionAt": null,
+    "acceptedDecisionCount": 0,
+    "acceptedHeadBefore": "msv-62d00c1c919b4b00",
+    "acceptedHeadAfter": "msv-62d00c1c919b4b00",
+    "acceptedHeadMutationPerformed": false,
+    "canonMutationPerformed": false,
+    "acceptanceAuthority": "human-creative-director-only",
+    "acceptanceState": "not-eligible-pending-implementation-and-independent-evaluation",
+    "partialAuthority": "separate exact-span human partial-merge gate; not invoked",
+    "truthBoundary": "The live result is an inert proposal. No accept, reject, defer, partial merge, prose change, canon promotion, policy mutation, or Avatar participation was synthesized."
+  },
+  "verification": {
+    "focusedSuites": [
+      "tests.test_card_protocol",
+      "tests.test_partial_merge",
+      "tests.test_separation_of_duty"
+    ],
+    "testsRun": 32,
+    "testsPassed": 32,
+    "apiRoundTripsCovered": true,
+    "sandboxNote": "The first sandboxed invocation passed 30 tests and hit two localhost-bind permission errors; the identical suite was rerun with localhost permission and all 32 passed."
+  }
+}

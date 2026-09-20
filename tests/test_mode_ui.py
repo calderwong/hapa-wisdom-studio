@@ -37,6 +37,26 @@ class ModeStudioUITests(unittest.TestCase):
         self.assertIn("loadModeStudioRuns", self.javascript)
         self.assertIn("loadEvents", self.javascript)
 
+    def test_preflight_exposes_exact_binding_canary_budget_provenance_and_warnings(self):
+        for identifier in (
+            'id="mode-studio-preflight"',
+            'id="mode-studio-preflight-grid"',
+            'id="mode-studio-warnings"',
+        ):
+            self.assertIn(identifier, self.html)
+        for phrase in (
+            "modeStudioPreflightProfiles",
+            "CAPABILITY CANARY",
+            "TOKEN BUDGET",
+            "PROVENANCE",
+            "Exact prompt tokens are counted and sealed at dispatch",
+            "renderModeStudioPreflight",
+        ):
+            self.assertIn(phrase, self.javascript)
+        self.assertIn("16,000 completion tokens", self.javascript)
+        self.assertIn("12,000 completion tokens", self.javascript)
+        self.assertIn("1,400 completion tokens", self.javascript)
+
     def test_ui_is_keyboard_and_mobile_usable(self):
         self.assertIn('role="radiogroup"', self.html)
         self.assertIn('role="radio"', self.html)

@@ -61,6 +61,93 @@ const modeStudioContracts = {
   },
 };
 
+const modeStudioPreflightProfiles = {
+  evaluate: {role: 'Card protocol evaluator', executor: 'CardProtocolExecutor', operation: 'cardReasoning', outputBudget: '1,400 completion tokens per selected Card'},
+  recommend: {role: 'Deterministic recommendation projector', executor: 'ModeExecutionBackend · sealed Evaluate projection', operation: null, outputBudget: '0 model tokens · deterministic projection'},
+  enhance: {role: 'Card-bound Writer generator', executor: 'WriterGenerationStore', operation: 'writerGeneration', outputBudget: '16,000 completion tokens per bounded invocation'},
+  storyboard: {role: 'Card-guided Storyboard generator', executor: 'StoryboardGenerationService', operation: 'storyboardGeneration', outputBudget: '12,000 completion tokens per bounded invocation'},
+  generate: {role: 'Bounded Writer generator', executor: 'WriterGenerationStore', operation: 'writerGeneration', outputBudget: '16,000 completion tokens per bounded invocation'},
+  update: {role: 'Authenticated human exact-target selector', executor: 'PartialMergeStore', operation: null, outputBudget: '0 model tokens · deterministic append-only decision'},
+};
+
+function modeStudioSelectedProviderSnapshot() {
+  const selection = state.providers?.selection;
+  if (!selection) return null;
+  return (state.providers.providers || []).find(provider => providerId(provider) === selection.providerId) || null;
+}
+
+function modeStudioInputInspection() {
+  const raw = $('#mode-studio-input')?.value || '';
+  try {
+    const value = JSON.parse(raw);
+    if (!value || Array.isArray(value) || typeof value !== 'object') throw new Error('Input must be one JSON object.');
+    const placeholders = [...new Set((raw.match(/\b(?:COPY|CHOOSE|LOAD)_[A-Z0-9_]+\b/g) || []))];
+    return {value, placeholders, error: null};
+  } catch (error) {
+    return {value: null, placeholders: [], error: error.message};
+  }
+}
+
+function modeStudioCanaryFacts(mode, operation, provider) {
+  if (!operation) return {state: 'not-invoked', label: 'Deterministic · no provider canary required', digest: null};
+  const probe = provider?.probe || {};
+  const fields = {
+    cardReasoning: ['verified', 'canaryResponseDigest'],
+    storyboardGeneration: ['storyboardVerified', 'storyboardVerificationDigest'],
+    writerGeneration: ['writerGenerationVerified', 'writerGenerationVerificationDigest'],
+  };
+  const [flag, digestField] = fields[operation] || [];
+  const verified = Boolean(flag && probe[flag] === true);
+  return {
+    state: verified ? 'verified' : 'blocked',
+    label: verified ? `${operation.replace(/([A-Z])/g, ' $1').toLowerCase()} canary current` : `${operation.replace(/([A-Z])/g, ' $1').toLowerCase()} canary not current`,
+    digest: verified ? probe[digestField] || null : null,
+  };
+}
+
+function renderModeStudioPreflight() {
+  const grid = $('#mode-studio-preflight-grid');
+  const warningNode = $('#mode-studio-warnings');
+  const stateNode = $('#mode-studio-preflight-state');
+  if (!grid || !warningNode || !stateNode) return;
+  const mode = modeStudioState.mode;
+  const profile = modeStudioPreflightProfiles[mode];
+  const inspection = modeStudioInputInspection();
+  const executionPath = inspection.value?.analysisRequest?.executionPath;
+  const deterministicEvaluate = mode === 'evaluate' && executionPath !== 'verified-provider';
+  const operation = deterministicEvaluate ? null : profile.operation;
+  const requiresProvider = Boolean(operation);
+  const provider = modeStudioSelectedProviderSnapshot();
+  const selection = state.providers?.selection || {};
+  const probe = provider?.probe || {};
+  const readiness = state.readiness?.operations?.modeOrchestration?.contracts?.[mode];
+  const canary = modeStudioCanaryFacts(mode, operation, provider);
+  const warnings = [];
+  if (!state.projectId) warnings.push('Choose a Studio before executing this contract.');
+  if (inspection.error) warnings.push(`Exact input is invalid JSON: ${inspection.error}`);
+  if (inspection.placeholders.length) warnings.push(`Replace unresolved exact-binding placeholders: ${inspection.placeholders.join(', ')}.`);
+  if (requiresProvider && !selection.providerId) warnings.push('Select a concrete provider and model.');
+  if (requiresProvider && canary.state !== 'verified') warnings.push(`Run the distinct ${canary.label.replace(' not current', '')} before generation.`);
+  if (readiness && readiness.available !== true) warnings.push(readiness.reason || 'This closed mode contract is not ready.');
+  if (requiresProvider) warnings.push('Exact prompt tokens are counted and sealed at dispatch; the displayed number is the hard completion cap, not a guessed total-context claim.');
+  if (['enhance','generate','update'].includes(mode)) warnings.push('Exact Patch Preview, accepted-head, and digest bindings are mandatory; execution creates no automatic merge or acceptance.');
+  const blocking = Boolean(inspection.error || inspection.placeholders.length || (requiresProvider && (!selection.providerId || canary.state !== 'verified')) || (readiness && readiness.available !== true) || !state.projectId);
+  const adapter = provider?.adapter || {};
+  const provenance = requiresProvider
+    ? `${selection.providerId || 'unbound'} · ${selection.modelId || 'unbound'} · ${adapter.id || 'adapter-unbound'} ${adapter.version || ''}`
+    : 'Deterministic Studio code · no model invocation';
+  const verification = requiresProvider
+    ? `${probe.checkedAt || 'not checked'}${probe.expiresAt ? ` → expires ${probe.expiresAt}` : ''}`
+    : 'Not applicable';
+  grid.innerHTML = `<article><span>ROLE</span><strong>${esc(deterministicEvaluate ? 'Deterministic Card evidence preparer' : profile.role)}</strong><small>Mode ${esc(mode)} · identity does not imply Avatar participation.</small></article><article><span>MODEL + EXECUTOR</span><strong>${esc(requiresProvider ? `${selection.modelId || 'UNBOUND'} · ${profile.executor}` : profile.executor)}</strong><small>${esc(readiness?.execution || (requiresProvider ? 'provider contract unavailable' : 'deterministic closed contract'))}</small></article><article><span>CAPABILITY CANARY</span><strong class="is-${esc(canary.state)}">${esc(canary.label)}</strong><small>${canary.digest ? `sha256:${esc(canary.digest)}` : 'No canary digest claimed.'}</small></article><article><span>TOKEN BUDGET</span><strong>${esc(deterministicEvaluate ? '0 model tokens · deterministic scaffold' : profile.outputBudget)}</strong><small>${requiresProvider ? 'Exact input receipt required at dispatch.' : 'No generation budget is consumed.'}</small></article><article><span>PROVENANCE</span><strong>${esc(provenance)}</strong><small>${esc(verification)}</small></article>`;
+  stateNode.textContent = blocking ? 'BLOCKED' : (requiresProvider ? 'READY · VERIFIED' : 'READY · DETERMINISTIC');
+  stateNode.className = `mode-authority-chip ${blocking ? 'is-blocked' : 'is-ready'}`;
+  warningNode.className = `mode-studio-warnings ${blocking ? 'is-blocked' : 'is-ready'}`;
+  warningNode.innerHTML = warnings.length ? `<strong>${blocking ? 'Resolve before execution' : 'Boundaries before execution'}</strong><ul>${warnings.map(item => `<li>${esc(item)}</li>`).join('')}</ul>` : '<strong>Preflight clear.</strong> The server will still revalidate every exact binding at dispatch.';
+  const runButton = $('#mode-studio-run');
+  if (runButton && runButton.textContent !== 'Running closed contract…') runButton.disabled = blocking;
+}
+
 function modeStudioLatest(mode) {
   return modeStudioState.runs.find(run => run.mode === mode);
 }
@@ -146,6 +233,7 @@ function renderModeStudioContract() {
     ['Creates', contract.creates],
     ['Never', contract.never],
   ].map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('');
+  renderModeStudioPreflight();
 }
 
 function selectModeStudioContract(mode, {loadTemplate = true} = {}) {
@@ -156,6 +244,7 @@ function selectModeStudioContract(mode, {loadTemplate = true} = {}) {
     $('#mode-studio-input').value = JSON.stringify(modeStudioTemplate(mode), null, 2);
     $('#mode-studio-key').value = `${mode}-${new Date().toISOString().replace(/[:.]/g, '-').toLowerCase()}`;
   }
+  renderModeStudioPreflight();
 }
 
 function modeStudioRunTitle(run) {
@@ -272,8 +361,8 @@ async function runModeStudio(event) {
   } catch (error) {
     toast(error.message, {assertive: true});
   } finally {
-    button.disabled = false;
     button.textContent = label;
+    renderModeStudioPreflight();
   }
 }
 
@@ -312,6 +401,8 @@ function bindModeStudio() {
   });
   $('#mode-studio-template').addEventListener('click', () => selectModeStudioContract(modeStudioState.mode));
   $('#mode-studio-form').addEventListener('submit', runModeStudio);
+  $('#mode-studio-input').addEventListener('input', renderModeStudioPreflight);
+  $('#mode-studio-key').addEventListener('input', renderModeStudioPreflight);
   $('#mode-studio-filter').addEventListener('change', () => loadModeStudioRuns());
   $('#mode-studio-refresh').addEventListener('click', () => loadModeStudioRuns(true));
   $('#mode-studio-recover').addEventListener('click', recoverModeStudioRuns);

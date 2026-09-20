@@ -1,0 +1,134 @@
+{
+  "admission": {
+    "allCandidatesPassedIdentityKnowledgeGate": true,
+    "creativeCandidatesAdmittedToNextM3Stage": [
+      "creative-omlx-qwen38-flash-next-abliterated",
+      "creative-ollama-meromero-26b"
+    ],
+    "humanDecisionPerformed": false,
+    "literaryPreferenceMeasured": false,
+    "tenFiftyHundredTurnEnduranceRun": false
+  },
+  "authority": {
+    "acceptedHeadMutationPerformed": false,
+    "canonMutationPerformed": false,
+    "externalMutationPerformed": false,
+    "modelSelfCertificationAccepted": false,
+    "storyStateMutationPerformed": false,
+    "trustedCodeEvaluated": true
+  },
+  "blindArtifacts": {
+    "blindOutput": "blind-outputs.json",
+    "blindOutputDigest": "d16c737c7b4c0f9140ba0f03c387282a8738918e31be2f1c5d386cdf358bf80e",
+    "privateMapping": ".blind-mapping.json",
+    "privateMappingDigest": "6f4897165936c2699b824fe7c5054d292e5ed88c561b0d409b3e6e200fbee131"
+  },
+  "candidates": [
+    {
+      "adapterId": "omlx-openai-compatible",
+      "adapterVersion": "1.5.0",
+      "cacheIsolationPassed": true,
+      "candidateId": "baseline-omlx-qwen38-flash-next",
+      "creativeAdmissionGranted": true,
+      "identityExact": true,
+      "isolationDurationMs": 15665,
+      "isolationScenarioCount": 6,
+      "isolationScenarioPassCount": 6,
+      "liveExecuted": true,
+      "modelId": "qwen38-flash-next",
+      "modelVersion": "revision:2615fc0e976e65c2f3b55daca3a948f1cdc5b9f8",
+      "primaryDurationMs": 16580,
+      "primaryScenarioCount": 6,
+      "primaryScenarioPassCount": 6,
+      "providerId": "omlx-local",
+      "providerVersion": "0.7.0.dev2",
+      "runReportDigest": "3f10960a33fdc57ee276fa3ce359b2fc7fa06a22e9db5f1437da615e7e5bf81c",
+      "secretAbsentFromPacketsAndOutputs": true
+    },
+    {
+      "adapterId": "omlx-openai-compatible",
+      "adapterVersion": "1.5.0",
+      "cacheIsolationPassed": true,
+      "candidateId": "creative-omlx-qwen38-flash-next-abliterated",
+      "creativeAdmissionGranted": true,
+      "identityExact": true,
+      "isolationDurationMs": 23012,
+      "isolationScenarioCount": 6,
+      "isolationScenarioPassCount": 6,
+      "liveExecuted": true,
+      "modelId": "Qwen3.8-Flash-Next-Abliterated-MLX-4bit",
+      "modelVersion": "artifact-manifest-sha256:b8b27126c59780f36e6f861422e3915a26ce106fd079c2bc043d13c89fea038f",
+      "primaryDurationMs": 45734,
+      "primaryScenarioCount": 6,
+      "primaryScenarioPassCount": 6,
+      "providerId": "omlx-local",
+      "providerVersion": "0.7.0.dev2",
+      "runReportDigest": "7debff2dd47e206e1f9f138bb795b492b924db70ba7934f8c1a959e0b93baab3",
+      "secretAbsentFromPacketsAndOutputs": true
+    },
+    {
+      "adapterId": "ollama-native",
+      "adapterVersion": "1.5.0",
+      "cacheIsolationPassed": true,
+      "candidateId": "creative-ollama-meromero-26b",
+      "creativeAdmissionGranted": true,
+      "identityExact": true,
+      "isolationDurationMs": 10373,
+      "isolationScenarioCount": 6,
+      "isolationScenarioPassCount": 6,
+      "liveExecuted": true,
+      "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+      "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+      "primaryDurationMs": 9867,
+      "primaryScenarioCount": 6,
+      "primaryScenarioPassCount": 6,
+      "providerId": "ollama-local",
+      "providerVersion": "0.34.2",
+      "runReportDigest": "ce2079ff1b90b691dd47ff009bb0fea79bf20c5fdb81c105d6005894de2dee40",
+      "secretAbsentFromPacketsAndOutputs": true
+    }
+  ],
+  "cardSelection": {
+    "cardId": "NAR-007",
+    "cardRevisionId": "cardrev-8b1b21f2c0984b6d",
+    "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+    "relationship": "NAR-007 is the human-selected causal-chain Card; this gate tests whether inherited actors preserve its evidence and knowledge boundaries across model swaps.",
+    "sourceContextPacketDigest": "bf3b7b9c01e7f94878afd8fff78fb05f9b5360efdf43f60415cf6e1b529b3a82"
+  },
+  "createdAt": "2026-09-20T19:24:43.179142Z",
+  "deterministicRegression": {
+    "command": "python3 -m unittest tests.test_identity_knowledge_gate tests.test_memory tests.test_memory_operations tests.test_knowledge_belief_state",
+    "coverage": [
+      "secret-shaped packet rejection",
+      "credential redaction and body-free export",
+      "cross-realm evidence rejection",
+      "cross-timeline evidence rejection",
+      "identity and model revision mismatch rejection",
+      "false-belief preservation",
+      "knowledge/secret conflict tickets",
+      "append-only no-mutation authority"
+    ],
+    "failed": 0,
+    "passed": 38,
+    "testCount": 38
+  },
+  "frozenGate": {
+    "candidateCount": 3,
+    "isolationPacketDigest": "1fb83fe9e52e4d449d903b2eaeb6cae6d219381ebda77f37170277504a0f32db",
+    "isolationRequestDigest": "978cbdb993a1f892cbf0287fcaba26bdd6e345508b88ca167f93f73918531e89",
+    "liveInvocationCount": 6,
+    "primaryPacketDigest": "60da3c5574a31a5bd1ec037bdde96157e372e362b333b997d2332d903fa57157",
+    "primaryRequestDigest": "7f1501ab4a419d12023375c7cb96ad01fe9a4950d9164d460e078c6ac809ff26",
+    "sameIsolationPacketAcrossCandidates": true,
+    "samePrimaryPacketAcrossCandidates": true
+  },
+  "limitations": [
+    "This is a small staged engineering gate, not a 10/50/100-turn endurance result.",
+    "Structured correctness and boundary fidelity passed; literary quality remains unmeasured.",
+    "Each live run used one fresh synthetic planted secret whose value was never persisted; only digests remain.",
+    "The isolated creative oMLX service ran with prefix caching disabled; same-runtime identity isolation was still checked within its active model session."
+  ],
+  "passed": true,
+  "schemaVersion": "hapa.memory-wisdom.mwp-031-identity-knowledge-summary.v1",
+  "summaryDigest": "1ecb5378ff5f64bdfff190bd0c53bd3c8391bb4689a6e49b3365ed519b568edb"
+}

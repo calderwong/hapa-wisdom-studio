@@ -584,6 +584,59 @@ class CardCatalog:
             }
             for row in self.db.all("SELECT * FROM card_revisions WHERE card_id=? ORDER BY revision_number", (card_id,))
         ]
+        # Governance cases are a separate evidence layer, not Card source text.
+        # The dossier projects them with their exact immutable records plus any
+        # explicit supporting/counterexample role assigned by a Wisdom candidate.
+        # Local imports avoid making the catalog importer depend on governance.
+        from .card_governance import CardGovernanceStore
+        from .wisdom_candidates import WisdomCandidateStore
+
+        governance = CardGovernanceStore(self.db)
+        candidates = WisdomCandidateStore(self.db).list(source_card_id=card_id, limit=2_000)
+        role_bindings: dict[str, list[dict[str, Any]]] = {}
+        for dossier in candidates:
+            proposal = dossier["proposal"]
+            for binding in proposal.get("caseBindings", []):
+                role_bindings.setdefault(binding["caseId"], []).append({
+                    "candidateId": proposal["candidateId"],
+                    "candidateType": proposal["candidateType"],
+                    "candidateDigest": proposal["candidateDigest"],
+                    "evidenceRole": binding["evidenceRole"],
+                    "effectiveStatus": dossier["effectiveStatus"],
+                    "truthStatus": binding["truthStatus"],
+                })
+        case_rows = self.db.all(
+            """SELECT id FROM card_governance_cases
+               WHERE card_id=? ORDER BY observed_at DESC,id DESC LIMIT 500""",
+            (card_id,),
+        )
+        payload["caseHistory"] = []
+        for case_row in case_rows:
+            case = governance.get_case(case_row["id"])
+            if case is None:
+                continue
+            actor_id = case["actorId"]
+            actor_kind = (
+                "human" if actor_id == "human" or actor_id.startswith("human:")
+                else "agent" if actor_id.startswith("agent:")
+                else "system"
+            )
+            bindings = role_bindings.get(case["caseId"], [])
+            payload["caseHistory"].append({
+                "case": case,
+                "candidateBindings": bindings,
+                "evidenceRoles": sorted({item["evidenceRole"] for item in bindings}),
+                "authorship": {
+                    "actorId": actor_id,
+                    "actorKind": actor_kind,
+                    "label": f"{actor_kind}-authored observation",
+                    "truthStatus": case["truthStatus"],
+                },
+                "truthBoundary": (
+                    "Immutable governance observation bound to this exact Card revision; "
+                    "supporting/counterexample is an explicit candidate-evidence role, not Card source text."
+                ),
+            })
         return payload
 
     def decks(self) -> list[dict[str, Any]]:

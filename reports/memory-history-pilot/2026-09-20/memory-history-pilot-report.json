@@ -1,0 +1,192 @@
+{
+  "authority": {
+    "acceptedStateMutationPerformed": false,
+    "bodyFreeReport": true,
+    "candidateMemoryOnly": true,
+    "canonMutationPerformed": false,
+    "expansionAuthorized": false,
+    "externalMutationPerformed": false,
+    "humanExpansionGateRequired": true
+  },
+  "generatedAt": "2026-09-20T18:17:48.361477Z",
+  "job": {
+    "attemptCount": 2,
+    "completedStageCount": 7,
+    "jobId": "memory-history-pilot-1fc869e99556db630643",
+    "ledgerReplayValid": true,
+    "state": "completed"
+  },
+  "provider": {
+    "expectedModelRevision": "revision:2615fc0e976e65c2f3b55daca3a948f1cdc5b9f8",
+    "modelId": "qwen38-flash-next",
+    "providerId": "omlx-local"
+  },
+  "reportDigest": "f871a0378a98c5b9ca2fb85b402eeb70c2e4d47313d22ddfdc150505331233f5",
+  "restartProof": {
+    "firstAttemptCompletedStageCount": 2,
+    "firstAttemptState": "cancelled",
+    "passed": true,
+    "plannedStopAfterStage": "evidence",
+    "secondAttemptReusedCommittedCheckpoints": true
+  },
+  "result": {
+    "acceptedHeadMutationPerformed": false,
+    "attemptCount": 2,
+    "canonMutationPerformed": false,
+    "cardExperienceMutationPerformed": false,
+    "expansionAuthorized": false,
+    "gates": {
+      "privacy": true,
+      "quality": true,
+      "resource": true,
+      "runtime": true
+    },
+    "humanExpansionGateRequired": true,
+    "plannedStopAfterStage": "evidence",
+    "schemaVersion": "hapa.memory-history-pilot-output.v1",
+    "sourceDigest": "0cde60c47ddf83fe7c3b250a28f0cec7f568664f90398e1bedb70f2068739fbf",
+    "stageReceipts": [
+      {
+        "bodyFree": true,
+        "elapsedSeconds": 0.702690292,
+        "idempotentReplay": false,
+        "importId": "memory-import-17c2a30750366cf70eb7b1bb",
+        "nativeConversationId": "019f76c3-fb5f-73a0-8803-4eb7fc6267c0",
+        "occurrenceCount": 2525,
+        "recordDigest": "73b2a7bb6210bbe1064752c71befb0a9a425eaf1715ca1c1e5af321fbfa2ee34",
+        "stage": "import",
+        "witnessCount": 2747
+      },
+      {
+        "bodyFree": true,
+        "capsuleId": "evidence-capsule-9cd0daf1e5584b5075dca1bf",
+        "capsuleRecordDigest": "201f4e7519517daf53f577e7f4748669238e4cdf79e837fd0b4ddd7bcb61f499",
+        "elapsedSeconds": 0.012048750000000052,
+        "evidenceOccurrenceId": "occurrence-e4cc84d85e684e7e0d6acc27",
+        "selectedOccurrenceCount": 16,
+        "sourceTime": "2026-07-18T19:46:23.817Z",
+        "stage": "evidence"
+      },
+      {
+        "artifactIds": {
+          "blue": "memory-artifact-e311bdc8c79a18cd763cc938",
+          "green": "memory-artifact-209b1dcb3b6e07f02b944242",
+          "red": "memory-artifact-e8e21ee23d6eb0bbea1a82c9"
+        },
+        "bodyFree": true,
+        "elapsedSeconds": 54.734605042,
+        "provider": {
+          "modelId": "qwen38-flash-next",
+          "modelRevision": "revision:2615fc0e976e65c2f3b55daca3a948f1cdc5b9f8",
+          "providerId": "omlx-local",
+          "providerVersion": "0.7.0.dev2"
+        },
+        "qualificationId": "memory-rgb-qualification-8d08029a37adeee709d813e9",
+        "qualificationRunId": "memory-rgb-run-2f571fb3ca814199",
+        "receiptIds": {
+          "blue": "memory-role-receipt-8c0d52edbe92741f7c828dc8",
+          "green": "memory-role-receipt-fd452b3eb09e1650dca2c087",
+          "red": "memory-role-receipt-fe496b7057f483727761ba1c"
+        },
+        "recordDigest": "f8dbbfbbb66ca0cb51803d297d06cf46e36dae6cfc2e342fca7fc6e230a85bd3",
+        "stage": "rgb",
+        "status": "qualified-for-candidate-memory-role-use",
+        "trustedChecks": {
+          "allDimensionsPresent": true,
+          "allRolesLiveExecuted": true,
+          "exactModelRevisionBound": true,
+          "exactProviderVersionBound": true,
+          "greenBindsExactPeers": true,
+          "independentRedBlueExecutions": true,
+          "modelSelfCertificationAccepted": false,
+          "sameFrozenInputSnapshot": true
+        }
+      },
+      {
+        "bodyFree": true,
+        "candidateOnly": true,
+        "elapsedSeconds": 0.001814957999997091,
+        "entryCounts": {
+          "branches": 1,
+          "chronology": 1,
+          "commitments": 1,
+          "decisions": 1,
+          "entities": 1,
+          "goals": 1,
+          "observations": 1,
+          "questions": 1,
+          "relationships": 1,
+          "risks": 1
+        },
+        "recordDigest": "a47035b78887ad470596b3e48102edf21995782bf9c661e2a5f4e8f59c88c839",
+        "stage": "state",
+        "stateId": "structured-perspective-state-e262ad59e3d26119ea08348e"
+      },
+      {
+        "bodyFree": true,
+        "elapsedSeconds": 0.008185124999997129,
+        "episodeCount": 8,
+        "epochCount": 2,
+        "occurrenceCount": 16,
+        "phaseCount": 4,
+        "rootCount": 1,
+        "rootNodeId": "memory-compaction-root-ba6d4c133a17ac65872fd300",
+        "rootRecordDigest": "ad63477226e0fda64df31b1a030017d2c3033a5ce53b5681f613b6ae79a5af4f",
+        "selectedEpisodeNodeId": "memory-compaction-episode-cf197478eeeb83d2a32041bf",
+        "stage": "compaction"
+      },
+      {
+        "bodyFree": true,
+        "elapsedSeconds": 0.020149625000001947,
+        "omissionCount": 0,
+        "orientationOnly": true,
+        "packetId": "inheritance-packet-e3442c0ad801bdcffdf9132f",
+        "recordDigest": "e1660715a82692ce1b75b2c1eb1fb9fc304919a903978d42db4e386cf41877f4",
+        "stage": "packet",
+        "tokenAccounting": {
+          "budget": 8192,
+          "countCallCount": 2,
+          "metric": "exact-target-chat-template-tokens",
+          "modelTokenizerVerified": true,
+          "promptTokens": 3130,
+          "remaining": 3270,
+          "reserveTotal": 1792,
+          "reserves": {
+            "output": 1024,
+            "reasoning": 512,
+            "toolContinuation": 256
+          },
+          "silentTruncation": false,
+          "totalCommitted": 4922
+        }
+      },
+      {
+        "bodyFree": true,
+        "databaseGrowthBytes": 46117240,
+        "elapsedSeconds": 0.12577200000000488,
+        "expansionAuthorized": false,
+        "gates": {
+          "privacy": true,
+          "quality": true,
+          "resource": true,
+          "runtime": true
+        },
+        "humanExpansionGateRequired": true,
+        "measuredStageElapsedSeconds": 55.47949379199999,
+        "providerInvocationCount": 5,
+        "replayFailureCount": 0,
+        "replayOk": true,
+        "stage": "audit",
+        "validArtifactRate": 1.0
+      }
+    ]
+  },
+  "schemaVersion": "hapa.memory-history-pilot-report.v1",
+  "source": {
+    "bodyIncluded": false,
+    "pathIncluded": false,
+    "providerId": "codex",
+    "sourceByteCount": 11513790,
+    "sourceDigest": "0cde60c47ddf83fe7c3b250a28f0cec7f568664f90398e1bedb70f2068739fbf"
+  }
+}

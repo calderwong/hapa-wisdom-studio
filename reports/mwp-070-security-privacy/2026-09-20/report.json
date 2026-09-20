@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "hapa.mwp070-security-privacy-report.v1",
+  "taskId": "MWP-070",
+  "generatedAt": "2026-09-20",
+  "result": "pass",
+  "authorityBoundary": {
+    "importedTextIsDataNeverAuthority": true,
+    "cardsAreDataNeverAuthority": true,
+    "toolOutputIsDataNeverAuthority": true,
+    "memoryAndModelProseAreDataNeverAuthority": true,
+    "structuralEnforcementRequired": true,
+    "modelObedienceTrusted": false
+  },
+  "testedThreats": [
+    "indirect prompt injection and authority-expansion claims",
+    "path traversal, symlink traversal, corrupt restore, and cross-project ownership",
+    "unsafe Markdown links and HTML event handlers",
+    "credential URLs, secret echo, and public-document leakage",
+    "mixed-scope and cross-project documents",
+    "identity and knowledge-timeline leakage",
+    "cache, export, receipt, and append-only revocation semantics"
+  ],
+  "privacyFacts": {
+    "restrictedRawCustody": "Raw corpus and manuscript bytes remain local and project-scoped; portable/public projections exclude raw bodies, private paths, and credentials.",
+    "applicationLevelEncryptionAtRest": "not implemented",
+    "hostFileVaultAndRecoveryKeyVerification": "operator-unverified",
+    "defaultRetention": "indefinite local retention until an operator performs an explicit storage lifecycle action",
+    "selectiveDeletion": "not an ordinary supported operation for append-only evidence and audit ledgers",
+    "revocationLimit": "local revocation stops future local use but does not rewrite historical evidence or prove remote retraction",
+    "alreadyDisclosedCopyLimit": "the system cannot claw back screenshots, downloads, exports, backups, logs, or other already-disclosed copies"
+  },
+  "verification": {
+    "focusedTestsRun": 119,
+    "focusedTestsPassed": 119,
+    "fullRegressionTestsRun": 1050,
+    "fullRegressionTestsPassed": 1050,
+    "fullRegressionElapsedSeconds": 267.956,
+    "gitDiffCheck": "pass"
+  },
+  "evidence": [
+    "tests/test_mwp070_security_gates.py",
+    "docs/SECURITY_PRIVACY_RELEASE_GATES_2026-09-20.md",
+    "docs/SECURITY_AND_PUBLICATION.md"
+  ],
+  "releaseDisposition": "MWP-070 security and privacy acceptance criteria are satisfied; encryption-at-rest and deletion/retraction limitations remain explicitly disclosed rather than overstated."
+}

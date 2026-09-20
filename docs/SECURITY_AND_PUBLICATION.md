@@ -1,5 +1,9 @@
 # Security and Publication Boundary
 
+The complete MWP-070 privacy, untrusted-data, custody, retention, revocation,
+and deletion-limit statement is in
+[`SECURITY_PRIVACY_RELEASE_GATES_2026-09-20.md`](SECURITY_PRIVACY_RELEASE_GATES_2026-09-20.md).
+
 - The service binds to loopback unless a complete non-loopback TLS
   configuration is explicitly supplied. `HAPA_WISDOM_STUDIO_ALLOW_NON_LOOPBACK=1`
   alone is insufficient: the Studio token must contain at least 32 UTF-8

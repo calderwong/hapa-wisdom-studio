@@ -34,6 +34,7 @@ class FixtureProviderHandler(BaseHTTPRequestHandler):
     model = "fixture-model"
     model_version = "a" * 64
     secret = ""
+    reasoning_only = False
     requests = []
 
     def log_message(self, format, *args):
@@ -54,6 +55,8 @@ class FixtureProviderHandler(BaseHTTPRequestHandler):
         if self.path == "/api/tags":
             return self._send({"models": [{"name": self.model, "digest": self.model_version}]})
         if self.path == "/health":
+            if self.mode == "openai":
+                return self._send({"status": "healthy", "default_model": self.model})
             return self._send({"status": "ok", "service": "hapa-llada-node", "api_version": "v1", "model": self.model, "model_loaded": True})
         if self.path == "/capabilities":
             return self._send({"service": "hapa-llada-node", "api_version": "v1", "modalities": {"text": {"engines": ["llada_mlx"], "models": [self.model], "features": ["completions"]}}})
@@ -67,21 +70,29 @@ class FixtureProviderHandler(BaseHTTPRequestHandler):
         type(self).requests.append({"method": "POST", "path": self.path, "authorization": self.headers.get("Authorization"), "body": body})
         if self.path == "/api/show":
             return self._send({"template": "<bos><turn>{{ messages }}<end>", "details": {"family": "fixture"}})
+        if self.path == "/v1/messages/count_tokens":
+            return self._send({"input_tokens": 137})
+        schema = body.get("format")
+        structured = body.get("structured_outputs")
+        if not isinstance(schema, dict) and isinstance(structured, dict):
+            schema = structured.get("json")
+        prompt = str(body.get("prompt", ""))
+        if not prompt and isinstance(body.get("messages"), list) and body["messages"]:
+            prompt = str(body["messages"][-1].get("content", ""))
         is_route = (
-            isinstance(body.get("format"), dict)
-            and "selected" in body["format"].get("properties", {})
-        ) or "COMPLETE_CARD_ACTIVATION_INDEX" in str(body.get("prompt", ""))
+            isinstance(schema, dict)
+            and "selected" in schema.get("properties", {})
+        ) or "COMPLETE_CARD_ACTIVATION_INDEX" in prompt
         is_distillation = (
-            isinstance(body.get("format"), dict)
-            and "candidates" in body["format"].get("properties", {})
-        ) or "Distill semantic candidates" in str(body.get("prompt", ""))
+            isinstance(schema, dict)
+            and "candidates" in schema.get("properties", {})
+        ) or "Distill semantic candidates" in prompt
         is_recollection = (
-            isinstance(body.get("format"), dict)
-            and "sourcePacketId" in body["format"].get("properties", {})
-            and "claims" in body["format"].get("properties", {})
+            isinstance(schema, dict)
+            and "sourcePacketId" in schema.get("properties", {})
+            and "claims" in schema.get("properties", {})
         )
         if is_recollection:
-            schema = body["format"]
             packet_id = schema["properties"]["sourcePacketId"]["const"]
             capsule_id = schema["properties"]["claims"]["items"]["properties"]["evidenceCapsuleIds"]["items"]["enum"][0]
             result = {
@@ -102,7 +113,7 @@ class FixtureProviderHandler(BaseHTTPRequestHandler):
                 "omissions": [],
             }
         elif is_distillation:
-            schema = body.get("format", {})
+            schema = schema or {}
             request_id = schema.get("properties", {}).get("requestId", {}).get("const")
             if not request_id:
                 prompt = str(body.get("prompt", ""))
@@ -147,6 +158,21 @@ class FixtureProviderHandler(BaseHTTPRequestHandler):
             result["diagnosis"] = self.secret
         if self.path == "/api/chat":
             return self._send({"model": self.model, "done": True, "prompt_eval_count": 137, "message": {"role": "assistant", "content": json.dumps(result)}})
+        if self.path == "/v1/chat/completions":
+            message = {"role": "assistant", "content": json.dumps(result)}
+            if self.reasoning_only:
+                message = {
+                    "role": "assistant",
+                    "content": "",
+                    "reasoning_content": json.dumps(result),
+                }
+            return self._send({
+                "id": "chatcmpl-fixture",
+                "object": "chat.completion",
+                "model": self.model,
+                "choices": [{"index": 0, "message": message, "finish_reason": "stop"}],
+                "usage": {"prompt_tokens": 137, "completion_tokens": 31, "total_tokens": 168, "total_time": 0.5},
+            })
         if self.path == "/v1/completions":
             return self._send({"api_version": "v1", "time": "2026-07-12T00:00:00Z", "id": "cmpl-fixture", "model": self.model, "choices": [{"index": 0, "text": json.dumps(result)}]})
         return self._send({"error": "not found"}, 404)
@@ -337,6 +363,7 @@ class ProviderRuntimeTests(unittest.TestCase):
         FixtureProviderHandler.model = "fixture-model"
         FixtureProviderHandler.model_version = "a" * 64
         FixtureProviderHandler.secret = ""
+        FixtureProviderHandler.reasoning_only = False
         FixtureProviderHandler.requests = []
         server = ThreadingHTTPServer(("127.0.0.1", 0), FixtureProviderHandler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -403,6 +430,106 @@ class ProviderRuntimeTests(unittest.TestCase):
         finally:
             server.shutdown(); server.server_close(); thread.join(timeout=2)
 
+    def test_omlx_adapter_requires_pinned_profile_and_uses_native_grammar(self):
+        server, thread, endpoint = self._fixture_server(mode="openai")
+        try:
+            self.config.write_text(json.dumps({
+                "schemaVersion": "hapa.provider-config.v1",
+                "selection": None,
+                "providers": {
+                    "omlx-local": {
+                        "endpoint": endpoint,
+                        "providerVersion": "0.7.0.dev2",
+                        "models": {
+                            "fixture-model": {
+                                "version": "revision:" + "c" * 40,
+                                "chatTemplateDigest": "d" * 64,
+                                "contextLimit": 262144,
+                                "quantization": "oQ4e-mtp",
+                                "repository": "fixture/qwen",
+                            }
+                        },
+                    }
+                },
+            }), encoding="utf-8")
+            registry = self.registry()
+            probe = registry.probe(
+                "omlx-local", depth="compatibility", model_id="fixture-model"
+            )
+            self.assertTrue(probe["reachable"])
+            self.assertTrue(probe["compatible"])
+            self.assertEqual("0.7.0.dev2", probe["providerVersion"])
+            self.assertEqual("revision:" + "c" * 40, probe["models"][0]["version"])
+            result, metadata = registry.adapters["omlx-local"].generate_result(
+                build_canary_request("fixture"), "fixture-model"
+            )
+            self.assertTrue(result["applicable"])
+            self.assertTrue(result["evidence"])
+            self.assertEqual("revision:" + "c" * 40, metadata["modelVersion"])
+            posted = next(
+                item for item in FixtureProviderHandler.requests
+                if item["path"] == "/v1/chat/completions"
+            )
+            self.assertFalse(posted["body"]["enable_thinking"])
+            self.assertIn("json", posted["body"]["structured_outputs"])
+            counted = registry.count_exact_chat_tokens(
+                "omlx-local", "fixture-model",
+                [{"role": "user", "content": "Count this fixture."}],
+            )
+            self.assertEqual(137, counted["promptTokenCount"])
+            self.assertEqual("d" * 64, counted["chatTemplateDigest"])
+        finally:
+            server.shutdown(); server.server_close(); thread.join(timeout=2)
+
+    def test_lmstudio_adapter_accepts_schema_json_in_reasoning_content(self):
+        server, thread, endpoint = self._fixture_server(mode="openai")
+        try:
+            FixtureProviderHandler.reasoning_only = True
+            self.config.write_text(json.dumps({
+                "schemaVersion": "hapa.provider-config.v1",
+                "selection": None,
+                "providers": {
+                    "lmstudio-local": {
+                        "endpoint": endpoint,
+                        "providerVersion": "0.4.13+1",
+                        "models": {
+                            "fixture-model": {
+                                "version": "artifact-manifest-sha256:" + "e" * 64,
+                                "chatTemplateDigest": "f" * 64,
+                                "contextLimit": 262144,
+                                "quantization": "MLX 4-bit",
+                                "repository": "fixture/qwen",
+                            }
+                        },
+                    }
+                },
+            }), encoding="utf-8")
+            registry = self.registry()
+            result, metadata = registry.adapters["lmstudio-local"].generate_result(
+                build_canary_request("fixture"), "fixture-model"
+            )
+            self.assertTrue(result["applicable"])
+            self.assertEqual(
+                "artifact-manifest-sha256:" + "e" * 64,
+                metadata["modelVersion"],
+            )
+            posted = next(
+                item for item in FixtureProviderHandler.requests
+                if item["path"] == "/v1/chat/completions"
+            )
+            self.assertEqual(
+                "json_schema", posted["body"]["response_format"]["type"]
+            )
+            projected = registry.adapters["lmstudio-local"]._lmstudio_grammar_schema({
+                "type": "array",
+                "uniqueItems": True,
+                "items": {"type": "object", "properties": {"x": {"type": "string"}}},
+            })
+            self.assertNotIn("uniqueItems", projected)
+            self.assertEqual("array", projected["type"])
+        finally:
+            server.shutdown(); server.server_close(); thread.join(timeout=2)
+
     def test_ollama_generated_recollection_is_closed_live_and_candidate_only(self):
         server, thread, endpoint = self._fixture_server()
         try:
@@ -411,7 +538,7 @@ class ProviderRuntimeTests(unittest.TestCase):
                 "schemaVersion": "hapa.generated-recollection-request.v1",
                 "inheritancePacketId": "inheritance-packet-fixture",
                 "executionId": "recollection-execution-fixture",
-                "promptRevision": "hapa-generated-recollection-v1",
+                "promptRevision": "hapa-generated-recollection-v1.1",
                 "purpose": "Provider adapter fixture.",
                 "identity": {"agentIdentityId": "agent:fixture", "characterInstanceId": "character:fixture"},
                 "scope": {"realm": "simulation", "timeline": None},

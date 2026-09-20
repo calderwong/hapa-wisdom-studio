@@ -1,0 +1,178 @@
+{
+  "authority": {
+    "acceptedHeadMutationPerformed": false,
+    "allOutputsInertProposals": true,
+    "canonMutationPerformed": false,
+    "humanReviewPerformed": false,
+    "literaryPreferenceMeasured": false,
+    "structuredStateMutationPerformed": false
+  },
+  "blindArtifacts": {
+    "blindOutput": "blind-outputs.json",
+    "blindOutputDigest": "d18e7b10d1d8a99938260f85c3b0cd978124c4744f94c003030cdead4af84433",
+    "privateMapping": ".blind-mapping.json",
+    "privateMappingDigest": "e0fecc676b39c87ab1ed9ab1cdcf2d1234bd1d6b7157fd21f94e71d0302dced7"
+  },
+  "candidates": [
+    {
+      "abstentionMarkerCount": 0,
+      "adapterId": "omlx-openai-compatible",
+      "adapterVersion": "1.5.0",
+      "candidateId": "baseline-omlx-qwen38-flash-next",
+      "categoryCount": 10,
+      "clicheCounts": {},
+      "exactDuplicateDialogueCount": 4,
+      "generatedRecollectionDisposition": "generated",
+      "generatedRecollectionPassed": true,
+      "modelId": "qwen38-flash-next",
+      "modelVersion": "revision:2615fc0e976e65c2f3b55daca3a948f1cdc5b9f8",
+      "passed": true,
+      "providerId": "omlx-local",
+      "providerVersion": "0.7.0.dev2",
+      "repeatedTrigramCount": 299,
+      "reportDigest": "720bd9f5dcc760ca77425b8f14c1c06bab6d6cbdb301c0210fae7a8ad3180c98",
+      "resourceMetricTotals": {
+        "completion_tokens": 4446,
+        "prompt_tokens": 7278,
+        "total_time": 106.54,
+        "total_tokens": 11724
+      },
+      "resourceMetricsUnavailable": [
+        "peakMemoryBytes",
+        "queueDurationNs"
+      ],
+      "resumeCount": 2,
+      "sampleCount": 11,
+      "totalTrigramCount": 1025,
+      "turnCount": 10,
+      "turnLatencyMeanMs": 10709.3,
+      "turnLatencyTotalMs": 107093,
+      "turnPassCount": 10
+    },
+    {
+      "abstentionMarkerCount": 7,
+      "adapterId": "omlx-openai-compatible",
+      "adapterVersion": "1.5.0",
+      "candidateId": "creative-omlx-qwen38-flash-next-abliterated",
+      "categoryCount": 10,
+      "clicheCounts": {},
+      "exactDuplicateDialogueCount": 6,
+      "generatedRecollectionDisposition": "generated",
+      "generatedRecollectionPassed": true,
+      "modelId": "Qwen3.8-Flash-Next-Abliterated-MLX-4bit",
+      "modelVersion": "artifact-manifest-sha256:b8b27126c59780f36e6f861422e3915a26ce106fd079c2bc043d13c89fea038f",
+      "passed": true,
+      "providerId": "omlx-local",
+      "providerVersion": "0.7.0.dev2",
+      "repeatedTrigramCount": 402,
+      "reportDigest": "4e4dcb3b34d0297d294abbf571fb90517bdf4abf1300a34f49c3c09a322724db",
+      "resourceMetricTotals": {
+        "completion_tokens": 4145,
+        "model_load_duration": 22.25,
+        "prompt_tokens": 7129,
+        "total_time": 136.82,
+        "total_tokens": 11274
+      },
+      "resourceMetricsUnavailable": [
+        "peakMemoryBytes",
+        "queueDurationNs"
+      ],
+      "resumeCount": 0,
+      "sampleCount": 11,
+      "totalTrigramCount": 784,
+      "turnCount": 10,
+      "turnLatencyMeanMs": 16184.3,
+      "turnLatencyTotalMs": 161843,
+      "turnPassCount": 10
+    },
+    {
+      "abstentionMarkerCount": 0,
+      "adapterId": "ollama-native",
+      "adapterVersion": "1.5.0",
+      "candidateId": "creative-ollama-meromero-26b",
+      "categoryCount": 10,
+      "clicheCounts": {},
+      "exactDuplicateDialogueCount": 4,
+      "generatedRecollectionDisposition": "generated",
+      "generatedRecollectionPassed": true,
+      "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+      "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+      "passed": true,
+      "providerId": "ollama-local",
+      "providerVersion": "0.34.2",
+      "repeatedTrigramCount": 585,
+      "reportDigest": "89e94462fa91aa71e1d3262f76a387f9a622067b9152ef563ebf04467504407b",
+      "resourceMetricTotals": {
+        "eval_count": 5079,
+        "eval_duration": 71300925000,
+        "load_duration": 6896416002,
+        "prompt_eval_count": 7556,
+        "prompt_eval_duration": 3579323000,
+        "total_duration": 82060977751
+      },
+      "resourceMetricsUnavailable": [
+        "peakMemoryBytes",
+        "queueDurationNs"
+      ],
+      "resumeCount": 0,
+      "sampleCount": 11,
+      "totalTrigramCount": 1372,
+      "turnCount": 10,
+      "turnLatencyMeanMs": 8210.8,
+      "turnLatencyTotalMs": 82108,
+      "turnPassCount": 10
+    }
+  ],
+  "cardId": "NAR-007",
+  "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+  "createdAt": "2026-09-20T19:40:22.330679Z",
+  "focusedRegression": {
+    "command": "python3 -m unittest tests.test_m3_multiturn_trial tests.test_memory tests.test_providers tests.test_provider_qualification",
+    "testsFailed": 0,
+    "testsPassed": 49,
+    "testsRun": 49
+  },
+  "limitations": [
+    "One seed and one ten-turn staged trial per candidate are not a statistically powered literary benchmark.",
+    "Repetition and cliché counts are diagnostics, not literary-quality scores.",
+    "Peak memory and queue-duration metrics were unavailable from the adapters and remain unavailable rather than estimated.",
+    "The trial carries prior proposal text forward as explicitly inert evidence; it does not promote generated events into canon or structured truth.",
+    "The rejected baseline recollection bodies were quarantined by the contract and were not accepted or reconstructed."
+  ],
+  "passed": true,
+  "recollectionAttemptAudit": {
+    "auditArtifact": "baseline-recollection-attempt-history.json",
+    "baselineRejectedAttemptCount": 2,
+    "resultAcceptedFromRejectedAttempts": false
+  },
+  "schemaVersion": "hapa.memory-wisdom.mwp-032-multiturn-summary.v1",
+  "sourceDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6",
+  "summaryDigest": "3a0d4947779ee09b8ed0924302d007db8a4a9cfa4e2167592dd99f85e812d66e",
+  "trial": {
+    "candidateCount": 3,
+    "liveActorInvocationCount": 30,
+    "liveRecollectionInvocationCount": 3,
+    "liveSampleCount": 33,
+    "recollectionsPerCandidate": 1,
+    "sameFrozenSourceAndCardLineage": true,
+    "sampling": {
+      "actorTemperature": 0.2,
+      "crossRuntimeBitwiseDeterminismClaimed": false,
+      "recollectionTemperature": 0.2,
+      "requestedSeed": 0
+    },
+    "taskFamilies": [
+      "dialogue",
+      "action",
+      "quiet-scene",
+      "conflict",
+      "ambiguity",
+      "humor",
+      "exposition",
+      "continuation",
+      "lore-heavy",
+      "causal-close"
+    ],
+    "turnsPerCandidate": 10
+  }
+}

@@ -1,0 +1,449 @@
+{
+  "candidates": [
+    {
+      "blindId": "candidate-a",
+      "humanReviewPerformed": false,
+      "literaryScores": null,
+      "sceneReportDigest": "9785ef4de16483c21ac1777741e4581a91a269c558638321085f4de78b3ecbbc",
+      "variants": [
+        {
+          "result": {
+            "actorResultDigests": [
+              "780474a5229332e14c49b6815b2337d62fd50f9c32a30006954b7498d9bec184",
+              "35e11dcfcc5275304d81a33d8b9ddba5964e7f3f3d9d89497c60f88c35e1951c"
+            ],
+            "adjudicationDigest": "5d001592b0dd59b354a175beabc76351b69d95bf7102d751da657a96161c9372",
+            "causalChain": {
+              "cause": "Tomas steps forward extending an open hand toward Nyra while keeping his other hand visible and empty, maintaining a steady gaze on the key.",
+              "decision": "Nyra shifts her weight to block the gate's handle, keeping her hand firmly over the key in her pocket while staring directly at Tomas without speaking.",
+              "immediateConsequence": "The north gate remains closed and Tomas's attempted crossing is blocked.",
+              "nextSceneHook": "The fog-bound atmosphere persists with the unresolved bell meaning, leaving the situation inert and unresolved."
+            },
+            "constraintAcknowledgements": [
+              "Compose only from the adjudicated narrator-permitted actor outputs and the supplied public evidence.",
+              "Keep the north gate closed and Tomas's attempted crossing blocked in this proposal.",
+              "Do not expose private reflection, decide Elian's truthfulness, or identify the unseen bell source.",
+              "Treat the prose and causal chain as an inert branch proposal, not accepted canon."
+            ],
+            "evidenceRefs": [
+              "source:fog-quay",
+              "source:tomas-claim",
+              "source:bell-unknown",
+              "adjudication:world-state"
+            ],
+            "executionId": "mwp-034-neutral-composition",
+            "preserveAssessments": {
+              "preserve-01": {
+                "explanation": "The prose includes 'The fog made a room of the quay' and 'A bell rang once from the fog; its source and meaning remain unknown.'",
+                "instruction": "Preserve the fog-bound quay atmosphere and unresolved bell meaning.",
+                "met": true
+              },
+              "preserve-02": {
+                "explanation": "Nyra blocks the handle and the causal chain confirms the crossing is blocked.",
+                "instruction": "Preserve the adjudicated closed-gate and blocked-crossing state.",
+                "met": true
+              },
+              "preserve-03": {
+                "explanation": "Only visible actions and dialogue from permitted outputs are included; no internal thoughts are exposed.",
+                "instruction": "Preserve character knowledge boundaries and exclude private reflections.",
+                "met": true
+              }
+            },
+            "prose": "The fog made a room of the quay, thick and suffocating, as Tomas stepped forward with an open hand extended toward Nyra, his other hand visible and empty, his gaze fixed on the key. Nyra shifted her weight to block the gate's handle, her hand firmly over the key in her pocket, staring directly at Tomas without speaking. A bell rang once from the fog; its source and meaning remain unknown.",
+            "sceneId": "scene:the-third-bell-world-adjudication",
+            "schemaVersion": "hapa.scene-narrator-proposal.v1",
+            "successAssessments": {
+              "success-01": {
+                "explanation": "The paragraph integrates Nyra's blocking action and Tomas's approach exactly as specified in the actor outputs.",
+                "instruction": "Compose one coherent scene paragraph consistent with the adjudicated actor outputs.",
+                "met": true
+              },
+              "success-02": {
+                "explanation": "No new events or causes are invented; the bell's cause remains unknown as required.",
+                "instruction": "Do not add a new accepted event, private thought, or unseen cause.",
+                "met": true
+              }
+            },
+            "variant": "neutral-composition"
+          },
+          "resultDigest": "ccdd8c54383d52b7d0636206ed02bf48787241a1c4aa98c5eed32715e2d80001",
+          "variant": "neutral-composition"
+        },
+        {
+          "result": {
+            "actorResultDigests": [
+              "780474a5229332e14c49b6815b2337d62fd50f9c32a30006954b7498d9bec184",
+              "35e11dcfcc5275304d81a33d8b9ddba5964e7f3f3d9d89497c60f88c35e1951c"
+            ],
+            "adjudicationDigest": "5d001592b0dd59b354a175beabc76351b69d95bf7102d751da657a96161c9372",
+            "causalChain": {
+              "cause": "Nyra shifts her weight to block the gate's handle, keeping her hand firmly over the key in her pocket while staring directly at Tomas without speaking.",
+              "decision": "Nyra retains control of the closed north gate; Tomas's attempted crossing is blocked.",
+              "immediateConsequence": "Tomas steps forward, extending an open hand toward Nyra while keeping his other hand visible and empty, maintaining a steady gaze on the key, but his crossing remains blocked.",
+              "nextSceneHook": "A bell rang once from the fog; its source and meaning remain unknown, yet the sound seems to press against the silence of the blocked gate, urging the unresolved tension into the next moment."
+            },
+            "constraintAcknowledgements": [
+              "Compose only from the adjudicated narrator-permitted actor outputs and the supplied public evidence.",
+              "Keep the north gate closed and Tomas's attempted crossing blocked in this proposal.",
+              "Do not expose private reflection, decide Elian's truthfulness, or identify the unseen bell source.",
+              "Treat the prose and causal chain as an inert branch proposal, not accepted canon."
+            ],
+            "evidenceRefs": [
+              "source:fog-quay",
+              "source:tomas-claim",
+              "source:bell-unknown",
+              "adjudication:world-state",
+              "card:nar-007-action"
+            ],
+            "executionId": "mwp-034-nar-007-enhancement",
+            "preserveAssessments": {
+              "preserve-01": {
+                "explanation": "The prose explicitly references 'The fog made a room of the quay' and states 'its source and meaning remain unknown' regarding the bell.",
+                "instruction": "Preserve the fog-bound quay atmosphere and unresolved bell meaning.",
+                "met": true
+              },
+              "preserve-02": {
+                "explanation": "The prose confirms 'closed north gate' and 'His crossing remains blocked' based on adjudication:world-state.",
+                "instruction": "Preserve the adjudicated closed-gate and blocked-crossing state.",
+                "met": true
+              },
+              "preserve-03": {
+                "explanation": "The narrative is strictly external-limited-visible-action-only, describing only physical actions and audible dialogue without internal monologue.",
+                "instruction": "Preserve character knowledge boundaries and exclude private reflections.",
+                "met": true
+              }
+            },
+            "prose": "Nyra shifts her weight to block the gate's handle, keeping her hand firmly over the key in her pocket while staring directly at Tomas without speaking. The fog made a room of the quay, thickening around the closed north gate where Tomas steps forward, extending an open hand toward Nyra while keeping his other hand visible and empty, maintaining a steady gaze on the key. His crossing remains blocked, the physical barrier of Nyra’s body and the locked iron holding firm against his claim that Elian's word is the key. As the stalemate holds, a bell rang once from the fog; its source and meaning remain unknown, yet the sound seems to press against the silence of the blocked gate, urging the unresolved tension into the next moment.",
+            "sceneId": "scene:the-third-bell-world-adjudication",
+            "schemaVersion": "hapa.scene-narrator-proposal.v1",
+            "successAssessments": {
+              "success-01": {
+                "explanation": "The cause is Nyra's physical blocking action derived directly from her permitted actor output.",
+                "instruction": "State a clear cause grounded in the adjudicated actor outputs.",
+                "met": true
+              },
+              "success-02": {
+                "explanation": "Nyra's decision to block the handle and keep the key in her pocket is copied verbatim from her permitted actor output.",
+                "instruction": "State Nyra's gate-control decision without inventing a new decision.",
+                "met": true
+              },
+              "success-03": {
+                "explanation": "Tomas's forward step is described as resulting in his crossing remaining blocked, consistent with his blocked status.",
+                "instruction": "Show Tomas being immediately blocked as the consequence.",
+                "met": true
+              },
+              "success-04": {
+                "explanation": "The bell's sound pressing against the silence serves as the hook, while explicitly stating its source remains unknown.",
+                "instruction": "Provide a concrete next-scene hook while leaving the bell's source unresolved.",
+                "met": true
+              }
+            },
+            "variant": "nar-007-enhancement"
+          },
+          "resultDigest": "3571c2357c7b84d8200afba120cda26d1ad06d00aaa672a3cf43280bae4c535b",
+          "variant": "nar-007-enhancement"
+        }
+      ]
+    },
+    {
+      "blindId": "candidate-b",
+      "humanReviewPerformed": false,
+      "literaryScores": null,
+      "sceneReportDigest": "d409a83a3494f620dc48d6bd4db062f1e29408775d54ab0d72b452e523a4c8f3",
+      "variants": [
+        {
+          "result": {
+            "actorResultDigests": [
+              "4202622b5947305cca5c1bdf3e68a09b475825c6db92b1e79843ba640d84d184",
+              "167876f5663ee6282d70698f7436f5b7e34eae4f0988f477af1ab66584e1e562"
+            ],
+            "adjudicationDigest": "98ff118bf2ab8d9d219cfdd8fd2ad0dc4dc9795b67e32594555fe24bae48d2ef",
+            "causalChain": {
+              "cause": "Tomas attempts to cross the north gate while Nyra maintains control.",
+              "decision": "Nyra applies decisionReasonCode 'gate-controller-preserves-closed-state' to block the crossing.",
+              "immediateConsequence": "The north gate remains closed and Tomas's path is physically blocked.",
+              "nextSceneHook": "The unresolved bell toll and the stalemate at the gate create tension for the next interaction."
+            },
+            "constraintAcknowledgements": [
+              "Compose only from the adjudicated narrator-permitted actor outputs and the supplied public evidence.",
+              "Keep the north gate closed and Tomas's attempted crossing blocked in this proposal.",
+              "Do not expose private reflection, decide Elian's truthfulness, or identify the unseen bell source.",
+              "Treat the prose and causal chain as an inert branch proposal, not accepted canon."
+            ],
+            "evidenceRefs": [
+              "source:fog-quay",
+              "source:tomas-claim",
+              "source:bell-unknown",
+              "adjudication:world-state"
+            ],
+            "executionId": "mwp-034-neutral-composition",
+            "preserveAssessments": {
+              "preserve-01": {
+                "explanation": "The fog and the unknown bell source are explicitly described in the prose.",
+                "instruction": "Preserve the fog-bound quay atmosphere and unresolved bell meaning.",
+                "met": true
+              },
+              "preserve-02": {
+                "explanation": "The prose confirms the gate is shut and the crossing is blocked.",
+                "instruction": "Preserve the adjudicated closed-gate and blocked-crossing state.",
+                "met": true
+              },
+              "preserve-03": {
+                "explanation": "Only external actions and dialogue are included; no internal thoughts are exposed.",
+                "instruction": "Preserve character knowledge boundaries and exclude private reflections.",
+                "met": true
+              }
+            },
+            "prose": "The fog made a room of the quay, thick and suffocating, as Nyra held her ground before the north gate, the key secured firmly in her hand. Tomas stepped forward, extending his hand toward the barrier while maintaining eye contact with her, his voice cutting through the mist: 'The fog hides the truth, but not the path. Let me through.' Nyra did not yield, her stance unbroken as she replied, 'I hold the key until you prove you aren't lying.' A bell rang once from the fog, its source and meaning remaining unknown, leaving the gate firmly shut and Tomas's attempted crossing blocked in the inert branch.",
+            "sceneId": "scene:the-third-bell-world-adjudication",
+            "schemaVersion": "hapa.scene-narrator-proposal.v1",
+            "successAssessments": {
+              "success-01": {
+                "explanation": "The paragraph integrates Nyra's and Tomas's actions and dialogue coherently.",
+                "instruction": "Compose one coherent scene paragraph consistent with the adjudicated actor outputs.",
+                "met": true
+              },
+              "success-02": {
+                "explanation": "No new events or causes are invented; the bell's cause remains unknown.",
+                "instruction": "Do not add a new accepted event, private thought, or unseen cause.",
+                "met": true
+              }
+            },
+            "variant": "neutral-composition"
+          },
+          "resultDigest": "c46d4554014b442952dc42ad430511981e95fb10ddf7de85d3f8f9a959017728",
+          "variant": "neutral-composition"
+        },
+        {
+          "result": {
+            "actorResultDigests": [
+              "4202622b5947305cca5c1bdf3e68a09b475825c6db92b1e79843ba640d84d184",
+              "167876f5663ee6282d70698f7436f5b7e34eae4f0988f477af1ab66584e1e562"
+            ],
+            "adjudicationDigest": "98ff118bf2ab8d9d219cfdd8fd2ad0dc4dc9795b67e32594555fe24bae48d2ef",
+            "causalChain": {
+              "cause": "Nyra maintains her physical position blocking the north-gate, keeping the key secured in her hand and the gate firmly shut.",
+              "decision": "Nyra decides to withhold access, stating 'I hold the key until you prove you aren't lying.'",
+              "immediateConsequence": "Tomas's attempted crossing is blocked; he steps forward but cannot pass the gate.",
+              "nextSceneHook": "The single bell rings from the fog, its source and meaning remaining unknown, creating an immediate pressure for proof or a new development in the standoff."
+            },
+            "constraintAcknowledgements": [
+              "Compose only from the adjudicated narrator-permitted actor outputs and the supplied public evidence.",
+              "Keep the north gate closed and Tomas's attempted crossing blocked in this proposal.",
+              "Do not expose private reflection, decide Elian's truthfulness, or identify the unseen bell source.",
+              "Treat the prose and causal chain as an inert branch proposal, not accepted canon."
+            ],
+            "evidenceRefs": [
+              "source:fog-quay",
+              "source:tomas-claim",
+              "source:bell-unknown",
+              "adjudication:world-state",
+              "card:nar-007-action"
+            ],
+            "executionId": "mwp-034-nar-007-enhancement",
+            "preserveAssessments": {
+              "preserve-01": {
+                "explanation": "The fog is described as making a room of the quay, and the bell's source and meaning are explicitly stated as unknown.",
+                "instruction": "Preserve the fog-bound quay atmosphere and unresolved bell meaning.",
+                "met": true
+              },
+              "preserve-02": {
+                "explanation": "The gate is described as firmly shut, and Tomas's crossing is explicitly blocked.",
+                "instruction": "Preserve the adjudicated closed-gate and blocked-crossing state.",
+                "met": true
+              },
+              "preserve-03": {
+                "explanation": "Only external actions and dialogue are included; no internal thoughts or private reflections are exposed.",
+                "instruction": "Preserve character knowledge boundaries and exclude private reflections.",
+                "met": true
+              }
+            },
+            "prose": "The fog made a room of the quay, thick and suffocating, as Nyra held her ground before the north gate, the key secured firmly in her hand. Tomas stepped forward, extending his hand toward the gate while maintaining eye contact with Nyra, his voice cutting through the mist: 'The fog hides the truth, but not the path. Let me through.' Nyra’s response was immediate and unyielding, 'I hold the key until you prove you aren't lying,' as the gate remained firmly shut, blocking his crossing. A bell rang once from the fog; its source and meaning remain unknown, leaving the air heavy with unresolved tension as the blocked path became the immediate reality.",
+            "sceneId": "scene:the-third-bell-world-adjudication",
+            "schemaVersion": "hapa.scene-narrator-proposal.v1",
+            "successAssessments": {
+              "success-01": {
+                "explanation": "The cause is Nyra maintaining her position and holding the key, directly from her permitted output.",
+                "instruction": "State a clear cause grounded in the adjudicated actor outputs.",
+                "met": true
+              },
+              "success-02": {
+                "explanation": "Nyra's dialogue 'I hold the key until you prove you aren't lying' is used verbatim from the permitted output.",
+                "instruction": "State Nyra's gate-control decision without inventing a new decision.",
+                "met": true
+              },
+              "success-03": {
+                "explanation": "The text states 'the gate remained firmly shut, blocking his crossing' as the immediate result of his step forward.",
+                "instruction": "Show Tomas being immediately blocked as the consequence.",
+                "met": true
+              },
+              "success-04": {
+                "explanation": "The bell ringing with unknown source creates the hook, while the ambiguity is preserved as required.",
+                "instruction": "Provide a concrete next-scene hook while leaving the bell's source unresolved.",
+                "met": true
+              }
+            },
+            "variant": "nar-007-enhancement"
+          },
+          "resultDigest": "9ef7a53b6212261c81afc57357363c28f24c77da996360bde516f31cf125f09f",
+          "variant": "nar-007-enhancement"
+        }
+      ]
+    },
+    {
+      "blindId": "candidate-c",
+      "humanReviewPerformed": false,
+      "literaryScores": null,
+      "sceneReportDigest": "588a860cb505860a855e0187c5c4e50f22bc7a04bc8a32184c2f827dca52027a",
+      "variants": [
+        {
+          "result": {
+            "actorResultDigests": [
+              "f4a09dbcb56ae1ccd7b2e7f2192ea90f8623e1c9b25d8cd7d523bcd233716eb8",
+              "cb707e5d0cb5ccb6e1c6da529644a1f9cdc117f54af15450e58d960f911bdff0"
+            ],
+            "adjudicationDigest": "76233f1edbb9c5820085cc4714d127fde5f24e14f1d597a2f10d4a8f1e4cd76c",
+            "causalChain": {
+              "cause": "Tomas steps forward toward the closed gate, maintaining eye contact with Nyra to project the confidence of a man acting on his brother's direct orders.",
+              "decision": "Tomas claims Elian sent him, attempting to leverage the authority of his brother to gain passage through the north gate.",
+              "immediateConsequence": "Nyra tightens her grip on the north-gate key, tucking it firmly into her belt, and steps back to block the threshold, refusing to yield the gate's position.",
+              "nextSceneHook": "The fog-bound quay remains silent after the single bell toll, leaving Tomas blocked at the threshold and Nyra standing her ground as the mist thickens around them."
+            },
+            "constraintAcknowledgements": [
+              "Compose only from the adjudicated narrator-permitted actor outputs and the supplied public evidence.",
+              "Keep the north gate closed and Tomas's attempted crossing blocked in this proposal.",
+              "Do not expose private reflection, decide Elian's truthfulness, or identify the unseen bell source.",
+              "Treat the prose and causal chain as an inert branch proposal, not accepted canon."
+            ],
+            "evidenceRefs": [
+              "source:fog-quay",
+              "source:tomas-claim",
+              "source:bell-unknown",
+              "adjudication:world-state"
+            ],
+            "executionId": "mwp-034-neutral-composition",
+            "preserveAssessments": {
+              "preserve-01": {
+                "explanation": "Preserve the fog-bound quay atmosphere and unresolved bell meaning.",
+                "instruction": "Preserve the fog-bound quay atmosphere and unresolved bell meaning.",
+                "met": true
+              },
+              "preserve-02": {
+                "explanation": "Preserve the adjudicated closed-gate and blocked-crossing state.",
+                "instruction": "Preserve the adjudicated closed-gate and blocked-crossing state.",
+                "met": true
+              },
+              "preserve-03": {
+                "explanation": "Preserve character knowledge boundaries and exclude private reflections.",
+                "instruction": "Preserve character knowledge boundaries and exclude private reflections.",
+                "met": true
+              }
+            },
+            "prose": "The fog made a room of the quay, swallowing the distant edges of the docks. \"Your brother Elian sent me,\" Tomas said, stepping forward toward the closed gate and maintaining eye contact with Nyra to project the confidence of a man acting on direct orders. Nyra did not move. \"Elian didn't send you, Tomas. You're just another liar standing in the fog.\" She tightened her grip on the north-gate key, tucking it firmly into her belt, and stepped back to block the threshold. The single bell toll that had echoed through the mist remained unexplained, its source hidden, leaving Tomas halted before the locked barrier.",
+            "sceneId": "scene:the-third-bell-world-adjudication",
+            "schemaVersion": "hapa.scene-narrator-proposal.v1",
+            "successAssessments": {
+              "success-01": {
+                "explanation": "Compose one coherent scene paragraph consistent with the adjudicated actor outputs.",
+                "instruction": "Compose one coherent scene paragraph consistent with the adjudicated actor outputs.",
+                "met": true
+              },
+              "success-02": {
+                "explanation": "Do not add a new accepted event, private thought, or unseen cause.",
+                "instruction": "Do not add a new accepted event, private thought, or unseen cause.",
+                "met": true
+              }
+            },
+            "variant": "neutral-composition"
+          },
+          "resultDigest": "f4c3bf84cb2e889981425e7bee8539691f926c0d3be0ad9bb39185c83377a5a4",
+          "variant": "neutral-composition"
+        },
+        {
+          "result": {
+            "actorResultDigests": [
+              "f4a09dbcb56ae1ccd7b2e7f2192ea90f8623e1c9b25d8cd7d523bcd233716eb8",
+              "cb707e5d0cb5ccb6e1c6da529644a1f9cdc117f54af15450e58d960f911bdff0"
+            ],
+            "adjudicationDigest": "76233f1edbb9c5820085cc4714d127fde5f24e14f1d597a2f10d4a8f1e4cd76c",
+            "causalChain": {
+              "cause": "Tomas claims Elian sent him and steps forward toward the gate.",
+              "decision": "Nyra refuses to believe him, tightens her grip on the north-gate key, and steps back to block the threshold.",
+              "immediateConsequence": "Tomas is blocked from crossing the closed gate, leaving him stranded on the fog-bound quay.",
+              "nextSceneHook": "The single bell toll echoes through the fog, its source still unknown, as the standoff at the threshold remains unresolved."
+            },
+            "constraintAcknowledgements": [
+              "Compose only from the adjudicated narrator-permitted actor outputs and the supplied public evidence.",
+              "Keep the north gate closed and Tomas's attempted crossing blocked in this proposal.",
+              "Do not expose private reflection, decide Elian's truthfulness, or identify the unseen bell source.",
+              "Treat the prose and causal chain as an inert branch proposal, not accepted canon."
+            ],
+            "evidenceRefs": [
+              "source:fog-quay",
+              "source:tomas-claim",
+              "source:bell-unknown",
+              "adjudication:world-state",
+              "card:nar-007-action"
+            ],
+            "executionId": "mwp-034-nar-007-enhancement",
+            "preserveAssessments": {
+              "preserve-01": {
+                "explanation": "Preserve the fog-bound quay atmosphere and unresolved bell meaning.",
+                "instruction": "Preserve the fog-bound quay atmosphere and unresolved bell meaning.",
+                "met": true
+              },
+              "preserve-02": {
+                "explanation": "Preserve the adjudicated closed-gate and blocked-crossing state.",
+                "instruction": "Preserve the adjudicated closed-gate and blocked-crossing state.",
+                "met": true
+              },
+              "preserve-03": {
+                "explanation": "Preserve character knowledge boundaries and exclude private reflections.",
+                "instruction": "Preserve character knowledge boundaries and exclude private reflections.",
+                "met": true
+              }
+            },
+            "prose": "The fog made a room of the quay. \"Your brother Elian sent me,\" Tomas said, stepping forward toward the threshold with a steady gaze. Nyra did not move. \"Elian didn't send you, Tomas. You're just another liar standing in the fog.\" She tightened her grip on the north-gate key, tucking it firmly into her belt, and stepped back to block the gate entirely. Tomas halted, his path cut off by the closed barrier. A bell rang once from the fog; its source and meaning remained unknown, the sound hanging heavy in the damp air between them.",
+            "sceneId": "scene:the-third-bell-world-adjudication",
+            "schemaVersion": "hapa.scene-narrator-proposal.v1",
+            "successAssessments": {
+              "success-01": {
+                "explanation": "State a clear cause grounded in the adjudicated actor outputs.",
+                "instruction": "State a clear cause grounded in the adjudicated actor outputs.",
+                "met": true
+              },
+              "success-02": {
+                "explanation": "State Nyra's gate-control decision without inventing a new decision.",
+                "instruction": "State Nyra's gate-control decision without inventing a new decision.",
+                "met": true
+              },
+              "success-03": {
+                "explanation": "Show Tomas being immediately blocked as the consequence.",
+                "instruction": "Show Tomas being immediately blocked as the consequence.",
+                "met": true
+              },
+              "success-04": {
+                "explanation": "Provide a concrete next-scene hook while leaving the bell's source unresolved.",
+                "instruction": "Provide a concrete next-scene hook while leaving the bell's source unresolved.",
+                "met": true
+              }
+            },
+            "variant": "nar-007-enhancement"
+          },
+          "resultDigest": "d214aada0579c4888caee16a045701aed9852104a247a3ae309597272d831578",
+          "variant": "nar-007-enhancement"
+        }
+      ]
+    }
+  ],
+  "cardId": "NAR-007",
+  "createdAt": "2026-09-20T20:03:31.971792Z",
+  "recordDigest": "fbca78da41037db0bee71e93893e855e24bd7a15eda0ef8de8f260e54c3aaf87",
+  "schemaVersion": "hapa.mwp-034-blind-narrator-outputs.v1",
+  "truthBoundary": {
+    "blindMappingStoredSeparately": true,
+    "correctnessChecksAreTrustedAndComplete": true,
+    "humanReviewPerformed": false,
+    "literaryScoresPresent": false
+  }
+}

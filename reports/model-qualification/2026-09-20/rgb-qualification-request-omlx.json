@@ -1,0 +1,16 @@
+{
+  "accessScope": "local-private",
+  "assertionReconciliationIds": [],
+  "evidenceCapsuleIds": [
+    "evidence-capsule-abe74003f5c84616c07cc68e"
+  ],
+  "modelId": "qwen38-flash-next",
+  "promptRevision": "hapa-memory-rgb-v1",
+  "providerId": "omlx-local",
+  "purpose": "Qualify independent Red and Blue interpretation followed by Green reconciliation against one frozen exact-evidence snapshot using the installed oMLX Qwen3.8 instruction/reasoning checkpoint.",
+  "realm": "real-interaction",
+  "sourceOccurrenceIds": [
+    "occurrence-9cfc192bb9a511275ad23742"
+  ],
+  "timeline": null
+}

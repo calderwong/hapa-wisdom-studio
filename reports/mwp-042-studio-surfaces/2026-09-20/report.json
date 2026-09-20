@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "hapa.mwp042-studio-surfaces-report.v1",
+  "taskId": "MWP-042",
+  "generatedAt": "2026-09-20",
+  "card": {
+    "cardId": "NAR-007",
+    "name": "Causal Chain Integrity",
+    "revisionId": "cardrev-8b1b21f2c0984b6d",
+    "catalogRowDigest": "285d52502ff92a9ea51a1649e98e93a515c80d436fb873cfb9c8f7915318b654",
+    "materializationDigest": "5d0ed0927182dcc161f557df95f0828ed51e94bf6f8c4dd8c8efc289cc0a4b55",
+    "sourceDigest": "9f9337ecdfd8d61d4a48b3d3fbf716ffc3a61baf732a3a925f10392e68317d5f",
+    "outputContractId": "wisdom-card-output:NAR-007:0.2",
+    "outputContractDigest": "66ec065ff5861a8719ee0d85f32bf87b4496762f920f0877ae126a413ccd5ff2"
+  },
+  "acceptance": {
+    "cardLab": {
+      "passed": true,
+      "evidence": [
+        "Exact Card revision and catalog/materialization/source digests are visible.",
+        "Exact evidence capsule, evidence-to-extract fields, evaluation protocol, comparison field, and literal 0/2/4 anchors are visible.",
+        "The curator-authored preserve/success contract is labeled separately from source-derived fields.",
+        "Governance cases and counterexamples carry explicit actor/authorship and candidate truth labels when present.",
+        "NAR-007 currently reports no recorded governance cases; the UI explicitly states that absence is not universal-validity evidence."
+      ]
+    },
+    "modeStudio": {
+      "passed": true,
+      "evidence": [
+        "Evaluate, recommend, enhance, storyboard, generate, and update modes declare role, executor, model policy, capability canary, hard completion budget, and provenance.",
+        "Invalid JSON, unresolved exact-binding placeholders, missing project/provider/canary, and unavailable closed contracts fail closed before execution.",
+        "The default evaluate template visibly blocks on LOAD_WISDOM_CARDS_FIRST rather than silently executing with an unresolved binding."
+      ]
+    },
+    "changesAndBlindReview": {
+      "passed": true,
+      "evidence": [
+        "Patch Preview reports memory baseline dependencies, unknown candidate effects, canon proposal-only status, and identity-linked dependencies without mutating any boundary.",
+        "Blind Review reports memory evaluation-record scope, no canon acceptance, and reader-role separation from story or Avatar identity without revealing the A/B mapping.",
+        "Existing branch, exact diff, partial selection, human approval, accepted-head, and blind-review authority boundaries remain intact."
+      ]
+    }
+  },
+  "verification": {
+    "javascriptSyntax": [
+      "node --check web/app.js",
+      "node --check web/mode-studio.js"
+    ],
+    "focused": {
+      "testsRun": 28,
+      "testsPassed": 28,
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_author_ui tests.test_mode_ui tests.test_mwp042_surfaces tests.test_wisdom_candidates"
+    },
+    "fullRegression": {
+      "testsRun": 1038,
+      "testsPassed": 1038,
+      "elapsedSeconds": 268.866,
+      "loopbackEnabled": true,
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -q"
+    },
+    "diffCheck": "clean",
+    "liveBrowser": {
+      "url": "http://127.0.0.1:8812/",
+      "cardLabNAR007Verified": true,
+      "modeStudioPreflightVerified": true,
+      "changesBoundaryVerified": true,
+      "blindReviewBoundaryVerified": true,
+      "browserConsoleErrors": 0
+    }
+  },
+  "authorityBoundary": {
+    "acceptedManuscriptChanged": false,
+    "canonChanged": false,
+    "memoryTruthChanged": false,
+    "avatarParticipationClaimed": false,
+    "humanLiteraryScoresSynthesized": false
+  },
+  "openHumanGate": {
+    "taskId": "MWP-035",
+    "downstreamTaskId": "MWP-036",
+    "status": "open",
+    "required": "Two sealed blinded human literary score sets remain required before literary preference, voice preservation, creative admission, MWP-035 completion, or MWP-036 completion can be claimed."
+  }
+}

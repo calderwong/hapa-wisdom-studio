@@ -1,0 +1,22 @@
+{
+  "providers": {
+    "omlx-local": {
+      "endpoint": "http://127.0.0.1:8001",
+      "models": {
+        "Qwen3.8-Flash-Next-Abliterated-MLX-4bit": {
+          "chatTemplateDigest": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+          "contextLimit": 262144,
+          "quantization": "MLX 4-bit",
+          "repository": "grant-ai/Qwen3.8-Flash-Next-Abliterated-MLX-4bit",
+          "version": "artifact-manifest-sha256:b8b27126c59780f36e6f861422e3915a26ce106fd079c2bc043d13c89fea038f"
+        }
+      },
+      "providerVersion": "0.7.0.dev2"
+    }
+  },
+  "schemaVersion": "hapa.provider-config.v1",
+  "selection": {
+    "modelId": "Qwen3.8-Flash-Next-Abliterated-MLX-4bit",
+    "providerId": "omlx-local"
+  }
+}

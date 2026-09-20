@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "hapa.memory-wisdom.mwp-030-frozen-model-set.v1",
+  "truthStatus": "frozen-local-candidate-manifest",
+  "sourceState": {
+    "branch": "codex/memory-wisdom-v2-20260919",
+    "commit": "8c599b2db60490cef096501371adda813c80d615",
+    "worktreeDirty": true,
+    "trackedDiffSha256": "05d4d8404318559cd51989bf81834741045e855e2be358a31e705f691e1bcb05",
+    "providerImplementationSha256": "6491f31eb316252afdc729e39dc3dae96f100bfa0e27c9fb31331d9ffb83bb13",
+    "providerTestsSha256": "fa97394298734663ed637b8f77ae78494c5a3db528d70e7c3d6a8125fdaa1b1d"
+  },
+  "frozenPacket": {
+    "projectId": "project-ecf6c252781d4360",
+    "manuscriptVersionId": "msv-62d00c1c919b4b00",
+    "evaluationUnitId": "msv-62d00c1c919b4b00",
+    "sourceDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6",
+    "contextPacketDigest": "bf3b7b9c01e7f94878afd8fff78fb05f9b5360efdf43f60415cf6e1b529b3a82",
+    "requestDigest": "4f2bb62bdf88ab8289c76a1bb0165b6148f718941f8dcc6c692751d6490a3963",
+    "cardId": "NAR-007",
+    "cardRevisionId": "cardrev-8b1b21f2c0984b6d",
+    "cardOutputContractVersion": "0.2",
+    "cardOutputContractDigest": "66ec065ff5861a8719ee0d85f32bf87b4496762f920f0877ae126a413ccd5ff2",
+    "promptTemplate": {
+      "id": "wisdom-card-protocol",
+      "version": "1.0.0",
+      "digest": "ea424d42983987253f9d3202b55b10266d7cde37d286ca93e586e10ae1507d3f"
+    },
+    "sampler": {
+      "temperature": 0,
+      "requestedSeed": 0,
+      "maxOutputTokens": 1400,
+      "seedAvailability": "requested by every adapter; cross-runtime bitwise determinism is not claimed",
+      "tools": []
+    },
+    "authority": "proposal-only-no-tools-no-accepted-head-or-canon-mutation"
+  },
+  "candidates": [
+    {
+      "role": "instruction-baseline",
+      "candidateId": "baseline-omlx-qwen38-flash-next",
+      "providerId": "omlx-local",
+      "providerVersion": "0.7.0.dev2",
+      "adapterId": "omlx-openai-compatible",
+      "adapterVersion": "1.4.0",
+      "endpoint": "http://127.0.0.1:8000",
+      "modelId": "qwen38-flash-next",
+      "repository": "Jundot/Qwen3.8-Flash-Next-oQ4e-mtp",
+      "modelVersion": "revision:2615fc0e976e65c2f3b55daca3a948f1cdc5b9f8",
+      "quantization": "oQ mixed-precision 4-bit MTP",
+      "contextLimit": 262144,
+      "chatTemplateDigest": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "availability": "installed-running-qualified",
+      "qualificationId": "provider-qualification-1275a987b5236910c67775aa",
+      "configurationSha256": "a64173cf744edce1062ae11f6f0813245ff1bb77de426d9987bf9aba44e5cf08"
+    },
+    {
+      "role": "creative-candidate-1",
+      "candidateId": "creative-omlx-qwen38-flash-next-abliterated",
+      "providerId": "omlx-local",
+      "providerVersion": "0.7.0.dev2",
+      "adapterId": "omlx-openai-compatible",
+      "adapterVersion": "1.4.0",
+      "endpointWhenStarted": "http://127.0.0.1:8001",
+      "modelId": "Qwen3.8-Flash-Next-Abliterated-MLX-4bit",
+      "repository": "grant-ai/Qwen3.8-Flash-Next-Abliterated-MLX-4bit",
+      "modelVersion": "artifact-manifest-sha256:b8b27126c59780f36e6f861422e3915a26ce106fd079c2bc043d13c89fea038f",
+      "quantization": "MLX 4-bit",
+      "contextLimit": 262144,
+      "chatTemplateDigest": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "localSizeGb": 114.09,
+      "availability": "installed-qualified-runtime-stopped-between-trials",
+      "qualificationProbeId": "provider-probe-7ecb2744986648b1",
+      "configurationSha256": "34fd49d94131e8fde2c3be36cc72a9cf45207cd73594f87d874063e46ee90e6a"
+    },
+    {
+      "role": "creative-candidate-2-independent-runtime-control",
+      "candidateId": "creative-ollama-meromero-26b",
+      "providerId": "ollama-local",
+      "providerVersion": "0.34.2",
+      "adapterId": "ollama-native",
+      "adapterVersionForM3": "1.4.0",
+      "adapterVersionAtQualification": "1.3.3",
+      "endpoint": "http://127.0.0.1:11434",
+      "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+      "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+      "quantization": "GGUF Q4_K_M",
+      "localSizeGb": 16,
+      "availability": "installed-qualified-requalification-required-on-current-adapter",
+      "qualificationId": "provider-qualification-bd9c32e9e5ce721dc27823bb"
+    }
+  ],
+  "notTested": [
+    {
+      "name": "gpt-oss-120B",
+      "reason": "not present in the current Ollama or LM Studio local inventories",
+      "downloadPerformed": false,
+      "storageReviewPerformed": false,
+      "licenseReviewPerformed": false,
+      "operatorReviewPerformed": false
+    }
+  ],
+  "gate": {
+    "baselineCount": 1,
+    "creativeCandidateCount": 2,
+    "allCandidateArtifactsLocal": true,
+    "samePacketRequired": true,
+    "samePromptRequired": true,
+    "sameSamplerRequired": true,
+    "blindMappingRequired": true,
+    "admissionGranted": false,
+    "nextCard": "MWP-031"
+  }
+}

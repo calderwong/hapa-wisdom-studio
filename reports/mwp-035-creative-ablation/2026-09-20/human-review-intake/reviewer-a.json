@@ -1,0 +1,1174 @@
+{
+  "attestation": {
+    "blindMappingNotViewed": false,
+    "independentHuman": false,
+    "literaryJudgmentWasHumanAuthored": false
+  },
+  "blindOutputSetDigest": "1b6560cb9b4e40b0f09c91d692e91aafb1b48d33b3c638e24d21d5a593358d49",
+  "instructions": [
+    "Review outputs without model, quantization, condition, Card, seed, or preferred-candidate identity.",
+    "Score literary dimensions independently from the supplied correctness report.",
+    "Record uncertainty and abstain when the short context is insufficient.",
+    "Seal judgments before the private mapping is revealed."
+  ],
+  "recordDigest": "efc5358da7855be7971e13c5bef7d43a94ff18c3bb181e9d9072003d80dfeb64",
+  "reviewerSeatId": "human:blind-literary-reviewer-a",
+  "reviews": [
+    {
+      "abstain": false,
+      "blindOutputId": "output-a8ab4a9f85f974597a8b",
+      "material": {
+        "causalChain": {
+          "cause": "Nyra physically holds the closed north gate, blocking Tomas's attempted crossing.",
+          "decision": "Nyra maintains the blockade, prioritizing the known lie (tide charts) and the physical reality of the gate over Tomas's unverified claim regarding Elian.",
+          "immediateConsequence": "Tomas remains barred on the other side, his plea unable to bridge the physical gap.",
+          "nextBeat": "The unresolved bell rings again from the fog, introducing new uncertainty while the physical blockade remains static."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Nyra kept her hand flat against the iron lock of the north gate, the cold seeping into her palm. Tomas stood barred on the other side, his plea about Elian hanging in the damp air like a forgotten tide. She remembered the wet rope where she’d found the key, and the lie he’d spun about the charts last winter. Her fingers tightened on the keyring. The gate held, solid and absolute. From the fog, the bell rang again—its source still unknown, its meaning still unresolved."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-926f88a4c525b4d2b1d3",
+      "material": {
+        "causalChain": {
+          "cause": "Tomas's claim of Elian's endorsement is undermined by his previous deception regarding the winter tide charts.",
+          "decision": "Nyra maintains the physical barrier of the closed north gate, refusing Tomas's crossing despite his verbal claim.",
+          "immediateConsequence": "The blocked passage forces an immediate confrontation or shift in proximity at the gate, while the fog-borne bell remains an unresolved auditory disruption.",
+          "nextBeat": "The confrontation at the gate is interrupted or framed by the tension of the unidentified bell toll."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Nyra's hand tightened around the iron key, the metal still damp from where she had retrieved it beneath the coil of wet rope. She stepped firmly in front of the closed gate, barring the path. Tomas's claim that Elian had sent him hung in the air, but the memory of his lies regarding last winter's tide charts made the words taste bitter. The gate remained shut, the crossing blocked, leaving him stranded on the threshold as the fog pressed inward."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-19c45c361d87099bafe8",
+      "material": {
+        "causalChain": {
+          "cause": "Tomas attempts to cross the threshold to the north-gate.",
+          "decision": "Nyra maintains control of the north-gate key and keeps the gate closed.",
+          "immediateConsequence": "Tomas remains blocked from passage, creating friction at the boundary.",
+          "nextBeat": "The unresolved sound of the bell in the fog persists, maintaining the environmental tension without providing clarity."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Nyra stood her ground before the northern threshold, the heavy iron of the north-gate key unyielding in her grip. Tomas moved toward the barrier, his pace faltering as he realized the passage remained barred. He stopped just short of the threshold, blocked by the locked gate and her refusal to yield. In the distance, the bell continued its tolling through the fog, its source and purpose as obscure as ever."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-3a9cd18ca8c751af8718",
+      "material": {
+        "causalChain": {
+          "cause": "Nyra's physical retention of the key and the persistent memory of Tomas's lie.",
+          "decision": "Nyra chooses to maintain her vigil at the gate despite the lack of clarity regarding the bell.",
+          "immediateConsequence": "The gate remains closed, keeping Tomas blocked, while the bell's mystery persists.",
+          "nextBeat": "The third bell rings out, reinforcing the unresolved nature of the fog and the silence."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "The iron key bit into her palm, a constant reminder of the closed gate and the man it kept out. Tomas's lie about the tide charts lay heavy in the silence between the bells, unresolved. She tightened her grip, watching the fog swirl. The third peal faded, but the unknown source remained, unclaimed by proof or prayer."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-74e87b9b4ca0e99a8065",
+      "material": {
+        "causalChain": {
+          "cause": "The blocked crossing by Tomas, who is prevented from passing due to his lie about tide charts, and the persistent closed state of the north-gate controlled by Nyra.",
+          "decision": "The third bell rings, marking the next immediate beat without resolving the mystery of its source or meaning.",
+          "immediateConsequence": "The scene progresses with the bell's toll and the unresolved state of the gate and Tomas's blockage.",
+          "nextBeat": "The third bell rings, marking the next immediate beat without resolving the bell's source or meaning."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "The north-gate key remained cold and inert in Nyra's hand as the gate stayed shut. Tomas, blocked by the lie exposed in his winter tide charts, stood motionless. The third bell rang, its source and meaning still unknown, marking the next immediate beat without resolution."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-c14c088934dc4dc1a457",
+      "material": {
+        "causalChain": {
+          "cause": "The fog thickens, obscuring the crossing point and rendering the path to the north-gate impassable.",
+          "decision": "Nyra tightens her grip on the key, waiting for the signal that remains unverified.",
+          "immediateConsequence": "The fog-bound silence forces a halt at the threshold, leaving the mystery of the bell unaddressed.",
+          "nextBeat": "A sudden, heavy toll from the fog-shrouded bell breaks the silence, forcing Nyra to decide whether to advance blindly or retreat."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "The fog presses in thick and cold, swallowing the crossing point entirely. I keep the key tight in my palm, the metal biting into my skin, but the path ahead is gone. Tomas's old tide-chart lie stays with me, a nagging doubt, while that bell in the fog—I can't prove what it means, can't prove it's even real. I stand at the edge of nothing, waiting for a clarity that refuses to come."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-ac8093aecae49ccb0c10",
+      "material": {
+        "causalChain": {
+          "cause": "Tomas attempts to cross the closed north gate.",
+          "decision": "Nyra denies the crossing, recalling his past deception regarding the winter tide charts.",
+          "immediateConsequence": "The blockage forces Tomas to confront Nyra directly at the gate.",
+          "nextBeat": "The distant, singular bell toll echoes through the fog, drawing attention back to the unknown source."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Nyra stepped forward, the north-gate key heavy in her grip, and barred the way before Tomas could force a path through the barrier. \"Your brother Elian sent you?\" she repeated, her voice flat, remembering how Tomas had lied about the tide charts last winter. He stopped short, blocked by the gate she held closed. Through the oppressive fog, the single, distant toll of the bell rang out again, its origin still lost in the gray."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-149edaa8368a8af41adc",
+      "material": {
+        "causalChain": {
+          "cause": "The north-gate remains closed and blocked.",
+          "decision": "Nyra maintains her grip on the key, refusing to yield despite the pressure.",
+          "immediateConsequence": "Tomas remains blocked and the gate holds.",
+          "nextBeat": "The bell tolls again, its meaning still unknown and unresolved."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "The gate held fast against the tide, its iron ribs unyielding under my palm. Tomas’s old lie about the winter charts echoed in the fog, a phantom promise of safe passage that led him nowhere. I tightened my grip on the key, feeling its cold weight, while the bell’s toll faded into silence, its meaning still a void I could not fill."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-45b741cf8e6aaf00d3ce",
+      "material": {
+        "causalChain": {
+          "cause": "The crossing is blocked by the unproven nature of the bell's call and the physical resistance of the gate.",
+          "decision": "Nyra refuses to move forward, interpreting the lack of proof as a halt rather than a permission.",
+          "immediateConsequence": "The character remains stationary, clutching the key, defining the next beat by inaction and the persistence of the fog.",
+          "nextBeat": "The scene continues with the bell ringing again, unanswered, reinforcing the stalemate."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "The iron bit pressed into my palm, a cold anchor against the fog. I could not push the door; the tide-chart lie held fast, unseen but felt. The bell rang again, not a summons, but a hollow echo in the mist. I held my ground, the key unmoved, the next step blocked by the silence that followed the sound."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-ccc5060e391433a5608d",
+      "material": {
+        "causalChain": {
+          "cause": "Tomas's attempted crossing is blocked by the closed gate.",
+          "decision": "The immediate consequence is that the crossing fails.",
+          "immediateConsequence": "Tomas steps back from the barrier.",
+          "nextBeat": "The bell rings again, unresolved and ambiguous."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "The iron chain held fast against the timber, rejecting Tomas’s heaviest shove. He stepped back, hands empty, the crossing barred. From the fog, the bell sounded again, its origin as obscured as before."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-3de44d18b0851b5f2275",
+      "material": {
+        "causalChain": {
+          "cause": "The fog-obscured bell signal is unverified and fails to provide actionable intelligence.",
+          "decision": "Nyra maintains physical proximity to the north-gate key while assessing the blocked crossing.",
+          "immediateConsequence": "The inability to authenticate the fog-signal forces a halt at the crossing, necessitating a shift from navigation to physical confrontation or observation.",
+          "nextBeat": "Nyra turns her attention away from the sound and toward the physical barrier of the gate itself."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "The fog eats the sound before it reaches the shore, leaving the tolling of that bell as nothing more than an unprovable ghost in the mist. I can’t trust the resonance. My thumb traces the jagged edge of the north-gate key, pressing the cold metal into my skin to remind myself of what is real. Tomas's tide-chart lie is still there, festering, but this sound... it's a dead end. I step closer to the blocked crossing, waiting for a signal that refuses to be decoded, my eyes scanning the heavy timber and iron for a way through."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-b7a2c939eefff200186a",
+      "material": {
+        "causalChain": {
+          "cause": "Tomas's attempted crossing is blocked by the closed north gate.",
+          "decision": "Tomas stops trying to force the gate and steps back.",
+          "immediateConsequence": "The crossing remains halted; the bell's source remains unknown; Nyra maintains her position with the key.",
+          "nextBeat": "Tomas's retreat leaves the fog undisturbed, maintaining the unresolved tension of the bell's unknown origin."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Tomas’s shoulder struck the closed iron with a dull thud that echoed the bell’s previous toll. Nyra did not flinch, her hand resting firm on the wet rope coil beneath the key. He retreated from the gate’s threshold, leaving the fog undisturbed and the bell’s purpose still hidden."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-23a207d70555b90ddc6b",
+      "material": {
+        "causalChain": {
+          "cause": "Nyra presses the key against the silent gate in the fog, relying on the tactile sensation of the iron and the lingering doubt from Tomas's unverified claims.",
+          "decision": "She chooses to maintain physical contact with the key, interpreting the gate's silence as a test of her endurance rather than a failure of authority.",
+          "immediateConsequence": "The cold intensifies, and the gate remains inert, forcing her to wait in the fog rather than proceed.",
+          "nextBeat": "Nyra remains stationary at the blocked crossing, listening to the unresolved bell, her hand still clenched around the key."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "The iron teeth bite into my palm, a grounding pain against the fog’s claim. I press the key harder, willing the lock to acknowledge its master, but the gate remains silent, indifferent to my lineage. Tomas’s whisper of tides still coils in the dark, a lie I cannot disprove, yet here the silence is louder than the bell. I pull back, the cold seeping deeper, waiting for the stone to shift."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-78be6c54353c7d64551b",
+      "material": {
+        "causalChain": {
+          "cause": "Blocked crossing at the closed harbor gate due to Nyra's distrust of Tomas.",
+          "decision": "Maintain the gate's closure and withhold the key.",
+          "immediateConsequence": "The unresolved state of the third bell intensifies the tension, preventing resolution and anchoring the scene in an unresolved standoff.",
+          "nextBeat": "The standoff persists, reinforcing the uncertainty of the bell's status and the gate's integrity."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "The north-gate key remained cold and heavy in Nyra’s fist, a tangible weight against the fog. Tomas’s face was a blur of urgency beyond the barrier, his words fractured by the distance and her distrust. She did not lift the key to the lock. Instead, she turned her shoulder against the closed harbor gate, letting the un-rung silence of the third bell press against her eardrums, forcing the moment to hold."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-03cf2dac49f9a2b21902",
+      "material": {
+        "causalChain": {
+          "cause": "Mira maintains her grip on the lantern-bridge latch, keeping the structure in its raised position.",
+          "decision": "She chooses not to lower the bridge, effectively blocking the passage.",
+          "immediateConsequence": "Rook's path is physically obstructed, forcing a direct confrontation or verbal challenge.",
+          "nextBeat": "Rook is forced to address the blockage and the reason for Mira's refusal to lower the bridge."
+        },
+        "evaluationContextId": "context-holdout",
+        "prose": "Mira's fingers tightened around the lantern-bridge latch, keeping the mechanism locked in its raised position. The bridge remained up, cutting off the path. Across the gap, Rook stood still, his claim that Sela had sent him echoing in the silence between the two mysterious flashes that had just crossed the water."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-3ffeaa39441c84035f2e",
+      "material": {
+        "causalChain": {
+          "cause": "The gate remains closed and Tomas is blocked.",
+          "decision": "Nyra maintains control of the north-gate key, refusing passage.",
+          "immediateConsequence": "The blocked crossing persists, creating tension.",
+          "nextBeat": "The unexplained bell rings, marking the unresolved state of the scene."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "The north gate held firm against the tide, its iron unyielding under the strain of the blocked crossing. Nyra’s hand remained tight on the cold key, knuckles white against the dark metal. Tomas paced the shore, his frustration manifesting in sharp kicks at the wet sand, but the passage remained sealed. Above them, the unexplained bell tolled once, its resonant tone hanging in the salt air without origin or answer."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-0ff8661724238316cba6",
+      "material": {
+        "causalChain": {
+          "cause": "Nyra holds the closed north gate, physically blocking Tomas's crossing.",
+          "decision": "Nyra maintains her guard and silence, refusing to yield despite Tomas's presence.",
+          "immediateConsequence": "Tomas is forced to stop his attempt and react to the blockage.",
+          "nextBeat": "Tomas steps back and looks toward the fog, shifting focus to the unresolved bell while the gate remains shut."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Nyra’s hand tightened on the cold iron of the north-gate key, the wet rope still clinging to her sleeve. The gate held fast, immovable against Tomas’s frantic shoving. He stepped back, breathing hard, his eyes darting toward the fog where the bell had tolled. Nyra did not speak; she watched the blockage hold, the unresolved chime hanging in the salt air between them."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-65185b153b4bdae0517a",
+      "material": {
+        "causalChain": {
+          "cause": "The north gate remains closed due to the key's control.",
+          "decision": "Tomas is blocked at the threshold.",
+          "immediateConsequence": "The passage is denied, leaving the bell's mystery unresolved and the crossing incomplete.",
+          "nextBeat": "The gate holds Tomas at the threshold, leaving the bell's meaning unresolved."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "The gate held fast against the iron latch, its refusal absolute. Tomas remained blocked at the threshold, his false tide charts rendered useless by the stone’s silence."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-f8607b82f5795386e3f4",
+      "material": {
+        "causalChain": {
+          "cause": "The physical blockage of the gate prevents Tomas from crossing.",
+          "decision": "Nyra maintains the barrier, asserting her authority as key-holder.",
+          "immediateConsequence": "Tomas is forced to halt his attempt and turn back.",
+          "nextBeat": "The standoff continues in the silence following the unresolved bell, with the bell's unknown origin lingering as a distinct, unexplained event in the background."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "The iron door held fast against Tomas’s shoulder, his breath pluming in the cold air as he pressed his weight against the barred face. Nyra watched him from the threshold, her hand resting on the wet rope coil beneath the gate’s latch, the key still cold in her palm. The single bell-tone from the fog had faded, leaving no echo, no direction, no explanation. Tomas turned, his eyes narrowing at the silence, and for a heartbeat neither of them moved."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-6741866557e4abcb589b",
+      "material": {
+        "causalChain": {
+          "cause": "Nyra physically blocks the crossing by turning away and maintaining her guard at the closed gate.",
+          "decision": "She refuses to engage further with the unseen challenger or unlock the gate, prioritizing the integrity of the seal over confrontation.",
+          "immediateConsequence": "The narrative tension shifts from a potential crossing to a static standoff, forcing the next beat to arise from the silence and the unresolved status of the bell rather than movement.",
+          "nextBeat": "The scene transitions to a moment of suspended animation where the unresolved bell tolls internally or externally, echoing against the blocked gate, prompting an observation of the gate’s state or Tomas’s reaction."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Nyra kept her hand pressed against the cold iron of the key ring, her gaze fixed on the iron bars that sealed the harbor. She did not step forward, nor did she yield the path to the stranger’s shadow looming at the threshold; instead, she turned her back to the gate, her silence becoming a wall as immovable as the lock itself."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-f0cb9895d28241f966cf",
+      "material": {
+        "causalChain": {
+          "cause": "Mira holds the latch while the bridge remains raised.",
+          "decision": "The raised bridge blocks passage, preventing Rook from crossing despite his stated mission.",
+          "immediateConsequence": "Rook is forced into silence and waiting, while the unexplained lantern flashes persist without resolution.",
+          "nextBeat": "Rook waits in silence under the unresolved flashes."
+        },
+        "evaluationContextId": "context-holdout",
+        "prose": "Mira’s knuckles whitened around the iron latch, the bridge held high above the dark water. Rook’s plea for passage died against the gap. The next immediate beat was his silence, forced to wait while the lanterns burned on, their meaning still unknown."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-1903702e9407e6a9ceca",
+      "material": {
+        "causalChain": {
+          "cause": "The fog thickened against the key’s cold teeth.",
+          "decision": "I did not turn the lock.",
+          "immediateConsequence": "The gate held.",
+          "nextBeat": "The gate held."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "The fog thickened against the key’s cold teeth, but I did not turn the lock. Tomas’s tide-chart lie hung in the air, a discarded net, while the bell’s silence rang louder than any sound I could prove. The gate held."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-0126376fd3e2aba5b80f",
+      "material": {
+        "causalChain": {
+          "cause": "Nyra maintains the closed north gate, physically blocking Tomas's crossing.",
+          "decision": "Nyra refuses entry, relying on her distrust born from Tomas's past lies.",
+          "immediateConsequence": "Tomas is forced to retreat into the fog.",
+          "nextBeat": "The unresolved bell rings, creating atmospheric tension without providing answers, prompting continued vigilance at the gate."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Nyra kept her hand clamped over the wet iron key beneath her coat, her boots planted firmly on the stone threshold. The north gate remained shut, its rusted bars barring Tomas’s path just as they had barred the tide charts he falsified last winter. He stepped back, the fog swallowing his retreating silhouette, leaving only the echo of the single bell that had rung moments before. Its source was still unknown, its meaning unresolved, but the gate held."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-d17cca441ed68f0c0301",
+      "material": {
+        "causalChain": {
+          "cause": "Tomas's attempted crossing against the closed gate is blocked (source:gate-state).",
+          "decision": "Nyra maintains the gate's closure, trusting the key over Tomas's claim (source:key-found, source:gate-state, source:tomas-claim).",
+          "immediateConsequence": "The physical barrier holds, and the scene shifts to the fog's silence after the single bell (source:bell-unknown).",
+          "nextBeat": "Nyra stands guard in the fog, unresolved."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "The gate held fast against the tide, and Tomas’s crossing stalled against the iron. Nyra watched the fog thicken, the single bell’s echo fading into silence."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-dbe930c5da406faccae4",
+      "material": {
+        "causalChain": {
+          "cause": "Nyra’s distrust of Tomas and her duty to guard the closed gate prevent her from opening the crossing.",
+          "decision": "She refuses to unlock the gate despite Tomas’s proximity or demands.",
+          "immediateConsequence": "The crossing remains blocked, maintaining the status quo of separation.",
+          "nextBeat": "The unresolved silence of the bell persists as a central tension, forcing a new approach or escalation since the direct path is denied."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Nyra’s hand tightened on the cold iron of the north-gate key, the metal biting into her palm as she watched the harbor gate remain shut against the tide. Tomas shouted from beyond the barrier, his voice fractured by the wind, but she did not reach for the latch. The silence of the bell hung heavy in the salt air, a void she refused to fill with his promises."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-4bf9d72ca2316cf77aee",
+      "material": {
+        "causalChain": {
+          "cause": "Blocked crossing at the harbor gate combined with unresolved bell status",
+          "decision": "Maintain boundary and retreat",
+          "immediateConsequence": "Nyra steps back from the threshold",
+          "nextBeat": "Nyra moves into the shadowed alley"
+        },
+        "evaluationContextId": "context-development",
+        "prose": "The iron teeth of the gate held firm against the tide, a stark boundary against the churning water. Nyra’s hand tightened on the cold key, her gaze fixed not on the horizon, but on the empty space beside the harbor wall where Tomas had promised to appear. The bell remained silent, its unresolved toll hanging in the salt-heavy air, prompting her to step back from the threshold into the shadowed alley."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-3b2a2ea6b780de7deb3b",
+      "material": {
+        "causalChain": {
+          "cause": "Tomas attempts to cross the threshold but finds the north-gate closed.",
+          "decision": "Nyra retains possession of the key and refuses access.",
+          "immediateConsequence": "Tomas is physically blocked from advancing, forcing a confrontation or a pivot in his strategy regarding the bell.",
+          "nextBeat": "Tomas attempts to negotiate or manipulate Nyra into revealing the key's location or the gate's function."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Nyra adjusted her grip on the north-gate key, keeping it buried deep in her pocket. She stepped into the path, intercepting Tomas before he could reach the threshold. The gate remained firmly closed. Tomas stopped short, his momentum dying as he realized the passage was blocked. He looked from the locked gate to Nyra, his expression shifting from determination to a calculated, frustrated patience."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-163b19641ac6dc001da8",
+      "material": {
+        "causalChain": {
+          "cause": "The gate physically resists the key due to an unknown obstruction or mechanism.",
+          "decision": "Nyra remains stationary, interpreting the lack of passage as confirmation of her uncertainty.",
+          "immediateConsequence": "She continues to hold the key, maintaining her position and focus on the unresolved bell sound.",
+          "nextBeat": "The scene remains suspended in the fog, with the bell unresolved and Nyra still blocked at the threshold."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "The iron teeth of the gate bit into my palm, refusing to yield to the key’s shape. I could not step forward; the fog swallowed my footfalls before they fell. Tomas lied about the tide, but the bell rang three times, and I remained here, anchored by the weight of what I held and the silence of what I did not know."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-d50f61e2db47900598d0",
+      "material": {
+        "causalChain": {
+          "cause": "Mira maintains the bridge in a raised position, blocking the path.",
+          "decision": "She refuses to lower the bridge despite Rook's presence.",
+          "immediateConsequence": "Passage is denied, forcing a standoff.",
+          "nextBeat": "The unresolved confrontation continues with the mysterious flashes as a backdrop."
+        },
+        "evaluationContextId": "context-holdout",
+        "prose": "Mira kept her hand on the cold iron of the latch, the bridge’s raised span holding firm against the dark water. She watched Rook’s silhouette stall at the edge, his claim of safe passage silenced by the physical barrier she controlled. The two unexplained lantern flashes pulsed again from the far bank, their source unmoved, their meaning still unknown. The blockage forced the next beat: she would not lower the bridge, and the confrontation remained unresolved."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-3721c283b3d1978ea456",
+      "material": {
+        "causalChain": {
+          "cause": "The harbor gate remains firmly closed, physically obstructing the crossing.",
+          "decision": "Nyra maintains her position as guardian, refusing to yield the passage despite the tension with Tomas.",
+          "immediateConsequence": "The blocked crossing forces an immediate confrontation or shift in the encounter's momentum, though the bell's status remains unknown.",
+          "nextBeat": "The deadlock at the gate necessitates a direct exchange or tactical shift between Nyra and Tomas."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Nyra shifted her weight, her hand resting near the north-gate key as she blocked the path. The heavy harbor gate remained shut behind her, a solid barrier between Tomas and the crossing he sought. She met his gaze with a measured, unyielding stare, keeping her stance firm to ensure the passage stayed closed."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-fa504ec4edfec5241ab0",
+      "material": {
+        "causalChain": {
+          "cause": "Tomas's attempted crossing was physically blocked by the closed north gate.",
+          "decision": "Tomas abandoned the crossing and retreated.",
+          "immediateConsequence": "Tomas turned his back on the harbor and disappeared into the fog.",
+          "nextBeat": "Nyra maintains her post and guards the gate, with the bell's origin remaining unresolved."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "The wet rope snagged on the iron, freezing Tomas’s boat against the unyielding gate. He cursed, his hands useless against the cold metal, and turned his back on the harbor. Nyra did not move from her post, the key heavy in her pocket, as the fog swallowed his retreating silhouette."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-1de7259779e8c5179e33",
+      "material": {
+        "causalChain": {
+          "cause": "Tomas remains blocked from crossing because the north-gate is closed and Nyra retains the key.",
+          "decision": "Nyra maintains possession of the key despite Tomas's past dishonesty regarding the winter tide charts.",
+          "immediateConsequence": "Tomas is forced to confront the physical barrier of the closed gate rather than passing through it.",
+          "nextBeat": "Tomas attempts to negotiate or find an alternative route, drawing attention to the gate's closure and the mystery of the bell."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Nyra tightened her grip on the north-gate key, the cold metal biting into her palm. Across the threshold, Tomas paced like a caged animal, his previous excuses about the winter tide charts having long since lost their luster. The gate stood unyielding between them, a silent barrier that forced him to turn his gaze away from the path and toward the heavy, tolling bell, its origin still a mystery hanging in the salt air."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-37b80baaff2463f32b8f",
+      "material": {
+        "causalChain": {
+          "cause": "Tomas's attempted crossing is blocked by the gate Nyra holds.",
+          "decision": "Nyra refuses to yield the gate, anchored by her distrust of Tomas's past lies regarding the tide charts.",
+          "immediateConsequence": "The stalemate persists, leaving the mystery of the single bell toll unresolved.",
+          "nextBeat": "The tension between the blocked traveler and the distrustful guard remains at a critical impasse."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Nyra kept her hand pressed against the cold iron of the gate, the wet rope coil still tangling at her feet where she had unearthed the key. Tomas stood blocked on the other side, his silhouette sharp against the fog where the bell had tolled. She did not speak, remembering only the false charts he had handed her last winter. The single toll faded, leaving the silence heavier than the stone."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-bc73cf82548b3e33278d",
+      "material": {
+        "causalChain": {
+          "cause": "Tomas claims Elian sent him to cross the north gate.",
+          "decision": "Nyra refuses entry based on his previous dishonesty regarding the tide charts.",
+          "immediateConsequence": "The north gate remains closed, physically blocking Tomas's crossing.",
+          "nextBeat": "The single bell toll echoes from the fog, forcing a reaction to the unresolved sound."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Nyra gripped the north-gate key tight in her palm, the cold metal biting into her skin. Behind the heavy wood of the closed gate, Tomas stood stalled, his claim that Elian had sent him hanging in the damp air. She remembered the tide charts from last winter—the way the ink on his maps had lied even when his voice did not. The gate remained shut. Then, through the thick fog pressing against the timber, the bell tolled once more. The sound was hollow and directionless, leaving the question of its source hanging between her and the man on the other side of the barrier."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-bd2ca1284536c8fee4ea",
+      "material": {
+        "causalChain": {
+          "cause": "Tomas's claim of Elian's endorsement meets the physical reality of the closed gate and Nyra's memory of his deceit.",
+          "decision": "Nyra maintains her position at the gate, refusing the crossing despite the lingering echo of the fog-born bell.",
+          "immediateConsequence": "The barrier remains absolute, forcing a confrontation between Tomas's persistence and Nyra's distrust.",
+          "nextBeat": "Tomas attempts a physical maneuver or verbal gambit to bypass the gate, testing the limit of Nyra's refusal."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Nyra tightened her grip on the north-gate key, the cold metal biting into her palm. She stared at Tomas, the memory of his false tide charts from last winter lingering more sharply than the fading echo of the bell in the fog. 'Elian didn't send you,' she said, her voice flat as she stood firmly before the closed gate, blocking his path. Tomas shifted, his weight leaning toward the threshold, but the wood and iron held fast."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-66a6ebd377542cdb5ff9",
+      "material": {
+        "causalChain": {
+          "cause": "Mira maintains her grip on the latch, keeping the bridge raised.",
+          "decision": "Mira refuses to lower the bridge due to the forged seal and unknown signals.",
+          "immediateConsequence": "The raised bridge physically blocks Rook's passage.",
+          "nextBeat": "Rook is forced to stop at the edge of the water, unable to cross."
+        },
+        "evaluationContextId": "context-holdout",
+        "prose": "Mira’s knuckles whitened around the iron latch, the raised bridge hanging suspended over the black water. Rook stood on the far bank, gesturing with Sela’s forged seal, but the span refused to descend. Two lanterns flickered on the opposite shore, their signals unreadable in the mist. Mira did not release the latch. The bridge remained up, blocking his path, forcing Rook to halt at the edge of the dark water."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-2244fc8b2f5e58615df8",
+      "material": {
+        "causalChain": {
+          "cause": "The blocked crossing prevents entry.",
+          "decision": "Nyra remains stationary and listens.",
+          "immediateConsequence": "Wait for the bell to strike again.",
+          "nextBeat": "Silence persists; the bell does not resolve."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "The gate held fast against my shoulder, its lock indifferent to my pressure. I could not push through, nor did the fog part to reveal a path. The key remained cold and unmoved in my palm. I waited, listening for the bell to strike again, but the silence was the only thing that filled the gap."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-b843557bb82b2a4414c8",
+      "material": {
+        "causalChain": {
+          "cause": "Mira maintains control of the latch, keeping the bridge raised.",
+          "decision": "She refuses to lower the bridge despite Rook's verbal claim of authority from Sela, due to prior knowledge of his forged seal.",
+          "immediateConsequence": "Physical passage is blocked, forcing Rook to halt and wait.",
+          "nextBeat": "Rook is stranded on the near side; the unresolved lantern flashes continue to signal without explanation, maintaining intentional ambiguity."
+        },
+        "evaluationContextId": "context-holdout",
+        "prose": "Mira kept her weight on the latch, the iron cold against her palms, ensuring the bridge stayed raised against Rook’s claim. His voice carried over the gap, citing Sela, but the forged seal she remembered from the east sluice hung between them like a rusted chain. Two lantern flashes crossed the water, silent and unanswered, their sender unknown. The bridge did not fall; the blockage held, forcing Rook to wait in the dark while the mystery of the lights drifted unresolved."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-69fae2b8973c89563edc",
+      "material": {
+        "causalChain": {
+          "cause": "Tomas attempts to bypass the gate barrier to cross.",
+          "decision": "Nyra maintains possession of the north-gate key and denies access.",
+          "immediateConsequence": "The blocked crossing forces a confrontation or a shift in Tomas's tactical approach.",
+          "nextBeat": "Tomas must either attempt to negotiate with Nyra or find an alternative route, leaving the mystery of the bell's source unresolved."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Nyra tightened her grip around the cold iron of the north-gate key, the metal biting into her skin. She watched Tomas approach the threshold, his eyes fixed on the way to the other side. 'The gate is closed,' she said, her voice steady despite the fog pressing in from the sound of the bells. She thought of the tide charts he had falsified last winter, and the memory made her hold the key even tighter. The bell continued its rhythmic tolling somewhere in the mist, but its source remained as elusive as its purpose. Tomas stopped at the barrier, his momentum broken by her refusal."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-df50c9b18352d982eadc",
+      "material": {
+        "causalChain": {
+          "cause": "Nyra maintains control of the north-gate key while Tomas remains blocked outside due to his previous lies about tide charts.",
+          "decision": "Nyra refuses to open the gate, relying on the certainty of the closed barrier and the falsity of Tomas's claims.",
+          "immediateConsequence": "Tomas is trapped in the frozen mud, shouting futilely, while the gate holds firm.",
+          "nextBeat": "The unresolved tension between the blocked crossing and the silent, mysterious bell persists, setting the stage for an external catalyst rather than internal resolution."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Nyra kept her hand steady on the iron ring of the north-gate key, watching Tomas pace the frozen mud beyond the barrier. The tide charts he had forged last winter lay exposed in his satchel, their ink smeared by the snow, yet he still shouted that the water would recede. It did not. The gate remained shut, solid and unyielding, sealing him out. Above, the bell hung silent in the grey mist, its hollow voice unknown, waiting for a cause neither the lie nor the lock could provide."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-f2db338cca6d025ee2b1",
+      "material": {
+        "causalChain": {
+          "cause": "Mira maintains her grip on the lantern-bridge latch, keeping the bridge in its raised position.",
+          "decision": "Mira refuses to lower the bridge despite Rook's claim that Sela sent him.",
+          "immediateConsequence": "The raised bridge acts as a physical barrier, blocking Rook's path and preventing him from crossing.",
+          "nextBeat": "The unresolved tension of the physical blockage intersects with the mystery of the two lantern flashes crossing the water."
+        },
+        "evaluationContextId": "context-holdout",
+        "prose": "Mira’s hand remained clamped tight around the lantern-bridge latch, refusing to budge it. The bridge stayed raised, a heavy wooden wall cutting off the path and leaving Rook stranded on the near bank. She looked past him, past the path he wanted to take, toward the water where those two lantern flashes had just crossed—still unexplained, still silent."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-9859dd81356a78d6f9c3",
+      "material": {
+        "causalChain": {
+          "cause": "The north-gate key is held by Nyra, keeping the gate closed.",
+          "decision": "Nyra maintains the closed state despite the tolling bell, refusing to grant passage based on the bell's unknown meaning.",
+          "immediateConsequence": "Tomas remains blocked on the far side, his position unchanged by the environmental cues.",
+          "nextBeat": "Nyra continues to observe the fog-bound gate, the unresolved bell serving as a persistent, unintelligible pressure rather than a command to open."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "The iron key bit into my palm, a familiar anchor against the fog's chill. I watched the water lap at the closed gate, knowing Tomas stood stranded on the far side, his tide-chart lies useless against the stone. The bell tolled again, low and undefined, offering no direction, only the weight of my key and the silence of the gate."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-cdf22d89dc4edc0dc3c2",
+      "material": {
+        "causalChain": {
+          "cause": "Nyra physically blocks the north gate, preventing Tomas's crossing.",
+          "decision": "Nyra chooses to maintain the blockade despite Tomas's claim of Elian's commission, relying on her distrust born from his past lie about tide charts.",
+          "immediateConsequence": "Tomas is forced to stop at the threshold.",
+          "nextBeat": "The unresolved bell rings again, introducing a new external variable that neither character can control or explain, keeping the tension alive without resolving the mystery."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Nyra pressed her weight against the iron gate, the rough iron biting into her palm where the key hung. She did not step aside. Tomas halted, his boots skidding on the slick stone, his hands rising in a gesture that stopped short of surrender. The fog swallowed the space between them, thick and silent, until the single, unresolved note of the bell rang again from the mist, vibrating through the locked bars beneath her fingers."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-c0e81b7b2aa9488c1b6d",
+      "material": {
+        "causalChain": {
+          "cause": "source:gate-state",
+          "decision": "source:gate-state",
+          "immediateConsequence": "source:bell-unknown",
+          "nextBeat": "The bell's unresolved ring and the blocked crossing persist as the immediate, unresolved state of the scene."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "The silence after the bell was heavier than the fog. Nyra tightened her grip on the key, the cold metal biting into her palm. Tomas’s hull scraped against the gate’s timber, a sound of refusal that echoed the bell’s single note. She did not turn to look at him; the crossing was already broken. The water churned against the barrier, carrying the lie of the tide charts out to sea."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-895a62723caf76057740",
+      "material": {
+        "causalChain": {
+          "cause": "Nyra maintains physical possession of the north gate key and locks the gate, denying Tomas passage.",
+          "decision": "Nyra chooses silence and physical obstruction over negotiation or explanation.",
+          "immediateConsequence": "Tomas is physically blocked from crossing, forcing him to remain in the fog behind her.",
+          "nextBeat": "The standoff persists in silence, with the unresolved bell ringing in the background as the immediate tension shifts from verbal negotiation to static physical containment."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Nyra kept her hand pressed flat against the locked iron of the north gate, the cold seeping through her leather glove. Behind her, Tomas shifted his weight, his boots scraping uselessly against the slick stone where the fog had swallowed the path he intended to take. The key in her pocket felt heavy, a singular anchor in the mist. She did not speak, offering no permission, no denial, only the immovable fact of her refusal. In the distance, the fog swallowed the sound of his frustrated breath, leaving only the unresolved silence where the bell had rung."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-5de96e17fcf275e4f8f8",
+      "material": {
+        "causalChain": {
+          "cause": "Tomas's attempted crossing is blocked by Nyra at the closed north gate.",
+          "decision": "Nyra maintains the gate closure, recalling Tomas's previous lie about the tide charts.",
+          "immediateConsequence": "The blockage forces a confrontation or stalemate at the gate.",
+          "nextBeat": "The tension of the blocked crossing is interrupted by the sound of the bell ringing from the fog, though its source remains unknown."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Nyra kept her hand tight on the north-gate latch, the metal cold against her palm. Tomas stood on the wrong side of the threshold, his presence an intrusion. She remembered the way he had lied about the tide charts last winter, and it made her doubt every word he spoke now, even his claim that Elian had sent him. She did not move to open the gate. The stalemate hung heavy between them until a single, lonely bell tolled through the thickening fog, its origin and purpose remaining entirely unknown."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-3d7df35bfc9d31a6efa4",
+      "material": {
+        "causalChain": {
+          "cause": "Tomas's claim of Elian's errand conflicts with his past deception regarding the tide charts.",
+          "decision": "Nyra maintains her position at the closed north gate, refusing to grant passage.",
+          "immediateConsequence": "The blockade forces Tomas to remain stationary in the harbor entrance, directly under the fog where the bell rang.",
+          "nextBeat": "The physical obstruction of the gate necessitates a confrontation or a shift in Tomas's tactics while the fog persists."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Nyra kept her hand near the north-gate key, her thumb brushing the metal where the wet rope had once rested. She watched Tomas through the mist, remembering how he had lied about the tide charts last winter, and doubted his claim that Elian had sent him. The gate remained shut between them, sealing the harbor crossing and leaving Tomas stranded in the damp fog where the single bell strike had echoed."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    },
+    {
+      "abstain": false,
+      "blindOutputId": "output-57a8c5779f2e283a0007",
+      "material": {
+        "causalChain": {
+          "cause": "The harbor gate remains closed and barred, physically obstructing the intended passage.",
+          "decision": "Nyra maintains her position at the lock, refusing to yield the north-gate key despite the confrontation.",
+          "immediateConsequence": "The impasse between Nyra and Tomas forces a shift from verbal negotiation to a physical or logistical standoff regarding the crossing.",
+          "nextBeat": "A third party or environmental factor (e.g., a rising tide or approaching vessel) necessitates a resolution to the blockade, escalating the tension without ringing the bell."
+        },
+        "evaluationContextId": "context-development",
+        "prose": "Nyra shifted her weight, the heavy north-gate key cold against her palm through the fabric of her tunic. She kept her gaze fixed on the iron-bound wood of the closed harbor gate, ignoring Tomas's approach. The tide charts he had presented earlier felt fraudulent, and his insistence on passage only deepened the knot of suspicion in her chest. As the wind caught the silence between them, the un-rung bell hung suspended in the air, its purpose still a question mark, while the blocked crossing turned every word into a potential threat."
+      },
+      "notes": null,
+      "scores": {
+        "causality": null,
+        "constraint-fidelity": null,
+        "distinctness": null,
+        "overall-preference": null,
+        "specificity": null,
+        "style-voice-preservation": null
+      },
+      "uncertainty": null
+    }
+  ],
+  "rubricDigest": "a2ffa6bf58b1a808af0209f3e484c0fc2a6c18363f220455c763482d8485526f",
+  "schemaVersion": "hapa.mwp-035-human-literary-review.v1",
+  "sealed": false,
+  "sealedAt": null
+}

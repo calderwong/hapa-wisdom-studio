@@ -668,3 +668,49 @@ label { display: grid; gap: 7px; color: var(--muted); font-size: 11px; } input, 
   .storyboard-focus-grid>section:first-child,.storyboard-focus-grid>section:last-child,.storyboard-workbench-payload label:first-child { grid-column:auto; }
   .storyboard-focus-actions button,.storyboard-workbench-heading button,.storyboard-workbench-editor-heading button,.storyboard-workbench-stage-actions button { width:100%; }
 }
+
+.card-lab-contract-panel { margin-bottom:18px; }
+.card-lab-contract-heading { align-items:end; }
+.card-lab-contract-heading label { min-width:min(360px,100%); }
+.card-lab-contract-boundary { margin:0 0 14px;color:#aeb7ca;line-height:1.6; }
+.card-lab-dossier { max-height:620px;overflow:auto;padding:18px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.14); }
+.card-lab-dossier h2 { margin:7px 0 12px; }
+.card-revision-seal { display:grid;gap:4px;margin:14px 0;padding:12px;border:1px solid rgba(105,229,255,.22);border-radius:8px;background:rgba(105,229,255,.035); }
+.card-revision-seal span,.card-revision-seal small { color:var(--muted);font-size:10px; }
+.card-revision-seal strong,.card-revision-seal small { overflow-wrap:anywhere; }
+.card-authorship-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0; }
+.card-authorship-grid>div { padding:11px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.018); }
+.card-authorship-grid span,.card-case-record>div>span { color:var(--cyan);font:750 9px ui-monospace,monospace;letter-spacing:.08em; }
+.card-authorship-grid p { margin:7px 0 0; }
+.card-evidence-capsule h5 { margin:15px 0 6px;color:var(--text); }
+.card-score-anchors { display:grid;gap:7px;padding:0;list-style:none; }
+.card-score-anchors li { display:grid;grid-template-columns:48px 1fr;gap:8px;padding:8px;border-left:2px solid var(--cyan);background:rgba(105,229,255,.035); }
+.card-score-anchors span { color:var(--muted); }
+.card-output-contract dl,.card-case-record dl { margin:10px 0; }
+.card-output-contract dl>div,.card-case-record dl>div { display:grid;grid-template-columns:118px 1fr;gap:8px;padding:5px 0;border-top:1px solid rgba(255,255,255,.05); }
+.card-output-contract dt,.card-case-record dt { color:var(--muted); }
+.card-output-contract dd,.card-case-record dd { margin:0;overflow-wrap:anywhere; }
+.card-source-bindings { padding-left:18px; }
+.card-source-bindings li { margin:8px 0; }
+.card-source-bindings span,.card-source-bindings small { display:block;overflow-wrap:anywhere; }
+.card-case-history { display:grid;gap:9px; }
+.card-case-history>h4 { grid-column:1/-1; }
+.card-case-record,.card-case-empty { padding:12px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.018); }
+.card-case-record.is-counterexample { border-color:rgba(255,176,92,.45);box-shadow:inset 3px 0 rgba(255,176,92,.7); }
+.card-case-record>div { display:flex;justify-content:space-between;gap:12px; }
+.card-case-record>small { display:block;margin-top:8px;color:var(--muted);line-height:1.5; }
+.boundary-impact-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0 16px; }
+.boundary-impact-card { padding:12px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.018); }
+.boundary-impact-card span,.boundary-impact-card strong,.boundary-impact-card small { display:block; }
+.boundary-impact-card span { color:var(--cyan);font:750 9px ui-monospace,monospace;letter-spacing:.1em; }
+.boundary-impact-card strong { margin-top:7px; }
+.boundary-impact-card p,.boundary-impact-card small { color:var(--muted);font-size:11px;line-height:1.5; }
+.patch-boundary-impact,.blind-impact-preview { margin-top:16px;padding-top:14px;border-top:1px solid var(--line); }
+.patch-boundary-impact>h4,.blind-impact-preview>h4 { margin:0 0 8px;color:var(--cyan);font:750 10px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase; }
+.blind-impact-preview { margin-bottom:16px; }
+
+@media (max-width: 800px) {
+  .card-authorship-grid,.boundary-impact-grid { grid-template-columns:1fr; }
+  .card-lab-contract-heading { align-items:stretch;flex-direction:column; }
+  .card-lab-contract-heading label { min-width:0;width:100%; }
+}

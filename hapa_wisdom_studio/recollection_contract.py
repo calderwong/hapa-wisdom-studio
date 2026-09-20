@@ -9,7 +9,7 @@ from typing import Any, Mapping
 REQUEST_VERSION = "hapa.generated-recollection-request.v1"
 RESULT_VERSION = "hapa.generated-recollection-result.v1"
 RECORD_VERSION = "hapa.generated-recollection.v1"
-PROMPT_REVISION = "hapa-generated-recollection-v1"
+PROMPT_REVISION = "hapa-generated-recollection-v1.1"
 EPISTEMIC_STATUSES = {"remembered", "uncertain", "perspective-belief"}
 TRUTH_STATUSES = {"supported", "contested", "unknown", "contradicted"}
 
@@ -132,6 +132,8 @@ def model_prompt(request: Mapping[str, Any]) -> str:
         "Do not invent inaccessible media, hidden reasoning, secrets, events, or sensory detail. "
         "Preserve uncertainty and conflicts. A perspective belief may be voiced in first person, but its claim record "
         "must remain perspective-belief and retain its supplied truth status; never convert a contradicted belief into fact. "
+        "Every claim whose epistemicStatus is perspective-belief MUST copy one supplied non-null beliefRef; every remembered "
+        "or uncertain claim MUST set beliefRef to null. "
         "Every claim must cite permitted Evidence Capsules. Copy every supplied conflict and uncertainty reference into "
         "constraintAcknowledgements exactly once. Account for every supplied perspective belief and repeat every "
         "unavailable-media reference exactly. Abstain when evidence cannot support a safe recollection. This output is a "

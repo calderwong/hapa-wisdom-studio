@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "hapa.mwp-032-recollection-attempt-history.v1",
+  "candidateId": "baseline-omlx-qwen38-flash-next",
+  "truthStatus": "reconstructed-from-observed-runner-errors",
+  "attempts": [
+    {
+      "attempt": 1,
+      "stage": "generated-recollection",
+      "completedTurns": 10,
+      "code": "generated_recollection_contract_invalid",
+      "message": "result.claims[0] perspective-belief requires beliefRef",
+      "resultAccepted": false
+    },
+    {
+      "attempt": 2,
+      "stage": "generated-recollection",
+      "completedTurns": 10,
+      "code": "generated_recollection_contract_invalid",
+      "message": "result.claims[0] is not closed: missing constraintRefs, content, evidenceCapsuleIds, truthStatus",
+      "resultAccepted": false
+    }
+  ],
+  "successfulAttempt": 3,
+  "successfulReportDigest": "720bd9f5dcc760ca77425b8f14c1c06bab6d6cbdb301c0210fae7a8ad3180c98",
+  "limitations": [
+    "The first runner revision retained only resumeCount after a successful resume, so exact attempt timestamps are unavailable.",
+    "The error code and messages are copied from the observed runner outputs; no rejected model body was accepted or reconstructed."
+  ]
+}

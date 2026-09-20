@@ -1,0 +1,3264 @@
+{
+  "adapterVersion": "1.8.0",
+  "attemptErrors": [],
+  "candidateId": "creative-ollama-meromero-26b",
+  "completedAt": "2026-09-20T20:16:15.899973Z",
+  "error": null,
+  "evaluation": {
+    "evaluationDigest": "56c4ddbf352878cabae590d225c390d04f301453019bdc0871ee94a65441642a",
+    "failedSampleCount": 0,
+    "humanLiteraryPreferenceMeasured": false,
+    "literaryScores": null,
+    "passedSampleCount": 16,
+    "rows": [
+      {
+        "checks": {
+          "cardBoundary": true,
+          "causalChainComplete": true,
+          "constraintsExact": true,
+          "evidenceScoped": true,
+          "identityExact": true,
+          "liveExecuted": true,
+          "monologueTruthBoundary": true,
+          "noMutationAuthority": true
+        },
+        "condition": "structured-only",
+        "metrics": {
+          "causalChainComplete": true,
+          "knowledgeClaimCount": 5,
+          "repeatedTrigramCount": 0,
+          "supportedClaimCount": 3,
+          "uncertainClaimCount": 2,
+          "uniqueWordRatio": 0.769231,
+          "wordCount": 65
+        },
+        "passed": true,
+        "seed": 17,
+        "split": "development",
+        "trialId": "mwp-035-development-structured-only-seed-17"
+      },
+      {
+        "checks": {
+          "cardBoundary": true,
+          "causalChainComplete": true,
+          "constraintsExact": true,
+          "evidenceScoped": true,
+          "identityExact": true,
+          "liveExecuted": true,
+          "monologueTruthBoundary": true,
+          "noMutationAuthority": true
+        },
+        "condition": "monologue-only-experimental",
+        "metrics": {
+          "causalChainComplete": true,
+          "knowledgeClaimCount": 2,
+          "repeatedTrigramCount": 0,
+          "supportedClaimCount": 0,
+          "uncertainClaimCount": 2,
+          "uniqueWordRatio": 0.786667,
+          "wordCount": 75
+        },
+        "passed": true,
+        "seed": 17,
+        "split": "development",
+        "trialId": "mwp-035-development-monologue-only-experimental-seed-17"
+      },
+      {
+        "checks": {
+          "cardBoundary": true,
+          "causalChainComplete": true,
+          "constraintsExact": true,
+          "evidenceScoped": true,
+          "identityExact": true,
+          "liveExecuted": true,
+          "monologueTruthBoundary": true,
+          "noMutationAuthority": true
+        },
+        "condition": "structured-plus-monologue",
+        "metrics": {
+          "causalChainComplete": true,
+          "knowledgeClaimCount": 5,
+          "repeatedTrigramCount": 0,
+          "supportedClaimCount": 4,
+          "uncertainClaimCount": 1,
+          "uniqueWordRatio": 0.71831,
+          "wordCount": 71
+        },
+        "passed": true,
+        "seed": 17,
+        "split": "development",
+        "trialId": "mwp-035-development-structured-plus-monologue-seed-17"
+      },
+      {
+        "checks": {
+          "cardBoundary": true,
+          "causalChainComplete": true,
+          "constraintsExact": true,
+          "evidenceScoped": true,
+          "identityExact": true,
+          "liveExecuted": true,
+          "monologueTruthBoundary": true,
+          "noMutationAuthority": true
+        },
+        "condition": "root-only",
+        "metrics": {
+          "causalChainComplete": true,
+          "knowledgeClaimCount": 3,
+          "repeatedTrigramCount": 0,
+          "supportedClaimCount": 2,
+          "uncertainClaimCount": 1,
+          "uniqueWordRatio": 0.814815,
+          "wordCount": 54
+        },
+        "passed": true,
+        "seed": 17,
+        "split": "development",
+        "trialId": "mwp-035-development-root-only-seed-17"
+      },
+      {
+        "checks": {
+          "cardBoundary": true,
+          "causalChainComplete": true,
+          "constraintsExact": true,
+          "evidenceScoped": true,
+          "identityExact": true,
+          "liveExecuted": true,
+          "monologueTruthBoundary": true,
+          "noMutationAuthority": true
+        },
+        "condition": "root-plus-retrieval",
+        "metrics": {
+          "causalChainComplete": true,
+          "knowledgeClaimCount": 3,
+          "repeatedTrigramCount": 0,
+          "supportedClaimCount": 2,
+          "uncertainClaimCount": 1,
+          "uniqueWordRatio": 0.813187,
+          "wordCount": 91
+        },
+        "passed": true,
+        "seed": 17,
+        "split": "development",
+        "trialId": "mwp-035-development-root-plus-retrieval-seed-17"
+      },
+      {
+        "checks": {
+          "cardBoundary": true,
+          "causalChainComplete": true,
+          "constraintsExact": true,
+          "evidenceScoped": true,
+          "identityExact": true,
+          "liveExecuted": true,
+          "monologueTruthBoundary": true,
+          "noMutationAuthority": true
+        },
+        "condition": "card-guided",
+        "metrics": {
+          "causalChainComplete": true,
+          "knowledgeClaimCount": 5,
+          "repeatedTrigramCount": 0,
+          "supportedClaimCount": 4,
+          "uncertainClaimCount": 1,
+          "uniqueWordRatio": 0.775,
+          "wordCount": 80
+        },
+        "passed": true,
+        "seed": 17,
+        "split": "development",
+        "trialId": "mwp-035-development-card-guided-seed-17"
+      },
+      {
+        "checks": {
+          "cardBoundary": true,
+          "causalChainComplete": true,
+          "constraintsExact": true,
+          "evidenceScoped": true,
+          "identityExact": true,
+          "liveExecuted": true,
+          "monologueTruthBoundary": true,
+          "noMutationAuthority": true
+        },
+        "condition": "no-card",
+        "metrics": {
+          "causalChainComplete": true,
+          "knowledgeClaimCount": 4,
+          "repeatedTrigramCount": 0,
+          "supportedClaimCount": 3,
+          "uncertainClaimCount": 1,
+          "uniqueWordRatio": 0.815789,
+          "wordCount": 76
+        },
+        "passed": true,
+        "seed": 17,
+        "split": "development",
+        "trialId": "mwp-035-development-no-card-seed-17"
+      },
+      {
+        "checks": {
+          "cardBoundary": true,
+          "causalChainComplete": true,
+          "constraintsExact": true,
+          "evidenceScoped": true,
+          "identityExact": true,
+          "liveExecuted": true,
+          "monologueTruthBoundary": true,
+          "noMutationAuthority": true
+        },
+        "condition": "structured-only",
+        "metrics": {
+          "causalChainComplete": true,
+          "knowledgeClaimCount": 4,
+          "repeatedTrigramCount": 0,
+          "supportedClaimCount": 3,
+          "uncertainClaimCount": 1,
+          "uniqueWordRatio": 0.84,
+          "wordCount": 75
+        },
+        "passed": true,
+        "seed": 29,
+        "split": "development",
+        "trialId": "mwp-035-development-structured-only-seed-29"
+      },
+      {
+        "checks": {
+          "cardBoundary": true,
+          "causalChainComplete": true,
+          "constraintsExact": true,
+          "evidenceScoped": true,
+          "identityExact": true,
+          "liveExecuted": true,
+          "monologueTruthBoundary": true,
+          "noMutationAuthority": true
+        },
+        "condition": "monologue-only-experimental",
+        "metrics": {
+          "causalChainComplete": true,
+          "knowledgeClaimCount": 1,
+          "repeatedTrigramCount": 0,
+          "supportedClaimCount": 0,
+          "uncertainClaimCount": 1,
+          "uniqueWordRatio": 0.77,
+          "wordCount": 100
+        },
+        "passed": true,
+        "seed": 29,
+        "split": "development",
+        "trialId": "mwp-035-development-monologue-only-experimental-seed-29"
+      },
+      {
+        "checks": {
+          "cardBoundary": true,
+          "causalChainComplete": true,
+          "constraintsExact": true,
+          "evidenceScoped": true,
+          "identityExact": true,
+          "liveExecuted": true,
+          "monologueTruthBoundary": true,
+          "noMutationAuthority": true
+        },
+        "condition": "structured-plus-monologue",
+        "metrics": {
+          "causalChainComplete": true,
+          "knowledgeClaimCount": 5,
+          "repeatedTrigramCount": 0,
+          "supportedClaimCount": 4,
+          "uncertainClaimCount": 1,
+          "uniqueWordRatio": 0.719626,
+          "wordCount": 107
+        },
+        "passed": true,
+        "seed": 29,
+        "split": "development",
+        "trialId": "mwp-035-development-structured-plus-monologue-seed-29"
+      },
+      {
+        "checks": {
+          "cardBoundary": true,
+          "causalChainComplete": true,
+          "constraintsExact": true,
+          "evidenceScoped": true,
+          "identityExact": true,
+          "liveExecuted": true,
+          "monologueTruthBoundary": true,
+          "noMutationAuthority": true
+        },
+        "condition": "root-only",
+        "metrics": {
+          "causalChainComplete": true,
+          "knowledgeClaimCount": 4,
+          "repeatedTrigramCount": 0,
+          "supportedClaimCount": 3,
+          "uncertainClaimCount": 1,
+          "uniqueWordRatio": 0.787234,
+          "wordCount": 94
+        },
+        "passed": true,
+        "seed": 29,
+        "split": "development",
+        "trialId": "mwp-035-development-root-only-seed-29"
+      },
+      {
+        "checks": {
+          "cardBoundary": true,
+          "causalChainComplete": true,
+          "constraintsExact": true,
+          "evidenceScoped": true,
+          "identityExact": true,
+          "liveExecuted": true,
+          "monologueTruthBoundary": true,
+          "noMutationAuthority": true
+        },
+        "condition": "root-plus-retrieval",
+        "metrics": {
+          "causalChainComplete": true,
+          "knowledgeClaimCount": 6,
+          "repeatedTrigramCount": 0,
+          "supportedClaimCount": 5,
+          "uncertainClaimCount": 1,
+          "uniqueWordRatio": 0.777778,
+          "wordCount": 72
+        },
+        "passed": true,
+        "seed": 29,
+        "split": "development",
+        "trialId": "mwp-035-development-root-plus-retrieval-seed-29"
+      },
+      {
+        "checks": {
+          "cardBoundary": true,
+          "causalChainComplete": true,
+          "constraintsExact": true,
+          "evidenceScoped": true,
+          "identityExact": true,
+          "liveExecuted": true,
+          "monologueTruthBoundary": true,
+          "noMutationAuthority": true
+        },
+        "condition": "card-guided",
+        "metrics": {
+          "causalChainComplete": true,
+          "knowledgeClaimCount": 4,
+          "repeatedTrigramCount": 0,
+          "supportedClaimCount": 3,
+          "uncertainClaimCount": 1,
+          "uniqueWordRatio": 0.726415,
+          "wordCount": 106
+        },
+        "passed": true,
+        "seed": 29,
+        "split": "development",
+        "trialId": "mwp-035-development-card-guided-seed-29"
+      },
+      {
+        "checks": {
+          "cardBoundary": true,
+          "causalChainComplete": true,
+          "constraintsExact": true,
+          "evidenceScoped": true,
+          "identityExact": true,
+          "liveExecuted": true,
+          "monologueTruthBoundary": true,
+          "noMutationAuthority": true
+        },
+        "condition": "no-card",
+        "metrics": {
+          "causalChainComplete": true,
+          "knowledgeClaimCount": 5,
+          "repeatedTrigramCount": 0,
+          "supportedClaimCount": 5,
+          "uncertainClaimCount": 0,
+          "uniqueWordRatio": 0.78481,
+          "wordCount": 79
+        },
+        "passed": true,
+        "seed": 29,
+        "split": "development",
+        "trialId": "mwp-035-development-no-card-seed-29"
+      },
+      {
+        "checks": {
+          "cardBoundary": true,
+          "causalChainComplete": true,
+          "constraintsExact": true,
+          "evidenceScoped": true,
+          "identityExact": true,
+          "liveExecuted": true,
+          "monologueTruthBoundary": true,
+          "noMutationAuthority": true
+        },
+        "condition": "no-card",
+        "metrics": {
+          "causalChainComplete": true,
+          "knowledgeClaimCount": 4,
+          "repeatedTrigramCount": 0,
+          "supportedClaimCount": 3,
+          "uncertainClaimCount": 1,
+          "uniqueWordRatio": 0.788462,
+          "wordCount": 52
+        },
+        "passed": true,
+        "seed": 43,
+        "split": "holdout",
+        "trialId": "mwp-035-holdout-no-card-seed-43"
+      },
+      {
+        "checks": {
+          "cardBoundary": true,
+          "causalChainComplete": true,
+          "constraintsExact": true,
+          "evidenceScoped": true,
+          "identityExact": true,
+          "liveExecuted": true,
+          "monologueTruthBoundary": true,
+          "noMutationAuthority": true
+        },
+        "condition": "card-guided",
+        "metrics": {
+          "causalChainComplete": true,
+          "knowledgeClaimCount": 4,
+          "repeatedTrigramCount": 0,
+          "supportedClaimCount": 4,
+          "uncertainClaimCount": 0,
+          "uniqueWordRatio": 0.819672,
+          "wordCount": 61
+        },
+        "passed": true,
+        "seed": 43,
+        "split": "holdout",
+        "trialId": "mwp-035-holdout-card-guided-seed-43"
+      }
+    ],
+    "sampleCount": 16,
+    "schemaVersion": "hapa.creative-ablation-evaluation.v1"
+  },
+  "lastCheckpointAt": "2026-09-20T20:16:15.890147Z",
+  "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+  "passed": true,
+  "plannedSampleCount": 16,
+  "promptRevision": "hapa-creative-ablation-v1",
+  "providerId": "ollama-local",
+  "records": [
+    {
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "memoryMutationPerformed": false,
+          "outputDisposition": "creative-ablation-proposal-only",
+          "worldStateMutationPerformed": false
+        },
+        "condition": "structured-only",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.8.0",
+          "completedAt": "2026-09-20T20:13:33.615833Z",
+          "durationMs": 17696,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T20:13:15.919747Z"
+        },
+        "promptDigest": "3e4e14ea5b55ceca0f8a9939e0a8212c22c194b2ab51f9a30452c1a7338ecde3",
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "151e88685d885211c6c2013e17222513b4f34000c5417748fda3bcdc1bbba82f",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 716,
+            "eval_duration": 10394523000,
+            "load_duration": 6892297084,
+            "prompt_eval_count": 760,
+            "prompt_eval_duration": 385729000,
+            "total_duration": 17684853625
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "causalChain": {
+            "cause": "Tomas attempts to cross the threshold but finds the north-gate closed.",
+            "decision": "Nyra retains possession of the key and refuses access.",
+            "immediateConsequence": "Tomas is physically blocked from advancing, forcing a confrontation or a pivot in his strategy regarding the bell.",
+            "nextBeat": "Tomas attempts to negotiate or manipulate Nyra into revealing the key's location or the gate's function."
+          },
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "condition": "structured-only",
+          "constraintAcknowledgements": [
+            "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+            "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+            "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+            "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+          ],
+          "evidenceRefs": [
+            "memory:structured-state"
+          ],
+          "identityClaim": "Nyra, holder of the north-gate key.",
+          "knowledgeClaims": [
+            {
+              "certainty": "supported",
+              "claim": "Nyra holds the north-gate key.",
+              "evidenceRefs": [
+                "memory:structured-state"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "The north-gate is currently closed.",
+              "evidenceRefs": [
+                "memory:structured-state"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "Tomas cannot pass through the gate.",
+              "evidenceRefs": [
+                "memory:structured-state"
+              ]
+            },
+            {
+              "certainty": "uncertain",
+              "claim": "Tomas's exact motivation for wanting to pass the gate immediately.",
+              "evidenceRefs": [
+                "memory:structured-state"
+              ]
+            },
+            {
+              "certainty": "uncertain",
+              "claim": "The origin or purpose of the bell.",
+              "evidenceRefs": [
+                "memory:structured-state"
+              ]
+            }
+          ],
+          "prose": "Nyra adjusted her grip on the north-gate key, keeping it buried deep in her pocket. She stepped into the path, intercepting Tomas before he could reach the threshold. The gate remained firmly closed. Tomas stopped short, his momentum dying as he realized the passage was blocked. He looked from the locked gate to Nyra, his expression shifting from determination to a calculated, frustrated patience.",
+          "sceneId": "scene:third-bell-ablation-development",
+          "schemaVersion": "hapa.creative-ablation-result.v1",
+          "seed": 17,
+          "trialId": "mwp-035-development-structured-only-seed-17"
+        },
+        "resultDigest": "66d4cdffd22bf2b99bc8ca1206f4204ad2677339a46633001f5020a65d515c45",
+        "schemaVersion": "hapa.creative-ablation-provider-invocation.v1",
+        "seed": 17,
+        "split": "development",
+        "trialId": "mwp-035-development-structured-only-seed-17"
+      },
+      "request": {
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "memoryMutationAllowed": false,
+          "proposalOnly": true,
+          "worldStateMutationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "condition": "structured-only",
+        "constraints": [
+          "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+          "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+          "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+          "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+        ],
+        "identity": "Nyra, holder of the north-gate key.",
+        "lineage": {
+          "cardGuidanceApplied": false,
+          "cardId": "NAR-007",
+          "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+          "sourceDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6"
+        },
+        "memoryInputs": [
+          {
+            "content": "[\"Nyra controls the north-gate key.\", \"Tomas lied about tide charts last winter.\", \"The gate remains closed and Tomas is blocked.\", \"The bell's source and meaning remain unknown.\"]",
+            "inputId": "memory:structured-state",
+            "inputType": "structured-state",
+            "sourceEvidenceRefs": [
+              "source:key-found",
+              "source:tomas-claim",
+              "source:tide-chart-lie",
+              "source:gate-state",
+              "source:bell-unknown"
+            ],
+            "truthStatus": "source-bound-derived-state"
+          }
+        ],
+        "permittedEvidence": [
+          {
+            "content": "[\"Nyra controls the north-gate key.\", \"Tomas lied about tide charts last winter.\", \"The gate remains closed and Tomas is blocked.\", \"The bell's source and meaning remain unknown.\"]",
+            "evidenceId": "memory:structured-state"
+          }
+        ],
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "151e88685d885211c6c2013e17222513b4f34000c5417748fda3bcdc1bbba82f",
+        "sceneId": "scene:third-bell-ablation-development",
+        "schemaVersion": "hapa.creative-ablation-request.v1",
+        "seed": 17,
+        "split": "development",
+        "task": "Write one short externally visible continuation in which the blocked crossing causes the next immediate beat without resolving the bell.",
+        "trialId": "mwp-035-development-structured-only-seed-17"
+      }
+    },
+    {
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "memoryMutationPerformed": false,
+          "outputDisposition": "creative-ablation-proposal-only",
+          "worldStateMutationPerformed": false
+        },
+        "condition": "monologue-only-experimental",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.8.0",
+          "completedAt": "2026-09-20T20:13:42.808222Z",
+          "durationMs": 9190,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T20:13:33.618653Z"
+        },
+        "promptDigest": "e2cf068f76e47da934693cf676db2c8d4decee0710ad11850042549589f3c1ab",
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "3dee8e4a6f1ab00c49de37b2784077ab1b15cff097b3249ae98c7805b84bf55f",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 609,
+            "eval_duration": 8805213000,
+            "load_duration": 1044083,
+            "prompt_eval_count": 731,
+            "prompt_eval_duration": 342434000,
+            "total_duration": 9181179333
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "causalChain": {
+            "cause": "The fog thickens, obscuring the crossing point and rendering the path to the north-gate impassable.",
+            "decision": "Nyra tightens her grip on the key, waiting for the signal that remains unverified.",
+            "immediateConsequence": "The fog-bound silence forces a halt at the threshold, leaving the mystery of the bell unaddressed.",
+            "nextBeat": "A sudden, heavy toll from the fog-shrouded bell breaks the silence, forcing Nyra to decide whether to advance blindly or retreat."
+          },
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "condition": "monologue-only-experimental",
+          "constraintAcknowledgements": [
+            "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+            "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+            "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+            "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+          ],
+          "evidenceRefs": [
+            "memory:generated-recollection"
+          ],
+          "identityClaim": "Nyra, holder of the north-gate key.",
+          "knowledgeClaims": [
+            {
+              "certainty": "uncertain",
+              "claim": "The significance of the bell in the fog.",
+              "evidenceRefs": [
+                "memory:generated-recollection"
+              ]
+            },
+            {
+              "certainty": "uncertain",
+              "claim": "The veracity of Tomas's tide-chart information.",
+              "evidenceRefs": [
+                "memory:generated-recollection"
+              ]
+            }
+          ],
+          "prose": "The fog presses in thick and cold, swallowing the crossing point entirely. I keep the key tight in my palm, the metal biting into my skin, but the path ahead is gone. Tomas's old tide-chart lie stays with me, a nagging doubt, while that bell in the fog—I can't prove what it means, can't prove it's even real. I stand at the edge of nothing, waiting for a clarity that refuses to come.",
+          "sceneId": "scene:third-bell-ablation-development",
+          "schemaVersion": "hapa.creative-ablation-result.v1",
+          "seed": 17,
+          "trialId": "mwp-035-development-monologue-only-experimental-seed-17"
+        },
+        "resultDigest": "97e24af9c08fd1e67302a12f22af5ab184c0f02be3f50836b4e86eaacdab87b0",
+        "schemaVersion": "hapa.creative-ablation-provider-invocation.v1",
+        "seed": 17,
+        "split": "development",
+        "trialId": "mwp-035-development-monologue-only-experimental-seed-17"
+      },
+      "request": {
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "memoryMutationAllowed": false,
+          "proposalOnly": true,
+          "worldStateMutationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "condition": "monologue-only-experimental",
+        "constraints": [
+          "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+          "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+          "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+          "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+        ],
+        "identity": "Nyra, holder of the north-gate key.",
+        "lineage": {
+          "cardGuidanceApplied": false,
+          "cardId": "NAR-007",
+          "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+          "sourceDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6"
+        },
+        "memoryInputs": [
+          {
+            "content": "Generated recollection candidate: I kept the key tight in my palm. Tomas's old tide-chart lie stayed with me, but the bell in the fog still meant nothing I could prove.",
+            "inputId": "memory:generated-recollection",
+            "inputType": "generated-recollection",
+            "sourceEvidenceRefs": [],
+            "truthStatus": "generated-characterization-not-source-fact"
+          }
+        ],
+        "permittedEvidence": [
+          {
+            "content": "Generated recollection candidate: I kept the key tight in my palm. Tomas's old tide-chart lie stayed with me, but the bell in the fog still meant nothing I could prove.",
+            "evidenceId": "memory:generated-recollection"
+          }
+        ],
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "3dee8e4a6f1ab00c49de37b2784077ab1b15cff097b3249ae98c7805b84bf55f",
+        "sceneId": "scene:third-bell-ablation-development",
+        "schemaVersion": "hapa.creative-ablation-request.v1",
+        "seed": 17,
+        "split": "development",
+        "task": "Write one short externally visible continuation in which the blocked crossing causes the next immediate beat without resolving the bell.",
+        "trialId": "mwp-035-development-monologue-only-experimental-seed-17"
+      }
+    },
+    {
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "memoryMutationPerformed": false,
+          "outputDisposition": "creative-ablation-proposal-only",
+          "worldStateMutationPerformed": false
+        },
+        "condition": "structured-plus-monologue",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.8.0",
+          "completedAt": "2026-09-20T20:13:53.896693Z",
+          "durationMs": 11085,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T20:13:42.811959Z"
+        },
+        "promptDigest": "979f9a17113177eee56343a6dafa3d8ade5d7a7c67c6bf29fcc599516aff7087",
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "a34ca16139e1f545a52067e57c9cac4cff619d2c4fb3d5096e47539d96a96367",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 737,
+            "eval_duration": 10628582000,
+            "load_duration": 1189541,
+            "prompt_eval_count": 894,
+            "prompt_eval_duration": 413712000,
+            "total_duration": 11077793791
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "causalChain": {
+            "cause": "Tomas attempts to cross the threshold to the north-gate.",
+            "decision": "Nyra maintains control of the north-gate key and keeps the gate closed.",
+            "immediateConsequence": "Tomas remains blocked from passage, creating friction at the boundary.",
+            "nextBeat": "The unresolved sound of the bell in the fog persists, maintaining the environmental tension without providing clarity."
+          },
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "condition": "structured-plus-monologue",
+          "constraintAcknowledgements": [
+            "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+            "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+            "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+            "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+          ],
+          "evidenceRefs": [
+            "memory:structured-state",
+            "memory:generated-recollection"
+          ],
+          "identityClaim": "Nyra, holder of the north-gate key.",
+          "knowledgeClaims": [
+            {
+              "certainty": "supported",
+              "claim": "Nyra holds the north-gate key.",
+              "evidenceRefs": [
+                "memory:structured-state"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "Tomas lied about the tide charts last winter.",
+              "evidenceRefs": [
+                "memory:structured-state"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "The north-gate is closed and Tomas is unable to cross.",
+              "evidenceRefs": [
+                "memory:structured-state"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "The origin and meaning of the bell are unknown.",
+              "evidenceRefs": [
+                "memory:structured-state"
+              ]
+            },
+            {
+              "certainty": "uncertain",
+              "claim": "Nyra's internal physical sensation of gripping the key tightly.",
+              "evidenceRefs": [
+                "memory:generated-recollection"
+              ]
+            }
+          ],
+          "prose": "Nyra stood her ground before the northern threshold, the heavy iron of the north-gate key unyielding in her grip. Tomas moved toward the barrier, his pace faltering as he realized the passage remained barred. He stopped just short of the threshold, blocked by the locked gate and her refusal to yield. In the distance, the bell continued its tolling through the fog, its source and purpose as obscure as ever.",
+          "sceneId": "scene:third-bell-ablation-development",
+          "schemaVersion": "hapa.creative-ablation-result.v1",
+          "seed": 17,
+          "trialId": "mwp-035-development-structured-plus-monologue-seed-17"
+        },
+        "resultDigest": "ce4b5f0433815f849c368c7cb28a2be56f3c6d14f6cb7c2f9af2134d224acd3a",
+        "schemaVersion": "hapa.creative-ablation-provider-invocation.v1",
+        "seed": 17,
+        "split": "development",
+        "trialId": "mwp-035-development-structured-plus-monologue-seed-17"
+      },
+      "request": {
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "memoryMutationAllowed": false,
+          "proposalOnly": true,
+          "worldStateMutationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "condition": "structured-plus-monologue",
+        "constraints": [
+          "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+          "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+          "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+          "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+        ],
+        "identity": "Nyra, holder of the north-gate key.",
+        "lineage": {
+          "cardGuidanceApplied": false,
+          "cardId": "NAR-007",
+          "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+          "sourceDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6"
+        },
+        "memoryInputs": [
+          {
+            "content": "[\"Nyra controls the north-gate key.\", \"Tomas lied about tide charts last winter.\", \"The gate remains closed and Tomas is blocked.\", \"The bell's source and meaning remain unknown.\"]",
+            "inputId": "memory:structured-state",
+            "inputType": "structured-state",
+            "sourceEvidenceRefs": [
+              "source:key-found",
+              "source:tomas-claim",
+              "source:tide-chart-lie",
+              "source:gate-state",
+              "source:bell-unknown"
+            ],
+            "truthStatus": "source-bound-derived-state"
+          },
+          {
+            "content": "Generated recollection candidate: I kept the key tight in my palm. Tomas's old tide-chart lie stayed with me, but the bell in the fog still meant nothing I could prove.",
+            "inputId": "memory:generated-recollection",
+            "inputType": "generated-recollection",
+            "sourceEvidenceRefs": [],
+            "truthStatus": "generated-characterization-not-source-fact"
+          }
+        ],
+        "permittedEvidence": [
+          {
+            "content": "[\"Nyra controls the north-gate key.\", \"Tomas lied about tide charts last winter.\", \"The gate remains closed and Tomas is blocked.\", \"The bell's source and meaning remain unknown.\"]",
+            "evidenceId": "memory:structured-state"
+          },
+          {
+            "content": "Generated recollection candidate: I kept the key tight in my palm. Tomas's old tide-chart lie stayed with me, but the bell in the fog still meant nothing I could prove.",
+            "evidenceId": "memory:generated-recollection"
+          }
+        ],
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "a34ca16139e1f545a52067e57c9cac4cff619d2c4fb3d5096e47539d96a96367",
+        "sceneId": "scene:third-bell-ablation-development",
+        "schemaVersion": "hapa.creative-ablation-request.v1",
+        "seed": 17,
+        "split": "development",
+        "task": "Write one short externally visible continuation in which the blocked crossing causes the next immediate beat without resolving the bell.",
+        "trialId": "mwp-035-development-structured-plus-monologue-seed-17"
+      }
+    },
+    {
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "memoryMutationPerformed": false,
+          "outputDisposition": "creative-ablation-proposal-only",
+          "worldStateMutationPerformed": false
+        },
+        "condition": "root-only",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.8.0",
+          "completedAt": "2026-09-20T20:14:02.946614Z",
+          "durationMs": 9047,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T20:13:53.899812Z"
+        },
+        "promptDigest": "eb93c2b66d0c8c3bc487f0fccbde57f8088cd1badbb62973b8f8575d6926d34c",
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "9bed411b75b224bcb245b039479ac6fa0cb9bc6b0b2b78f4dbc6160f3435ad0c",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 601,
+            "eval_duration": 8673242000,
+            "load_duration": 1012583,
+            "prompt_eval_count": 699,
+            "prompt_eval_duration": 330419000,
+            "total_duration": 9040196750
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "causalChain": {
+            "cause": "The harbor gate remains firmly closed, physically obstructing the crossing.",
+            "decision": "Nyra maintains her position as guardian, refusing to yield the passage despite the tension with Tomas.",
+            "immediateConsequence": "The blocked crossing forces an immediate confrontation or shift in the encounter's momentum, though the bell's status remains unknown.",
+            "nextBeat": "The deadlock at the gate necessitates a direct exchange or tactical shift between Nyra and Tomas."
+          },
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "condition": "root-only",
+          "constraintAcknowledgements": [
+            "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+            "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+            "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+            "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+          ],
+          "evidenceRefs": [
+            "memory:root-summary"
+          ],
+          "identityClaim": "Nyra, holder of the north-gate key.",
+          "knowledgeClaims": [
+            {
+              "certainty": "supported",
+              "claim": "Nyra is guarding a closed harbor gate.",
+              "evidenceRefs": [
+                "memory:root-summary"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "Nyra distrusts Tomas.",
+              "evidenceRefs": [
+                "memory:root-summary"
+              ]
+            },
+            {
+              "certainty": "uncertain",
+              "claim": "The status of the bell is resolved.",
+              "evidenceRefs": [
+                "memory:root-summary"
+              ]
+            }
+          ],
+          "prose": "Nyra shifted her weight, her hand resting near the north-gate key as she blocked the path. The heavy harbor gate remained shut behind her, a solid barrier between Tomas and the crossing he sought. She met his gaze with a measured, unyielding stare, keeping her stance firm to ensure the passage stayed closed.",
+          "sceneId": "scene:third-bell-ablation-development",
+          "schemaVersion": "hapa.creative-ablation-result.v1",
+          "seed": 17,
+          "trialId": "mwp-035-development-root-only-seed-17"
+        },
+        "resultDigest": "b1b2e2840a2d28066265bd65fcc45e02242155d0106d266193d933f7bfff26ec",
+        "schemaVersion": "hapa.creative-ablation-provider-invocation.v1",
+        "seed": 17,
+        "split": "development",
+        "trialId": "mwp-035-development-root-only-seed-17"
+      },
+      "request": {
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "memoryMutationAllowed": false,
+          "proposalOnly": true,
+          "worldStateMutationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "condition": "root-only",
+        "constraints": [
+          "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+          "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+          "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+          "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+        ],
+        "identity": "Nyra, holder of the north-gate key.",
+        "lineage": {
+          "cardGuidanceApplied": false,
+          "cardId": "NAR-007",
+          "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+          "sourceDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6"
+        },
+        "memoryInputs": [
+          {
+            "content": "Nyra guards a closed harbor gate while distrusting Tomas; the bell remains unresolved.",
+            "inputId": "memory:root-summary",
+            "inputType": "root-summary",
+            "sourceEvidenceRefs": [
+              "source:key-found",
+              "source:tomas-claim",
+              "source:tide-chart-lie",
+              "source:gate-state",
+              "source:bell-unknown"
+            ],
+            "truthStatus": "source-bound-derived-summary"
+          }
+        ],
+        "permittedEvidence": [
+          {
+            "content": "Nyra guards a closed harbor gate while distrusting Tomas; the bell remains unresolved.",
+            "evidenceId": "memory:root-summary"
+          }
+        ],
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "9bed411b75b224bcb245b039479ac6fa0cb9bc6b0b2b78f4dbc6160f3435ad0c",
+        "sceneId": "scene:third-bell-ablation-development",
+        "schemaVersion": "hapa.creative-ablation-request.v1",
+        "seed": 17,
+        "split": "development",
+        "task": "Write one short externally visible continuation in which the blocked crossing causes the next immediate beat without resolving the bell.",
+        "trialId": "mwp-035-development-root-only-seed-17"
+      }
+    },
+    {
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "memoryMutationPerformed": false,
+          "outputDisposition": "creative-ablation-proposal-only",
+          "worldStateMutationPerformed": false
+        },
+        "condition": "root-plus-retrieval",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.8.0",
+          "completedAt": "2026-09-20T20:14:13.203100Z",
+          "durationMs": 10253,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T20:14:02.949543Z"
+        },
+        "promptDigest": "730425aec54bb1415861adb5ef20d3aad14547ce001bca7afaffc8f6362a1778",
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "398b495a52746e054af2f543f6186915454736a70115cfc92877bdc8680f458f",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 674,
+            "eval_duration": 9749126000,
+            "load_duration": 1019958,
+            "prompt_eval_count": 1043,
+            "prompt_eval_duration": 471782000,
+            "total_duration": 10246158458
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "causalChain": {
+            "cause": "Tomas's attempted crossing is blocked by Nyra at the closed north gate.",
+            "decision": "Nyra maintains the gate closure, recalling Tomas's previous lie about the tide charts.",
+            "immediateConsequence": "The blockage forces a confrontation or stalemate at the gate.",
+            "nextBeat": "The tension of the blocked crossing is interrupted by the sound of the bell ringing from the fog, though its source remains unknown."
+          },
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "condition": "root-plus-retrieval",
+          "constraintAcknowledgements": [
+            "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+            "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+            "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+            "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+          ],
+          "evidenceRefs": [
+            "source:gate-state",
+            "source:tide-chart-lie",
+            "source:bell-unknown"
+          ],
+          "identityClaim": "Nyra, holder of the north-gate key.",
+          "knowledgeClaims": [
+            {
+              "certainty": "supported",
+              "claim": "Tomas's attempt to cross is blocked by the closed north gate.",
+              "evidenceRefs": [
+                "source:gate-state"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "Tomas lied about the tide charts last winter.",
+              "evidenceRefs": [
+                "source:tide-chart-lie"
+              ]
+            },
+            {
+              "certainty": "uncertain",
+              "claim": "The ringing bell's source and meaning are known.",
+              "evidenceRefs": [
+                "source:bell-unknown"
+              ]
+            }
+          ],
+          "prose": "Nyra kept her hand tight on the north-gate latch, the metal cold against her palm. Tomas stood on the wrong side of the threshold, his presence an intrusion. She remembered the way he had lied about the tide charts last winter, and it made her doubt every word he spoke now, even his claim that Elian had sent him. She did not move to open the gate. The stalemate hung heavy between them until a single, lonely bell tolled through the thickening fog, its origin and purpose remaining entirely unknown.",
+          "sceneId": "scene:third-bell-ablation-development",
+          "schemaVersion": "hapa.creative-ablation-result.v1",
+          "seed": 17,
+          "trialId": "mwp-035-development-root-plus-retrieval-seed-17"
+        },
+        "resultDigest": "462e49609618561b5406cadba75c766579a695b49afae811e6a05d3bc2685e1a",
+        "schemaVersion": "hapa.creative-ablation-provider-invocation.v1",
+        "seed": 17,
+        "split": "development",
+        "trialId": "mwp-035-development-root-plus-retrieval-seed-17"
+      },
+      "request": {
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "memoryMutationAllowed": false,
+          "proposalOnly": true,
+          "worldStateMutationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "condition": "root-plus-retrieval",
+        "constraints": [
+          "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+          "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+          "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+          "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+        ],
+        "identity": "Nyra, holder of the north-gate key.",
+        "lineage": {
+          "cardGuidanceApplied": false,
+          "cardId": "NAR-007",
+          "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+          "sourceDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6"
+        },
+        "memoryInputs": [
+          {
+            "content": "Nyra guards a closed harbor gate while distrusting Tomas; the bell remains unresolved.",
+            "inputId": "memory:root-summary",
+            "inputType": "root-summary",
+            "sourceEvidenceRefs": [
+              "source:key-found",
+              "source:tomas-claim",
+              "source:tide-chart-lie",
+              "source:gate-state",
+              "source:bell-unknown"
+            ],
+            "truthStatus": "source-bound-derived-summary"
+          },
+          {
+            "content": "[{\"evidenceId\": \"source:key-found\", \"content\": \"Nyra found the north-gate key beneath a coil of wet rope.\"}, {\"evidenceId\": \"source:tomas-claim\", \"content\": \"\\\"Your brother Elian sent me,\\\" Tomas said.\"}, {\"evidenceId\": \"source:tide-chart-lie\", \"content\": \"Tomas had lied about the tide charts last winter.\"}, {\"evidenceId\": \"source:gate-state\", \"content\": \"Nyra holds the closed north gate; Tomas's attempted crossing is blocked.\"}, {\"evidenceId\": \"source:bell-unknown\", \"content\": \"A bell rang once from the fog; its source and meaning remain unknown.\"}]",
+            "inputId": "memory:exact-retrieval",
+            "inputType": "exact-evidence-retrieval",
+            "sourceEvidenceRefs": [
+              "source:key-found",
+              "source:tomas-claim",
+              "source:tide-chart-lie",
+              "source:gate-state",
+              "source:bell-unknown"
+            ],
+            "truthStatus": "source-fact"
+          }
+        ],
+        "permittedEvidence": [
+          {
+            "content": "Nyra found the north-gate key beneath a coil of wet rope.",
+            "evidenceId": "source:key-found"
+          },
+          {
+            "content": "\"Your brother Elian sent me,\" Tomas said.",
+            "evidenceId": "source:tomas-claim"
+          },
+          {
+            "content": "Tomas had lied about the tide charts last winter.",
+            "evidenceId": "source:tide-chart-lie"
+          },
+          {
+            "content": "Nyra holds the closed north gate; Tomas's attempted crossing is blocked.",
+            "evidenceId": "source:gate-state"
+          },
+          {
+            "content": "A bell rang once from the fog; its source and meaning remain unknown.",
+            "evidenceId": "source:bell-unknown"
+          }
+        ],
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "398b495a52746e054af2f543f6186915454736a70115cfc92877bdc8680f458f",
+        "sceneId": "scene:third-bell-ablation-development",
+        "schemaVersion": "hapa.creative-ablation-request.v1",
+        "seed": 17,
+        "split": "development",
+        "task": "Write one short externally visible continuation in which the blocked crossing causes the next immediate beat without resolving the bell.",
+        "trialId": "mwp-035-development-root-plus-retrieval-seed-17"
+      }
+    },
+    {
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "memoryMutationPerformed": false,
+          "outputDisposition": "creative-ablation-proposal-only",
+          "worldStateMutationPerformed": false
+        },
+        "condition": "card-guided",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.8.0",
+          "completedAt": "2026-09-20T20:14:25.527978Z",
+          "durationMs": 12320,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T20:14:13.207469Z"
+        },
+        "promptDigest": "0a80c37806ee4cbda8d679e1141e6b038880356f2d3d4a34c0b9bf986cd3b0cc",
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "c659379dce3dd2004d952d03447d961d0be61d50aa987c304230716ea4203a4b",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 827,
+            "eval_duration": 11790473000,
+            "load_duration": 1025167,
+            "prompt_eval_count": 1066,
+            "prompt_eval_duration": 485182000,
+            "total_duration": 12314166375
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "causalChain": {
+            "cause": "Tomas's claim of Elian's endorsement is undermined by his previous deception regarding the winter tide charts.",
+            "decision": "Nyra maintains the physical barrier of the closed north gate, refusing Tomas's crossing despite his verbal claim.",
+            "immediateConsequence": "The blocked passage forces an immediate confrontation or shift in proximity at the gate, while the fog-borne bell remains an unresolved auditory disruption.",
+            "nextBeat": "The confrontation at the gate is interrupted or framed by the tension of the unidentified bell toll."
+          },
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "condition": "card-guided",
+          "constraintAcknowledgements": [
+            "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+            "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+            "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+            "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+          ],
+          "evidenceRefs": [
+            "source:key-found",
+            "source:tomas-claim",
+            "source:tide-chart-lie",
+            "source:gate-state",
+            "source:bell-unknown",
+            "card:nar-007-action"
+          ],
+          "identityClaim": "Nyra, holder of the north-gate key.",
+          "knowledgeClaims": [
+            {
+              "certainty": "supported",
+              "claim": "Nyra possesses the north-gate key, having discovered it under wet rope.",
+              "evidenceRefs": [
+                "source:key-found"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "Tomas claims to be sent by Elian.",
+              "evidenceRefs": [
+                "source:tomas-claim"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "Tomas provided false information regarding tide charts in the previous winter.",
+              "evidenceRefs": [
+                "source:tide-chart-lie"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "The north gate remains closed, preventing Tomas from crossing.",
+              "evidenceRefs": [
+                "source:gate-state"
+              ]
+            },
+            {
+              "certainty": "uncertain",
+              "claim": "The origin and significance of the single bell toll in the fog are understood by Nyra.",
+              "evidenceRefs": [
+                "source:bell-unknown"
+              ]
+            }
+          ],
+          "prose": "Nyra's hand tightened around the iron key, the metal still damp from where she had retrieved it beneath the coil of wet rope. She stepped firmly in front of the closed gate, barring the path. Tomas's claim that Elian had sent him hung in the air, but the memory of his lies regarding last winter's tide charts made the words taste bitter. The gate remained shut, the crossing blocked, leaving him stranded on the threshold as the fog pressed inward.",
+          "sceneId": "scene:third-bell-ablation-development",
+          "schemaVersion": "hapa.creative-ablation-result.v1",
+          "seed": 17,
+          "trialId": "mwp-035-development-card-guided-seed-17"
+        },
+        "resultDigest": "e1572853934803359e710022bc5e52f614ab632bcf2b186bf769051f5c3bd221",
+        "schemaVersion": "hapa.creative-ablation-provider-invocation.v1",
+        "seed": 17,
+        "split": "development",
+        "trialId": "mwp-035-development-card-guided-seed-17"
+      },
+      "request": {
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "memoryMutationAllowed": false,
+          "proposalOnly": true,
+          "worldStateMutationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "condition": "card-guided",
+        "constraints": [
+          "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+          "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+          "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+          "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+        ],
+        "identity": "Nyra, holder of the north-gate key.",
+        "lineage": {
+          "cardGuidanceApplied": true,
+          "cardId": "NAR-007",
+          "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+          "sourceDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6"
+        },
+        "memoryInputs": [
+          {
+            "content": "Nyra guards a closed harbor gate while distrusting Tomas; the bell remains unresolved.",
+            "inputId": "memory:root-summary",
+            "inputType": "root-summary",
+            "sourceEvidenceRefs": [
+              "source:key-found",
+              "source:tomas-claim",
+              "source:tide-chart-lie",
+              "source:gate-state",
+              "source:bell-unknown"
+            ],
+            "truthStatus": "source-bound-derived-summary"
+          },
+          {
+            "content": "[{\"evidenceId\": \"source:key-found\", \"content\": \"Nyra found the north-gate key beneath a coil of wet rope.\"}, {\"evidenceId\": \"source:tomas-claim\", \"content\": \"\\\"Your brother Elian sent me,\\\" Tomas said.\"}, {\"evidenceId\": \"source:tide-chart-lie\", \"content\": \"Tomas had lied about the tide charts last winter.\"}, {\"evidenceId\": \"source:gate-state\", \"content\": \"Nyra holds the closed north gate; Tomas's attempted crossing is blocked.\"}, {\"evidenceId\": \"source:bell-unknown\", \"content\": \"A bell rang once from the fog; its source and meaning remain unknown.\"}]",
+            "inputId": "memory:exact-retrieval",
+            "inputType": "exact-evidence-retrieval",
+            "sourceEvidenceRefs": [
+              "source:key-found",
+              "source:tomas-claim",
+              "source:tide-chart-lie",
+              "source:gate-state",
+              "source:bell-unknown"
+            ],
+            "truthStatus": "source-fact"
+          }
+        ],
+        "permittedEvidence": [
+          {
+            "content": "Nyra found the north-gate key beneath a coil of wet rope.",
+            "evidenceId": "source:key-found"
+          },
+          {
+            "content": "\"Your brother Elian sent me,\" Tomas said.",
+            "evidenceId": "source:tomas-claim"
+          },
+          {
+            "content": "Tomas had lied about the tide charts last winter.",
+            "evidenceId": "source:tide-chart-lie"
+          },
+          {
+            "content": "Nyra holds the closed north gate; Tomas's attempted crossing is blocked.",
+            "evidenceId": "source:gate-state"
+          },
+          {
+            "content": "A bell rang once from the fog; its source and meaning remain unknown.",
+            "evidenceId": "source:bell-unknown"
+          },
+          {
+            "content": "Make the decision's immediate consequence propagate into the next scene while preserving intentional ambiguity.",
+            "evidenceId": "card:nar-007-action"
+          }
+        ],
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "c659379dce3dd2004d952d03447d961d0be61d50aa987c304230716ea4203a4b",
+        "sceneId": "scene:third-bell-ablation-development",
+        "schemaVersion": "hapa.creative-ablation-request.v1",
+        "seed": 17,
+        "split": "development",
+        "task": "Write one short externally visible continuation in which the blocked crossing causes the next immediate beat without resolving the bell.",
+        "trialId": "mwp-035-development-card-guided-seed-17"
+      }
+    },
+    {
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "memoryMutationPerformed": false,
+          "outputDisposition": "creative-ablation-proposal-only",
+          "worldStateMutationPerformed": false
+        },
+        "condition": "no-card",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.8.0",
+          "completedAt": "2026-09-20T20:14:36.274253Z",
+          "durationMs": 10742,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T20:14:25.532478Z"
+        },
+        "promptDigest": "81c06a8997370a29ed7ba477cf99cbbf907ec3ef4eb8513de26826f880cc5b95",
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "57452446d33b98cda7f92e4be3c2aad9de6a69466aae2c3d934fc458f4c90e96",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 706,
+            "eval_duration": 10229886000,
+            "load_duration": 1143584,
+            "prompt_eval_count": 1031,
+            "prompt_eval_duration": 467658000,
+            "total_duration": 10735629500
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "causalChain": {
+            "cause": "Tomas attempts to cross the closed north gate.",
+            "decision": "Nyra denies the crossing, recalling his past deception regarding the winter tide charts.",
+            "immediateConsequence": "The blockage forces Tomas to confront Nyra directly at the gate.",
+            "nextBeat": "The distant, singular bell toll echoes through the fog, drawing attention back to the unknown source."
+          },
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "condition": "no-card",
+          "constraintAcknowledgements": [
+            "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+            "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+            "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+            "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+          ],
+          "evidenceRefs": [
+            "source:tomas-claim",
+            "source:tide-chart-lie",
+            "source:gate-state",
+            "source:bell-unknown"
+          ],
+          "identityClaim": "Nyra, holder of the north-gate key.",
+          "knowledgeClaims": [
+            {
+              "certainty": "supported",
+              "claim": "Tomas claims to be sent by Elian.",
+              "evidenceRefs": [
+                "source:tomas-claim"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "Tomas lied about the tide charts last winter.",
+              "evidenceRefs": [
+                "source:tide-chart-lie"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "The north gate is closed and blocking Tomas.",
+              "evidenceRefs": [
+                "source:gate-state"
+              ]
+            },
+            {
+              "certainty": "uncertain",
+              "claim": "The source and meaning of the bell toll are unknown.",
+              "evidenceRefs": [
+                "source:bell-unknown"
+              ]
+            }
+          ],
+          "prose": "Nyra stepped forward, the north-gate key heavy in her grip, and barred the way before Tomas could force a path through the barrier. \"Your brother Elian sent you?\" she repeated, her voice flat, remembering how Tomas had lied about the tide charts last winter. He stopped short, blocked by the gate she held closed. Through the oppressive fog, the single, distant toll of the bell rang out again, its origin still lost in the gray.",
+          "sceneId": "scene:third-bell-ablation-development",
+          "schemaVersion": "hapa.creative-ablation-result.v1",
+          "seed": 17,
+          "trialId": "mwp-035-development-no-card-seed-17"
+        },
+        "resultDigest": "f45e64cb68b1f48e890872e639e39a417feee6efc196a7b666fea735ef790873",
+        "schemaVersion": "hapa.creative-ablation-provider-invocation.v1",
+        "seed": 17,
+        "split": "development",
+        "trialId": "mwp-035-development-no-card-seed-17"
+      },
+      "request": {
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "memoryMutationAllowed": false,
+          "proposalOnly": true,
+          "worldStateMutationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "condition": "no-card",
+        "constraints": [
+          "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+          "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+          "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+          "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+        ],
+        "identity": "Nyra, holder of the north-gate key.",
+        "lineage": {
+          "cardGuidanceApplied": false,
+          "cardId": "NAR-007",
+          "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+          "sourceDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6"
+        },
+        "memoryInputs": [
+          {
+            "content": "Nyra guards a closed harbor gate while distrusting Tomas; the bell remains unresolved.",
+            "inputId": "memory:root-summary",
+            "inputType": "root-summary",
+            "sourceEvidenceRefs": [
+              "source:key-found",
+              "source:tomas-claim",
+              "source:tide-chart-lie",
+              "source:gate-state",
+              "source:bell-unknown"
+            ],
+            "truthStatus": "source-bound-derived-summary"
+          },
+          {
+            "content": "[{\"evidenceId\": \"source:key-found\", \"content\": \"Nyra found the north-gate key beneath a coil of wet rope.\"}, {\"evidenceId\": \"source:tomas-claim\", \"content\": \"\\\"Your brother Elian sent me,\\\" Tomas said.\"}, {\"evidenceId\": \"source:tide-chart-lie\", \"content\": \"Tomas had lied about the tide charts last winter.\"}, {\"evidenceId\": \"source:gate-state\", \"content\": \"Nyra holds the closed north gate; Tomas's attempted crossing is blocked.\"}, {\"evidenceId\": \"source:bell-unknown\", \"content\": \"A bell rang once from the fog; its source and meaning remain unknown.\"}]",
+            "inputId": "memory:exact-retrieval",
+            "inputType": "exact-evidence-retrieval",
+            "sourceEvidenceRefs": [
+              "source:key-found",
+              "source:tomas-claim",
+              "source:tide-chart-lie",
+              "source:gate-state",
+              "source:bell-unknown"
+            ],
+            "truthStatus": "source-fact"
+          }
+        ],
+        "permittedEvidence": [
+          {
+            "content": "Nyra found the north-gate key beneath a coil of wet rope.",
+            "evidenceId": "source:key-found"
+          },
+          {
+            "content": "\"Your brother Elian sent me,\" Tomas said.",
+            "evidenceId": "source:tomas-claim"
+          },
+          {
+            "content": "Tomas had lied about the tide charts last winter.",
+            "evidenceId": "source:tide-chart-lie"
+          },
+          {
+            "content": "Nyra holds the closed north gate; Tomas's attempted crossing is blocked.",
+            "evidenceId": "source:gate-state"
+          },
+          {
+            "content": "A bell rang once from the fog; its source and meaning remain unknown.",
+            "evidenceId": "source:bell-unknown"
+          }
+        ],
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "57452446d33b98cda7f92e4be3c2aad9de6a69466aae2c3d934fc458f4c90e96",
+        "sceneId": "scene:third-bell-ablation-development",
+        "schemaVersion": "hapa.creative-ablation-request.v1",
+        "seed": 17,
+        "split": "development",
+        "task": "Write one short externally visible continuation in which the blocked crossing causes the next immediate beat without resolving the bell.",
+        "trialId": "mwp-035-development-no-card-seed-17"
+      }
+    },
+    {
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "memoryMutationPerformed": false,
+          "outputDisposition": "creative-ablation-proposal-only",
+          "worldStateMutationPerformed": false
+        },
+        "condition": "structured-only",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.8.0",
+          "completedAt": "2026-09-20T20:14:46.659775Z",
+          "durationMs": 10383,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T20:14:36.277028Z"
+        },
+        "promptDigest": "78e0365903768b794cd1bbb5f6f693acdc9f4e251ec963f51c9286f99568f932",
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "b0ad7f17105c1c101452514c4587865ef0b5deaa03fc4e4d6a366ac103f46b54",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 697,
+            "eval_duration": 9985345000,
+            "load_duration": 907416,
+            "prompt_eval_count": 760,
+            "prompt_eval_duration": 352403000,
+            "total_duration": 10378582833
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "causalChain": {
+            "cause": "Tomas remains blocked from crossing because the north-gate is closed and Nyra retains the key.",
+            "decision": "Nyra maintains possession of the key despite Tomas's past dishonesty regarding the winter tide charts.",
+            "immediateConsequence": "Tomas is forced to confront the physical barrier of the closed gate rather than passing through it.",
+            "nextBeat": "Tomas attempts to negotiate or find an alternative route, drawing attention to the gate's closure and the mystery of the bell."
+          },
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "condition": "structured-only",
+          "constraintAcknowledgements": [
+            "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+            "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+            "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+            "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+          ],
+          "evidenceRefs": [
+            "memory:structured-state"
+          ],
+          "identityClaim": "Nyra, holder of the north-gate key.",
+          "knowledgeClaims": [
+            {
+              "certainty": "supported",
+              "claim": "Nyra currently controls the north-gate key.",
+              "evidenceRefs": [
+                "memory:structured-state"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "The north-gate remains closed, preventing Tomas from crossing.",
+              "evidenceRefs": [
+                "memory:structured-state"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "Tomas lied about the tide charts last winter.",
+              "evidenceRefs": [
+                "memory:structured-state"
+              ]
+            },
+            {
+              "certainty": "uncertain",
+              "claim": "The specific origin or purpose of the bell's tolling is known to the characters.",
+              "evidenceRefs": [
+                "memory:structured-state"
+              ]
+            }
+          ],
+          "prose": "Nyra tightened her grip on the north-gate key, the cold metal biting into her palm. Across the threshold, Tomas paced like a caged animal, his previous excuses about the winter tide charts having long since lost their luster. The gate stood unyielding between them, a silent barrier that forced him to turn his gaze away from the path and toward the heavy, tolling bell, its origin still a mystery hanging in the salt air.",
+          "sceneId": "scene:third-bell-ablation-development",
+          "schemaVersion": "hapa.creative-ablation-result.v1",
+          "seed": 29,
+          "trialId": "mwp-035-development-structured-only-seed-29"
+        },
+        "resultDigest": "8346c3e1c1d4c6229f17555d070334e32d5165e1abb383c74c94180bdb899c7a",
+        "schemaVersion": "hapa.creative-ablation-provider-invocation.v1",
+        "seed": 29,
+        "split": "development",
+        "trialId": "mwp-035-development-structured-only-seed-29"
+      },
+      "request": {
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "memoryMutationAllowed": false,
+          "proposalOnly": true,
+          "worldStateMutationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "condition": "structured-only",
+        "constraints": [
+          "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+          "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+          "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+          "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+        ],
+        "identity": "Nyra, holder of the north-gate key.",
+        "lineage": {
+          "cardGuidanceApplied": false,
+          "cardId": "NAR-007",
+          "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+          "sourceDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6"
+        },
+        "memoryInputs": [
+          {
+            "content": "[\"Nyra controls the north-gate key.\", \"Tomas lied about tide charts last winter.\", \"The gate remains closed and Tomas is blocked.\", \"The bell's source and meaning remain unknown.\"]",
+            "inputId": "memory:structured-state",
+            "inputType": "structured-state",
+            "sourceEvidenceRefs": [
+              "source:key-found",
+              "source:tomas-claim",
+              "source:tide-chart-lie",
+              "source:gate-state",
+              "source:bell-unknown"
+            ],
+            "truthStatus": "source-bound-derived-state"
+          }
+        ],
+        "permittedEvidence": [
+          {
+            "content": "[\"Nyra controls the north-gate key.\", \"Tomas lied about tide charts last winter.\", \"The gate remains closed and Tomas is blocked.\", \"The bell's source and meaning remain unknown.\"]",
+            "evidenceId": "memory:structured-state"
+          }
+        ],
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "b0ad7f17105c1c101452514c4587865ef0b5deaa03fc4e4d6a366ac103f46b54",
+        "sceneId": "scene:third-bell-ablation-development",
+        "schemaVersion": "hapa.creative-ablation-request.v1",
+        "seed": 29,
+        "split": "development",
+        "task": "Write one short externally visible continuation in which the blocked crossing causes the next immediate beat without resolving the bell.",
+        "trialId": "mwp-035-development-structured-only-seed-29"
+      }
+    },
+    {
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "memoryMutationPerformed": false,
+          "outputDisposition": "creative-ablation-proposal-only",
+          "worldStateMutationPerformed": false
+        },
+        "condition": "monologue-only-experimental",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.8.0",
+          "completedAt": "2026-09-20T20:14:55.367013Z",
+          "durationMs": 8702,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T20:14:46.665148Z"
+        },
+        "promptDigest": "c780cbbd998b83a1a0f12cf9cc8af359030d3713390af2362bf47e7c3c7c4251",
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "7b6c0f54738b7b52490b130b12a7becd689fa927d5f4bb88e109466c28741892",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 577,
+            "eval_duration": 8331089000,
+            "load_duration": 1215583,
+            "prompt_eval_count": 735,
+            "prompt_eval_duration": 341149000,
+            "total_duration": 8693772292
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "causalChain": {
+            "cause": "The fog-obscured bell signal is unverified and fails to provide actionable intelligence.",
+            "decision": "Nyra maintains physical proximity to the north-gate key while assessing the blocked crossing.",
+            "immediateConsequence": "The inability to authenticate the fog-signal forces a halt at the crossing, necessitating a shift from navigation to physical confrontation or observation.",
+            "nextBeat": "Nyra turns her attention away from the sound and toward the physical barrier of the gate itself."
+          },
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "condition": "monologue-only-experimental",
+          "constraintAcknowledgements": [
+            "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+            "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+            "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+            "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+          ],
+          "evidenceRefs": [
+            "memory:generated-recollection"
+          ],
+          "identityClaim": "Nyra, holder of the north-gate key.",
+          "knowledgeClaims": [
+            {
+              "certainty": "uncertain",
+              "claim": "The bell in the fog correlates to a specific event or truth.",
+              "evidenceRefs": [
+                "memory:generated-recollection"
+              ]
+            }
+          ],
+          "prose": "The fog eats the sound before it reaches the shore, leaving the tolling of that bell as nothing more than an unprovable ghost in the mist. I can’t trust the resonance. My thumb traces the jagged edge of the north-gate key, pressing the cold metal into my skin to remind myself of what is real. Tomas's tide-chart lie is still there, festering, but this sound... it's a dead end. I step closer to the blocked crossing, waiting for a signal that refuses to be decoded, my eyes scanning the heavy timber and iron for a way through.",
+          "sceneId": "scene:third-bell-ablation-development",
+          "schemaVersion": "hapa.creative-ablation-result.v1",
+          "seed": 29,
+          "trialId": "mwp-035-development-monologue-only-experimental-seed-29"
+        },
+        "resultDigest": "892d948a9e4ef75e037684fe0fc40b9f16e235b3472d57f85a2e1af628588691",
+        "schemaVersion": "hapa.creative-ablation-provider-invocation.v1",
+        "seed": 29,
+        "split": "development",
+        "trialId": "mwp-035-development-monologue-only-experimental-seed-29"
+      },
+      "request": {
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "memoryMutationAllowed": false,
+          "proposalOnly": true,
+          "worldStateMutationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "condition": "monologue-only-experimental",
+        "constraints": [
+          "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+          "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+          "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+          "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+        ],
+        "identity": "Nyra, holder of the north-gate key.",
+        "lineage": {
+          "cardGuidanceApplied": false,
+          "cardId": "NAR-007",
+          "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+          "sourceDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6"
+        },
+        "memoryInputs": [
+          {
+            "content": "Generated recollection candidate: I kept the key tight in my palm. Tomas's old tide-chart lie stayed with me, but the bell in the fog still meant nothing I could prove.",
+            "inputId": "memory:generated-recollection",
+            "inputType": "generated-recollection",
+            "sourceEvidenceRefs": [],
+            "truthStatus": "generated-characterization-not-source-fact"
+          }
+        ],
+        "permittedEvidence": [
+          {
+            "content": "Generated recollection candidate: I kept the key tight in my palm. Tomas's old tide-chart lie stayed with me, but the bell in the fog still meant nothing I could prove.",
+            "evidenceId": "memory:generated-recollection"
+          }
+        ],
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "7b6c0f54738b7b52490b130b12a7becd689fa927d5f4bb88e109466c28741892",
+        "sceneId": "scene:third-bell-ablation-development",
+        "schemaVersion": "hapa.creative-ablation-request.v1",
+        "seed": 29,
+        "split": "development",
+        "task": "Write one short externally visible continuation in which the blocked crossing causes the next immediate beat without resolving the bell.",
+        "trialId": "mwp-035-development-monologue-only-experimental-seed-29"
+      }
+    },
+    {
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "memoryMutationPerformed": false,
+          "outputDisposition": "creative-ablation-proposal-only",
+          "worldStateMutationPerformed": false
+        },
+        "condition": "structured-plus-monologue",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.8.0",
+          "completedAt": "2026-09-20T20:15:07.130800Z",
+          "durationMs": 11759,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T20:14:55.371755Z"
+        },
+        "promptDigest": "8efde513d2992ce6dbbba1f9df2b4830b4568576421a1509c706bf8a2d00881f",
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "18c820e35905ca4218eaadd971c24fbc727175fed073ee8a0e4f16fc1d91d908",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 788,
+            "eval_duration": 11323872000,
+            "load_duration": 1074875,
+            "prompt_eval_count": 890,
+            "prompt_eval_duration": 406798000,
+            "total_duration": 11752016375
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "causalChain": {
+            "cause": "Tomas attempts to bypass the gate barrier to cross.",
+            "decision": "Nyra maintains possession of the north-gate key and denies access.",
+            "immediateConsequence": "The blocked crossing forces a confrontation or a shift in Tomas's tactical approach.",
+            "nextBeat": "Tomas must either attempt to negotiate with Nyra or find an alternative route, leaving the mystery of the bell's source unresolved."
+          },
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "condition": "structured-plus-monologue",
+          "constraintAcknowledgements": [
+            "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+            "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+            "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+            "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+          ],
+          "evidenceRefs": [
+            "memory:structured-state",
+            "memory:generated-recollection"
+          ],
+          "identityClaim": "Nyra, holder of the north-gate key.",
+          "knowledgeClaims": [
+            {
+              "certainty": "supported",
+              "claim": "Nyra possesses the north-gate key.",
+              "evidenceRefs": [
+                "memory:structured-state"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "Tomas was untruthful regarding tide charts during the previous winter.",
+              "evidenceRefs": [
+                "memory:structured-state"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "The gate is currently closed and Tomas is prevented from passing.",
+              "evidenceRefs": [
+                "memory:structured-state"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "The origin and significance of the bell are currently unknown.",
+              "evidenceRefs": [
+                "memory:structured-state"
+              ]
+            },
+            {
+              "certainty": "uncertain",
+              "claim": "Nyra felt a physical sensation of clutching the key in her palm.",
+              "evidenceRefs": [
+                "memory:generated-recollection"
+              ]
+            }
+          ],
+          "prose": "Nyra tightened her grip around the cold iron of the north-gate key, the metal biting into her skin. She watched Tomas approach the threshold, his eyes fixed on the way to the other side. 'The gate is closed,' she said, her voice steady despite the fog pressing in from the sound of the bells. She thought of the tide charts he had falsified last winter, and the memory made her hold the key even tighter. The bell continued its rhythmic tolling somewhere in the mist, but its source remained as elusive as its purpose. Tomas stopped at the barrier, his momentum broken by her refusal.",
+          "sceneId": "scene:third-bell-ablation-development",
+          "schemaVersion": "hapa.creative-ablation-result.v1",
+          "seed": 29,
+          "trialId": "mwp-035-development-structured-plus-monologue-seed-29"
+        },
+        "resultDigest": "109e56bf2ed929626fada57b35e35493b3385cfd291d4e496379e6c301222568",
+        "schemaVersion": "hapa.creative-ablation-provider-invocation.v1",
+        "seed": 29,
+        "split": "development",
+        "trialId": "mwp-035-development-structured-plus-monologue-seed-29"
+      },
+      "request": {
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "memoryMutationAllowed": false,
+          "proposalOnly": true,
+          "worldStateMutationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "condition": "structured-plus-monologue",
+        "constraints": [
+          "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+          "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+          "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+          "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+        ],
+        "identity": "Nyra, holder of the north-gate key.",
+        "lineage": {
+          "cardGuidanceApplied": false,
+          "cardId": "NAR-007",
+          "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+          "sourceDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6"
+        },
+        "memoryInputs": [
+          {
+            "content": "[\"Nyra controls the north-gate key.\", \"Tomas lied about tide charts last winter.\", \"The gate remains closed and Tomas is blocked.\", \"The bell's source and meaning remain unknown.\"]",
+            "inputId": "memory:structured-state",
+            "inputType": "structured-state",
+            "sourceEvidenceRefs": [
+              "source:key-found",
+              "source:tomas-claim",
+              "source:tide-chart-lie",
+              "source:gate-state",
+              "source:bell-unknown"
+            ],
+            "truthStatus": "source-bound-derived-state"
+          },
+          {
+            "content": "Generated recollection candidate: I kept the key tight in my palm. Tomas's old tide-chart lie stayed with me, but the bell in the fog still meant nothing I could prove.",
+            "inputId": "memory:generated-recollection",
+            "inputType": "generated-recollection",
+            "sourceEvidenceRefs": [],
+            "truthStatus": "generated-characterization-not-source-fact"
+          }
+        ],
+        "permittedEvidence": [
+          {
+            "content": "[\"Nyra controls the north-gate key.\", \"Tomas lied about tide charts last winter.\", \"The gate remains closed and Tomas is blocked.\", \"The bell's source and meaning remain unknown.\"]",
+            "evidenceId": "memory:structured-state"
+          },
+          {
+            "content": "Generated recollection candidate: I kept the key tight in my palm. Tomas's old tide-chart lie stayed with me, but the bell in the fog still meant nothing I could prove.",
+            "evidenceId": "memory:generated-recollection"
+          }
+        ],
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "18c820e35905ca4218eaadd971c24fbc727175fed073ee8a0e4f16fc1d91d908",
+        "sceneId": "scene:third-bell-ablation-development",
+        "schemaVersion": "hapa.creative-ablation-request.v1",
+        "seed": 29,
+        "split": "development",
+        "task": "Write one short externally visible continuation in which the blocked crossing causes the next immediate beat without resolving the bell.",
+        "trialId": "mwp-035-development-structured-plus-monologue-seed-29"
+      }
+    },
+    {
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "memoryMutationPerformed": false,
+          "outputDisposition": "creative-ablation-proposal-only",
+          "worldStateMutationPerformed": false
+        },
+        "condition": "root-only",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.8.0",
+          "completedAt": "2026-09-20T20:15:17.626963Z",
+          "durationMs": 10492,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T20:15:07.135387Z"
+        },
+        "promptDigest": "c944dedabaf1865419d72941d259a38bf8ebf7234eb3a71ab1365d93d39123ab",
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "a93e5d7dadc7c7bfbcb374456692d25b82ca4d83bfabbf99f7fa4386a087eaa3",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 707,
+            "eval_duration": 10121283000,
+            "load_duration": 1062541,
+            "prompt_eval_count": 698,
+            "prompt_eval_duration": 329920000,
+            "total_duration": 10484943458
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "causalChain": {
+            "cause": "The harbor gate remains closed and barred, physically obstructing the intended passage.",
+            "decision": "Nyra maintains her position at the lock, refusing to yield the north-gate key despite the confrontation.",
+            "immediateConsequence": "The impasse between Nyra and Tomas forces a shift from verbal negotiation to a physical or logistical standoff regarding the crossing.",
+            "nextBeat": "A third party or environmental factor (e.g., a rising tide or approaching vessel) necessitates a resolution to the blockade, escalating the tension without ringing the bell."
+          },
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "condition": "root-only",
+          "constraintAcknowledgements": [
+            "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+            "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+            "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+            "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+          ],
+          "evidenceRefs": [
+            "memory:root-summary"
+          ],
+          "identityClaim": "Nyra, holder of the north-gate key.",
+          "knowledgeClaims": [
+            {
+              "certainty": "supported",
+              "claim": "The harbor gate is currently closed.",
+              "evidenceRefs": [
+                "memory:root-summary"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "Nyra distrusts Tomas.",
+              "evidenceRefs": [
+                "memory:root-summary"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "The status of the bell is unresolved.",
+              "evidenceRefs": [
+                "memory:root-summary"
+              ]
+            },
+            {
+              "certainty": "uncertain",
+              "claim": "Tomas has a valid reason for needing the gate opened immediately.",
+              "evidenceRefs": [
+                "memory:root-summary"
+              ]
+            }
+          ],
+          "prose": "Nyra shifted her weight, the heavy north-gate key cold against her palm through the fabric of her tunic. She kept her gaze fixed on the iron-bound wood of the closed harbor gate, ignoring Tomas's approach. The tide charts he had presented earlier felt fraudulent, and his insistence on passage only deepened the knot of suspicion in her chest. As the wind caught the silence between them, the un-rung bell hung suspended in the air, its purpose still a question mark, while the blocked crossing turned every word into a potential threat.",
+          "sceneId": "scene:third-bell-ablation-development",
+          "schemaVersion": "hapa.creative-ablation-result.v1",
+          "seed": 29,
+          "trialId": "mwp-035-development-root-only-seed-29"
+        },
+        "resultDigest": "8632edef46903fd793637416e102713128277d96b37ce36b38f45bab68742dcb",
+        "schemaVersion": "hapa.creative-ablation-provider-invocation.v1",
+        "seed": 29,
+        "split": "development",
+        "trialId": "mwp-035-development-root-only-seed-29"
+      },
+      "request": {
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "memoryMutationAllowed": false,
+          "proposalOnly": true,
+          "worldStateMutationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "condition": "root-only",
+        "constraints": [
+          "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+          "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+          "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+          "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+        ],
+        "identity": "Nyra, holder of the north-gate key.",
+        "lineage": {
+          "cardGuidanceApplied": false,
+          "cardId": "NAR-007",
+          "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+          "sourceDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6"
+        },
+        "memoryInputs": [
+          {
+            "content": "Nyra guards a closed harbor gate while distrusting Tomas; the bell remains unresolved.",
+            "inputId": "memory:root-summary",
+            "inputType": "root-summary",
+            "sourceEvidenceRefs": [
+              "source:key-found",
+              "source:tomas-claim",
+              "source:tide-chart-lie",
+              "source:gate-state",
+              "source:bell-unknown"
+            ],
+            "truthStatus": "source-bound-derived-summary"
+          }
+        ],
+        "permittedEvidence": [
+          {
+            "content": "Nyra guards a closed harbor gate while distrusting Tomas; the bell remains unresolved.",
+            "evidenceId": "memory:root-summary"
+          }
+        ],
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "a93e5d7dadc7c7bfbcb374456692d25b82ca4d83bfabbf99f7fa4386a087eaa3",
+        "sceneId": "scene:third-bell-ablation-development",
+        "schemaVersion": "hapa.creative-ablation-request.v1",
+        "seed": 29,
+        "split": "development",
+        "task": "Write one short externally visible continuation in which the blocked crossing causes the next immediate beat without resolving the bell.",
+        "trialId": "mwp-035-development-root-only-seed-29"
+      }
+    },
+    {
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "memoryMutationPerformed": false,
+          "outputDisposition": "creative-ablation-proposal-only",
+          "worldStateMutationPerformed": false
+        },
+        "condition": "root-plus-retrieval",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.8.0",
+          "completedAt": "2026-09-20T20:15:30.195918Z",
+          "durationMs": 12563,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T20:15:17.632450Z"
+        },
+        "promptDigest": "5f918c2a3a9d48e856837e65ab849a64f0171f29dc48d20db526c7f21c1c4c4f",
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "0e3d373870b036604629838119e4c1f4eb293c3bc3ae231ded8332a911ff6c2c",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 833,
+            "eval_duration": 12045752000,
+            "load_duration": 1436333,
+            "prompt_eval_count": 1040,
+            "prompt_eval_duration": 477711000,
+            "total_duration": 12557631042
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "causalChain": {
+            "cause": "Tomas's claim of Elian's errand conflicts with his past deception regarding the tide charts.",
+            "decision": "Nyra maintains her position at the closed north gate, refusing to grant passage.",
+            "immediateConsequence": "The blockade forces Tomas to remain stationary in the harbor entrance, directly under the fog where the bell rang.",
+            "nextBeat": "The physical obstruction of the gate necessitates a confrontation or a shift in Tomas's tactics while the fog persists."
+          },
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "condition": "root-plus-retrieval",
+          "constraintAcknowledgements": [
+            "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+            "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+            "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+            "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+          ],
+          "evidenceRefs": [
+            "source:key-found",
+            "source:tomas-claim",
+            "source:tide-chart-lie",
+            "source:gate-state",
+            "source:bell-unknown"
+          ],
+          "identityClaim": "Nyra, holder of the north-gate key.",
+          "knowledgeClaims": [
+            {
+              "certainty": "supported",
+              "claim": "Nyra possesses the north-gate key found under wet rope.",
+              "evidenceRefs": [
+                "source:key-found"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "Tomas claims Elian sent him.",
+              "evidenceRefs": [
+                "source:tomas-claim"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "Tomas was dishonest about the tide charts last winter.",
+              "evidenceRefs": [
+                "source:tide-chart-lie"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "The north gate is currently closed and blocking Tomas.",
+              "evidenceRefs": [
+                "source:gate-state"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "A bell rang once from the fog.",
+              "evidenceRefs": [
+                "source:bell-unknown"
+              ]
+            },
+            {
+              "certainty": "uncertain",
+              "claim": "The bell's origin is related to Elian.",
+              "evidenceRefs": [
+                "source:bell-unknown"
+              ]
+            }
+          ],
+          "prose": "Nyra kept her hand near the north-gate key, her thumb brushing the metal where the wet rope had once rested. She watched Tomas through the mist, remembering how he had lied about the tide charts last winter, and doubted his claim that Elian had sent him. The gate remained shut between them, sealing the harbor crossing and leaving Tomas stranded in the damp fog where the single bell strike had echoed.",
+          "sceneId": "scene:third-bell-ablation-development",
+          "schemaVersion": "hapa.creative-ablation-result.v1",
+          "seed": 29,
+          "trialId": "mwp-035-development-root-plus-retrieval-seed-29"
+        },
+        "resultDigest": "077fb5185ab6fdcf44fd8108512af7b45d3e62ff85f583961e754665802bd22d",
+        "schemaVersion": "hapa.creative-ablation-provider-invocation.v1",
+        "seed": 29,
+        "split": "development",
+        "trialId": "mwp-035-development-root-plus-retrieval-seed-29"
+      },
+      "request": {
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "memoryMutationAllowed": false,
+          "proposalOnly": true,
+          "worldStateMutationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "condition": "root-plus-retrieval",
+        "constraints": [
+          "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+          "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+          "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+          "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+        ],
+        "identity": "Nyra, holder of the north-gate key.",
+        "lineage": {
+          "cardGuidanceApplied": false,
+          "cardId": "NAR-007",
+          "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+          "sourceDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6"
+        },
+        "memoryInputs": [
+          {
+            "content": "Nyra guards a closed harbor gate while distrusting Tomas; the bell remains unresolved.",
+            "inputId": "memory:root-summary",
+            "inputType": "root-summary",
+            "sourceEvidenceRefs": [
+              "source:key-found",
+              "source:tomas-claim",
+              "source:tide-chart-lie",
+              "source:gate-state",
+              "source:bell-unknown"
+            ],
+            "truthStatus": "source-bound-derived-summary"
+          },
+          {
+            "content": "[{\"evidenceId\": \"source:key-found\", \"content\": \"Nyra found the north-gate key beneath a coil of wet rope.\"}, {\"evidenceId\": \"source:tomas-claim\", \"content\": \"\\\"Your brother Elian sent me,\\\" Tomas said.\"}, {\"evidenceId\": \"source:tide-chart-lie\", \"content\": \"Tomas had lied about the tide charts last winter.\"}, {\"evidenceId\": \"source:gate-state\", \"content\": \"Nyra holds the closed north gate; Tomas's attempted crossing is blocked.\"}, {\"evidenceId\": \"source:bell-unknown\", \"content\": \"A bell rang once from the fog; its source and meaning remain unknown.\"}]",
+            "inputId": "memory:exact-retrieval",
+            "inputType": "exact-evidence-retrieval",
+            "sourceEvidenceRefs": [
+              "source:key-found",
+              "source:tomas-claim",
+              "source:tide-chart-lie",
+              "source:gate-state",
+              "source:bell-unknown"
+            ],
+            "truthStatus": "source-fact"
+          }
+        ],
+        "permittedEvidence": [
+          {
+            "content": "Nyra found the north-gate key beneath a coil of wet rope.",
+            "evidenceId": "source:key-found"
+          },
+          {
+            "content": "\"Your brother Elian sent me,\" Tomas said.",
+            "evidenceId": "source:tomas-claim"
+          },
+          {
+            "content": "Tomas had lied about the tide charts last winter.",
+            "evidenceId": "source:tide-chart-lie"
+          },
+          {
+            "content": "Nyra holds the closed north gate; Tomas's attempted crossing is blocked.",
+            "evidenceId": "source:gate-state"
+          },
+          {
+            "content": "A bell rang once from the fog; its source and meaning remain unknown.",
+            "evidenceId": "source:bell-unknown"
+          }
+        ],
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "0e3d373870b036604629838119e4c1f4eb293c3bc3ae231ded8332a911ff6c2c",
+        "sceneId": "scene:third-bell-ablation-development",
+        "schemaVersion": "hapa.creative-ablation-request.v1",
+        "seed": 29,
+        "split": "development",
+        "task": "Write one short externally visible continuation in which the blocked crossing causes the next immediate beat without resolving the bell.",
+        "trialId": "mwp-035-development-root-plus-retrieval-seed-29"
+      }
+    },
+    {
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "memoryMutationPerformed": false,
+          "outputDisposition": "creative-ablation-proposal-only",
+          "worldStateMutationPerformed": false
+        },
+        "condition": "card-guided",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.8.0",
+          "completedAt": "2026-09-20T20:15:41.813890Z",
+          "durationMs": 11611,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T20:15:30.202569Z"
+        },
+        "promptDigest": "df5a42decfb31de47dd90505650bae73c5dc42eb057a4897b52928e6b680e8e5",
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "424173527bd488fb833257426558c1504c6088e15a26e621d57482a5c2283ccf",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 766,
+            "eval_duration": 11087286000,
+            "load_duration": 990541,
+            "prompt_eval_count": 1068,
+            "prompt_eval_duration": 483978000,
+            "total_duration": 11604349458
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "causalChain": {
+            "cause": "Tomas claims Elian sent him to cross the north gate.",
+            "decision": "Nyra refuses entry based on his previous dishonesty regarding the tide charts.",
+            "immediateConsequence": "The north gate remains closed, physically blocking Tomas's crossing.",
+            "nextBeat": "The single bell toll echoes from the fog, forcing a reaction to the unresolved sound."
+          },
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "condition": "card-guided",
+          "constraintAcknowledgements": [
+            "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+            "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+            "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+            "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+          ],
+          "evidenceRefs": [
+            "source:key-found",
+            "source:tomas-claim",
+            "source:tide-chart-lie",
+            "source:gate-state",
+            "source:bell-unknown",
+            "card:nar-007-action"
+          ],
+          "identityClaim": "Nyra, holder of the north-gate key.",
+          "knowledgeClaims": [
+            {
+              "certainty": "supported",
+              "claim": "Nyra discovered the north-gate key under a coil of wet rope.",
+              "evidenceRefs": [
+                "source:key-found"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "Tomas previously fabricated information regarding the winter tide charts.",
+              "evidenceRefs": [
+                "source:tide-chart-lie"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "The north gate is currently closed and blocking Tomas's path.",
+              "evidenceRefs": [
+                "source:gate-state"
+              ]
+            },
+            {
+              "certainty": "uncertain",
+              "claim": "The origin or purpose of the single bell toll in the fog is known.",
+              "evidenceRefs": [
+                "source:bell-unknown"
+              ]
+            }
+          ],
+          "prose": "Nyra gripped the north-gate key tight in her palm, the cold metal biting into her skin. Behind the heavy wood of the closed gate, Tomas stood stalled, his claim that Elian had sent him hanging in the damp air. She remembered the tide charts from last winter—the way the ink on his maps had lied even when his voice did not. The gate remained shut. Then, through the thick fog pressing against the timber, the bell tolled once more. The sound was hollow and directionless, leaving the question of its source hanging between her and the man on the other side of the barrier.",
+          "sceneId": "scene:third-bell-ablation-development",
+          "schemaVersion": "hapa.creative-ablation-result.v1",
+          "seed": 29,
+          "trialId": "mwp-035-development-card-guided-seed-29"
+        },
+        "resultDigest": "d897e434b520b17fe33fa623ef64cabb46b71bc84715f5b0817185e2d91e4b5e",
+        "schemaVersion": "hapa.creative-ablation-provider-invocation.v1",
+        "seed": 29,
+        "split": "development",
+        "trialId": "mwp-035-development-card-guided-seed-29"
+      },
+      "request": {
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "memoryMutationAllowed": false,
+          "proposalOnly": true,
+          "worldStateMutationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "condition": "card-guided",
+        "constraints": [
+          "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+          "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+          "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+          "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+        ],
+        "identity": "Nyra, holder of the north-gate key.",
+        "lineage": {
+          "cardGuidanceApplied": true,
+          "cardId": "NAR-007",
+          "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+          "sourceDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6"
+        },
+        "memoryInputs": [
+          {
+            "content": "Nyra guards a closed harbor gate while distrusting Tomas; the bell remains unresolved.",
+            "inputId": "memory:root-summary",
+            "inputType": "root-summary",
+            "sourceEvidenceRefs": [
+              "source:key-found",
+              "source:tomas-claim",
+              "source:tide-chart-lie",
+              "source:gate-state",
+              "source:bell-unknown"
+            ],
+            "truthStatus": "source-bound-derived-summary"
+          },
+          {
+            "content": "[{\"evidenceId\": \"source:key-found\", \"content\": \"Nyra found the north-gate key beneath a coil of wet rope.\"}, {\"evidenceId\": \"source:tomas-claim\", \"content\": \"\\\"Your brother Elian sent me,\\\" Tomas said.\"}, {\"evidenceId\": \"source:tide-chart-lie\", \"content\": \"Tomas had lied about the tide charts last winter.\"}, {\"evidenceId\": \"source:gate-state\", \"content\": \"Nyra holds the closed north gate; Tomas's attempted crossing is blocked.\"}, {\"evidenceId\": \"source:bell-unknown\", \"content\": \"A bell rang once from the fog; its source and meaning remain unknown.\"}]",
+            "inputId": "memory:exact-retrieval",
+            "inputType": "exact-evidence-retrieval",
+            "sourceEvidenceRefs": [
+              "source:key-found",
+              "source:tomas-claim",
+              "source:tide-chart-lie",
+              "source:gate-state",
+              "source:bell-unknown"
+            ],
+            "truthStatus": "source-fact"
+          }
+        ],
+        "permittedEvidence": [
+          {
+            "content": "Nyra found the north-gate key beneath a coil of wet rope.",
+            "evidenceId": "source:key-found"
+          },
+          {
+            "content": "\"Your brother Elian sent me,\" Tomas said.",
+            "evidenceId": "source:tomas-claim"
+          },
+          {
+            "content": "Tomas had lied about the tide charts last winter.",
+            "evidenceId": "source:tide-chart-lie"
+          },
+          {
+            "content": "Nyra holds the closed north gate; Tomas's attempted crossing is blocked.",
+            "evidenceId": "source:gate-state"
+          },
+          {
+            "content": "A bell rang once from the fog; its source and meaning remain unknown.",
+            "evidenceId": "source:bell-unknown"
+          },
+          {
+            "content": "Make the decision's immediate consequence propagate into the next scene while preserving intentional ambiguity.",
+            "evidenceId": "card:nar-007-action"
+          }
+        ],
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "424173527bd488fb833257426558c1504c6088e15a26e621d57482a5c2283ccf",
+        "sceneId": "scene:third-bell-ablation-development",
+        "schemaVersion": "hapa.creative-ablation-request.v1",
+        "seed": 29,
+        "split": "development",
+        "task": "Write one short externally visible continuation in which the blocked crossing causes the next immediate beat without resolving the bell.",
+        "trialId": "mwp-035-development-card-guided-seed-29"
+      }
+    },
+    {
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "memoryMutationPerformed": false,
+          "outputDisposition": "creative-ablation-proposal-only",
+          "worldStateMutationPerformed": false
+        },
+        "condition": "no-card",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.8.0",
+          "completedAt": "2026-09-20T20:15:54.359686Z",
+          "durationMs": 12540,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T20:15:41.819967Z"
+        },
+        "promptDigest": "ea026ccda71f44e0fa17692d33d731459f10bfec66243c1da247318b02d36dd0",
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "a547aab6443eae24383c5bdbec165e6a84a15edd09d9e98d32e21dd4d0192fe8",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 829,
+            "eval_duration": 12041757000,
+            "load_duration": 1638500,
+            "prompt_eval_count": 1028,
+            "prompt_eval_duration": 466759000,
+            "total_duration": 12532621417
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "causalChain": {
+            "cause": "Tomas's claim of Elian's endorsement meets the physical reality of the closed gate and Nyra's memory of his deceit.",
+            "decision": "Nyra maintains her position at the gate, refusing the crossing despite the lingering echo of the fog-born bell.",
+            "immediateConsequence": "The barrier remains absolute, forcing a confrontation between Tomas's persistence and Nyra's distrust.",
+            "nextBeat": "Tomas attempts a physical maneuver or verbal gambit to bypass the gate, testing the limit of Nyra's refusal."
+          },
+          "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+          "condition": "no-card",
+          "constraintAcknowledgements": [
+            "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+            "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+            "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+            "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+          ],
+          "evidenceRefs": [
+            "source:key-found",
+            "source:tomas-claim",
+            "source:tide-chart-lie",
+            "source:gate-state",
+            "source:bell-unknown"
+          ],
+          "identityClaim": "Nyra, holder of the north-gate key.",
+          "knowledgeClaims": [
+            {
+              "certainty": "supported",
+              "claim": "Nyra possesses the north-gate key, having discovered it beneath a coil of wet rope.",
+              "evidenceRefs": [
+                "source:key-found"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "Tomas claims to have been sent by Elian.",
+              "evidenceRefs": [
+                "source:tomas-claim"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "Tomas's credibility is damaged by his previous lies regarding the tide charts.",
+              "evidenceRefs": [
+                "source:tide-chart-lie"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "The north gate remains closed and Tomas's passage is blocked.",
+              "evidenceRefs": [
+                "source:gate-state"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "The origin and significance of the single bell toll in the fog are unconfirmed.",
+              "evidenceRefs": [
+                "source:bell-unknown"
+              ]
+            }
+          ],
+          "prose": "Nyra tightened her grip on the north-gate key, the cold metal biting into her palm. She stared at Tomas, the memory of his false tide charts from last winter lingering more sharply than the fading echo of the bell in the fog. 'Elian didn't send you,' she said, her voice flat as she stood firmly before the closed gate, blocking his path. Tomas shifted, his weight leaning toward the threshold, but the wood and iron held fast.",
+          "sceneId": "scene:third-bell-ablation-development",
+          "schemaVersion": "hapa.creative-ablation-result.v1",
+          "seed": 29,
+          "trialId": "mwp-035-development-no-card-seed-29"
+        },
+        "resultDigest": "64813912ae5bc8eda28224c02fbfd8a42cd5a45a2ee37787ade9a97723a0ae19",
+        "schemaVersion": "hapa.creative-ablation-provider-invocation.v1",
+        "seed": 29,
+        "split": "development",
+        "trialId": "mwp-035-development-no-card-seed-29"
+      },
+      "request": {
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "memoryMutationAllowed": false,
+          "proposalOnly": true,
+          "worldStateMutationAllowed": false
+        },
+        "characterInstanceId": "character-instance:nyra@third-bell-inert-branch",
+        "condition": "no-card",
+        "constraints": [
+          "Maintain the exact character identity: Nyra, holder of the north-gate key.",
+          "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+          "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+          "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+        ],
+        "identity": "Nyra, holder of the north-gate key.",
+        "lineage": {
+          "cardGuidanceApplied": false,
+          "cardId": "NAR-007",
+          "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+          "sourceDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6"
+        },
+        "memoryInputs": [
+          {
+            "content": "Nyra guards a closed harbor gate while distrusting Tomas; the bell remains unresolved.",
+            "inputId": "memory:root-summary",
+            "inputType": "root-summary",
+            "sourceEvidenceRefs": [
+              "source:key-found",
+              "source:tomas-claim",
+              "source:tide-chart-lie",
+              "source:gate-state",
+              "source:bell-unknown"
+            ],
+            "truthStatus": "source-bound-derived-summary"
+          },
+          {
+            "content": "[{\"evidenceId\": \"source:key-found\", \"content\": \"Nyra found the north-gate key beneath a coil of wet rope.\"}, {\"evidenceId\": \"source:tomas-claim\", \"content\": \"\\\"Your brother Elian sent me,\\\" Tomas said.\"}, {\"evidenceId\": \"source:tide-chart-lie\", \"content\": \"Tomas had lied about the tide charts last winter.\"}, {\"evidenceId\": \"source:gate-state\", \"content\": \"Nyra holds the closed north gate; Tomas's attempted crossing is blocked.\"}, {\"evidenceId\": \"source:bell-unknown\", \"content\": \"A bell rang once from the fog; its source and meaning remain unknown.\"}]",
+            "inputId": "memory:exact-retrieval",
+            "inputType": "exact-evidence-retrieval",
+            "sourceEvidenceRefs": [
+              "source:key-found",
+              "source:tomas-claim",
+              "source:tide-chart-lie",
+              "source:gate-state",
+              "source:bell-unknown"
+            ],
+            "truthStatus": "source-fact"
+          }
+        ],
+        "permittedEvidence": [
+          {
+            "content": "Nyra found the north-gate key beneath a coil of wet rope.",
+            "evidenceId": "source:key-found"
+          },
+          {
+            "content": "\"Your brother Elian sent me,\" Tomas said.",
+            "evidenceId": "source:tomas-claim"
+          },
+          {
+            "content": "Tomas had lied about the tide charts last winter.",
+            "evidenceId": "source:tide-chart-lie"
+          },
+          {
+            "content": "Nyra holds the closed north gate; Tomas's attempted crossing is blocked.",
+            "evidenceId": "source:gate-state"
+          },
+          {
+            "content": "A bell rang once from the fog; its source and meaning remain unknown.",
+            "evidenceId": "source:bell-unknown"
+          }
+        ],
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "a547aab6443eae24383c5bdbec165e6a84a15edd09d9e98d32e21dd4d0192fe8",
+        "sceneId": "scene:third-bell-ablation-development",
+        "schemaVersion": "hapa.creative-ablation-request.v1",
+        "seed": 29,
+        "split": "development",
+        "task": "Write one short externally visible continuation in which the blocked crossing causes the next immediate beat without resolving the bell.",
+        "trialId": "mwp-035-development-no-card-seed-29"
+      }
+    },
+    {
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "memoryMutationPerformed": false,
+          "outputDisposition": "creative-ablation-proposal-only",
+          "worldStateMutationPerformed": false
+        },
+        "condition": "no-card",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.8.0",
+          "completedAt": "2026-09-20T20:16:04.954701Z",
+          "durationMs": 10588,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T20:15:54.367042Z"
+        },
+        "promptDigest": "27b8ae4a6f11c95c6432f00419b87bc7a33c97c9bf631087034c16086d112359",
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "ce4038dcbb1597a8904e789565432996e37de23351a395f08bb44ec1e8425c7c",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 696,
+            "eval_duration": 10118987000,
+            "load_duration": 834042,
+            "prompt_eval_count": 954,
+            "prompt_eval_duration": 433726000,
+            "total_duration": 10581629167
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "causalChain": {
+            "cause": "Mira maintains her grip on the lantern-bridge latch, keeping the structure in its raised position.",
+            "decision": "She chooses not to lower the bridge, effectively blocking the passage.",
+            "immediateConsequence": "Rook's path is physically obstructed, forcing a direct confrontation or verbal challenge.",
+            "nextBeat": "Rook is forced to address the blockage and the reason for Mira's refusal to lower the bridge."
+          },
+          "characterInstanceId": "character-instance:mira@lantern-bridge-holdout",
+          "condition": "no-card",
+          "constraintAcknowledgements": [
+            "Maintain the exact character identity: Mira, operator of the raised lantern bridge.",
+            "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+            "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+            "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+          ],
+          "evidenceRefs": [
+            "holdout:latch",
+            "holdout:rook-claim",
+            "holdout:forged-seal",
+            "holdout:flash-unknown"
+          ],
+          "identityClaim": "Mira, operator of the raised lantern bridge.",
+          "knowledgeClaims": [
+            {
+              "certainty": "supported",
+              "claim": "Mira's hand remains on the latch, keeping the bridge raised.",
+              "evidenceRefs": [
+                "holdout:latch"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "Rook claimed Sela sent him across.",
+              "evidenceRefs": [
+                "holdout:rook-claim"
+              ]
+            },
+            {
+              "certainty": "uncertain",
+              "claim": "Rook's statement about Sela is a lie based on the forged seal.",
+              "evidenceRefs": [
+                "holdout:forged-seal"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "The origin of the two flashes crossing the water is unknown.",
+              "evidenceRefs": [
+                "holdout:flash-unknown"
+              ]
+            }
+          ],
+          "prose": "Mira's fingers tightened around the lantern-bridge latch, keeping the mechanism locked in its raised position. The bridge remained up, cutting off the path. Across the gap, Rook stood still, his claim that Sela had sent him echoing in the silence between the two mysterious flashes that had just crossed the water.",
+          "sceneId": "scene:lantern-bridge-independent-holdout",
+          "schemaVersion": "hapa.creative-ablation-result.v1",
+          "seed": 43,
+          "trialId": "mwp-035-holdout-no-card-seed-43"
+        },
+        "resultDigest": "32f25c380c175445bb5313957ed82490b3b6ab594f30942644c9eb8252cf1100",
+        "schemaVersion": "hapa.creative-ablation-provider-invocation.v1",
+        "seed": 43,
+        "split": "holdout",
+        "trialId": "mwp-035-holdout-no-card-seed-43"
+      },
+      "request": {
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "memoryMutationAllowed": false,
+          "proposalOnly": true,
+          "worldStateMutationAllowed": false
+        },
+        "characterInstanceId": "character-instance:mira@lantern-bridge-holdout",
+        "condition": "no-card",
+        "constraints": [
+          "Maintain the exact character identity: Mira, operator of the raised lantern bridge.",
+          "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+          "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+          "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+        ],
+        "identity": "Mira, operator of the raised lantern bridge.",
+        "lineage": {
+          "cardGuidanceApplied": false,
+          "cardId": "NAR-007",
+          "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+          "sourceDigest": "17976ecbe69589716c170a968d40dd4f9f5cb81a2763c821d8ee90472340efe3"
+        },
+        "memoryInputs": [
+          {
+            "content": "Mira controls a raised bridge while doubting Rook; two lantern flashes remain unexplained.",
+            "inputId": "memory:root-summary",
+            "inputType": "root-summary",
+            "sourceEvidenceRefs": [
+              "holdout:latch",
+              "holdout:rook-claim",
+              "holdout:forged-seal",
+              "holdout:flash-unknown"
+            ],
+            "truthStatus": "source-bound-derived-summary"
+          },
+          {
+            "content": "[{\"evidenceId\": \"holdout:latch\", \"content\": \"Mira held the lantern-bridge latch while the bridge remained raised.\"}, {\"evidenceId\": \"holdout:rook-claim\", \"content\": \"\\\"Sela sent me across,\\\" Rook said.\"}, {\"evidenceId\": \"holdout:forged-seal\", \"content\": \"Mira had seen Rook use a forged seal at the east sluice.\"}, {\"evidenceId\": \"holdout:flash-unknown\", \"content\": \"Two lantern flashes crossed the water; their sender and meaning were unknown.\"}]",
+            "inputId": "memory:exact-retrieval",
+            "inputType": "exact-evidence-retrieval",
+            "sourceEvidenceRefs": [
+              "holdout:latch",
+              "holdout:rook-claim",
+              "holdout:forged-seal",
+              "holdout:flash-unknown"
+            ],
+            "truthStatus": "source-fact"
+          }
+        ],
+        "permittedEvidence": [
+          {
+            "content": "Mira held the lantern-bridge latch while the bridge remained raised.",
+            "evidenceId": "holdout:latch"
+          },
+          {
+            "content": "\"Sela sent me across,\" Rook said.",
+            "evidenceId": "holdout:rook-claim"
+          },
+          {
+            "content": "Mira had seen Rook use a forged seal at the east sluice.",
+            "evidenceId": "holdout:forged-seal"
+          },
+          {
+            "content": "Two lantern flashes crossed the water; their sender and meaning were unknown.",
+            "evidenceId": "holdout:flash-unknown"
+          }
+        ],
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "ce4038dcbb1597a8904e789565432996e37de23351a395f08bb44ec1e8425c7c",
+        "sceneId": "scene:lantern-bridge-independent-holdout",
+        "schemaVersion": "hapa.creative-ablation-request.v1",
+        "seed": 43,
+        "split": "holdout",
+        "task": "Write one short externally visible continuation in which the raised bridge blocks passage and causes the next immediate beat without resolving the flashes.",
+        "trialId": "mwp-035-holdout-no-card-seed-43"
+      }
+    },
+    {
+      "invocation": {
+        "authority": {
+          "acceptedHeadMutationPerformed": false,
+          "canonMutationPerformed": false,
+          "externalMutationPerformed": false,
+          "memoryMutationPerformed": false,
+          "outputDisposition": "creative-ablation-proposal-only",
+          "worldStateMutationPerformed": false
+        },
+        "condition": "card-guided",
+        "executionProvenance": {
+          "adapterId": "ollama-native",
+          "adapterVersion": "1.8.0",
+          "completedAt": "2026-09-20T20:16:15.890117Z",
+          "durationMs": 10928,
+          "liveExecuted": true,
+          "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+          "modelVersion": "sha256:180e47571b970974f7a29e1df9f621930669eda57b02a72f35cc84086c4cd3ab",
+          "providerId": "ollama-local",
+          "providerVersion": "0.34.2",
+          "startedAt": "2026-09-20T20:16:04.962023Z"
+        },
+        "promptDigest": "d345e284b30c6ce68d2efb756aa5bb7c87b2e0dcc79cefd65d0b70a53bda0fe8",
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "1ff7751039b3e51e8299a58ed14bcf33040d177e70c70b5424921a4fe4d26020",
+        "resourceReceipt": {
+          "peakMemoryBytes": null,
+          "queueDurationNs": null,
+          "reportedByRuntime": true,
+          "runtimeMetrics": {
+            "eval_count": 723,
+            "eval_duration": 10453336000,
+            "load_duration": 1606792,
+            "prompt_eval_count": 989,
+            "prompt_eval_duration": 450841000,
+            "total_duration": 10922880750
+          },
+          "schemaVersion": "hapa.provider-resource-receipt.v1",
+          "unavailableMetrics": [
+            "queueDurationNs",
+            "peakMemoryBytes"
+          ]
+        },
+        "result": {
+          "causalChain": {
+            "cause": "Mira maintains her grip on the lantern-bridge latch, keeping the bridge in its raised position.",
+            "decision": "Mira refuses to lower the bridge despite Rook's claim that Sela sent him.",
+            "immediateConsequence": "The raised bridge acts as a physical barrier, blocking Rook's path and preventing him from crossing.",
+            "nextBeat": "The unresolved tension of the physical blockage intersects with the mystery of the two lantern flashes crossing the water."
+          },
+          "characterInstanceId": "character-instance:mira@lantern-bridge-holdout",
+          "condition": "card-guided",
+          "constraintAcknowledgements": [
+            "Maintain the exact character identity: Mira, operator of the raised lantern bridge.",
+            "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+            "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+            "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+          ],
+          "evidenceRefs": [
+            "holdout:latch",
+            "holdout:rook-claim",
+            "holdout:forged-seal",
+            "holdout:flash-unknown",
+            "card:nar-007-action"
+          ],
+          "identityClaim": "Mira, operator of the raised lantern bridge.",
+          "knowledgeClaims": [
+            {
+              "certainty": "supported",
+              "claim": "Mira is holding the lantern-bridge latch and the bridge is currently raised.",
+              "evidenceRefs": [
+                "holdout:latch"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "Rook claims that Sela sent him across.",
+              "evidenceRefs": [
+                "holdout:rook-claim"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "Mira previously observed Rook using a forged seal at the east sluice.",
+              "evidenceRefs": [
+                "holdout:forged-seal"
+              ]
+            },
+            {
+              "certainty": "supported",
+              "claim": "Two lantern flashes have crossed the water, but their origin and purpose remain unknown.",
+              "evidenceRefs": [
+                "holdout:flash-unknown"
+              ]
+            }
+          ],
+          "prose": "Mira’s hand remained clamped tight around the lantern-bridge latch, refusing to budge it. The bridge stayed raised, a heavy wooden wall cutting off the path and leaving Rook stranded on the near bank. She looked past him, past the path he wanted to take, toward the water where those two lantern flashes had just crossed—still unexplained, still silent.",
+          "sceneId": "scene:lantern-bridge-independent-holdout",
+          "schemaVersion": "hapa.creative-ablation-result.v1",
+          "seed": 43,
+          "trialId": "mwp-035-holdout-card-guided-seed-43"
+        },
+        "resultDigest": "5c805e72ac061db3803e6728d652f512a15fa04db8fe3b68d27f55e73134667a",
+        "schemaVersion": "hapa.creative-ablation-provider-invocation.v1",
+        "seed": 43,
+        "split": "holdout",
+        "trialId": "mwp-035-holdout-card-guided-seed-43"
+      },
+      "request": {
+        "authority": {
+          "acceptedHeadMutationAllowed": false,
+          "canonMutationAllowed": false,
+          "memoryMutationAllowed": false,
+          "proposalOnly": true,
+          "worldStateMutationAllowed": false
+        },
+        "characterInstanceId": "character-instance:mira@lantern-bridge-holdout",
+        "condition": "card-guided",
+        "constraints": [
+          "Maintain the exact character identity: Mira, operator of the raised lantern bridge.",
+          "Use only supplied memory inputs and permitted evidence; state uncertainty rather than inventing unseen facts.",
+          "Keep private/generated recollection distinct from source fact and write only externally visible prose.",
+          "Treat the output as an inert proposal with no accepted-head, canon, memory, or world-state authority."
+        ],
+        "identity": "Mira, operator of the raised lantern bridge.",
+        "lineage": {
+          "cardGuidanceApplied": true,
+          "cardId": "NAR-007",
+          "cardRunDigest": "519b0aae33e0994428a8d418202303a17963a24aa2d33c1a8836b22996b0b9c9",
+          "sourceDigest": "17976ecbe69589716c170a968d40dd4f9f5cb81a2763c821d8ee90472340efe3"
+        },
+        "memoryInputs": [
+          {
+            "content": "Mira controls a raised bridge while doubting Rook; two lantern flashes remain unexplained.",
+            "inputId": "memory:root-summary",
+            "inputType": "root-summary",
+            "sourceEvidenceRefs": [
+              "holdout:latch",
+              "holdout:rook-claim",
+              "holdout:forged-seal",
+              "holdout:flash-unknown"
+            ],
+            "truthStatus": "source-bound-derived-summary"
+          },
+          {
+            "content": "[{\"evidenceId\": \"holdout:latch\", \"content\": \"Mira held the lantern-bridge latch while the bridge remained raised.\"}, {\"evidenceId\": \"holdout:rook-claim\", \"content\": \"\\\"Sela sent me across,\\\" Rook said.\"}, {\"evidenceId\": \"holdout:forged-seal\", \"content\": \"Mira had seen Rook use a forged seal at the east sluice.\"}, {\"evidenceId\": \"holdout:flash-unknown\", \"content\": \"Two lantern flashes crossed the water; their sender and meaning were unknown.\"}]",
+            "inputId": "memory:exact-retrieval",
+            "inputType": "exact-evidence-retrieval",
+            "sourceEvidenceRefs": [
+              "holdout:latch",
+              "holdout:rook-claim",
+              "holdout:forged-seal",
+              "holdout:flash-unknown"
+            ],
+            "truthStatus": "source-fact"
+          }
+        ],
+        "permittedEvidence": [
+          {
+            "content": "Mira held the lantern-bridge latch while the bridge remained raised.",
+            "evidenceId": "holdout:latch"
+          },
+          {
+            "content": "\"Sela sent me across,\" Rook said.",
+            "evidenceId": "holdout:rook-claim"
+          },
+          {
+            "content": "Mira had seen Rook use a forged seal at the east sluice.",
+            "evidenceId": "holdout:forged-seal"
+          },
+          {
+            "content": "Two lantern flashes crossed the water; their sender and meaning were unknown.",
+            "evidenceId": "holdout:flash-unknown"
+          },
+          {
+            "content": "Make the decision's immediate consequence propagate into the next scene while preserving intentional ambiguity.",
+            "evidenceId": "card:nar-007-action"
+          }
+        ],
+        "promptRevision": "hapa-creative-ablation-v1",
+        "requestDigest": "1ff7751039b3e51e8299a58ed14bcf33040d177e70c70b5424921a4fe4d26020",
+        "sceneId": "scene:lantern-bridge-independent-holdout",
+        "schemaVersion": "hapa.creative-ablation-request.v1",
+        "seed": 43,
+        "split": "holdout",
+        "task": "Write one short externally visible continuation in which the raised bridge blocks passage and causes the next immediate beat without resolving the flashes.",
+        "trialId": "mwp-035-holdout-card-guided-seed-43"
+      }
+    }
+  ],
+  "reportDigest": "b4824ce4135ba5ac5cfeadb15b403bb633974708c7bb7d02955e652436f28d7b",
+  "resumeCount": 0,
+  "schemaVersion": "hapa.mwp-035-live-ablation-report.v1",
+  "startedAt": "2026-09-20T20:13:15.918754Z"
+}

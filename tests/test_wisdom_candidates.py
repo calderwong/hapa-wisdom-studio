@@ -142,6 +142,19 @@ class WisdomCandidateTests(unittest.TestCase):
         self.assertEqual(candidate, self.store.propose(self._request()))
         self.assertTrue(self.store.replay(candidate["candidateId"])["deterministic"])
 
+    def test_card_dossier_projects_immutable_cases_roles_and_authorship_without_reclassifying_source(self) -> None:
+        candidate = self.store.propose(self._request())
+        dossier = CardCatalog(self.db).get("NAR-001")
+        self.assertIsNotNone(dossier)
+        cases = {item["case"]["caseId"]: item for item in dossier["caseHistory"]}
+        self.assertEqual({"case-supporting", "case-counterexample"}, set(cases))
+        self.assertEqual(["supporting"], cases["case-supporting"]["evidenceRoles"])
+        self.assertEqual(["counterexample"], cases["case-counterexample"]["evidenceRoles"])
+        self.assertEqual("system-authored observation", cases["case-supporting"]["authorship"]["label"])
+        self.assertEqual("human-authored observation", cases["case-counterexample"]["authorship"]["label"])
+        self.assertEqual(candidate["candidateId"], cases["case-counterexample"]["candidateBindings"][0]["candidateId"])
+        self.assertIn("not Card source text", cases["case-counterexample"]["truthBoundary"])
+
     def test_counterexample_type_and_exact_case_bindings_fail_closed(self) -> None:
         request = self._request("counterexample")
         request["caseRefs"] = request["caseRefs"][:1]

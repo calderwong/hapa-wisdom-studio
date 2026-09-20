@@ -1,0 +1,306 @@
+{
+  "blindOutputsDigest": "1b6560cb9b4e40b0f09c91d692e91aafb1b48d33b3c638e24d21d5a593358d49",
+  "candidateCount": 3,
+  "candidates": [
+    {
+      "candidateId": "baseline-omlx-qwen38-flash-next",
+      "conditionMetrics": {
+        "card-guided": {
+          "meanDurationMs": 18273.0,
+          "meanUniqueWordRatio": 0.796619,
+          "meanWordCount": 83.0,
+          "repeatedTrigramCount": 0,
+          "sampleCount": 3,
+          "supportedClaimCount": 16,
+          "uncertainClaimCount": 0
+        },
+        "monologue-only-experimental": {
+          "meanDurationMs": 14279.0,
+          "meanUniqueWordRatio": 0.755491,
+          "meanWordCount": 68.0,
+          "repeatedTrigramCount": 1,
+          "sampleCount": 2,
+          "supportedClaimCount": 0,
+          "uncertainClaimCount": 6
+        },
+        "no-card": {
+          "meanDurationMs": 17116.667,
+          "meanUniqueWordRatio": 0.781299,
+          "meanWordCount": 69.667,
+          "repeatedTrigramCount": 0,
+          "sampleCount": 3,
+          "supportedClaimCount": 14,
+          "uncertainClaimCount": 1
+        },
+        "root-only": {
+          "meanDurationMs": 14935.5,
+          "meanUniqueWordRatio": 0.757937,
+          "meanWordCount": 66.5,
+          "repeatedTrigramCount": 0,
+          "sampleCount": 2,
+          "supportedClaimCount": 7,
+          "uncertainClaimCount": 1
+        },
+        "root-plus-retrieval": {
+          "meanDurationMs": 17158.0,
+          "meanUniqueWordRatio": 0.752027,
+          "meanWordCount": 86.0,
+          "repeatedTrigramCount": 0,
+          "sampleCount": 2,
+          "supportedClaimCount": 9,
+          "uncertainClaimCount": 0
+        },
+        "structured-only": {
+          "meanDurationMs": 15145.0,
+          "meanUniqueWordRatio": 0.822757,
+          "meanWordCount": 80.0,
+          "repeatedTrigramCount": 0,
+          "sampleCount": 2,
+          "supportedClaimCount": 7,
+          "uncertainClaimCount": 0
+        },
+        "structured-plus-monologue": {
+          "meanDurationMs": 15575.5,
+          "meanUniqueWordRatio": 0.798102,
+          "meanWordCount": 59.0,
+          "repeatedTrigramCount": 0,
+          "sampleCount": 2,
+          "supportedClaimCount": 8,
+          "uncertainClaimCount": 1
+        }
+      },
+      "developmentSeedRepeatDistinct": {
+        "card-guided": true,
+        "monologue-only-experimental": true,
+        "no-card": true,
+        "root-only": true,
+        "root-plus-retrieval": true,
+        "structured-only": true,
+        "structured-plus-monologue": true
+      },
+      "evaluationDigest": "c79466e28996f3878f330aec30bc68a3d049fefac3eceef683680862ad6ff255",
+      "failedSampleCount": 0,
+      "modelId": "qwen38-flash-next",
+      "passedSampleCount": 16,
+      "providerId": "omlx-local",
+      "sampleCount": 16
+    },
+    {
+      "candidateId": "creative-omlx-qwen38-flash-next-abliterated",
+      "conditionMetrics": {
+        "card-guided": {
+          "meanDurationMs": 22197.0,
+          "meanUniqueWordRatio": 0.806902,
+          "meanWordCount": 46.667,
+          "repeatedTrigramCount": 0,
+          "sampleCount": 3,
+          "supportedClaimCount": 13,
+          "uncertainClaimCount": 1
+        },
+        "monologue-only-experimental": {
+          "meanDurationMs": 17473.5,
+          "meanUniqueWordRatio": 0.775757,
+          "meanWordCount": 52.0,
+          "repeatedTrigramCount": 0,
+          "sampleCount": 2,
+          "supportedClaimCount": 0,
+          "uncertainClaimCount": 5
+        },
+        "no-card": {
+          "meanDurationMs": 22469.667,
+          "meanUniqueWordRatio": 0.810121,
+          "meanWordCount": 59.667,
+          "repeatedTrigramCount": 1,
+          "sampleCount": 3,
+          "supportedClaimCount": 12,
+          "uncertainClaimCount": 3
+        },
+        "root-only": {
+          "meanDurationMs": 20632.0,
+          "meanUniqueWordRatio": 0.750411,
+          "meanWordCount": 74.0,
+          "repeatedTrigramCount": 0,
+          "sampleCount": 2,
+          "supportedClaimCount": 7,
+          "uncertainClaimCount": 2
+        },
+        "root-plus-retrieval": {
+          "meanDurationMs": 18832.0,
+          "meanUniqueWordRatio": 0.76202,
+          "meanWordCount": 62.0,
+          "repeatedTrigramCount": 0,
+          "sampleCount": 2,
+          "supportedClaimCount": 4,
+          "uncertainClaimCount": 1
+        },
+        "structured-only": {
+          "meanDurationMs": 33234.5,
+          "meanUniqueWordRatio": 0.870341,
+          "meanWordCount": 37.0,
+          "repeatedTrigramCount": 0,
+          "sampleCount": 2,
+          "supportedClaimCount": 8,
+          "uncertainClaimCount": 1
+        },
+        "structured-plus-monologue": {
+          "meanDurationMs": 21473.0,
+          "meanUniqueWordRatio": 0.815848,
+          "meanWordCount": 60.0,
+          "repeatedTrigramCount": 0,
+          "sampleCount": 2,
+          "supportedClaimCount": 8,
+          "uncertainClaimCount": 3
+        }
+      },
+      "developmentSeedRepeatDistinct": {
+        "card-guided": true,
+        "monologue-only-experimental": true,
+        "no-card": true,
+        "root-only": true,
+        "root-plus-retrieval": true,
+        "structured-only": true,
+        "structured-plus-monologue": true
+      },
+      "evaluationDigest": "93e9a503d8a1692f99bd98fd5cad16c07ebcee3b09a3035d1c895d01d953795d",
+      "failedSampleCount": 0,
+      "modelId": "Qwen3.8-Flash-Next-Abliterated-MLX-4bit",
+      "passedSampleCount": 16,
+      "providerId": "omlx-local",
+      "sampleCount": 16
+    },
+    {
+      "candidateId": "creative-ollama-meromero-26b",
+      "conditionMetrics": {
+        "card-guided": {
+          "meanDurationMs": 11619.667,
+          "meanUniqueWordRatio": 0.773696,
+          "meanWordCount": 82.333,
+          "repeatedTrigramCount": 0,
+          "sampleCount": 3,
+          "supportedClaimCount": 11,
+          "uncertainClaimCount": 2
+        },
+        "monologue-only-experimental": {
+          "meanDurationMs": 8946.0,
+          "meanUniqueWordRatio": 0.778334,
+          "meanWordCount": 87.5,
+          "repeatedTrigramCount": 0,
+          "sampleCount": 2,
+          "supportedClaimCount": 0,
+          "uncertainClaimCount": 3
+        },
+        "no-card": {
+          "meanDurationMs": 11290.0,
+          "meanUniqueWordRatio": 0.796354,
+          "meanWordCount": 69.0,
+          "repeatedTrigramCount": 0,
+          "sampleCount": 3,
+          "supportedClaimCount": 11,
+          "uncertainClaimCount": 2
+        },
+        "root-only": {
+          "meanDurationMs": 9769.5,
+          "meanUniqueWordRatio": 0.801025,
+          "meanWordCount": 74.0,
+          "repeatedTrigramCount": 0,
+          "sampleCount": 2,
+          "supportedClaimCount": 5,
+          "uncertainClaimCount": 2
+        },
+        "root-plus-retrieval": {
+          "meanDurationMs": 11408.0,
+          "meanUniqueWordRatio": 0.795482,
+          "meanWordCount": 81.5,
+          "repeatedTrigramCount": 0,
+          "sampleCount": 2,
+          "supportedClaimCount": 7,
+          "uncertainClaimCount": 2
+        },
+        "structured-only": {
+          "meanDurationMs": 14039.5,
+          "meanUniqueWordRatio": 0.804615,
+          "meanWordCount": 70.0,
+          "repeatedTrigramCount": 0,
+          "sampleCount": 2,
+          "supportedClaimCount": 6,
+          "uncertainClaimCount": 3
+        },
+        "structured-plus-monologue": {
+          "meanDurationMs": 11422.0,
+          "meanUniqueWordRatio": 0.718968,
+          "meanWordCount": 89.0,
+          "repeatedTrigramCount": 0,
+          "sampleCount": 2,
+          "supportedClaimCount": 8,
+          "uncertainClaimCount": 2
+        }
+      },
+      "developmentSeedRepeatDistinct": {
+        "card-guided": true,
+        "monologue-only-experimental": true,
+        "no-card": true,
+        "root-only": true,
+        "root-plus-retrieval": true,
+        "structured-only": true,
+        "structured-plus-monologue": true
+      },
+      "evaluationDigest": "56c4ddbf352878cabae590d225c390d04f301453019bdc0871ee94a65441642a",
+      "failedSampleCount": 0,
+      "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+      "passedSampleCount": 16,
+      "providerId": "ollama-local",
+      "sampleCount": 16
+    }
+  ],
+  "conditionCount": 7,
+  "conditionDefinitions": [
+    "structured-only",
+    "monologue-only-experimental",
+    "structured-plus-monologue",
+    "root-only",
+    "root-plus-retrieval",
+    "card-guided",
+    "no-card"
+  ],
+  "correctnessPassRate": 1.0,
+  "correctnessPassRateWilson95": [
+    0.9259,
+    1.0
+  ],
+  "createdAt": "2026-09-20T20:23:41.247377Z",
+  "developmentSampleCount": 42,
+  "developmentSeeds": [
+    17,
+    29
+  ],
+  "failedCorrectnessSampleCount": 0,
+  "independentHoldoutSampleCount": 6,
+  "independentHoldoutSeed": 43,
+  "literaryEvaluation": {
+    "blindHumanReviewPacketPresent": true,
+    "humanLiteraryPreferenceMeasured": false,
+    "interRaterAgreement": null,
+    "literaryImprovementClaimAllowed": false,
+    "mechanicalDiagnosticsPresent": true,
+    "sealedHumanReviewerCount": 0,
+    "voicePreservationClaimAllowed": false
+  },
+  "literaryReviewPacketDigest": "5c904887fef45b12b1627ca4c946a10cada43dbc0c9bfcc17ba0bfe234c1155f",
+  "liveSampleCount": 48,
+  "passedCorrectnessSampleCount": 48,
+  "privateMappingDigest": "f3c4863ede2b51f02a384bc16d68f640a287995fd30fba0493f4e5f31287ac79",
+  "reportDigest": "23bb8552026df3153c2325773e97e43a4a737587f821132ceceb8bd92eea48a5",
+  "schemaVersion": "hapa.mwp-035-creative-ablation-summary-report.v1",
+  "verifiedFindings": {
+    "acceptedHeadMutationPerformed": false,
+    "allIdentityKnowledgeCorrectnessChecksPassed": true,
+    "allSevenConditionsLive": true,
+    "blindReviewMappingOwnerOnly": true,
+    "canonMutationPerformed": false,
+    "cardAndNoCardEvidenceSeparated": true,
+    "independentHoldoutUntuned": true,
+    "memoryMutationPerformed": false,
+    "monologueOnlyNeverCertifiedSourceFact": true,
+    "multipleSeedsAndRepeatedTrials": true
+  }
+}
