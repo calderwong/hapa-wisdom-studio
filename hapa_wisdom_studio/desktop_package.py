@@ -28,6 +28,12 @@ MAX_ARCHIVE_BYTES = 128 * 1024 * 1024
 MAX_FILE_BYTES = 24 * 1024 * 1024
 ALLOWED_TOP_LEVEL = {"payload", "runtime", "control"}
 ROOT_PAYLOAD_FILES = ("README.md", "LICENSE", "hapa-node.json")
+RELEASE_EVIDENCE_FILES = (
+    "reports/mwp-060-wisdom-specialists/2026-09-20/README.md",
+    "reports/mwp-060-wisdom-specialists/2026-09-20/live-projection-summary.json",
+    "reports/mwp-061-media-handoffs/2026-09-20/README.md",
+    "reports/mwp-061-media-handoffs/2026-09-20/live-and-fixture-summary.json",
+)
 RUNTIME_FILES = {
     "desktop_assets/service_runner.py": "runtime/service_runner.py",
     "desktop_assets/control_runner.py": "runtime/control_runner.py",
@@ -211,6 +217,21 @@ def _source_entries(root: Path) -> tuple[dict[str, bytes], dict[str, Any]]:
         if path.suffix == ".json":
             json.loads(path.read_text(encoding="utf-8"))
         entries[f"payload/{name}"] = path.read_bytes()
+
+    # The public M6 status projection verifies these exact, body-free evidence
+    # artifacts at runtime. Keep the allowlist explicit so a packaged release
+    # preserves its provenance without sweeping unrelated reports or source
+    # material into the artifact.
+    for relative_path in RELEASE_EVIDENCE_FILES:
+        path = root / relative_path
+        if not path.is_file() or path.is_symlink():
+            raise DesktopPackageError(
+                "bundle_source_missing",
+                f"required release evidence is missing: {relative_path}",
+            )
+        if path.suffix == ".json":
+            json.loads(path.read_text(encoding="utf-8"))
+        entries[f"payload/app/{relative_path}"] = path.read_bytes()
 
     for source, destination in RUNTIME_FILES.items():
         path = root / source

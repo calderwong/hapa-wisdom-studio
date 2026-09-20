@@ -2,7 +2,7 @@
   "schemaVersion": "hapa.release-documentation.v1",
   "owner": "hapa-wisdom-studio",
   "cardId": "MWP-072",
-  "publishedAt": "2026-09-20T23:11:28.283100Z",
+  "publishedAt": "2026-09-20T23:32:50.866627Z",
   "documents": [
     {
       "path": "AUDIT.md",
@@ -66,8 +66,8 @@
     },
     {
       "path": "IMPLEMENTATION_STATUS.md",
-      "sha256": "3e176773d0e673fbc852546e1daf7cf6f596d6cda7d8295a012696b22fbeb5f6",
-      "byteCount": 4307
+      "sha256": "bc6259503602d10dfffb0b5ad807cb5462199444d08a8df1cebf152698ea4c5a",
+      "byteCount": 4699
     }
   ],
   "manifest": {
@@ -77,7 +77,7 @@
   },
   "memoryVerification": {
     "doctorOk": true,
-    "doctorDigest": "1daf4e87b757755fc9bed7c45d78cb48648eec37a93de73d97ee826bc4a1f903",
+    "doctorDigest": "e2bf1ed30af61f5ade627ee0207d471ceb7a07a6b77345ee5b93bf4c27ef39ff",
     "recordCounts": {
       "memory_imports": 1,
       "memory_occurrences": 2525,
@@ -99,8 +99,8 @@
       "memory_witness_representations": 2747
     },
     "auditReplayOk": true,
-    "auditDigest": "771ec5dda06983b7f953a083d7aa3142566e547742e70315d8fe4148953b060b",
-    "portableManifestDigest": "61fed0d5a21d795ea2240fe6e4ace94c1ca750c68ba2d57e0b61ccb1f554c3c7",
+    "auditDigest": "2bce815a3011e8a339d7959676fe4a505870cfdeb23ea1b3587fa8b5932b1b32",
+    "portableManifestDigest": "97c7cf495c32b4c70873119ae204a3795c8717664b6f59d84ed72aad91588770",
     "portableManifestValid": true,
     "portableCustody": {
       "rawBodiesIncluded": false,
@@ -111,11 +111,11 @@
     },
     "unsafePortableValues": [],
     "rebuildInputsAvailable": true,
-    "rebuildVerificationDigest": "2a9c5d7054f168a8724497f45116921e8054d16c8e48c5224da303b1434fb690",
+    "rebuildVerificationDigest": "38c6a2ae2e6392473d14558398b856e14edfb514202b502720a2201ab41d0c23",
     "rollbackMechanism": "append-invalidation-and-compile-replacement",
     "rollbackInvalidationCount": 4,
     "rollbackReplacementCount": 4,
-    "rollbackVerificationDigest": "7512a684e013e13a5c92b3b91e0e160774b2ba7be37f778edcf7b85a39fcb640",
+    "rollbackVerificationDigest": "2de4134456104cbcf1de37c9c0e88a6e26fd2415ef9b190e4f9a1e29b6e7579f",
     "databaseRowsChanged": 0
   },
   "liveEvaluation": {
@@ -143,5 +143,5 @@
     "canonMutationPerformed": false,
     "externalWritebackPerformed": false
   },
-  "receiptDigest": "bb4dbfcdf893a78d13793274c61c0b4d625c1959b62259863e832bd40ea84961"
+  "receiptDigest": "1cda3a58d3829efbc4c1bec9c2c34e131ce69f3bd5a30e2300c54e40e7e9b4cd"
 }

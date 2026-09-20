@@ -18,9 +18,11 @@ from pathlib import Path
 from hapa_wisdom_studio.desktop_package import (
     BUNDLE_MANIFEST,
     DesktopPackageError,
+    RELEASE_EVIDENCE_FILES,
     build_release_bundle,
     verify_release_bundle,
 )
+from hapa_wisdom_studio.m6_status import m6_status_document
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,6 +92,8 @@ class DesktopReleasePackageTests(unittest.TestCase):
         self.assertIn("runtime/service_runner.py", names)
         self.assertIn("runtime/control_runner.py", names)
         self.assertIn("control/Hapa Wisdom Studio.command", names)
+        for relative_path in RELEASE_EVIDENCE_FILES:
+            self.assertIn(f"payload/app/{relative_path}", names)
         self.assertTrue(manifest["webBundle"]["allLocalReferencesPresent"])
         self.assertEqual("node-check-passed", manifest["webBundle"]["javascriptSyntax"])
         self.assertEqual("unsigned-local", manifest["signature"]["state"])
@@ -103,6 +107,34 @@ class DesktopReleasePackageTests(unittest.TestCase):
         self.assertNotIn("boba-tea-strum-set", lowered)
         self.assertNotIn("node.token", lowered)
         self.assertNotIn(".sqlite", lowered)
+
+    def test_extracted_release_preserves_m6_evidence_verification(self) -> None:
+        bundle = verify_release_bundle(self.artifact, allow_unsigned_local=True)
+        with tempfile.TemporaryDirectory() as directory:
+            release = bundle.extract_release(Path(directory) / bundle.release_id)
+            environment = dict(os.environ)
+            environment["PYTHONPATH"] = str(release / "app")
+            completed = subprocess.run(
+                [
+                    sys.executable,
+                    "-c",
+                    (
+                        "import json; "
+                        "from hapa_wisdom_studio.m6_status import m6_status_document; "
+                        "print(json.dumps(m6_status_document()))"
+                    ),
+                ],
+                cwd=release,
+                env=environment,
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            deployed = json.loads(completed.stdout)
+        source = m6_status_document()
+        self.assertTrue(deployed["summary"]["allEvidenceDigestsMatch"])
+        self.assertEqual(source["projectionDigest"], deployed["projectionDigest"])
 
     def test_build_is_reproducible_for_fixed_inputs_and_timestamp(self) -> None:
         first_digest = self.build["artifactDigest"]

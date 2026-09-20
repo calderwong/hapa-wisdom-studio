@@ -29,9 +29,11 @@ facts.
   implemented owner.
 - Security/privacy gates and runtime-integrity gates are closed. MWP-072
   reconciles the consolidated documentation, node manifest, path-safe portable
-  export, and recovery procedures. After its receipt, only MWP-073 final
-  regression, package/deployment proof, clean-diff proof, and explicit
-  completion review remain.
+  export, and recovery procedures. MWP-073 completed the final 1,090-test
+  regression, leak scan, backup/restore, extracted-package launch, source versus
+  deployment M6 parity, and operational proxy review. The full prompt's
+  operational engineering scope is complete; literary/canon/media-quality
+  outcomes remain explicitly unmeasured rather than blocking that closure.
 
 ## M6 truth matrix
 
@@ -60,6 +62,10 @@ not constitute genuine human literary acceptance, reader-effect evidence,
 canon judgment, Card governance approval, media quality, creative benefit, or
 remote-node acknowledgement. No prose, canon, accepted head, Card, or generated
 media was promoted by M6.
+
+Final release evidence is published at
+`reports/mwp-073-final-release/2026-09-20/FINAL_STATUS.md` with a machine receipt
+at `reports/mwp-073-final-release/2026-09-20/final-release.json`.
 
 ## Reproduce
 

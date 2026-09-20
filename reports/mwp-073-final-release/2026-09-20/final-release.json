@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "hapa.memory-wisdom.final-release.v1",
+  "publishedAt": "2026-09-20T23:31:00Z",
+  "cardId": "MWP-073",
+  "selectedWisdomCard": {
+    "cardId": "NAR-007",
+    "title": "Causal Chain Integrity"
+  },
+  "operationalEngineeringScope": "complete",
+  "humanAcceptanceBoundary": {
+    "operationalProxyAuthorizedBy": "Calder",
+    "operationalProxyActor": "codex:operational-review-proxy",
+    "genuineHumanLiteraryAcceptanceClaimed": false,
+    "humanCanonJudgmentClaimed": false,
+    "cardPromotionPerformed": false,
+    "canonPromotionPerformed": false
+  },
+  "verification": {
+    "fullRegression": {
+      "tests": 1090,
+      "failures": 0,
+      "errors": 0,
+      "durationSeconds": 266.957
+    },
+    "gitleaks": {
+      "bytesScannedApprox": 24564135,
+      "leaksFound": 0
+    },
+    "sourceM6ProjectionDigest": "9263ce8fad1357b782ba21a880e5ec1cdaeadc3f6746ae1b4127c24d40d4680a",
+    "deployedM6ProjectionDigest": "9263ce8fad1357b782ba21a880e5ec1cdaeadc3f6746ae1b4127c24d40d4680a",
+    "deployedEvidenceDigestsMatch": true,
+    "deployedDatabaseRowsChanged": 0,
+    "deployedCardCount": 160,
+    "deployedProjectCount": 1
+  },
+  "release": {
+    "releaseId": "0.1.0-4f0e1bee1d717f56",
+    "artifactSha256": "3307c95463987b775f9ba823c6ec531e367f8498473c631c0da39a286475ef6e",
+    "webBundleSha256": "95d92bb18149ee60f319f35dd3e95b45ec366821e70e32bc0514c69af9b0646c",
+    "signatureState": "unsigned-local",
+    "databaseIncluded": false,
+    "tokenIncluded": false,
+    "manuscriptsIncluded": false
+  },
+  "backupRestore": {
+    "restoredDatabaseSha256": "f25efad87f1b44839519be5c4801e45933f8c66aca5ae75cf7460c0d5ca5baea",
+    "integrity": "ok",
+    "occurrenceCount": 2525,
+    "witnessCount": 2747,
+    "compactionNodeCount": 19,
+    "triggerChecksPassed": 40,
+    "triggerChecksTotal": 40
+  },
+  "provider": {
+    "activeProviderId": "omlx-local",
+    "adapterId": "omlx-openai-compatible",
+    "modelId": "qwen38-flash-next",
+    "configured": true,
+    "reachable": true,
+    "compatible": true,
+    "verified": true,
+    "currentCanariesReady": 5
+  },
+  "remainingExternalEvidence": [
+    "genuine human literary and canon judgment",
+    "Agent Registry credentials and Avatar binding",
+    "live media-owner acknowledgement and media-quality review",
+    "unsupported authorized source adapters"
+  ],
+  "nextOperationalBlocker": null
+}
