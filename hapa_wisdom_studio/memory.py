@@ -16,7 +16,19 @@ OCCURRENCE_VERSION = "hapa.experience-occurrence.v1"
 CAPSULE_VERSION = "hapa.evidence-capsule.v1"
 ARTIFACT_VERSION = "hapa.memory-artifact.v1"
 PACKET_VERSION = "hapa.context-packet-manifest.v1"
-PARSER_VERSION = "hapa.codex-rollout-parser.v1"
+PARSER_VERSION = "hapa.codex-rollout-parser.v2"
+TOOL_CALL_TYPES = {
+    "custom_tool_call",
+    "function_call",
+    "tool_search_call",
+    "web_search_call",
+    "image_generation_call",
+}
+TOOL_RESULT_TYPES = {
+    "custom_tool_call_output",
+    "function_call_output",
+    "tool_search_output",
+}
 
 LENSES = {
     "red",
@@ -124,6 +136,22 @@ def _message_text(payload: Mapping[str, Any]) -> str:
     return "\n".join(parts)
 
 
+def _is_human_user_message(text: str) -> bool:
+    remainder = text.strip()
+    wrapper_names = ("recommended_plugins", "environment_context", "in-app-browser-context")
+    changed = True
+    while changed:
+        changed = False
+        for name in wrapper_names:
+            match = re.match(rf"^<{name}(?:\s[^>]*)?>.*?</{name}>\s*", remainder, re.DOTALL)
+            if match:
+                remainder = remainder[match.end():].strip()
+                changed = True
+    if remainder.startswith("## My request:"):
+        remainder = remainder[len("## My request:"):].strip()
+    return bool(remainder)
+
+
 def _normalized_codex_payload(item: Mapping[str, Any]) -> tuple[str, str, str, str | None]:
     event_type = str(item.get("type") or "unknown")
     payload = item.get("payload")
@@ -141,11 +169,19 @@ def _normalized_codex_payload(item: Mapping[str, Any]) -> tuple[str, str, str, s
             "availability": "encrypted-unavailable",
             "summary": safe,
         }), str(native_parent) if native_parent else None
-    if payload_type == "custom_tool_call":
-        safe = {key: payload.get(key) for key in ("call_id", "name", "status", "input")}
+    if payload_type in TOOL_CALL_TYPES:
+        safe = {
+            key: payload.get(key)
+            for key in ("id", "call_id", "name", "status", "input", "arguments", "query")
+            if key in payload
+        }
         return "assistant-tool-call", payload_type, json_dump(safe), str(native_parent) if native_parent else None
-    if payload_type == "custom_tool_call_output":
-        safe = {key: payload.get(key) for key in ("call_id", "output")}
+    if payload_type in TOOL_RESULT_TYPES:
+        safe = {
+            key: payload.get(key)
+            for key in ("id", "call_id", "status", "output")
+            if key in payload
+        }
         return "tool", payload_type, json_dump(safe), str(native_parent) if native_parent else None
     allowed = {
         key: payload.get(key)
@@ -153,6 +189,182 @@ def _normalized_codex_payload(item: Mapping[str, Any]) -> tuple[str, str, str, s
         if key in payload
     }
     return "system-event", payload_type, json_dump(allowed), str(native_parent) if native_parent else None
+
+
+def inspect_codex_rollout(source: str | Path) -> dict[str, Any]:
+    """Inspect native structure without returning conversation bodies."""
+    path = Path(source).expanduser().resolve()
+    if not path.is_file() or path.is_symlink():
+        raise MemoryIntegrityError("memory_source_invalid", "source must be a regular non-symlink file", status=400)
+    raw = path.read_bytes()
+    lines = raw.splitlines()
+    blob_digest = _digest_bytes(raw)
+    session_id: str | None = None
+    session_source: Any = None
+    counts = {
+        "actualMessageCount": 0,
+        "userMessageCount": 0,
+        "humanUserMessageCount": 0,
+        "syntheticUserMessageCount": 0,
+        "assistantMessageCount": 0,
+        "developerMessageCount": 0,
+        "systemMessageCount": 0,
+        "toolCallCount": 0,
+        "toolResultCount": 0,
+        "toolCallTypeCounts": {},
+        "toolResultTypeCounts": {},
+        "encryptedReasoningCount": 0,
+        "attachmentReferenceCount": 0,
+        "taskStartedCount": 0,
+        "taskCompleteCount": 0,
+        "hapaRelevantMessageCount": 0,
+        "hapaRelevantUserMessageCount": 0,
+        "hapaRelevantAssistantMessageCount": 0,
+    }
+    top_level_types: dict[str, int] = {}
+    payload_types: dict[str, int] = {}
+    first_source_time: str | None = None
+    last_source_time: str | None = None
+    text_block_types = {"text", "input_text", "output_text"}
+    for line_number, line in enumerate(lines, start=1):
+        try:
+            item = json.loads(line)
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise MemoryIntegrityError(
+                "memory_source_invalid", f"Codex JSONL line {line_number} is invalid", status=400
+            ) from error
+        if not isinstance(item, dict):
+            raise MemoryIntegrityError(
+                "memory_source_invalid", f"Codex JSONL line {line_number} is not an object", status=400
+            )
+        item_type = str(item.get("type") or "unknown")
+        top_level_types[item_type] = top_level_types.get(item_type, 0) + 1
+        timestamp = item.get("timestamp")
+        if isinstance(timestamp, str):
+            first_source_time = first_source_time or timestamp
+            last_source_time = timestamp
+        payload = item.get("payload")
+        if not isinstance(payload, dict):
+            continue
+        if item_type == "session_meta":
+            candidate = payload.get("session_id") or payload.get("id")
+            if isinstance(candidate, str) and candidate:
+                session_id = candidate
+            session_source = payload.get("source")
+        payload_type = str(payload.get("type") or item_type)
+        payload_types[payload_type] = payload_types.get(payload_type, 0) + 1
+        if payload_type == "message":
+            role = str(payload.get("role") or "unknown")
+            role_key = {
+                "user": "userMessageCount",
+                "assistant": "assistantMessageCount",
+                "developer": "developerMessageCount",
+                "system": "systemMessageCount",
+            }.get(role)
+            if role_key:
+                counts[role_key] += 1
+            message_text = _message_text(payload)
+            human_user = role == "user" and _is_human_user_message(message_text)
+            if role == "user":
+                counts["humanUserMessageCount" if human_user else "syntheticUserMessageCount"] += 1
+            if role == "assistant" or human_user:
+                counts["actualMessageCount"] += 1
+                if re.search(r"\bhapa\b", message_text, re.IGNORECASE):
+                    counts["hapaRelevantMessageCount"] += 1
+                    if human_user:
+                        counts["hapaRelevantUserMessageCount"] += 1
+                    elif role == "assistant":
+                        counts["hapaRelevantAssistantMessageCount"] += 1
+            content = payload.get("content")
+            if isinstance(content, list):
+                counts["attachmentReferenceCount"] += sum(
+                    1 for block in content
+                    if isinstance(block, dict) and str(block.get("type") or "unknown") not in text_block_types
+                )
+        elif payload_type in TOOL_CALL_TYPES:
+            counts["toolCallCount"] += 1
+            tool_call_counts = counts["toolCallTypeCounts"]
+            tool_call_counts[payload_type] = tool_call_counts.get(payload_type, 0) + 1
+        elif payload_type in TOOL_RESULT_TYPES:
+            counts["toolResultCount"] += 1
+            tool_result_counts = counts["toolResultTypeCounts"]
+            tool_result_counts[payload_type] = tool_result_counts.get(payload_type, 0) + 1
+        elif payload_type == "reasoning":
+            counts["encryptedReasoningCount"] += 1
+        elif payload_type == "task_started":
+            counts["taskStartedCount"] += 1
+        elif payload_type == "task_complete":
+            counts["taskCompleteCount"] += 1
+    return {
+        "schemaVersion": "hapa.codex-rollout-inventory.v1",
+        "provider": "codex",
+        "sourcePath": str(path),
+        "blobDigest": blob_digest,
+        "byteCount": len(raw),
+        "sourceLineCount": len(lines),
+        "nativeConversationId": session_id or f"codex-session-{blob_digest[:24]}",
+        "sessionSource": session_source,
+        "isSubagent": isinstance(session_source, dict) and "subagent" in session_source,
+        "firstSourceTime": first_source_time,
+        "lastSourceTime": last_source_time,
+        **counts,
+        "topLevelTypeCounts": dict(sorted(top_level_types.items())),
+        "payloadTypeCounts": dict(sorted(payload_types.items())),
+        "contentReturned": False,
+    }
+
+
+def inventory_codex_rollouts(
+    source_root: str | Path,
+    *,
+    minimum_messages: int = 80,
+    maximum_messages: int = 140,
+    limit: int = 50,
+) -> dict[str, Any]:
+    root = Path(source_root).expanduser().resolve()
+    if not root.is_dir() or root.is_symlink():
+        raise MemoryIntegrityError("memory_source_invalid", "inventory root must be a directory", status=400)
+    if minimum_messages < 1 or maximum_messages < minimum_messages or limit < 1 or limit > 500:
+        raise MemoryIntegrityError("memory_contract_invalid", "inventory bounds are invalid", status=400)
+    inspected: list[dict[str, Any]] = []
+    failures: list[dict[str, Any]] = []
+    for path in sorted(root.rglob("*.jsonl")):
+        try:
+            inspected.append(inspect_codex_rollout(path))
+        except MemoryIntegrityError as error:
+            failures.append({"sourcePath": str(path), "code": error.code})
+    eligible = [
+        item for item in inspected
+        if minimum_messages <= item["actualMessageCount"] <= maximum_messages
+        and item["hapaRelevantUserMessageCount"] > 0
+        and not item["isSubagent"]
+    ]
+    eligible.sort(key=lambda item: (
+        abs(item["actualMessageCount"] - 100),
+        -(item["hapaRelevantMessageCount"]),
+        item["lastSourceTime"] or "",
+    ))
+    return {
+        "schemaVersion": "hapa.memory-source-inventory.v1",
+        "provider": "codex",
+        "sourceRoot": str(root),
+        "inspectedFileCount": len(inspected),
+        "failedFileCount": len(failures),
+        "eligibleFileCount": len(eligible),
+        "selectionRule": {
+            "minimumActualMessages": minimum_messages,
+            "maximumActualMessages": maximum_messages,
+            "requiresHapaRelevantMessage": True,
+            "requiresHapaRelevantUserMessage": True,
+            "excludesSubagents": True,
+            "excludesSyntheticEnvironmentOnlyUserRecords": True,
+            "preferredActualMessages": 100,
+        },
+        "candidates": eligible[:limit],
+        "failures": failures[:limit],
+        "contentReturned": False,
+        "completeClaim": False,
+    }
 
 
 class MemoryStore:
@@ -270,6 +482,7 @@ class MemoryStore:
         if not path.is_file() or path.is_symlink():
             raise MemoryIntegrityError("memory_source_invalid", "source must be a regular non-symlink file", status=400)
         raw = path.read_bytes()
+        structural_inventory = inspect_codex_rollout(path)
         blob_digest = _digest_bytes(raw)
         lines = raw.splitlines()
         parsed: list[dict[str, Any]] = []
@@ -385,6 +598,28 @@ class MemoryStore:
             "missingRanges": [],
             "unresolvedArtifacts": [],
             "completeClaim": False,
+            "actualMessageCount": structural_inventory["actualMessageCount"],
+            "userMessageCount": structural_inventory["userMessageCount"],
+            "humanUserMessageCount": structural_inventory["humanUserMessageCount"],
+            "syntheticUserMessageCount": structural_inventory["syntheticUserMessageCount"],
+            "assistantMessageCount": structural_inventory["assistantMessageCount"],
+            "developerMessageCount": structural_inventory["developerMessageCount"],
+            "systemMessageCount": structural_inventory["systemMessageCount"],
+            "toolCallCount": structural_inventory["toolCallCount"],
+            "toolResultCount": structural_inventory["toolResultCount"],
+            "toolCallTypeCounts": structural_inventory["toolCallTypeCounts"],
+            "toolResultTypeCounts": structural_inventory["toolResultTypeCounts"],
+            "encryptedReasoningCount": structural_inventory["encryptedReasoningCount"],
+            "attachmentReferenceCount": structural_inventory["attachmentReferenceCount"],
+            "taskStartedCount": structural_inventory["taskStartedCount"],
+            "taskCompleteCount": structural_inventory["taskCompleteCount"],
+            "hapaRelevantMessageCount": structural_inventory["hapaRelevantMessageCount"],
+            "hapaRelevantUserMessageCount": structural_inventory["hapaRelevantUserMessageCount"],
+            "hapaRelevantAssistantMessageCount": structural_inventory["hapaRelevantAssistantMessageCount"],
+            "firstSourceTime": structural_inventory["firstSourceTime"],
+            "lastSourceTime": structural_inventory["lastSourceTime"],
+            "topLevelTypeCounts": structural_inventory["topLevelTypeCounts"],
+            "payloadTypeCounts": structural_inventory["payloadTypeCounts"],
             "ordering": {
                 "ingestion": "source JSONL line order",
                 "causal": "native call/turn identifiers when available",

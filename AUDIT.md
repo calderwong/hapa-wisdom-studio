@@ -82,3 +82,13 @@ Audit date: 2026-09-19 (America/Los_Angeles). Baseline commit:
    timeline, knowledge, and omission boundaries.
 5. Expose and test the first slice through the CLI. API/UI parity and live model
    qualification remain later gated work, not implied by this slice.
+
+## Follow-up real-message pilot
+
+The post-baseline `MWP-010` pass inventories native Codex rollouts without
+returning bodies, excludes subagents and synthetic environment-only records,
+and imports one Hapa conversation containing 97 human/assistant messages. The
+2,747-line source is preserved byte-for-byte and projected into 2,747 immutable
+occurrences plus witnesses, including 507 typed tool calls and 507 results.
+Coverage, limitations, digests, idempotent replay, and unavailable provider
+formats are recorded in `docs/MEMORY_IMPORT_PILOT_2026-09-19.md`.

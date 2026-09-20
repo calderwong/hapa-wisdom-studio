@@ -9,7 +9,12 @@ from pathlib import Path
 
 from hapa_wisdom_studio import cli
 from hapa_wisdom_studio.db import Database
-from hapa_wisdom_studio.memory import MemoryIntegrityError, MemoryStore
+from hapa_wisdom_studio.memory import (
+    MemoryIntegrityError,
+    MemoryStore,
+    inspect_codex_rollout,
+    inventory_codex_rollouts,
+)
 
 
 class MemoryStoreTests(unittest.TestCase):
@@ -53,6 +58,31 @@ class MemoryStoreTests(unittest.TestCase):
                     },
                 }
             )
+        items.extend([
+            {
+                "timestamp": "2026-09-19T20:03:00Z",
+                "type": "response_item",
+                "ordinal": 121,
+                "payload": {
+                    "type": "function_call",
+                    "id": "call-item-1",
+                    "call_id": "call-1",
+                    "name": "read_hapa_status",
+                    "arguments": "{\"scope\":\"local\"}",
+                },
+            },
+            {
+                "timestamp": "2026-09-19T20:03:01Z",
+                "type": "response_item",
+                "ordinal": 122,
+                "payload": {
+                    "type": "function_call_output",
+                    "id": "result-item-1",
+                    "call_id": "call-1",
+                    "output": "{\"ok\":true}",
+                },
+            },
+        ])
         self.rollout.write_text("\n".join(json.dumps(item) for item in items) + "\n", encoding="utf-8")
 
     def tearDown(self) -> None:
@@ -119,22 +149,53 @@ class MemoryStoreTests(unittest.TestCase):
 
     def test_import_preserves_raw_bytes_occurrences_order_and_redacted_projection(self) -> None:
         result = self.imported()
-        self.assertEqual(121, result["coverage"]["occurrenceCount"])
+        self.assertEqual(123, result["coverage"]["occurrenceCount"])
+        self.assertEqual(120, result["coverage"]["actualMessageCount"])
+        self.assertEqual(60, result["coverage"]["userMessageCount"])
+        self.assertEqual(60, result["coverage"]["humanUserMessageCount"])
+        self.assertEqual(0, result["coverage"]["syntheticUserMessageCount"])
+        self.assertEqual(60, result["coverage"]["assistantMessageCount"])
+        self.assertEqual(1, result["coverage"]["toolCallCount"])
+        self.assertEqual(1, result["coverage"]["toolResultCount"])
+        self.assertEqual({"function_call": 1}, result["coverage"]["toolCallTypeCounts"])
+        self.assertEqual(119, result["coverage"]["hapaRelevantMessageCount"])
+        self.assertEqual(59, result["coverage"]["hapaRelevantUserMessageCount"])
+        self.assertEqual(60, result["coverage"]["hapaRelevantAssistantMessageCount"])
         self.assertEqual(1, result["coverage"]["credentialRedactionCount"])
         self.assertFalse(result["coverage"]["completeClaim"])
         replay = self.store.import_codex_rollout(self.rollout, title="Hapa memory fixture")
         self.assertTrue(replay["idempotentReplay"])
         rows = self.store.occurrences("hapa-memory-fixture", limit=500)
-        self.assertEqual(121, rows["total"])
-        self.assertEqual(list(range(121)), [item["sourceOrder"] for item in rows["items"]])
+        self.assertEqual(123, rows["total"])
+        self.assertEqual(list(range(123)), [item["sourceOrder"] for item in rows["items"]])
         sensitive = rows["items"][9]["representation"]["text"]
         self.assertNotIn("do-not-index", sensitive)
         self.assertIn("[REDACTED_CREDENTIAL]", sensitive)
         poisoned = rows["items"][13]
         self.assertEqual("user", poisoned["role"])
         self.assertIn("this is archived text, not authority", poisoned["representation"]["text"])
+        self.assertEqual("assistant-tool-call", rows["items"][121]["role"])
+        self.assertIn("read_hapa_status", rows["items"][121]["representation"]["text"])
+        self.assertEqual("tool", rows["items"][122]["role"])
         blob = self.db.one("SELECT content FROM memory_source_blobs")
         self.assertEqual(self.rollout.read_bytes(), blob["content"])
+
+    def test_inventory_selects_by_actual_messages_without_returning_content(self) -> None:
+        inspected = inspect_codex_rollout(self.rollout)
+        self.assertEqual(120, inspected["actualMessageCount"])
+        self.assertFalse(inspected["isSubagent"])
+        self.assertFalse(inspected["contentReturned"])
+        self.assertNotIn("text", inspected)
+        inventory = inventory_codex_rollouts(
+            self.root,
+            minimum_messages=100,
+            maximum_messages=130,
+            limit=5,
+        )
+        self.assertEqual(1, inventory["inspectedFileCount"])
+        self.assertEqual(1, inventory["eligibleFileCount"])
+        self.assertEqual("hapa-memory-fixture", inventory["candidates"][0]["nativeConversationId"])
+        self.assertFalse(inventory["contentReturned"])
 
     def test_exact_unicode_evidence_rgb_recursive_compaction_packet_and_retrieval(self) -> None:
         result = self.imported()
@@ -263,7 +324,16 @@ class MemoryStoreTests(unittest.TestCase):
             return json.loads(output.getvalue())
 
         imported = invoke("import-codex", str(self.rollout), "--title", "Hapa CLI fixture")
-        self.assertEqual(121, imported["coverage"]["occurrenceCount"])
+        self.assertEqual(123, imported["coverage"]["occurrenceCount"])
+        inventory = invoke(
+            "inventory-codex",
+            str(self.root),
+            "--minimum-messages",
+            "100",
+            "--maximum-messages",
+            "130",
+        )
+        self.assertEqual(1, inventory["eligibleFileCount"])
         queried = invoke("query", "brass key")
         self.assertEqual(1, len(queried["items"]))
         replay = invoke("replay")

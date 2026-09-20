@@ -84,7 +84,7 @@ from .experience_surfaces import (
     scoped_experience_event,
     validate_human_experience_request,
 )
-from .memory import MemoryIntegrityError, MemoryStore
+from .memory import MemoryIntegrityError, MemoryStore, inventory_codex_rollouts
 from .evidence_anchor_rebase import EvidenceAnchorError, EvidenceAnchorRebaseStore
 from .evidence_anchor_surfaces import (
     assert_evidence_project,
@@ -535,6 +535,11 @@ def parser() -> argparse.ArgumentParser:
     memory_import.add_argument("--title")
     memory_import.add_argument("--realm", default="real-interaction")
     memory_import.add_argument("--authority-scope", default="recorded-occurrence")
+    memory_inventory = memory_sub.add_parser("inventory-codex")
+    memory_inventory.add_argument("source_root", nargs="?", default=str(Path.home() / ".codex" / "sessions"))
+    memory_inventory.add_argument("--minimum-messages", type=int, default=80)
+    memory_inventory.add_argument("--maximum-messages", type=int, default=140)
+    memory_inventory.add_argument("--limit", type=int, default=50)
     memory_coverage = memory_sub.add_parser("coverage")
     memory_coverage.add_argument("import_id")
     memory_list = memory_sub.add_parser("list")
@@ -1753,6 +1758,13 @@ def main(argv: list[str] | None = None) -> int:
                     title=args.title,
                     realm=args.realm,
                     authority_scope=args.authority_scope,
+                )
+            elif subcommand == "inventory-codex":
+                result = inventory_codex_rollouts(
+                    args.source_root,
+                    minimum_messages=args.minimum_messages,
+                    maximum_messages=args.maximum_messages,
+                    limit=args.limit,
                 )
             elif subcommand == "coverage":
                 result = store.coverage(args.import_id)

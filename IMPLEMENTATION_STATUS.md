@@ -8,10 +8,15 @@
   coverage, query/retrieval, exact evidence capsules, candidate RGB records,
   recursive fan-in compaction, bounded orientation packets, replay, CLI, schemas,
   and tests.
-- Real pilot: 414 occurrences imported; exact capsule, RGB candidate chain, two
-  compaction levels, and one bounded packet created and replayed successfully.
-- Verification: all 935 repository tests passed, followed by a successful
-  160-card smoke run.
+- Real import pilot: one Hapa ecosystem conversation with 97 human/assistant
+  messages was imported as 2,747 immutable occurrences and witnesses, including
+  507 tool calls and 507 results; idempotent re-import, replay, and SQLite
+  integrity passed. See `docs/MEMORY_IMPORT_PILOT_2026-09-19.md`.
+- Earlier bounded pilot: 414 occurrences imported; exact capsule, non-live RGB
+  candidate chain, two compaction levels, and one bounded packet created and
+  replayed successfully.
+- Verification: all 936 repository tests passed after the real-message import
+  changes; the earlier slice also passed a 160-card smoke run.
 
 ## Scaffolded or partial
 
