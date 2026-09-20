@@ -563,6 +563,10 @@ def parser() -> argparse.ArgumentParser:
     memory_artifact.add_argument("request", help="Exact memory artifact JSON string or path")
     memory_artifact_show = memory_sub.add_parser("artifact-show")
     memory_artifact_show.add_argument("artifact_id")
+    memory_rgb_qualify = memory_sub.add_parser("rgb-qualify")
+    memory_rgb_qualify.add_argument("request", help="Exact live RGB qualification request JSON string or path")
+    memory_rgb_show = memory_sub.add_parser("rgb-qualification-show")
+    memory_rgb_show.add_argument("qualification_id")
     memory_packet = memory_sub.add_parser("packet")
     memory_packet.add_argument("request", help="Exact orientation packet request JSON string or path")
     memory_sub.add_parser("replay")
@@ -1786,7 +1790,7 @@ def main(argv: list[str] | None = None) -> int:
                 result = store.representations(args.occurrence_id)
             elif subcommand == "query":
                 result = store.query(args.query, limit=args.limit)
-            elif subcommand in {"capsule", "reconcile", "artifact", "packet"}:
+            elif subcommand in {"capsule", "reconcile", "artifact", "packet", "rgb-qualify"}:
                 request = load_json_arg(args.request)
                 if not isinstance(request, dict):
                     raise MemoryIntegrityError(
@@ -1800,12 +1804,16 @@ def main(argv: list[str] | None = None) -> int:
                     result = store.reconcile_assertions(request)
                 elif subcommand == "artifact":
                     result = store.append_artifact(request)
+                elif subcommand == "rgb-qualify":
+                    result = store.qualify_rgb(request, provider_registry)
                 else:
                     result = store.compile_orientation_packet(request)
             elif subcommand == "artifact-show":
                 result = store.artifact(args.artifact_id)
             elif subcommand == "reconciliation-show":
                 result = store.assertion_reconciliation(args.reconciliation_id)
+            elif subcommand == "rgb-qualification-show":
+                result = store.role_qualification(args.qualification_id)
             else:
                 result = store.replay()
         elif command == "experience":

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/memory-rgb-qualification.schema.json",
+  "title": "Hapa Memory RGB Qualification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "owner", "qualificationRunId", "inputSnapshotDigest", "provider", "promptRevision", "receiptIds", "artifactIds", "trustedChecks", "authority", "qualificationId", "status", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-rgb-qualification.v1"},
+    "owner": {"const": "hapa-wisdom-studio-memory"},
+    "qualificationRunId": {"type": "string", "pattern": "^memory-rgb-run-"},
+    "inputSnapshotDigest": {"$ref": "#/$defs/digest"},
+    "provider": {
+      "type": "object", "additionalProperties": false,
+      "required": ["providerId", "providerVersion", "modelId", "modelRevision"],
+      "properties": {
+        "providerId": {"type": "string", "minLength": 1}, "providerVersion": {"type": "string", "minLength": 1},
+        "modelId": {"type": "string", "minLength": 1}, "modelRevision": {"type": "string", "minLength": 1}
+      }
+    },
+    "promptRevision": {"type": "string", "minLength": 1},
+    "receiptIds": {"$ref": "#/$defs/roleMap"},
+    "artifactIds": {"$ref": "#/$defs/roleMap"},
+    "trustedChecks": {
+      "type": "object", "additionalProperties": false,
+      "required": ["allDimensionsPresent", "allRolesLiveExecuted", "exactModelRevisionBound", "exactProviderVersionBound", "greenBindsExactPeers", "independentRedBlueExecutions", "modelSelfCertificationAccepted", "sameFrozenInputSnapshot"],
+      "properties": {
+        "allDimensionsPresent": {"const": true}, "allRolesLiveExecuted": {"const": true},
+        "exactModelRevisionBound": {"const": true}, "exactProviderVersionBound": {"const": true},
+        "greenBindsExactPeers": {"const": true}, "independentRedBlueExecutions": {"const": true},
+        "modelSelfCertificationAccepted": {"const": false}, "sameFrozenInputSnapshot": {"const": true}
+      }
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["candidateOnly", "qualifiedBy", "selfCertificationAccepted", "acceptedCanonMutation", "acceptedManuscriptMutation", "externalPublication"],
+      "properties": {
+        "candidateOnly": {"const": true}, "qualifiedBy": {"const": "trusted-code:hapa-memory-rgb-v1"},
+        "selfCertificationAccepted": {"const": false}, "acceptedCanonMutation": {"const": false},
+        "acceptedManuscriptMutation": {"const": false}, "externalPublication": {"const": false}
+      }
+    },
+    "qualificationId": {"type": "string", "pattern": "^memory-rgb-qualification-"},
+    "status": {"const": "qualified-for-candidate-memory-role-use"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "roleMap": {
+      "type": "object", "additionalProperties": false, "required": ["red", "blue", "green"],
+      "properties": {"red": {"type": "string"}, "blue": {"type": "string"}, "green": {"type": "string"}}
+    }
+  }
+}

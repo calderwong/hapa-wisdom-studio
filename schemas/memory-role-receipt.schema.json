@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/memory-role-receipt.schema.json",
+  "title": "Hapa Memory Role Receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "owner", "qualificationRunId", "executionId", "role", "outcome", "inputSnapshotDigest", "providerId", "modelId", "promptRevision", "promptDigest", "configurationDigest", "resultDigest", "result", "executionProvenance", "errorCode", "authority", "receiptId", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-role-receipt.v1"},
+    "owner": {"const": "hapa-wisdom-studio-memory"},
+    "qualificationRunId": {"type": "string", "pattern": "^memory-rgb-run-"},
+    "executionId": {"type": "string", "pattern": "^memory-(red|blue|green)-"},
+    "role": {"enum": ["red", "blue", "green"]},
+    "outcome": {"enum": ["succeeded", "failed"]},
+    "inputSnapshotDigest": {"$ref": "#/$defs/digest"},
+    "providerId": {"type": "string", "minLength": 1},
+    "modelId": {"type": "string", "minLength": 1},
+    "promptRevision": {"type": "string", "minLength": 1},
+    "promptDigest": {"$ref": "#/$defs/digest"},
+    "configurationDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "resultDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "result": {"oneOf": [{"$ref": "memory-role-result.schema.json"}, {"type": "null"}]},
+    "executionProvenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["providerId", "providerVersion", "adapterId", "adapterVersion", "modelId", "modelVersion", "startedAt", "completedAt", "liveExecuted"],
+      "properties": {
+        "providerId": {"type": "string"}, "providerVersion": {"type": ["string", "null"]},
+        "adapterId": {"type": ["string", "null"]}, "adapterVersion": {"type": ["string", "null"]},
+        "modelId": {"type": "string"}, "modelVersion": {"type": ["string", "null"]},
+        "startedAt": {"type": ["string", "null"]}, "completedAt": {"type": "string"},
+        "liveExecuted": {"type": "boolean"}
+      }
+    },
+    "errorCode": {"type": ["string", "null"]},
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidateOnly", "selfCertificationAccepted", "acceptedCanonMutation", "acceptedManuscriptMutation", "externalPublication"],
+      "properties": {
+        "candidateOnly": {"const": true},
+        "selfCertificationAccepted": {"const": false},
+        "acceptedCanonMutation": {"const": false},
+        "acceptedManuscriptMutation": {"const": false},
+        "externalPublication": {"const": false}
+      }
+    },
+    "receiptId": {"type": "string", "pattern": "^memory-role-receipt-"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {"digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

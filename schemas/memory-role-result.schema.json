@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/memory-role-result.schema.json",
+  "title": "Hapa Memory Role Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "role", "summary", "dimensions", "unresolvedIssues", "sourceExecutionIds", "reconciliation"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-role-result.v1"},
+    "role": {"enum": ["red", "blue", "green"]},
+    "summary": {"type": "string", "minLength": 1, "maxLength": 8000},
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence", "contradictions", "goals", "risks", "emotions", "decisions", "omissions"],
+      "properties": {
+        "evidence": {"$ref": "#/$defs/dimension"},
+        "contradictions": {"$ref": "#/$defs/dimension"},
+        "goals": {"$ref": "#/$defs/dimension"},
+        "risks": {"$ref": "#/$defs/dimension"},
+        "emotions": {"$ref": "#/$defs/dimension"},
+        "decisions": {"$ref": "#/$defs/dimension"},
+        "omissions": {"$ref": "#/$defs/dimension"}
+      }
+    },
+    "unresolvedIssues": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true, "maxItems": 100},
+    "sourceExecutionIds": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true, "maxItems": 2},
+    "reconciliation": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["agreements", "disagreements", "abstentions"],
+          "properties": {
+            "agreements": {"$ref": "#/$defs/textList"},
+            "disagreements": {"$ref": "#/$defs/textList"},
+            "abstentions": {"$ref": "#/$defs/textList"}
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "textList": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 2000}, "uniqueItems": true, "maxItems": 50},
+    "dimension": {"type": "array", "minItems": 1, "maxItems": 50, "items": {"$ref": "#/$defs/dimensionItem"}},
+    "dimensionItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["content", "disposition", "evidenceCapsuleIds"],
+      "properties": {
+        "content": {"type": "string", "minLength": 1, "maxLength": 2000},
+        "disposition": {"enum": ["supported", "contested", "unknown", "omitted"]},
+        "evidenceCapsuleIds": {"type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": true, "items": {"type": "string", "pattern": "^evidence-capsule-"}}
+      }
+    }
+  }
+}

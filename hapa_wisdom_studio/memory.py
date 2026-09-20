@@ -9,7 +9,17 @@ import sqlite3
 from pathlib import Path
 from typing import Any, Mapping
 
-from .db import Database, json_dump, json_load, utc_now
+from .db import Database, json_dump, json_load, new_id, utc_now
+from .memory_role_contract import (
+    DIMENSIONS as MEMORY_ROLE_DIMENSIONS,
+    PROMPT_REVISION as MEMORY_ROLE_PROMPT_REVISION,
+    QUALIFICATION_VERSION as MEMORY_ROLE_QUALIFICATION_VERSION,
+    RECEIPT_VERSION as MEMORY_ROLE_RECEIPT_VERSION,
+    build_request as build_memory_role_request,
+    digest_json as memory_role_digest_json,
+    model_prompt as memory_role_model_prompt,
+)
+from .providers import ProviderRuntimeError
 
 
 IMPORT_VERSION = "hapa.experience-import.v1"
@@ -576,6 +586,27 @@ class MemoryStore:
             );
             CREATE INDEX IF NOT EXISTS idx_memory_artifact_lens
               ON memory_artifacts(lens,created_at);
+            CREATE TABLE IF NOT EXISTS memory_role_receipts (
+              receipt_id TEXT PRIMARY KEY,
+              qualification_run_id TEXT NOT NULL,
+              execution_id TEXT NOT NULL UNIQUE,
+              role TEXT NOT NULL,
+              outcome TEXT NOT NULL,
+              input_snapshot_digest TEXT NOT NULL,
+              record_json TEXT NOT NULL,
+              record_digest TEXT NOT NULL UNIQUE,
+              created_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_memory_role_receipt_run
+              ON memory_role_receipts(qualification_run_id,role,created_at);
+            CREATE TABLE IF NOT EXISTS memory_role_qualifications (
+              qualification_id TEXT PRIMARY KEY,
+              qualification_run_id TEXT NOT NULL UNIQUE,
+              status TEXT NOT NULL,
+              record_json TEXT NOT NULL,
+              record_digest TEXT NOT NULL UNIQUE,
+              created_at TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS memory_packets (
               packet_id TEXT PRIMARY KEY,
               packet_kind TEXT NOT NULL,
@@ -596,6 +627,8 @@ class MemoryStore:
             "memory_evidence_capsules",
             "memory_assertion_reconciliations",
             "memory_artifacts",
+            "memory_role_receipts",
+            "memory_role_qualifications",
             "memory_packets",
         ):
             self.db.connection.executescript(
@@ -1617,6 +1650,367 @@ class MemoryStore:
     def artifact(self, artifact_id: str) -> dict[str, Any]:
         return self._artifact(artifact_id)
 
+    def _append_role_receipt(
+        self,
+        *,
+        qualification_run_id: str,
+        role_request: Mapping[str, Any],
+        provider_id: str,
+        model_id: str,
+        invocation: Mapping[str, Any] | None = None,
+        error_code: str | None = None,
+    ) -> dict[str, Any]:
+        outcome = "succeeded" if invocation is not None else "failed"
+        provenance = dict(invocation.get("executionProvenance", {})) if invocation else {
+            "providerId": provider_id,
+            "providerVersion": None,
+            "adapterId": None,
+            "adapterVersion": None,
+            "modelId": model_id,
+            "modelVersion": None,
+            "startedAt": None,
+            "completedAt": utc_now(),
+            "liveExecuted": False,
+        }
+        identity = {
+            "schemaVersion": MEMORY_ROLE_RECEIPT_VERSION,
+            "owner": "hapa-wisdom-studio-memory",
+            "qualificationRunId": qualification_run_id,
+            "executionId": role_request["executionId"],
+            "role": role_request["role"],
+            "outcome": outcome,
+            "inputSnapshotDigest": role_request["inputSnapshotDigest"],
+            "providerId": provider_id,
+            "modelId": model_id,
+            "promptRevision": role_request["promptRevision"],
+            "promptDigest": hashlib.sha256(memory_role_model_prompt(role_request).encode("utf-8")).hexdigest(),
+            "configurationDigest": invocation.get("configurationDigest") if invocation else None,
+            "resultDigest": invocation.get("resultDigest") if invocation else None,
+            "result": _copy(invocation.get("result")) if invocation else None,
+            "executionProvenance": provenance,
+            "errorCode": error_code,
+            "authority": {
+                "candidateOnly": True,
+                "selfCertificationAccepted": False,
+                "acceptedCanonMutation": False,
+                "acceptedManuscriptMutation": False,
+                "externalPublication": False,
+            },
+        }
+        receipt_id = f"memory-role-receipt-{_digest(identity)[:24]}"
+        record = {**identity, "receiptId": receipt_id, "createdAt": utc_now()}
+        record["recordDigest"] = _digest(record)
+        with self.db.transaction() as connection:
+            connection.execute(
+                "INSERT INTO memory_role_receipts VALUES (?,?,?,?,?,?,?,?,?)",
+                (
+                    receipt_id,
+                    qualification_run_id,
+                    role_request["executionId"],
+                    role_request["role"],
+                    outcome,
+                    role_request["inputSnapshotDigest"],
+                    json_dump(record),
+                    record["recordDigest"],
+                    record["createdAt"],
+                ),
+            )
+            self.db.append_event(
+                "memory.role-execution-receipted",
+                "memory-role-receipt",
+                receipt_id,
+                {
+                    "qualificationRunId": qualification_run_id,
+                    "role": role_request["role"],
+                    "outcome": outcome,
+                    "recordDigest": record["recordDigest"],
+                },
+                actor_id="system:memory-role-receipt-sealer",
+                correlation_id=qualification_run_id,
+                connection=connection,
+            )
+        return record
+
+    @staticmethod
+    def _artifact_request_from_role(
+        *,
+        role: str,
+        invocation: Mapping[str, Any],
+        occurrence_ids: list[str],
+        child_ids: list[str],
+        capsule_ids: list[str],
+        access_scope: str,
+    ) -> dict[str, Any]:
+        result = invocation["result"]
+        provenance = invocation["executionProvenance"]
+        return {
+            "lens": role,
+            "sourceOccurrenceIds": occurrence_ids,
+            "childArtifactIds": child_ids,
+            "summary": result["summary"],
+            "assertions": [],
+            "unresolvedIssues": result["unresolvedIssues"],
+            "omissionMap": [item["content"] for item in result["dimensions"]["omissions"]],
+            "evidenceCapsuleIds": capsule_ids,
+            "operationalStateRefs": [],
+            "provenance": {
+                "actorId": f"model:{role}",
+                "providerId": provenance["providerId"],
+                "modelRevision": provenance["modelVersion"],
+                "executionId": invocation["executionId"],
+                "promptRevision": invocation["promptRevision"],
+                "generatedAt": provenance["completedAt"],
+                "liveExecuted": True,
+            },
+            "accessPolicy": access_scope,
+        }
+
+    def qualify_rgb(self, request: Mapping[str, Any], provider_registry: Any) -> dict[str, Any]:
+        value = _closed(
+            request,
+            "request",
+            {
+                "providerId", "modelId", "purpose", "sourceOccurrenceIds", "evidenceCapsuleIds",
+                "assertionReconciliationIds", "realm", "timeline", "accessScope", "promptRevision",
+            },
+        )
+        provider_id = _text(value["providerId"], "request.providerId", 200)
+        model_id = _text(value["modelId"], "request.modelId", 500)
+        purpose = _text(value["purpose"], "request.purpose", 2_000)
+        prompt_revision = _text(value["promptRevision"], "request.promptRevision", 200)
+        occurrence_ids = _text_list(value["sourceOccurrenceIds"], "request.sourceOccurrenceIds", 200)
+        capsule_ids = _text_list(value["evidenceCapsuleIds"], "request.evidenceCapsuleIds", 200)
+        reconciliation_ids = _text_list(
+            value["assertionReconciliationIds"],
+            "request.assertionReconciliationIds",
+            200,
+        )
+        if not occurrence_ids or not capsule_ids:
+            raise MemoryIntegrityError(
+                "memory_role_snapshot_invalid",
+                "RGB qualification requires source occurrences and exact evidence capsules",
+                status=400,
+            )
+        realm = value["realm"]
+        if realm not in REALMS:
+            raise MemoryIntegrityError("memory_contract_invalid", "request.realm is unsupported", status=400)
+        timeline = value["timeline"]
+        if timeline is not None:
+            timeline = _text(timeline, "request.timeline", 500)
+        access_scope = _text(value["accessScope"], "request.accessScope", 200)
+        occurrences = [self.occurrence(identifier) for identifier in occurrence_ids]
+        capsules = [self._capsule(identifier) for identifier in capsule_ids]
+        reconciliations = [self.assertion_reconciliation(identifier) for identifier in reconciliation_ids]
+        for item in [*capsules, *reconciliations]:
+            if item.get("realm") != realm:
+                raise MemoryIntegrityError("evidence_cross_realm", "RGB input crosses the requested realm", status=409)
+            if item.get("timeline") != timeline:
+                raise MemoryIntegrityError("evidence_cross_timeline", "RGB input crosses the requested timeline", status=409)
+            item_access = item.get("accessScope")
+            if item_access != access_scope:
+                raise MemoryIntegrityError("evidence_inaccessible", "RGB input crosses the requested access scope", status=403)
+        selected_occurrences = set(occurrence_ids)
+        capsule_occurrences = {
+            selector["occurrenceId"]
+            for capsule in capsules
+            for selector in [*capsule.get("evidence", []), *capsule.get("counterevidence", [])]
+        }
+        if not capsule_occurrences <= selected_occurrences:
+            raise MemoryIntegrityError(
+                "memory_role_snapshot_invalid",
+                "Every capsule occurrence must be included in sourceOccurrenceIds",
+                status=409,
+            )
+        snapshot = {
+            "schemaVersion": "hapa.memory-role-frozen-snapshot.v1",
+            "realm": realm,
+            "timeline": timeline,
+            "accessScope": access_scope,
+            "occurrences": [
+                {
+                    "occurrenceId": item["occurrenceId"],
+                    "recordDigest": item["recordDigest"],
+                    "role": item["role"],
+                    "eventType": item["eventType"],
+                    "sourceTime": item["sourceTime"],
+                }
+                for item in occurrences
+            ],
+            "evidenceCapsules": capsules,
+            "assertionReconciliations": reconciliations,
+        }
+        input_snapshot_digest = memory_role_digest_json(snapshot)
+        qualification_run_id = new_id("memory-rgb-run")
+        invocations: dict[str, dict[str, Any]] = {}
+        receipts: dict[str, dict[str, Any]] = {}
+        artifacts: dict[str, dict[str, Any]] = {}
+
+        def execute(role: str, peer_results: list[Mapping[str, Any]]) -> dict[str, Any]:
+            execution_id = new_id(f"memory-{role}")
+            role_request = build_memory_role_request(
+                role=role,
+                execution_id=execution_id,
+                input_snapshot_digest=input_snapshot_digest,
+                purpose=purpose,
+                snapshot=snapshot,
+                peer_results=peer_results,
+                prompt_revision=prompt_revision,
+            )
+            try:
+                invocation = provider_registry.invoke_memory_role(
+                    provider_id,
+                    role_request,
+                    model_id=model_id,
+                )
+            except ProviderRuntimeError as error:
+                receipts[role] = self._append_role_receipt(
+                    qualification_run_id=qualification_run_id,
+                    role_request=role_request,
+                    provider_id=provider_id,
+                    model_id=model_id,
+                    error_code=error.code,
+                )
+                raise MemoryIntegrityError(
+                    "memory_role_unavailable",
+                    f"{role.capitalize()} did not complete the closed live provider contract ({error.code})",
+                    status=503,
+                ) from error
+            receipts[role] = self._append_role_receipt(
+                qualification_run_id=qualification_run_id,
+                role_request=role_request,
+                provider_id=provider_id,
+                model_id=model_id,
+                invocation=invocation,
+            )
+            invocations[role] = invocation
+            return invocation
+
+        red = execute("red", [])
+        blue = execute("blue", [])
+        peer_results = [
+            {
+                "role": role,
+                "executionId": invocations[role]["executionId"],
+                "resultDigest": invocations[role]["resultDigest"],
+                "result": invocations[role]["result"],
+            }
+            for role in ("red", "blue")
+        ]
+        green = execute("green", peer_results)
+        # Candidate artifacts are emitted only after every role has completed;
+        # a failed or unavailable Green therefore leaves receipts, not a
+        # partially wired RGB artifact graph.
+        artifacts["red"] = self.append_artifact(self._artifact_request_from_role(
+            role="red", invocation=red, occurrence_ids=occurrence_ids, child_ids=[],
+            capsule_ids=capsule_ids, access_scope=access_scope,
+        ))
+        artifacts["blue"] = self.append_artifact(self._artifact_request_from_role(
+            role="blue", invocation=blue, occurrence_ids=occurrence_ids, child_ids=[],
+            capsule_ids=capsule_ids, access_scope=access_scope,
+        ))
+        artifacts["green"] = self.append_artifact(self._artifact_request_from_role(
+            role="green", invocation=green, occurrence_ids=[],
+            child_ids=[artifacts["red"]["artifactId"], artifacts["blue"]["artifactId"]],
+            capsule_ids=capsule_ids, access_scope=access_scope,
+        ))
+        exact_models = {
+            invocation["executionProvenance"]["modelVersion"]
+            for invocation in invocations.values()
+        }
+        exact_providers = {
+            (invocation["executionProvenance"]["providerId"], invocation["executionProvenance"]["providerVersion"])
+            for invocation in invocations.values()
+        }
+        trusted_checks = {
+            "allRolesLiveExecuted": all(
+                invocation["executionProvenance"]["liveExecuted"] is True
+                for invocation in invocations.values()
+            ),
+            "sameFrozenInputSnapshot": len({invocation["inputSnapshotDigest"] for invocation in invocations.values()}) == 1,
+            "independentRedBlueExecutions": red["executionId"] != blue["executionId"],
+            "greenBindsExactPeers": set(green["result"]["sourceExecutionIds"]) == {red["executionId"], blue["executionId"]},
+            "allDimensionsPresent": all(
+                all(invocation["result"]["dimensions"].get(dimension) for dimension in MEMORY_ROLE_DIMENSIONS)
+                for invocation in invocations.values()
+            ),
+            "exactProviderVersionBound": len(exact_providers) == 1,
+            "exactModelRevisionBound": len(exact_models) == 1,
+            "modelSelfCertificationAccepted": False,
+        }
+        if not all(value is True for key, value in trusted_checks.items() if key != "modelSelfCertificationAccepted"):
+            raise MemoryIntegrityError(
+                "memory_role_qualification_failed",
+                "Trusted RGB qualification checks did not all pass",
+                status=409,
+            )
+        identity = {
+            "schemaVersion": MEMORY_ROLE_QUALIFICATION_VERSION,
+            "owner": "hapa-wisdom-studio-memory",
+            "qualificationRunId": qualification_run_id,
+            "inputSnapshotDigest": input_snapshot_digest,
+            "provider": {
+                "providerId": provider_id,
+                "providerVersion": next(iter(exact_providers))[1],
+                "modelId": model_id,
+                "modelRevision": next(iter(exact_models)),
+            },
+            "promptRevision": prompt_revision,
+            "receiptIds": {role: receipts[role]["receiptId"] for role in ("red", "blue", "green")},
+            "artifactIds": {role: artifacts[role]["artifactId"] for role in ("red", "blue", "green")},
+            "trustedChecks": trusted_checks,
+            "authority": {
+                "candidateOnly": True,
+                "qualifiedBy": "trusted-code:hapa-memory-rgb-v1",
+                "selfCertificationAccepted": False,
+                "acceptedCanonMutation": False,
+                "acceptedManuscriptMutation": False,
+                "externalPublication": False,
+            },
+        }
+        qualification_id = f"memory-rgb-qualification-{_digest(identity)[:24]}"
+        record = {
+            **identity,
+            "qualificationId": qualification_id,
+            "status": "qualified-for-candidate-memory-role-use",
+            "createdAt": utc_now(),
+        }
+        record["recordDigest"] = _digest(record)
+        with self.db.transaction() as connection:
+            connection.execute(
+                "INSERT INTO memory_role_qualifications VALUES (?,?,?,?,?,?)",
+                (
+                    qualification_id,
+                    qualification_run_id,
+                    record["status"],
+                    json_dump(record),
+                    record["recordDigest"],
+                    record["createdAt"],
+                ),
+            )
+            self.db.append_event(
+                "memory.rgb-qualified",
+                "memory-rgb-qualification",
+                qualification_id,
+                {
+                    "recordDigest": record["recordDigest"],
+                    "inputSnapshotDigest": input_snapshot_digest,
+                    "receiptIds": record["receiptIds"],
+                },
+                actor_id="trusted-code:hapa-memory-rgb-v1",
+                correlation_id=qualification_run_id,
+                connection=connection,
+            )
+        return record
+
+    def role_qualification(self, qualification_id: str) -> dict[str, Any]:
+        row = self.db.one(
+            "SELECT record_json FROM memory_role_qualifications WHERE qualification_id=?",
+            (qualification_id,),
+        )
+        if row is None:
+            raise MemoryIntegrityError("memory_role_qualification_unknown", "RGB qualification was not found", status=404)
+        return json_load(row["record_json"], {})
+
     def compile_orientation_packet(self, request: Mapping[str, Any]) -> dict[str, Any]:
         value = _closed(
             request,
@@ -1744,6 +2138,8 @@ class MemoryStore:
             ("memory_evidence_capsules", "capsule_id"),
             ("memory_assertion_reconciliations", "reconciliation_id"),
             ("memory_artifacts", "artifact_id"),
+            ("memory_role_receipts", "receipt_id"),
+            ("memory_role_qualifications", "qualification_id"),
             ("memory_packets", "packet_id"),
         )
         counts: dict[str, int] = {}

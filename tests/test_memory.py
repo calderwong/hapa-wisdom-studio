@@ -15,6 +15,65 @@ from hapa_wisdom_studio.memory import (
     inspect_codex_rollout,
     inventory_codex_rollouts,
 )
+from hapa_wisdom_studio.memory_role_contract import DIMENSIONS, RESULT_VERSION, digest_json
+from hapa_wisdom_studio.providers import ProviderRuntimeError
+
+
+class MemoryRoleFixtureRegistry:
+    def __init__(self, fail_role: str | None = None):
+        self.fail_role = fail_role
+        self.requests: list[dict[str, object]] = []
+
+    def invoke_memory_role(self, provider_id, request, *, model_id):
+        self.requests.append(request)
+        role = request["role"]
+        if role == self.fail_role:
+            raise ProviderRuntimeError("fixture_role_unavailable", "fixture unavailable")
+        capsule_id = request["snapshot"]["evidenceCapsules"][0]["capsuleId"]
+        dimensions = {
+            dimension: [{
+                "content": f"{role} explicitly covered {dimension}.",
+                "disposition": "supported" if dimension == "evidence" else "unknown",
+                "evidenceCapsuleIds": [capsule_id],
+            }]
+            for dimension in DIMENSIONS
+        }
+        result = {
+            "schemaVersion": RESULT_VERSION,
+            "role": role,
+            "summary": f"{role} fixture summary",
+            "dimensions": dimensions,
+            "unresolvedIssues": ["Human review remains required."],
+            "sourceExecutionIds": [item["executionId"] for item in request["peerResults"]],
+            "reconciliation": {
+                "agreements": ["Both roles used the same frozen evidence."],
+                "disagreements": [],
+                "abstentions": ["Unsupported dimensions remain unknown."],
+            } if role == "green" else None,
+        }
+        return {
+            "schemaVersion": "hapa.memory-role-provider-invocation.v1",
+            "executionId": request["executionId"],
+            "role": role,
+            "inputSnapshotDigest": request["inputSnapshotDigest"],
+            "promptRevision": request["promptRevision"],
+            "promptDigest": "a" * 64,
+            "configurationDigest": "b" * 64,
+            "result": result,
+            "resultDigest": digest_json(result),
+            "executionProvenance": {
+                "providerId": provider_id,
+                "providerVersion": "fixture-provider-1",
+                "adapterId": "fixture-adapter",
+                "adapterVersion": "1",
+                "modelId": model_id,
+                "modelVersion": "sha256:" + "c" * 64,
+                "startedAt": "2026-09-19T21:00:00Z",
+                "completedAt": "2026-09-19T21:00:01Z",
+                "liveExecuted": True,
+            },
+            "authority": {},
+        }
 
 
 class MemoryStoreTests(unittest.TestCase):
@@ -381,6 +440,93 @@ class MemoryStoreTests(unittest.TestCase):
                 self.artifact_request("green", occurrences=[], children=[red["artifactId"], blue["artifactId"]], capsule_id=capsule["capsuleId"], execution="green", summary="Invalid Green fixture.")
             )
 
+    def test_live_rgb_qualification_seals_independent_receipts_and_uses_trusted_checks(self) -> None:
+        self.imported()
+        occurrence = self.store.occurrences("hapa-memory-fixture", limit=20)["items"][7]
+        quote = "brass key"
+        start = occurrence["representation"]["text"].index(quote)
+        capsule = self.store.create_capsule({
+            "purpose": "RGB live qualification fixture",
+            "evidence": [{
+                "occurrenceId": occurrence["occurrenceId"],
+                "start": start,
+                "end": start + len(quote),
+                "quote": quote,
+            }],
+            "counterevidence": [],
+            "realm": "real-interaction",
+            "authorityScope": "fixture-only",
+            "accessPolicy": "local-private",
+        })
+        registry = MemoryRoleFixtureRegistry()
+        result = self.store.qualify_rgb({
+            "providerId": "fixture-provider",
+            "modelId": "fixture-model",
+            "purpose": "Qualify independent roles over one frozen fixture.",
+            "sourceOccurrenceIds": [occurrence["occurrenceId"]],
+            "evidenceCapsuleIds": [capsule["capsuleId"]],
+            "assertionReconciliationIds": [],
+            "realm": "real-interaction",
+            "timeline": None,
+            "accessScope": "local-private",
+            "promptRevision": "rgb-fixture-v1",
+        }, registry)
+        self.assertEqual("qualified-for-candidate-memory-role-use", result["status"])
+        self.assertTrue(result["trustedChecks"]["allRolesLiveExecuted"])
+        self.assertTrue(result["trustedChecks"]["independentRedBlueExecutions"])
+        self.assertTrue(result["trustedChecks"]["greenBindsExactPeers"])
+        self.assertFalse(result["trustedChecks"]["modelSelfCertificationAccepted"])
+        self.assertEqual(3, self.db.one("SELECT count(*) AS n FROM memory_role_receipts")["n"])
+        self.assertEqual(1, self.db.one("SELECT count(*) AS n FROM memory_role_qualifications")["n"])
+        self.assertEqual(3, self.db.one("SELECT count(*) AS n FROM memory_artifacts")["n"])
+        self.assertEqual([], registry.requests[0]["peerResults"])
+        self.assertEqual([], registry.requests[1]["peerResults"])
+        self.assertEqual({"red", "blue"}, {item["role"] for item in registry.requests[2]["peerResults"]})
+        receipt = json.loads(self.db.one("SELECT record_json FROM memory_role_receipts WHERE role='green'")["record_json"])
+        self.assertEqual(set(DIMENSIONS), set(receipt["result"]["dimensions"]))
+        self.assertEqual(receipt["resultDigest"], digest_json(receipt["result"]))
+        self.assertEqual(result["recordDigest"], self.store.role_qualification(result["qualificationId"])["recordDigest"])
+        self.assertTrue(self.store.replay()["ok"])
+        with self.assertRaisesRegex(Exception, "append-only"):
+            self.db.connection.execute("DELETE FROM memory_role_receipts")
+
+    def test_rgb_qualification_fails_closed_and_receipts_unavailable_role(self) -> None:
+        self.imported()
+        occurrence = self.store.occurrences("hapa-memory-fixture", limit=20)["items"][7]
+        quote = "brass key"
+        start = occurrence["representation"]["text"].index(quote)
+        capsule = self.store.create_capsule({
+            "purpose": "RGB failure fixture",
+            "evidence": [{
+                "occurrenceId": occurrence["occurrenceId"],
+                "start": start,
+                "end": start + len(quote),
+                "quote": quote,
+            }],
+            "counterevidence": [],
+            "realm": "real-interaction",
+            "authorityScope": "fixture-only",
+            "accessPolicy": "local-private",
+        })
+        with self.assertRaises(MemoryIntegrityError) as failure:
+            self.store.qualify_rgb({
+                "providerId": "fixture-provider",
+                "modelId": "fixture-model",
+                "purpose": "Fail closed when Blue is unavailable.",
+                "sourceOccurrenceIds": [occurrence["occurrenceId"]],
+                "evidenceCapsuleIds": [capsule["capsuleId"]],
+                "assertionReconciliationIds": [],
+                "realm": "real-interaction",
+                "timeline": None,
+                "accessScope": "local-private",
+                "promptRevision": "rgb-fixture-v1",
+            }, MemoryRoleFixtureRegistry(fail_role="blue"))
+        self.assertEqual("memory_role_unavailable", failure.exception.code)
+        receipts = self.db.all("SELECT outcome,role FROM memory_role_receipts ORDER BY created_at,role")
+        self.assertEqual({("succeeded", "red"), ("failed", "blue")}, {(item["outcome"], item["role"]) for item in receipts})
+        self.assertEqual(0, self.db.one("SELECT count(*) AS n FROM memory_role_qualifications")["n"])
+        self.assertEqual(0, self.db.one("SELECT count(*) AS n FROM memory_artifacts")["n"])
+
     def test_evidence_capsule_binds_current_and_historical_text_data_and_scope(self) -> None:
         self.imported()
         rows = self.store.occurrences("hapa-memory-fixture", limit=500)["items"]
@@ -569,8 +715,23 @@ class MemoryStoreTests(unittest.TestCase):
             "schemas/assertion-reconciliation.schema.json",
             manifest["interfaces"]["assertionReconciliationSchema"],
         )
+        self.assertEqual(
+            "schemas/memory-role-result.schema.json",
+            manifest["interfaces"]["memoryRoleResultSchema"],
+        )
+        self.assertEqual(
+            "schemas/memory-role-receipt.schema.json",
+            manifest["interfaces"]["memoryRoleReceiptSchema"],
+        )
+        self.assertEqual(
+            "schemas/memory-rgb-qualification.schema.json",
+            manifest["interfaces"]["memoryRgbQualificationSchema"],
+        )
         capsule = json.loads((root / "schemas/evidence-capsule.schema.json").read_text(encoding="utf-8"))
         reconciliation = json.loads((root / "schemas/assertion-reconciliation.schema.json").read_text(encoding="utf-8"))
+        role_result = json.loads((root / "schemas/memory-role-result.schema.json").read_text(encoding="utf-8"))
+        role_receipt = json.loads((root / "schemas/memory-role-receipt.schema.json").read_text(encoding="utf-8"))
+        qualification = json.loads((root / "schemas/memory-rgb-qualification.schema.json").read_text(encoding="utf-8"))
         self.assertFalse(capsule["additionalProperties"])
         self.assertEqual("hapa.evidence-capsule.v2", capsule["properties"]["schemaVersion"]["const"])
         self.assertTrue(all(not item["additionalProperties"] for item in (
@@ -578,6 +739,12 @@ class MemoryStoreTests(unittest.TestCase):
             reconciliation, reconciliation["properties"]["authority"],
             reconciliation["$defs"]["assertion"], reconciliation["$defs"]["relation"],
             reconciliation["$defs"]["boundedSearchScope"],
+        )))
+        self.assertTrue(all(not item["additionalProperties"] for item in (
+            role_result, role_result["properties"]["dimensions"], role_result["$defs"]["dimensionItem"],
+            role_receipt, role_receipt["properties"]["executionProvenance"], role_receipt["properties"]["authority"],
+            qualification, qualification["properties"]["provider"], qualification["properties"]["trustedChecks"],
+            qualification["properties"]["authority"], qualification["$defs"]["roleMap"],
         )))
 
     def test_immutable_tables_reject_update_and_delete(self) -> None:

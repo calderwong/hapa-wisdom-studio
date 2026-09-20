@@ -45,6 +45,13 @@ from .provider_contract import (
     validate_provider_request,
     validate_provider_response,
 )
+from .memory_role_contract import (
+    MemoryRoleContractError,
+    digest_json as memory_role_digest_json,
+    model_prompt as memory_role_model_prompt,
+    result_schema as memory_role_result_schema,
+    validate_result as validate_memory_role_result,
+)
 from .readiness import ALL_MODES, build_readiness
 from .semantic_distiller import (
     DISTILLATION_REQUEST_VERSION,
@@ -2100,6 +2107,17 @@ class ProviderAdapter:
     ) -> tuple[dict[str, Any], dict[str, str]]:
         raise NotImplementedError
 
+    def generate_memory_role(
+        self,
+        request: Mapping[str, Any],
+        model_id: str,
+    ) -> tuple[dict[str, Any], dict[str, str]]:
+        raise ProviderRuntimeError(
+            "memory_role_not_supported",
+            "This provider adapter does not implement the memory-role contract.",
+            status=409,
+        )
+
 
 class OllamaAdapter(ProviderAdapter):
     provider_id = "ollama-local"
@@ -2158,6 +2176,54 @@ class OllamaAdapter(ProviderAdapter):
         content = value.get("message", {}).get("content") if isinstance(value.get("message"), dict) else None
         result = _parse_model_json(content, label="structured output")
         return _normalize_model_result(result, request), {
+            "providerVersion": compatible["providerVersion"],
+            "modelVersion": model["version"],
+        }
+
+    def generate_memory_role(
+        self,
+        request: Mapping[str, Any],
+        model_id: str,
+    ) -> tuple[dict[str, Any], dict[str, str]]:
+        compatible = self.compatibility()
+        model = next((item for item in compatible["models"] if item["id"] == model_id), None)
+        if not model:
+            raise ProviderRuntimeError("model_not_available", "Selected model is not available from this provider.", status=400)
+        peer_execution_ids = [str(item["executionId"]) for item in request["peerResults"]]
+        evidence_capsule_ids = [
+            str(item["capsuleId"])
+            for item in request["snapshot"].get("evidenceCapsules", [])
+            if isinstance(item, dict) and isinstance(item.get("capsuleId"), str)
+        ]
+        payload = {
+            "model": model_id,
+            "stream": False,
+            "format": memory_role_result_schema(
+                str(request["role"]),
+                evidence_capsule_ids=evidence_capsule_ids,
+                peer_execution_ids=peer_execution_ids,
+            ),
+            "messages": [{"role": "user", "content": memory_role_model_prompt(request)}],
+            "think": False,
+            "options": {"temperature": 0, "seed": 0, "num_predict": 4200},
+        }
+        value = _http_json(
+            self.endpoint,
+            "/api/chat",
+            method="POST",
+            payload=payload,
+            timeout=self.card_answer_timeout,
+        )
+        if value.get("done") is not True or value.get("model") != model_id:
+            raise ProviderRuntimeError("provider_model_mismatch", "Provider memory-role completion did not match the selected model.")
+        if not isinstance(value.get("message"), dict) or value["message"].get("role") != "assistant":
+            raise ProviderRuntimeError("provider_malformed_output", "Provider returned an unsupported memory-role envelope.")
+        raw = _parse_model_json(value["message"].get("content"), label="memory role")
+        try:
+            result = validate_memory_role_result(raw, request)
+        except MemoryRoleContractError as error:
+            raise ProviderRuntimeError("memory_role_contract_invalid", str(error), status=409) from error
+        return result, {
             "providerVersion": compatible["providerVersion"],
             "modelVersion": model["version"],
         }
@@ -4313,6 +4379,77 @@ class ProviderRegistry:
             "responseDigest": response_digest,
             "truthStatus": "synthetic-test" if adapter.test_only else "agent-hypothesis",
             "productionEligible": adapter.production_eligible,
+        }
+
+    def invoke_memory_role(
+        self,
+        provider_id: str,
+        request: Mapping[str, Any],
+        *,
+        model_id: str,
+    ) -> dict[str, Any]:
+        """Execute one live, closed memory role without granting it certification authority."""
+
+        adapter = self._adapter(provider_id)
+        if adapter.test_only or not adapter.production_eligible:
+            raise ProviderRuntimeError(
+                "memory_role_provider_ineligible",
+                "Memory-role qualification requires a production-eligible provider adapter.",
+                status=409,
+            )
+        prompt = memory_role_model_prompt(request)
+        started = utc_now()
+        try:
+            result, runtime = adapter.generate_memory_role(request, model_id)
+            result = validate_memory_role_result(result, request)
+        except MemoryRoleContractError as error:
+            raise ProviderRuntimeError("memory_role_contract_invalid", str(error), status=409) from error
+        serialized = json.dumps(result, ensure_ascii=False, sort_keys=True)
+        secret_values = {
+            str(value)
+            for key, value in self.env.items()
+            if any(marker in key.upper() for marker in ("TOKEN", "SECRET", "API_KEY", "PASSWORD"))
+            and isinstance(value, str)
+            and len(value) >= 8
+        }
+        if any(secret in serialized for secret in secret_values):
+            raise ProviderRuntimeError("provider_secret_echo", "Provider memory-role output contained protected credential material.")
+        completed = utc_now()
+        configuration = {
+            "providerId": provider_id,
+            "endpoint": adapter.endpoint_display,
+            "adapterId": adapter.adapter_id,
+            "adapterVersion": ADAPTER_VERSION,
+            "modelId": model_id,
+        }
+        return {
+            "schemaVersion": "hapa.memory-role-provider-invocation.v1",
+            "executionId": request["executionId"],
+            "role": request["role"],
+            "inputSnapshotDigest": request["inputSnapshotDigest"],
+            "promptRevision": request["promptRevision"],
+            "promptDigest": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+            "configurationDigest": memory_role_digest_json(configuration),
+            "result": result,
+            "resultDigest": memory_role_digest_json(result),
+            "executionProvenance": {
+                "providerId": provider_id,
+                "providerVersion": runtime["providerVersion"],
+                "adapterId": adapter.adapter_id,
+                "adapterVersion": ADAPTER_VERSION,
+                "modelId": model_id,
+                "modelVersion": runtime["modelVersion"],
+                "startedAt": started,
+                "completedAt": completed,
+                "liveExecuted": True,
+            },
+            "authority": {
+                "outputDisposition": "candidate-only",
+                "selfCertificationAccepted": False,
+                "acceptedHeadWritePerformed": False,
+                "canonMutationPerformed": False,
+                "externalMutationPerformed": False,
+            },
         }
 
     def invoke_route(self, provider_id: str, request: Mapping[str, Any], *, model_id: str) -> dict[str, Any]:
