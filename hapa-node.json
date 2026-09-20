@@ -383,6 +383,7 @@
     "memoryInspectorAnnotationSchema": "schemas/memory-inspector-annotation.schema.json",
     "inheritanceLabOverviewSchema": "schemas/inheritance-lab-overview.schema.json",
     "wisdomSpecialistOverviewSchema": "schemas/wisdom-specialist-overview.schema.json",
+    "mediaHandoffSchema": "schemas/media-handoff.schema.json",
     "providerHistoryWorkloadReportSchema": "schemas/provider-history-workload-report.schema.json",
     "memoryHistoryPilotReportSchema": "schemas/memory-history-pilot-report.schema.json",
     "contextPacketManifestSchema": "schemas/context-packet-manifest.schema.json",

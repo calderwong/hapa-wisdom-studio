@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/media-handoff.schema.json",
+  "title": "Provenance-complete draft media handoff projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "handoffId", "projectId", "mediaKind", "ownerNodeId", "status", "decisionState", "request", "requestDigest", "remoteJobIds", "draftAssetRefs", "events", "eventCount", "eventTailDigest", "actorId", "createdAt", "authority", "projectionDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.media-handoff-projection.v1"},
+    "handoffId": {"type": "string"},
+    "projectId": {"type": "string"},
+    "mediaKind": {"enum": ["image", "audio", "video"]},
+    "ownerNodeId": {"type": "string"},
+    "status": {"enum": ["prepared-draft", "owner-ready", "blocked-owner-unavailable", "submitted", "partial", "draft-ready", "cancellation-requested-unconfirmed", "cancelled-confirmed", "rolled-back-inert"]},
+    "decisionState": {"const": "draft"},
+    "request": {"$ref": "#/$defs/request"},
+    "requestDigest": {"$ref": "#/$defs/digest"},
+    "remoteJobIds": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "draftAssetRefs": {"type": "array", "items": {"$ref": "#/$defs/asset"}},
+    "events": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+    "eventCount": {"type": "integer", "minimum": 1},
+    "eventTailDigest": {"$ref": "#/$defs/digest"},
+    "actorId": {"type": "string"},
+    "createdAt": {"type": "string"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "projectionDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "basicRef": {
+      "type": "object",
+      "additionalProperties": {"type": "string"},
+      "required": ["recordDigest"]
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "handoffId", "mediaKind", "ownerNodeId", "scene", "cardRefs", "styleRefs", "identityRefs", "timeline", "canonSnapshot", "generation"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.media-handoff-request.v1"},
+        "handoffId": {"type": "string"},
+        "mediaKind": {"enum": ["image", "audio", "video"]},
+        "ownerNodeId": {"type": "string"},
+        "scene": {"type": "object"},
+        "cardRefs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/basicRef"}},
+        "styleRefs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/basicRef"}},
+        "identityRefs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/basicRef"}},
+        "timeline": {"type": "object"},
+        "canonSnapshot": {"type": "object"},
+        "generation": {"type": "object"}
+      }
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assetId", "assetDigest", "mediaType", "custodyRef", "decisionState"],
+      "properties": {
+        "assetId": {"type": "string"},
+        "assetDigest": {"$ref": "#/$defs/digest"},
+        "mediaType": {"type": "string"},
+        "custodyRef": {"type": "string"},
+        "decisionState": {"const": "draft"}
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["proposalOnly", "generatedMediaDecisionState", "canonMutationPerformed", "acceptedHeadMutationPerformed", "storyStateMutationPerformed", "sourceMutationPerformed", "remoteCancellationClaimRequiresOwnerAcknowledgement", "promotionAuthority"],
+      "properties": {
+        "proposalOnly": {"const": true},
+        "generatedMediaDecisionState": {"const": "draft"},
+        "canonMutationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false},
+        "storyStateMutationPerformed": {"const": false},
+        "sourceMutationPerformed": {"const": false},
+        "remoteCancellationClaimRequiresOwnerAcknowledgement": {"const": true},
+        "promotionAuthority": {"const": "owning-workflow-explicit-promotion-required"}
+      }
+    }
+  }
+}

@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="/memory-inspector.css">
   <link rel="stylesheet" href="/inheritance-lab.css">
   <link rel="stylesheet" href="/wisdom-specialists.css">
+  <link rel="stylesheet" href="/media-handoffs.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to studio workspace</a>
@@ -230,6 +231,15 @@
             </aside>
           </div>
           <section class="storyboard-workbench-history" aria-labelledby="storyboard-workbench-history-title"><div class="panel-heading"><div><p class="kicker">APPEND-ONLY COMMAND LINEAGE</p><h4 id="storyboard-workbench-history-title">Proposal command history</h4></div></div><div id="storyboard-workbench-history"><div class="empty-state">No durable workbench commands yet.</div></div></section>
+        </section>
+        <section class="panel media-handoffs-panel" id="media-handoffs-panel" aria-labelledby="media-handoffs-title">
+          <div class="panel-heading"><div><p class="kicker">EXACT PROVENANCE · EXISTING NODE OWNERS · DRAFT ONLY</p><h3 id="media-handoffs-title">Media handoff ledger</h3></div><div class="section-actions"><span class="status-dot amber" id="media-handoffs-status" role="status" aria-live="polite">Loading node ownership…</span><button class="ghost compact" id="media-handoffs-recover" type="button">Verify replay</button><button class="secondary compact" id="media-handoffs-refresh" type="button">Refresh</button></div></div>
+          <p class="media-handoffs-boundary"><strong>Every image, audio, and video artifact remains a draft.</strong> Handoffs carry exact Scene, source, Card, style, identity/consent, timeline, and canon-snapshot references. Submission, partial progress, cancellation request, owner acknowledgement, and rollback remain separate append-only facts; this surface cannot promote canon or the accepted head.</p>
+          <div class="media-handoffs-layout">
+            <section aria-labelledby="media-owner-title"><h4 id="media-owner-title">Registered generation owners</h4><div class="media-owner-list" id="media-owner-list"><div class="empty-state">Loading image, audio, and video owner contracts…</div></div></section>
+            <section aria-labelledby="media-handoff-history-title"><h4 id="media-handoff-history-title">Draft handoff history</h4><div class="media-handoff-list" id="media-handoff-list"><div class="empty-state">No handoff ledger loaded.</div></div></section>
+          </div>
+          <p class="fine-print" id="media-handoffs-receipt">Health probes establish reachability only; they never prove model execution or media quality. Stub video output is never labeled model generation.</p>
         </section>
         <section class="panel storyboard-generator-panel" aria-labelledby="storyboard-generator-title">
           <div class="panel-heading"><div><p class="kicker">VERIFIED CARDS + SEMANTIC STATE</p><h3 id="storyboard-generator-title">Generate a meaningful causal storyboard</h3></div><span class="status-dot amber" id="storyboard-generation-status" role="status" aria-live="polite">Distinct provider verification required</span></div>
@@ -846,5 +856,6 @@
   <script src="/memory-inspector.js" defer></script>
   <script src="/inheritance-lab.js" defer></script>
   <script src="/wisdom-specialists.js" defer></script>
+  <script src="/media-handoffs.js" defer></script>
 </body>
 </html>

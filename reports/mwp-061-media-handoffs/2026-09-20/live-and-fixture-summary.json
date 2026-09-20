@@ -1,0 +1,91 @@
+{
+  "authority": {
+    "acceptedHeadMutationPerformed": false,
+    "canonMutationPerformed": false,
+    "generatedMediaDecisionState": "draft",
+    "promotionAuthority": "owning-workflow-explicit-promotion-required",
+    "proposalOnly": true,
+    "remoteCancellationClaimRequiresOwnerAcknowledgement": true,
+    "sourceMutationPerformed": false,
+    "storyStateMutationPerformed": false
+  },
+  "claims": {
+    "externalGenerationInvoked": false,
+    "generatedMediaPromoted": false,
+    "humanCanonReviewPerformed": false,
+    "operationalProxyBoundary": "machine-verifiable transport and lineage checks only",
+    "stubReportedAsModelGeneration": false
+  },
+  "fixture": {
+    "audio": {
+      "cancellationRequestStatus": "cancellation-requested-unconfirmed",
+      "draftAssetCount": 1,
+      "eventCount": 7,
+      "status": "cancelled-confirmed"
+    },
+    "image": {
+      "eventCount": 3,
+      "status": "rolled-back-inert"
+    },
+    "recovery": {
+      "databaseRowsChanged": 0,
+      "handoffCount": 3,
+      "invalidHandoffIds": [],
+      "ok": true,
+      "projectionRebuildable": true
+    },
+    "replays": {
+      "audio": true,
+      "image": true,
+      "video": true
+    },
+    "video": {
+      "eventCount": 2,
+      "status": "blocked-owner-unavailable"
+    }
+  },
+  "fixtureTruthStatus": "deterministic-contract-fixture-not-model-generation",
+  "liveOwnerReadiness": {
+    "authority": {
+      "acceptedHeadMutationPerformed": false,
+      "canonMutationPerformed": false,
+      "generatedMediaDecisionState": "draft",
+      "promotionAuthority": "owning-workflow-explicit-promotion-required",
+      "proposalOnly": true,
+      "remoteCancellationClaimRequiresOwnerAcknowledgement": true,
+      "sourceMutationPerformed": false,
+      "storyStateMutationPerformed": false
+    },
+    "count": 3,
+    "readinessDigest": "3d74cf825c33effe7e1a6b34bdf0ecfa4ff3e26f61788d539c212f0f22a474bc",
+    "results": [
+      {
+        "claim": "read-only-health-probe-not-generation-proof",
+        "endpoint": "http://127.0.0.1:8723",
+        "httpStatus": null,
+        "mediaKind": "image",
+        "ownerNodeId": "hapa-media-node",
+        "reachable": false
+      },
+      {
+        "claim": "read-only-health-probe-not-generation-proof",
+        "endpoint": "http://127.0.0.1:8723",
+        "httpStatus": null,
+        "mediaKind": "audio",
+        "ownerNodeId": "hapa-media-node:h3",
+        "reachable": false
+      },
+      {
+        "claim": "read-only-health-probe-not-generation-proof",
+        "endpoint": "http://127.0.0.1:8742",
+        "httpStatus": null,
+        "mediaKind": "video",
+        "ownerNodeId": "hapa-video-generation-node",
+        "reachable": false
+      }
+    ],
+    "schemaVersion": "hapa.media-owner-readiness.v1"
+  },
+  "reportDigest": "3881ac93abfa2a8e312d24b7ff9393932676b15a03f4a659e8c0e6ac5fa11ac7",
+  "schemaVersion": "hapa.mwp061-media-handoff-evidence.v1"
+}

@@ -87,6 +87,11 @@ from .experience_surfaces import (
 from .memory import MemoryIntegrityError, MemoryStore, inventory_codex_rollouts
 from .memory_operations import MemoryOperations
 from .memory_bridge import MemoryBridgeError, MemoryBridgeStore, ownership_map
+from .media_handoffs import MediaHandoffError
+from .media_handoff_cli import (
+    add_media_handoff_parser,
+    execute_media_handoff_command,
+)
 from .novel_benchmark import OFFICIAL_PROFILES, build_suite_report, run_profile
 from .evidence_anchor_rebase import EvidenceAnchorError, EvidenceAnchorRebaseStore
 from .evidence_anchor_surfaces import (
@@ -1042,6 +1047,7 @@ def parser() -> argparse.ArgumentParser:
     storyboard_generate.add_argument("--verify-provider", action="store_true")
 
     add_storyboard_workbench_parser(commands)
+    add_media_handoff_parser(commands)
     add_avatar_council_parser(commands)
 
     reverse_outline = commands.add_parser(
@@ -2557,6 +2563,16 @@ def main(argv: list[str] | None = None) -> int:
                     load_json_arg,
                 )
             except StoryboardWorkbenchError as error:
+                emit(error.document())
+                return 2
+        elif command == "media-handoff":
+            try:
+                result = execute_media_handoff_command(
+                    db,
+                    args,
+                    load_json_arg,
+                )
+            except MediaHandoffError as error:
                 emit(error.document())
                 return 2
         elif command == "reverse-outline":

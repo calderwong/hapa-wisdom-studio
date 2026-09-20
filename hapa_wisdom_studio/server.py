@@ -94,6 +94,11 @@ from .heuristic_semantic_migration_surfaces import (
 )
 from .memory import MemoryIntegrityError
 from .memory_surfaces import handle_memory_get, handle_memory_post
+from .media_handoffs import MediaHandoffError
+from .media_handoff_surfaces import (
+    handle_media_handoff_get,
+    handle_media_handoff_post,
+)
 from .evidence_anchor_surfaces import (
     assert_evidence_project,
     create_anchor_from_request,
@@ -239,6 +244,8 @@ CAPABILITIES = {
         "accessible-reverse-outline-reordering",
         "durable-storyboard-workbench-commands", "restart-safe-storyboard-workbench-checkpoints",
         "storyboard-workbench-api-cli-parity",
+        "provenance-complete-draft-media-handoffs", "append-only-media-owner-receipts",
+        "media-handoff-ui-api-cli-parity", "explicit-media-cancellation-acknowledgement",
         "audience-matched-blind-revision-evaluation", "delayed-unblinding-four-role-review",
         "exact-quote-blind-evaluation-evidence", "blind-evaluation-ui-api-cli-parity",
         "immutable-source-registry", "opaque-source-citations", "deterministic-source-registry-replay",
@@ -294,6 +301,7 @@ CAPABILITIES = {
         "semanticReview": "Human accept, reject, correct, merge, split, and supersede decisions span immutable Story Object, relationship, semantic-distillation, and Card-answer candidate revisions. Derived candidates inherit exact source/version/digest bindings and remain non-canon; replay and recovery never mutate source candidates, Story Objects, Card answers, canon, or the accepted manuscript head.",
         "semanticQuality": "The gate evaluates caller-supplied synthetic public semantic extraction suites and publishes one digest-pinned repository self-check. A passing reference certifies only deterministic harness replay; it never certifies the selected provider, active model, a manuscript, or Avatar participation.",
         "causalityGraphs": "Typed causal nodes and edges are candidate analysis over sealed semantic or explicit inputs. Every link remains evidence-, manuscript-, hierarchy-, and story-object-bound; weak and-then adjacency is never promoted to causation. Append, replay, and recovery never mutate canon, the accepted manuscript head, source prose, or Avatar participation.",
+        "mediaHandoffs": "Image, audio, and video requests route only to registered existing owner contracts and carry digest-bound Scene, source, Card, style, identity/consent, timeline, canon-snapshot, prompt-reference, and parameters provenance. Owner health is reachability evidence only; fixture or stub output is never model-generation proof. Receipts, partial progress, cancellation request, owner acknowledgement, and rollback are append-only facts. Every returned asset remains draft-only until a separate owning workflow explicitly promotes it; no handoff mutates source, Story state, canon, or the accepted head.",
         "agentRegistry": "Registry identity and advertised capabilities are discovery evidence only. Resolution makes an actor eligible; it does not prove execution or grant mutation authority.",
         "avatarExecutor": "One Registry identity and logical role must bind explicitly to one dedicated, hardened Hermes profile endpoint. Participation is verified only after the remote run completes and its output passes the sealed provider contract.",
         "agentRequired": "Literary judgment, prose generation, and blind reader evaluation require a human or connected Avatar/model.",
@@ -1681,6 +1689,32 @@ class WisdomHandler(BaseHTTPRequestHandler):
             )
 
     @staticmethod
+    def _media_handoff_query(query: dict[str, list[str]], label: str) -> None:
+        if query:
+            raise MediaHandoffError(
+                "media_handoff_contract_invalid",
+                f"{label} does not accept query fields",
+                status=400,
+                details={"unsupportedFields": sorted(query)},
+            )
+
+    def _require_empty_media_handoff_get_body(self) -> None:
+        try:
+            length = int(self.headers.get("Content-Length", "0") or "0")
+        except ValueError as error:
+            raise MediaHandoffError(
+                "media_handoff_contract_invalid",
+                "media handoff reads require an empty request body",
+                status=400,
+            ) from error
+        if length != 0:
+            raise MediaHandoffError(
+                "media_handoff_contract_invalid",
+                "media handoff reads require an empty request body",
+                status=400,
+            )
+
+    @staticmethod
     def _branch_diff_query(
         query: dict[str, list[str]],
         allowed: set[str],
@@ -2164,6 +2198,7 @@ class WisdomHandler(BaseHTTPRequestHandler):
                 or "/semantic-distillation-incremental" in path
                 or "/reverse-outline" in path
                 or "/storyboard-workbench" in path
+                or "/media-handoffs" in path
                 or "/avatar-councils" in path
                 or "/patch-previews" in path
                 or "/partial-merges" in path
@@ -2680,6 +2715,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
             self._json(error.status, error.document())
         except StoryboardWorkbenchError as error:
             self._json(error.status, error.document())
+        except MediaHandoffError as error:
+            self._json(error.status, error.document())
         except ExperienceIntegrityError as error:
             self._json(error.status, error.document())
         except EvidenceAnchorError as error:
@@ -2972,6 +3009,10 @@ class WisdomHandler(BaseHTTPRequestHandler):
             self._require_empty_storyboard_workbench_get_body()
             self._storyboard_workbench_query(query, "Storyboard Workbench read")
             item = handle_storyboard_workbench_get(studio.db, parts)
+        elif suffix == "media-handoffs":
+            self._require_empty_media_handoff_get_body()
+            self._media_handoff_query(query, "media handoff read")
+            item = handle_media_handoff_get(studio.db, parts)
         elif suffix == "reverse-outline":
             self._require_empty_reverse_outline_get_body()
             self._reverse_outline_query(query, "reverse-outline read")
@@ -3661,6 +3702,11 @@ class WisdomHandler(BaseHTTPRequestHandler):
                     urllib.parse.parse_qs(parsed.query, keep_blank_values=True),
                     "Storyboard Workbench mutation",
                 )
+            if "/media-handoffs" in path and parsed.query:
+                self._media_handoff_query(
+                    urllib.parse.parse_qs(parsed.query, keep_blank_values=True),
+                    "media handoff mutation",
+                )
             if "/avatar-councils" in path and parsed.query:
                 raise AvatarCouncilError(
                     "avatar_council_contract_invalid",
@@ -3758,6 +3804,12 @@ class WisdomHandler(BaseHTTPRequestHandler):
                     raise StoryboardWorkbenchError(
                         "storyboard_workbench_contract_invalid",
                         "Storyboard Workbench mutation requires one valid JSON object",
+                        status=400,
+                    ) from error
+                if "/media-handoffs" in path:
+                    raise MediaHandoffError(
+                        "media_handoff_contract_invalid",
+                        "media handoff mutation requires one valid JSON object",
                         status=400,
                     ) from error
                 if "/heuristic-semantic-migrations" in path:
@@ -4142,6 +4194,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
             self._json(error.status, error.document())
         except StoryboardWorkbenchError as error:
             self._json(error.status, error.document())
+        except MediaHandoffError as error:
+            self._json(error.status, error.document())
         except ExperienceIntegrityError as error:
             self._json(error.status, error.document())
         except EvidenceAnchorError as error:
@@ -4241,6 +4295,13 @@ class WisdomHandler(BaseHTTPRequestHandler):
         parts = path.strip("/").split("/")
         if len(parts) >= 4 and parts[3] == "storyboard-workbench":
             return handle_storyboard_workbench_post(
+                studio.db,
+                parts,
+                body,
+                actor_id="requester:authenticated-api",
+            )
+        if len(parts) >= 4 and parts[3] == "media-handoffs":
+            return handle_media_handoff_post(
                 studio.db,
                 parts,
                 body,

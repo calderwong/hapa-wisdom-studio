@@ -1,0 +1,11 @@
+.media-handoffs-panel { display: grid; gap: 1rem; }
+.media-handoffs-boundary { margin: 0; padding: .8rem 1rem; border: 1px solid rgba(255,190,90,.35); border-radius: .7rem; background: rgba(255,190,90,.06); }
+.media-handoffs-layout { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 1rem; }
+.media-owner-list, .media-handoff-list { display: grid; gap: .65rem; }
+.media-owner-card, .media-handoff-card { display: grid; gap: .35rem; padding: .8rem; border: 1px solid var(--line); border-radius: .65rem; background: rgba(255,255,255,.025); }
+.media-owner-card header, .media-handoff-card header { display: flex; align-items: start; justify-content: space-between; gap: .6rem; }
+.media-owner-card small, .media-handoff-card small { color: var(--muted); overflow-wrap: anywhere; }
+.media-handoff-card dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .5rem; margin: .2rem 0 0; }
+.media-handoff-card dt { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; }
+.media-handoff-card dd { margin: .1rem 0 0; }
+@media (max-width: 850px) { .media-handoffs-layout { grid-template-columns: 1fr; } .media-handoff-card dl { grid-template-columns: 1fr; } }
