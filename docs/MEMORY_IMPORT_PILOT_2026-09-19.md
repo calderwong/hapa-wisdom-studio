@@ -4,6 +4,13 @@ Board card: `MWP-010`. Evidence captured 2026-09-19
 (America/Los_Angeles). This is a private, append-only pilot, not a complete
 provider-history claim.
 
+Later structural inventory on 2026-09-20 found additional local exports and
+stores that were not in this card's checked locations. The superseding
+availability and workload snapshot is
+`docs/MEMORY_HISTORY_INVENTORY_2026-09-20.md`; this earlier receipt remains
+immutable evidence of what MWP-010 actually observed rather than being silently
+rewritten.
+
 ## Source inventory
 
 The inventory command returns structure and counts, never conversation bodies.

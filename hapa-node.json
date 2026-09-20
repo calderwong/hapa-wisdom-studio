@@ -381,6 +381,7 @@
     "memoryExperienceOverviewSchema": "schemas/memory-experience-overview.schema.json",
     "memoryInspectorOverviewSchema": "schemas/memory-inspector-overview.schema.json",
     "memoryInspectorAnnotationSchema": "schemas/memory-inspector-annotation.schema.json",
+    "providerHistoryWorkloadReportSchema": "schemas/provider-history-workload-report.schema.json",
     "contextPacketManifestSchema": "schemas/context-packet-manifest.schema.json",
     "evidenceAnchorSchema": "schemas/evidence-anchor.schema.json",
     "evidenceAnchorProjectionSchema": "schemas/evidence-anchor-projection.schema.json",
@@ -1528,7 +1529,8 @@
       "rollbackVerification": "schemas/memory-rollback-verification.schema.json",
       "experienceOverview": "schemas/memory-experience-overview.schema.json",
       "inspectorOverview": "schemas/memory-inspector-overview.schema.json",
-      "inspectorAnnotation": "schemas/memory-inspector-annotation.schema.json"
+      "inspectorAnnotation": "schemas/memory-inspector-annotation.schema.json",
+      "providerHistoryWorkloadReport": "schemas/provider-history-workload-report.schema.json"
     },
     "studioApi": {
       "doctor": "GET /v1/memory/doctor",

@@ -72,6 +72,10 @@ experience records.
   hypotheses, unknowns, bounded absences, conflicts, and supersession distinct;
   it cannot change accepted prose, canon, or an external system. See
   `docs/MEMORY_EVIDENCE_RECONCILIATION_2026-09-19.md`.
+- Inventories accessible provider-history stores without returning bodies or
+  paths, distinguishes implemented, accessible-but-unsupported, and unavailable
+  sources, and measures a bounded real Codex import/replay sample before any
+  larger pilot. See `docs/MEMORY_HISTORY_INVENTORY_2026-09-20.md`.
 - Publishes the replayable `hapa.wisdom-tag-registry.v1`: 387 exact source
   labels across 906 Card mentions, 383 canonical tags after four explicitly
   audited inflection redirects, original-label recovery, opaque row/field

@@ -2141,3 +2141,14 @@ bounded, witness-ordered phase episode with the exact representation captured
 by that import. The virtualized keyboard table can then open exact source and
 navigate sideways to decisions, Card cases, or character memory without a
 provider call or write. See `docs/MEMORY_EXPERIENCE_BROWSER_2026-09-20.md`.
+
+The separate owner-local history inventory is intentionally not an HTTP
+endpoint. `python3 scripts/run_memory_history_inventory.py` accepts explicit
+local source locations, returns only opaque locator digests and structural
+counts, and writes the closed
+`hapa.provider-history-workload-report.v1` contract. It never routes an
+unsupported provider through the Codex parser. The bounded workload sample uses
+a temporary database that is deleted after inspection/import/replay timing;
+deterministic stages report token work as `not-applicable`, while previously
+sealed live-provider receipts retain measured or unavailable token states. See
+`docs/MEMORY_HISTORY_INVENTORY_2026-09-20.md`.
