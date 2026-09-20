@@ -69,6 +69,13 @@ artifact by ID and digest. External-artifact existence is not asserted by this
 SQLite store; the case truth status and human lifecycle approval remain visible.
 The case row itself becomes append-only and digest sealed once recorded.
 
+The separate Wisdom candidate ledger may bind these cases as explicitly
+`supporting` or `counterexample` evidence. A mined candidate remains a proposal,
+even after a human marks it `approved-for-separate-authoring`: approval permits
+authoring a separate Card revision for this governance plane and never mutates
+the Card, routing projection, or canon. See
+`WISDOM_CANDIDATE_MINING_2026-09-20.md`.
+
 ## Current routing policy
 
 `CardGovernanceService.routing()` is the canonical core routing projection:

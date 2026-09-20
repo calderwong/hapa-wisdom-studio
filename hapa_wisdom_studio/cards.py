@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 import json
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +28,8 @@ from .card_output_contracts import (
 from .db import Database, json_dump, json_load, new_id, utc_now
 from .experience_store import ExperienceStore
 from .source_registry import (
+    CATALOG_BYTE_COUNT,
+    CATALOG_SHA256,
     CARD_SOURCE_SCHEMA_VERSION,
     EXPECTED_REGISTRY_SHA256 as EXPECTED_SOURCE_REGISTRY_SHA256,
     SourceRegistry,
@@ -49,6 +53,118 @@ EXPECTED_COLUMNS = [
     "Guardrails / Misuse", "Lineage", "Source Reports", "Source Sections",
     "Group Tags", "Dependencies", "Output Artifact", "Version",
 ]
+
+CATALOG_VERIFICATION_SCHEMA_VERSION = "hapa.wisdom-card-catalog-verification.v1"
+EXPECTED_DECK_COUNTS = {
+    "Narrative": 28,
+    "Character & Reader Psychology": 30,
+    "Worldbuilding as Systems Thinking": 42,
+    "Genre Logic": 24,
+    "Revision & Diagnostics": 36,
+}
+
+
+def verify_catalog_source(path: str | Path) -> dict[str, Any]:
+    """Verify the frozen 160-row catalog without writing to it or the database."""
+
+    source = Path(path).expanduser().resolve()
+    if not source.is_file():
+        raise FileNotFoundError(source)
+    before = source.read_bytes()
+    source_sha256 = hashlib.sha256(before).hexdigest()
+    with io.StringIO(before.decode("utf-8-sig"), newline="") as handle:
+        reader = csv.DictReader(handle)
+        fieldnames = list(reader.fieldnames or [])
+        rows = list(reader)
+    after_sha256 = hashlib.sha256(source.read_bytes()).hexdigest()
+
+    ids = [(row.get("Card ID") or "").strip() for row in rows]
+    expected_ids = [
+        *(f"NAR-{index:03d}" for index in range(1, 29)),
+        *(f"CHR-{index:03d}" for index in range(1, 31)),
+        *(f"WLD-{index:03d}" for index in range(1, 43)),
+        *(f"GEN-{index:03d}" for index in range(1, 25)),
+        *(f"REV-{index:03d}" for index in range(1, 37)),
+    ]
+    deck_counts = dict(sorted(Counter((row.get("Deck") or "").strip() for row in rows).items()))
+    duplicate_fields = {}
+    for field in ("Card ID", "Card Name", "Wisdom / Claim", "Evaluation Protocol", "Lineage"):
+        values = [(row.get(field) or "").strip() for row in rows]
+        duplicate_fields[field] = sorted(value for value, count in Counter(values).items() if value and count > 1)
+    blank_cells = [
+        {"row": index, "field": field}
+        for index, row in enumerate(rows, start=2)
+        for field in EXPECTED_COLUMNS
+        if not (row.get(field) or "").strip()
+    ]
+    malformed_anchors = [
+        (row.get("Card ID") or "").strip()
+        for row in rows
+        if list(parse_score_anchors(row.get("Score Anchors (0 / 2 / 4)") or "")) != ["0", "2", "4"]
+    ]
+    dependency_errors = []
+    known_ids = set(ids)
+    for row in rows:
+        for dependency in split_values(row.get("Dependencies") or "", r"[;]"):
+            if dependency not in known_ids:
+                dependency_errors.append({"cardId": (row.get("Card ID") or "").strip(), "dependency": dependency})
+    canonical_row_digests = [
+        digest_text(json_dump({column: (row.get(column) or "").strip() for column in EXPECTED_COLUMNS}))
+        for row in rows
+    ]
+    checks = {
+        "sourceSha256": source_sha256 == CATALOG_SHA256,
+        "sourceByteCount": len(before) == CATALOG_BYTE_COUNT,
+        "sourceBytesUnchanged": before == source.read_bytes() and source_sha256 == after_sha256,
+        "exactColumnOrder": fieldnames == EXPECTED_COLUMNS,
+        "exactRowCount": len(rows) == 160,
+        "noBlankCells": not blank_cells,
+        "contiguousCardIds": ids == expected_ids,
+        "uniqueCardIds": len(ids) == len(set(ids)),
+        "uniqueNamesClaimsProtocolsLineages": not any(duplicate_fields.values()),
+        "exactDeckCounts": deck_counts == dict(sorted(EXPECTED_DECK_COUNTS.items())),
+        "orderedScoreAnchors": not malformed_anchors,
+        "catalogVersion": {str(row.get("Version") or "").strip() for row in rows} == {"0.1"},
+        "dependencyReferences": not dependency_errors,
+        "uniqueCanonicalRows": len(canonical_row_digests) == len(set(canonical_row_digests)),
+    }
+    report: dict[str, Any] = {
+        "schemaVersion": CATALOG_VERIFICATION_SCHEMA_VERSION,
+        "source": {
+            "fileName": source.name,
+            "sha256": source_sha256,
+            "expectedSha256": CATALOG_SHA256,
+            "byteCount": len(before),
+            "expectedByteCount": CATALOG_BYTE_COUNT,
+            "truthStatus": "exact-source-bytes",
+        },
+        "shape": {
+            "rowCount": len(rows),
+            "columnCount": len(fieldnames),
+            "columns": fieldnames,
+            "deckCounts": deck_counts,
+            "canonicalRowDigestCount": len(canonical_row_digests),
+            "uniqueCanonicalRowDigestCount": len(set(canonical_row_digests)),
+        },
+        "checks": checks,
+        "problems": {
+            "blankCells": blank_cells,
+            "duplicateFields": duplicate_fields,
+            "malformedAnchorCardIds": malformed_anchors,
+            "dependencyErrors": dependency_errors,
+        },
+        "layers": {
+            "sourceClaims": "catalog-v0.1-exact-source-fields",
+            "operationalContracts": "studio-authored-v0.2-not-source-text",
+            "cases": "immutable-observations-bound-to-exact-card-revisions",
+            "counterexamples": "case-evidence-role-not-source-claim",
+            "revisions": "append-only-card-definition-history",
+            "wisdomCandidates": "proposal-only-not-card-until-separately-authored-and-human-governed",
+        },
+        "verified": all(checks.values()),
+    }
+    report["reportDigest"] = digest_text(json_dump(report))
+    return report
 
 
 def digest_text(text: str) -> str:
@@ -186,6 +302,9 @@ def row_to_payload(
 class CardCatalog:
     def __init__(self, db: Database):
         self.db = db
+
+    def verify_source(self, path: str | Path) -> dict[str, Any]:
+        return verify_catalog_source(path)
 
     def import_csv(
         self,

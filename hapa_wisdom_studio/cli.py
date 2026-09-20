@@ -66,7 +66,7 @@ from .card_quality import (
     default_card_reasoning_quality_suite,
     evaluate_card_reasoning_quality,
 )
-from .cards import CardCatalog
+from .cards import CardCatalog, verify_catalog_source
 from .causality_graph import CausalityGraphError, CausalityGraphStore
 from .continuity_sentinel import ContinuitySentinelError, ContinuitySentinelStore
 from .causality_surfaces import (
@@ -107,6 +107,7 @@ from .partial_merge_acceptance import (
     PartialMergeAcceptanceStore,
 )
 from .writer_generation import WriterGenerationError, WriterGenerationStore
+from .wisdom_candidates import WisdomCandidateError, WisdomCandidateStore
 from .revision_pass_service import RevisionPassService
 from .revision_pass_store import RevisionPassStoreError
 from .revision_passes import CANONICAL_PASSES, RevisionPassPolicyError
@@ -808,6 +809,22 @@ def parser() -> argparse.ArgumentParser:
     card = commands.add_parser("card")
     card.add_argument("card_id")
     commands.add_parser("validate-cards")
+    verify_card_source = commands.add_parser("verify-card-source")
+    verify_card_source.add_argument("path", nargs="?", default=str(DEFAULT_CATALOG))
+
+    wisdom_candidates = commands.add_parser("wisdom-candidates")
+    wisdom_candidate_sub = wisdom_candidates.add_subparsers(dest="wisdom_candidate_command", required=True)
+    wisdom_candidate_propose = wisdom_candidate_sub.add_parser("propose")
+    wisdom_candidate_propose.add_argument("request", help="Closed proposal request JSON string or path")
+    wisdom_candidate_get = wisdom_candidate_sub.add_parser("get")
+    wisdom_candidate_get.add_argument("candidate_id")
+    wisdom_candidate_list = wisdom_candidate_sub.add_parser("list")
+    wisdom_candidate_list.add_argument("--card-id")
+    wisdom_candidate_list.add_argument("--limit", type=int, default=200)
+    wisdom_candidate_decide = wisdom_candidate_sub.add_parser("decide")
+    wisdom_candidate_decide.add_argument("request", help="Closed human decision request JSON string or path")
+    wisdom_candidate_replay = wisdom_candidate_sub.add_parser("replay")
+    wisdom_candidate_replay.add_argument("candidate_id")
 
     bundles = commands.add_parser("activation-bundles")
     bundles.add_argument("--query")
@@ -2234,6 +2251,22 @@ def main(argv: list[str] | None = None) -> int:
                 raise KeyError(args.card_id)
         elif command == "validate-cards":
             result = cards.validate()
+        elif command == "verify-card-source":
+            result = verify_catalog_source(args.path)
+        elif command == "wisdom-candidates":
+            candidates = WisdomCandidateStore(db)
+            if args.wisdom_candidate_command == "propose":
+                result = candidates.propose(load_json_arg(args.request))
+            elif args.wisdom_candidate_command == "get":
+                result = candidates.get(args.candidate_id)
+                if result is None:
+                    raise KeyError(args.candidate_id)
+            elif args.wisdom_candidate_command == "list":
+                result = {"items": candidates.list(source_card_id=args.card_id, limit=args.limit)}
+            elif args.wisdom_candidate_command == "decide":
+                result = candidates.decide(load_json_arg(args.request))
+            else:
+                result = candidates.replay(args.candidate_id)
         elif command == "activation-bundles":
             bundles = ActivationBundleRegistry()
             if args.retrieve is not None:
@@ -3195,6 +3228,9 @@ if __name__ == "__main__":
         emit(error.document())
         raise SystemExit(2)
     except MemoryBridgeError as error:
+        emit(error.document())
+        raise SystemExit(2)
+    except WisdomCandidateError as error:
         emit(error.document())
         raise SystemExit(2)
     except EvidenceAnchorError as error:

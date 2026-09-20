@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.wisdom-candidate-replay.v1.json",
+  "title": "Hapa Wisdom Candidate Replay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "candidateId", "candidateDigest", "decisionDigest", "sourceRevisionCurrent", "effectiveStatus", "authorityBoundaryIntact", "problems", "deterministic", "replayDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.wisdom-candidate-replay.v1"},
+    "candidateId": {"$ref": "#/$defs/id"}, "candidateDigest": {"$ref": "#/$defs/digest"},
+    "decisionDigest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "sourceRevisionCurrent": {"type": "boolean"},
+    "effectiveStatus": {"enum": ["pending-human-decision", "approved-for-separate-authoring", "rejected", "deferred"]},
+    "authorityBoundaryIntact": {"const": true},
+    "problems": {"type": "array", "items": {"type": "string"}},
+    "deterministic": {"type": "boolean"}, "replayDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

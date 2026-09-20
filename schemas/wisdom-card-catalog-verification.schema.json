@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.wisdom-card-catalog-verification.v1.json",
+  "title": "Hapa Wisdom Card Catalog Verification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "source", "shape", "checks", "problems", "layers", "verified", "reportDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.wisdom-card-catalog-verification.v1"},
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["fileName", "sha256", "expectedSha256", "byteCount", "expectedByteCount", "truthStatus"],
+      "properties": {
+        "fileName": {"const": "hapa_card_catalog.csv"},
+        "sha256": {"$ref": "#/$defs/digest"},
+        "expectedSha256": {"const": "ee629749684d290889165e2fcda94b96ac0a904b8b7882a8cc4a0147c445dd08"},
+        "byteCount": {"type": "integer", "minimum": 0},
+        "expectedByteCount": {"const": 226939},
+        "truthStatus": {"const": "exact-source-bytes"}
+      }
+    },
+    "shape": {
+      "type": "object", "additionalProperties": false,
+      "required": ["rowCount", "columnCount", "columns", "deckCounts", "canonicalRowDigestCount", "uniqueCanonicalRowDigestCount"],
+      "properties": {
+        "rowCount": {"type": "integer", "minimum": 0},
+        "columnCount": {"type": "integer", "minimum": 0},
+        "columns": {"type": "array", "items": {"type": "string"}},
+        "deckCounts": {
+          "type": "object", "additionalProperties": false,
+          "required": ["Character & Reader Psychology", "Genre Logic", "Narrative", "Revision & Diagnostics", "Worldbuilding as Systems Thinking"],
+          "properties": {
+            "Character & Reader Psychology": {"type": "integer", "minimum": 0},
+            "Genre Logic": {"type": "integer", "minimum": 0},
+            "Narrative": {"type": "integer", "minimum": 0},
+            "Revision & Diagnostics": {"type": "integer", "minimum": 0},
+            "Worldbuilding as Systems Thinking": {"type": "integer", "minimum": 0}
+          }
+        },
+        "canonicalRowDigestCount": {"type": "integer", "minimum": 0},
+        "uniqueCanonicalRowDigestCount": {"type": "integer", "minimum": 0}
+      }
+    },
+    "checks": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sourceSha256", "sourceByteCount", "sourceBytesUnchanged", "exactColumnOrder", "exactRowCount", "noBlankCells", "contiguousCardIds", "uniqueCardIds", "uniqueNamesClaimsProtocolsLineages", "exactDeckCounts", "orderedScoreAnchors", "catalogVersion", "dependencyReferences", "uniqueCanonicalRows"],
+      "properties": {
+        "sourceSha256": {"type": "boolean"}, "sourceByteCount": {"type": "boolean"},
+        "sourceBytesUnchanged": {"type": "boolean"}, "exactColumnOrder": {"type": "boolean"},
+        "exactRowCount": {"type": "boolean"}, "noBlankCells": {"type": "boolean"},
+        "contiguousCardIds": {"type": "boolean"}, "uniqueCardIds": {"type": "boolean"},
+        "uniqueNamesClaimsProtocolsLineages": {"type": "boolean"}, "exactDeckCounts": {"type": "boolean"},
+        "orderedScoreAnchors": {"type": "boolean"}, "catalogVersion": {"type": "boolean"},
+        "dependencyReferences": {"type": "boolean"}, "uniqueCanonicalRows": {"type": "boolean"}
+      }
+    },
+    "problems": {
+      "type": "object", "additionalProperties": false,
+      "required": ["blankCells", "duplicateFields", "malformedAnchorCardIds", "dependencyErrors"],
+      "properties": {
+        "blankCells": {"type": "array", "items": {"$ref": "#/$defs/blankCell"}},
+        "duplicateFields": {
+          "type": "object", "additionalProperties": false,
+          "required": ["Card ID", "Card Name", "Wisdom / Claim", "Evaluation Protocol", "Lineage"],
+          "properties": {
+            "Card ID": {"$ref": "#/$defs/stringArray"},
+            "Card Name": {"$ref": "#/$defs/stringArray"},
+            "Wisdom / Claim": {"$ref": "#/$defs/stringArray"},
+            "Evaluation Protocol": {"$ref": "#/$defs/stringArray"},
+            "Lineage": {"$ref": "#/$defs/stringArray"}
+          }
+        },
+        "malformedAnchorCardIds": {"$ref": "#/$defs/stringArray"},
+        "dependencyErrors": {"type": "array", "items": {"$ref": "#/$defs/dependencyError"}}
+      }
+    },
+    "layers": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sourceClaims", "operationalContracts", "cases", "counterexamples", "revisions", "wisdomCandidates"],
+      "properties": {
+        "sourceClaims": {"const": "catalog-v0.1-exact-source-fields"},
+        "operationalContracts": {"const": "studio-authored-v0.2-not-source-text"},
+        "cases": {"const": "immutable-observations-bound-to-exact-card-revisions"},
+        "counterexamples": {"const": "case-evidence-role-not-source-claim"},
+        "revisions": {"const": "append-only-card-definition-history"},
+        "wisdomCandidates": {"const": "proposal-only-not-card-until-separately-authored-and-human-governed"}
+      }
+    },
+    "verified": {"type": "boolean"},
+    "reportDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "stringArray": {"type": "array", "items": {"type": "string"}},
+    "blankCell": {
+      "type": "object", "additionalProperties": false,
+      "required": ["row", "field"],
+      "properties": {"row": {"type": "integer", "minimum": 2}, "field": {"type": "string"}}
+    },
+    "dependencyError": {
+      "type": "object", "additionalProperties": false,
+      "required": ["cardId", "dependency"],
+      "properties": {"cardId": {"type": "string"}, "dependency": {"type": "string"}}
+    }
+  }
+}

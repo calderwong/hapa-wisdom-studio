@@ -373,6 +373,12 @@
     "cardGovernanceCaseSchema": "schemas/card-governance-case.schema.json",
     "cardGovernanceProjectionSchema": "schemas/card-governance-projection.schema.json",
     "cardGovernanceRoutingSchema": "schemas/card-governance-routing.schema.json",
+    "wisdomCardCatalogVerificationSchema": "schemas/wisdom-card-catalog-verification.schema.json",
+    "wisdomCandidateProposalRequestSchema": "schemas/wisdom-candidate-proposal-request.schema.json",
+    "wisdomCandidateProposalSchema": "schemas/wisdom-candidate-proposal.schema.json",
+    "wisdomCandidateDecisionRequestSchema": "schemas/wisdom-candidate-decision-request.schema.json",
+    "wisdomCandidateDecisionSchema": "schemas/wisdom-candidate-decision.schema.json",
+    "wisdomCandidateReplaySchema": "schemas/wisdom-candidate-replay.schema.json",
     "writerDutyChainSchema": "schemas/writer-duty-chain.schema.json",
     "writerDutyCertificationSchema": "schemas/writer-duty-certification.schema.json",
     "agentRegistryClientSchema": "schemas/agent-registry-client.schema.json",
@@ -1422,6 +1428,13 @@
     "sourcePreservationBoundary": "Imported source fields and every card_revisions row remain immutable. Staging and activation change only the Card current-revision projection; history is never rewritten.",
     "routingBoundary": "Legacy source defaults plus active and deprecated governed Cards route by default. Draft, retired, and superseded Cards remain queryable by exact identity but are excluded from current routing unless explicitly requested.",
     "providerRouterBoundary": "The existing semantic Card router v1 still requires the sealed complete 160-Card provider canary. Governance-aware semantic routing requires a future versioned adapter and canary; callers use CardGovernanceService routing meanwhile.",
+    "wisdomCandidateBoundary": {
+      "sourceCatalog": "The exact 160-row, 19-field v0.1 catalog remains byte-preserved and independently verifiable.",
+      "operationalContracts": "Studio-authored v0.2 preserve and success-test contracts remain distinct from recovered source text.",
+      "evidence": "Every mined proposal binds immutable governance cases to one exact Card revision; each binding is explicitly supporting or counterexample evidence.",
+      "candidateCanAlterCards": false,
+      "humanDecisionMeaning": "Approval permits separate Card-revision authoring and governance review only; it does not create, activate, route, or mutate a Card."
+    },
     "anvilRelationship": "Hapa Anvil is an optional consumer/evaluator only and has no Card approval, activation, supersession, or retirement authority.",
     "externalWritebackPerformed": false
   },

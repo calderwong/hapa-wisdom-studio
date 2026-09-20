@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.wisdom-candidate-proposal.v1.json",
+  "title": "Hapa Wisdom Candidate Proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "candidateId", "candidateType", "sourceCard", "operationalContract", "proposal", "caseBindings", "miner", "observedAt", "createdAt", "authority", "candidateDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.wisdom-candidate-proposal.v1"},
+    "candidateId": {"$ref": "#/$defs/id"},
+    "candidateType": {"enum": ["definition-change", "counterexample", "operational-contract-amendment"]},
+    "sourceCard": {
+      "type": "object", "additionalProperties": false,
+      "required": ["cardId", "cardRevisionId", "cardRevisionDigest", "catalogVersion", "catalogDigest", "catalogRowDigest", "truthStatus"],
+      "properties": {
+        "cardId": {"$ref": "#/$defs/id"}, "cardRevisionId": {"$ref": "#/$defs/id"},
+        "cardRevisionDigest": {"$ref": "#/$defs/digest"}, "catalogVersion": {"type": ["string", "null"]},
+        "catalogDigest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+        "catalogRowDigest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+        "truthStatus": {"const": "exact-immutable-card-revision"}
+      }
+    },
+    "operationalContract": {
+      "type": "object", "additionalProperties": false,
+      "required": ["contractVersion", "contractDigest", "truthStatus"],
+      "properties": {
+        "contractVersion": {"type": ["string", "null"]},
+        "contractDigest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+        "truthStatus": {"type": "string", "minLength": 1}
+      }
+    },
+    "proposal": {
+      "type": "object", "additionalProperties": false,
+      "required": ["title", "rationale", "proposedChange", "preserve", "successTest", "truthStatus"],
+      "properties": {
+        "title": {"type": "string", "minLength": 1, "maxLength": 8000},
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 8000},
+        "proposedChange": {"type": "string", "minLength": 1, "maxLength": 8000},
+        "preserve": {"type": "string", "minLength": 1, "maxLength": 8000},
+        "successTest": {"type": "string", "minLength": 1, "maxLength": 8000},
+        "truthStatus": {"const": "mined-wisdom-proposal-not-card-definition"}
+      }
+    },
+    "caseBindings": {"type": "array", "minItems": 1, "maxItems": 100, "items": {"$ref": "#/$defs/caseBinding"}},
+    "miner": {"$ref": "#/$defs/miner"},
+    "observedAt": {"type": "string", "format": "date-time"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "canAlterCardRevision", "canAlterCardRouting", "canAlterCanon", "requiredHumanBoundary", "approvedNextAction"],
+      "properties": {
+        "status": {"const": "candidate-only"}, "canAlterCardRevision": {"const": false},
+        "canAlterCardRouting": {"const": false}, "canAlterCanon": {"const": false},
+        "requiredHumanBoundary": {"const": "explicit-human-decision"},
+        "approvedNextAction": {"const": "author-a-separate-card-revision-and-submit-it-to-card-governance"}
+      }
+    },
+    "candidateDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "caseBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["caseId", "caseDigest", "evidenceRole", "caseType", "caseTruthStatus", "truthStatus"],
+      "properties": {
+        "caseId": {"$ref": "#/$defs/id"}, "caseDigest": {"$ref": "#/$defs/digest"},
+        "evidenceRole": {"enum": ["supporting", "counterexample"]},
+        "caseType": {"enum": ["experience-case", "quality-case", "editorial-case"]},
+        "caseTruthStatus": {"enum": ["human-observation", "synthetic-quality-case", "agent-hypothesis"]},
+        "truthStatus": {"const": "immutable-governance-case-binding"}
+      }
+    },
+    "miner": {
+      "type": "object", "additionalProperties": false,
+      "required": ["actorId", "actorKind", "providerId", "modelId", "invocationId"],
+      "properties": {
+        "actorId": {"$ref": "#/$defs/id"},
+        "actorKind": {"enum": ["human", "provider-model", "deterministic-extractor"]},
+        "providerId": {"type": ["string", "null"], "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,499}$"},
+        "modelId": {"type": ["string", "null"], "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,499}$"},
+        "invocationId": {"type": ["string", "null"]}
+      }
+    }
+  }
+}
