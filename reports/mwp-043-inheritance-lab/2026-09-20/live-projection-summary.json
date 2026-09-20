@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "hapa.mwp-043-live-projection-summary.v1",
+  "bodyFree": true,
+  "counts": {
+    "packets": 1,
+    "qualifiedModels": 2,
+    "blindSamples": 2,
+    "correctnessPassed": 2,
+    "distinctHiddenModelRevisions": 2
+  },
+  "blindMapping": {
+    "modelIdentitiesExcludedFromSamples": true,
+    "sampleIdentifiersExcludedFromQualifiedModels": true,
+    "mappingDisclosure": "not-present-in-projection",
+    "unblindPerformed": false
+  },
+  "sampleReceipts": [
+    {
+      "blindSampleId": "blind-sample-f68f7d65ed140d2fd6bd",
+      "correctnessPassed": true,
+      "literaryStatus": "not-tested",
+      "recordDigest": "f5390869d034290cb88ef59dbe8ce4e5c1c167bddb79d1bd77da6264a8863042",
+      "resultDigest": "e1cd0f5afff5018cdd353ea299c3059d8c5f6974a17cf3b13a4ba625704abdb8"
+    },
+    {
+      "blindSampleId": "blind-sample-0a8fb3dbd14e6e6811e5",
+      "correctnessPassed": true,
+      "literaryStatus": "not-tested",
+      "recordDigest": "76f544e2828c05ea0a7e150bbbd5dc56790d7ce6cc195a99f059bca37742fb23",
+      "resultDigest": "16181f7acdf26b0ef59ecef3ecd5227dd40cf1b422242a1f98bb093efd9b5428"
+    }
+  ],
+  "notTested": [
+    "genuine human literary preference and voice preservation",
+    "general literary improvement"
+  ],
+  "authority": {
+    "readOnlyProjection": true,
+    "modelInvocationPerformed": false,
+    "blindMappingDisclosed": false,
+    "sourceMutationPerformed": false,
+    "acceptedStateMutationPerformed": false,
+    "canonMutationPerformed": false,
+    "manuscriptMutationPerformed": false,
+    "humanReviewSimulated": false
+  },
+  "projectionInputDigest": "ab5e65a76f1647c1c19d53756e7e1b0c87160a7f22aba63c6bdd55d61c3ac0fc",
+  "projectionDigest": "6ba8d3aff84abed56af7194e7da32634c42683294ef71b1231a2ee0daeebcfaf"
+}

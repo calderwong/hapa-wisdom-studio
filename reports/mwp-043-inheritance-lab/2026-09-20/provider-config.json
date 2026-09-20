@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "hapa.provider-config.v1",
+  "selection": {"providerId": "omlx-local", "modelId": "qwen38-flash-next"},
+  "providers": {
+    "omlx-local": {
+      "endpoint": "http://127.0.0.1:8000",
+      "providerVersion": "0.7.0.dev2",
+      "models": {
+        "qwen38-flash-next": {
+          "version": "revision:2615fc0e976e65c2f3b55daca3a948f1cdc5b9f8",
+          "chatTemplateDigest": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+          "contextLimit": 262144,
+          "quantization": "oQ mixed-precision 4-bit MTP",
+          "repository": "Jundot/Qwen3.8-Flash-Next-oQ4e-mtp"
+        }
+      }
+    }
+  }
+}

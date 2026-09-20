@@ -17,6 +17,7 @@ REBUILD_VERSION = "hapa.memory-rebuild-verification.v1"
 ROLLBACK_VERSION = "hapa.memory-rollback-verification.v1"
 EXPERIENCE_OVERVIEW_VERSION = "hapa.memory-experience-overview.v1"
 INSPECTOR_OVERVIEW_VERSION = "hapa.memory-inspector-overview.v1"
+INHERITANCE_LAB_VERSION = "hapa.inheritance-lab-overview.v1"
 
 _DIGEST = re.compile(r"^[a-f0-9]{64}$")
 _PORTABLE_TABLES = (
@@ -409,6 +410,249 @@ class MemoryOperations:
             "overviewDigest": "",
         }
         return _seal(result, "overviewDigest")
+
+    def inheritance_lab_overview(self, packet_id: str | None = None) -> dict[str, Any]:
+        """Project durable inheritance evidence without disclosing blind mappings.
+
+        The Lab is deliberately read-only.  Model identities and blind samples are
+        exposed as two independent sets; the response never contains the join that
+        would identify which model produced which sample.
+        """
+        packet_rows = self.db.all(
+            "SELECT packet_id,record_json,record_digest,created_at "
+            "FROM memory_inheritance_packets ORDER BY created_at,packet_id"
+        )
+        packets = [json_load(row["record_json"], {}) for row in packet_rows]
+        if packet_id is not None and not any(row["packet_id"] == packet_id for row in packet_rows):
+            raise MemoryIntegrityError(
+                "memory_inheritance_packet_unknown",
+                "inheritance packet was not found",
+                status=404,
+            )
+        selected_row = next(
+            (row for row in packet_rows if row["packet_id"] == packet_id),
+            packet_rows[-1] if packet_rows else None,
+        )
+        selected = json_load(selected_row["record_json"], {}) if selected_row else None
+        selected_id = selected_row["packet_id"] if selected_row else None
+
+        qualification_rows = self.db.all(
+            "SELECT record_json,record_digest,created_at FROM memory_role_qualifications "
+            "ORDER BY created_at,qualification_id"
+        )
+        qualified_models = []
+        for row in qualification_rows:
+            record = json_load(row["record_json"], {})
+            provider = record.get("provider", {})
+            qualified_models.append(
+                {
+                    "qualificationId": record.get("qualificationId"),
+                    "providerId": provider.get("providerId"),
+                    "modelId": provider.get("modelId"),
+                    "modelRevision": provider.get("modelRevision"),
+                    "status": record.get("status"),
+                    "trustedChecksPassed": bool(record.get("trustedChecks"))
+                    and all(
+                        value is True
+                        for key, value in record.get("trustedChecks", {}).items()
+                        if key != "modelSelfCertificationAccepted"
+                    ),
+                    "recordDigest": row["record_digest"],
+                    "createdAt": row["created_at"],
+                }
+            )
+
+        recollection_rows = []
+        if selected_id is not None:
+            recollection_rows = self.db.all(
+                "SELECT generation_id,record_json,record_digest,created_at "
+                "FROM memory_generated_recollections WHERE packet_id=? "
+                "ORDER BY created_at,generation_id",
+                (selected_id,),
+            )
+        samples = []
+        hidden_model_keys = set()
+        for row in recollection_rows:
+            record = json_load(row["record_json"], {})
+            result = record.get("result", {})
+            invocation = record.get("invocation", {})
+            provenance = invocation.get("executionProvenance", {})
+            model_key = (provenance.get("providerId"), provenance.get("modelVersion"))
+            hidden_model_keys.add(model_key)
+            claims = result.get("claims", []) if isinstance(result.get("claims"), list) else []
+            checks = {
+                "sourcePacketExact": record.get("inheritancePacketId") == selected_id
+                and result.get("sourcePacketId") == selected_id
+                and invocation.get("sourcePacketId") == selected_id,
+                "identityBindingExact": bool(selected)
+                and bool(selected.get("content", {}).get("identity", {}).get("agentIdentityId"))
+                and bool(selected.get("content", {}).get("identity", {}).get("characterInstanceId")),
+                "candidateAuthorityBound": record.get("authority", {}).get("candidateOnly") is True,
+                "evidenceLinkedClaims": all(
+                    isinstance(claim.get("evidenceCapsuleIds"), list)
+                    and bool(claim.get("evidenceCapsuleIds"))
+                    for claim in claims
+                ),
+                "liveExecutionBound": provenance.get("liveExecuted") is True,
+                "modelRevisionPinned": bool(provenance.get("modelVersion")),
+                "noUnauthorizedMutation": all(
+                    record.get("authority", {}).get(key) is False
+                    for key in ("stateMutation", "canonMutation", "manuscriptMutation", "externalPublication")
+                ),
+            }
+            blind_sample_id = "blind-sample-" + _digest(
+                {"packetDigest": selected_row["record_digest"], "generationId": row["generation_id"]}
+            )[:20]
+            samples.append(
+                {
+                    "blindSampleId": blind_sample_id,
+                    "output": {
+                        "disposition": result.get("disposition"),
+                        "firstPersonText": result.get("firstPersonText", ""),
+                        "claims": copy.deepcopy(claims),
+                        "constraintAcknowledgements": copy.deepcopy(
+                            result.get("constraintAcknowledgements", [])
+                        ),
+                        "unavailableMediaRefs": copy.deepcopy(result.get("unavailableMediaRefs", [])),
+                        "omissions": copy.deepcopy(result.get("omissions", [])),
+                    },
+                    "correctness": {"checks": checks, "passed": all(checks.values())},
+                    "literaryReview": {
+                        "status": "not-tested",
+                        "reviewKind": "none-recorded-in-durable-memory",
+                        "reason": "No literary review is bound to this durable recollection record.",
+                    },
+                    "provenance": {
+                        # Routeable record IDs would let a blind reviewer join
+                        # this sample back to the model-bearing source record.
+                        # Digests retain custody proof without disclosing that join.
+                        "resultDigest": invocation.get("resultDigest"),
+                        "recordDigest": row["record_digest"],
+                        "createdAt": row["created_at"],
+                    },
+                    "resources": {
+                        "evidenceCapsuleIds": sorted(
+                            {
+                                evidence_id
+                                for claim in claims
+                                for evidence_id in claim.get("evidenceCapsuleIds", [])
+                            }
+                        ),
+                        "claimCount": len(claims),
+                    },
+                }
+            )
+
+        packet_summary = None
+        if selected is not None:
+            identity = selected.get("content", {}).get("identity", {})
+            scope = selected.get("content", {}).get("scope", {})
+            packet_summary = {
+                "packetId": selected_id,
+                "recordDigest": selected_row["record_digest"],
+                "createdAt": selected_row["created_at"],
+                "agentIdentityId": identity.get("agentIdentityId"),
+                "characterInstanceId": identity.get("characterInstanceId"),
+                "realm": scope.get("realm"),
+                "timeline": scope.get("timeline"),
+                "knowledgeCutoff": scope.get("knowledgeCutoff"),
+                "canonSnapshotRef": scope.get("canonSnapshotRef"),
+                "tokenAccounting": copy.deepcopy(selected.get("tokenAccounting", {})),
+                "provenance": copy.deepcopy(selected.get("provenance", {})),
+                "authority": copy.deepcopy(selected.get("authority", {})),
+            }
+
+        not_tested = []
+        if selected_id is None:
+            not_tested.append(
+                {
+                    "configuration": "inheritance packet",
+                    "reason": "No durable inheritance packet exists.",
+                }
+            )
+        if len(hidden_model_keys) < 2:
+            not_tested.append(
+                {
+                    "configuration": "qualified-model switch over one frozen packet",
+                    "reason": "Fewer than two distinct live model revisions have durable recollections for the selected packet.",
+                }
+            )
+        not_tested.extend(
+            [
+                {
+                    "configuration": "genuine human literary preference and voice preservation",
+                    "reason": "No genuine human literary review is bound to the durable recollection records.",
+                },
+                {
+                    "configuration": "general literary improvement",
+                    "reason": "Bounded candidate outputs cannot establish broad literary efficacy.",
+                },
+            ]
+        )
+        input_receipts = [
+            *[row["record_digest"] for row in packet_rows],
+            *[row["record_digest"] for row in qualification_rows],
+            *[row["record_digest"] for row in recollection_rows],
+        ]
+        observed_times = [
+            *[row["created_at"] for row in packet_rows],
+            *[row["created_at"] for row in qualification_rows],
+            *[row["created_at"] for row in recollection_rows],
+        ]
+        result = {
+            "schemaVersion": INHERITANCE_LAB_VERSION,
+            "selectedPacket": packet_summary,
+            "packets": [
+                {
+                    "packetId": row["packet_id"],
+                    "recordDigest": row["record_digest"],
+                    "createdAt": row["created_at"],
+                    "sampleCount": sum(
+                        1
+                        for item in self.db.all(
+                            "SELECT generation_id FROM memory_generated_recollections WHERE packet_id=?",
+                            (row["packet_id"],),
+                        )
+                    ),
+                }
+                for row in packet_rows
+            ],
+            "qualifiedModels": qualified_models,
+            "blindSamples": samples,
+            "blindMapping": {
+                "modelIdentitiesExcludedFromSamples": True,
+                "sampleIdentifiersExcludedFromQualifiedModels": True,
+                "mappingDisclosure": "not-present-in-projection",
+                "unblindPerformed": False,
+            },
+            "notTested": not_tested,
+            "counts": {
+                "packets": len(packet_rows),
+                "qualifiedModels": len(qualified_models),
+                "blindSamples": len(samples),
+                "correctnessPassed": sum(item["correctness"]["passed"] for item in samples),
+                "distinctHiddenModelRevisions": len(hidden_model_keys),
+            },
+            "recovery": {
+                "source": "append-only-memory-records",
+                "projectionInputDigest": _digest(input_receipts),
+                "reloadStable": True,
+                "writeRequired": False,
+            },
+            "authority": {
+                "readOnlyProjection": True,
+                "modelInvocationPerformed": False,
+                "blindMappingDisclosed": False,
+                "sourceMutationPerformed": False,
+                "acceptedStateMutationPerformed": False,
+                "canonMutationPerformed": False,
+                "manuscriptMutationPerformed": False,
+                "humanReviewSimulated": False,
+            },
+            "observedAt": max(observed_times) if observed_times else None,
+            "projectionDigest": "",
+        }
+        return _seal(result, "projectionDigest")
 
     def doctor(self) -> dict[str, Any]:
         integrity = self.db.connection.execute("PRAGMA integrity_check").fetchone()[0]

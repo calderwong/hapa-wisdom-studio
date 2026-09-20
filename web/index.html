@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="/avatar-council-recovery.css">
   <link rel="stylesheet" href="/memory-experience.css">
   <link rel="stylesheet" href="/memory-inspector.css">
+  <link rel="stylesheet" href="/inheritance-lab.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to studio workspace</a>
@@ -44,6 +45,7 @@
       <button class="nav-item" type="button" data-view="blind-review" aria-controls="view-blind-review"><span aria-hidden="true">09</span>Blind Review</button>
       <button class="nav-item" type="button" data-view="mode-studio" aria-controls="view-mode-studio"><span aria-hidden="true">10</span>Mode Studio</button>
       <button class="nav-item" type="button" data-view="lineage" aria-controls="view-lineage"><span aria-hidden="true">11</span>Experience</button>
+      <button class="nav-item" type="button" data-view="inheritance-lab" aria-controls="view-inheritance-lab"><span aria-hidden="true">12</span>Inheritance Lab</button>
       <div class="rail-note">
         <span class="kicker">ACTIVE PROJECT</span>
         <strong id="active-project-name">No project selected</strong>
@@ -742,6 +744,34 @@
         </div>
       </section>
 
+      <section class="view inheritance-lab" id="view-inheritance-lab" aria-labelledby="view-inheritance-lab-title" hidden>
+        <div class="section-header">
+          <div><p class="eyebrow">FROZEN PERSONA · BLIND MODEL SWAPS · DURABLE RECEIPTS</p><h2 id="view-inheritance-lab-title" tabindex="-1">Inheritance Lab</h2></div>
+          <div class="section-actions"><span class="status-dot amber" id="inheritance-lab-status" role="status" aria-live="polite">Loading durable evidence…</span><button class="secondary compact" id="inheritance-lab-refresh" type="button">Reload projection</button></div>
+        </div>
+        <div class="truth-warning inheritance-lab-boundary"><strong>Blind evidence, not an automatic winner.</strong> Samples expose outputs and trusted-code gates but never their model mapping. Model qualifications are listed separately. This view invokes no model and cannot mutate memory, state, canon, manuscript, or external systems.</div>
+        <section class="inheritance-lab-summary" id="inheritance-lab-summary" aria-label="Inheritance Lab evidence summary"><div class="empty-state">Loading frozen packets and qualified models…</div></section>
+        <div class="inheritance-lab-layout">
+          <section class="panel" aria-labelledby="inheritance-packet-title">
+            <div class="panel-heading"><div><p class="kicker">SAME FROZEN INPUT</p><h3 id="inheritance-packet-title">Persona packet</h3></div><label class="compact-control" for="inheritance-packet-select"><span>Packet</span><select id="inheritance-packet-select"><option value="">Latest durable packet</option></select></label></div>
+            <article id="inheritance-packet-detail" class="inheritance-packet-detail" aria-live="polite"><div class="empty-state">No packet selected.</div></article>
+          </section>
+          <section class="panel" aria-labelledby="inheritance-models-title">
+            <div class="panel-heading"><div><p class="kicker">QUALIFIED · NOT SAMPLE-LINKED</p><h3 id="inheritance-models-title">Available model receipts</h3></div><span class="truth-label">mapping withheld</span></div>
+            <div id="inheritance-qualified-models" class="inheritance-model-list" aria-live="polite"><div class="empty-state">No qualifications loaded.</div></div>
+          </section>
+        </div>
+        <section class="panel inheritance-samples" aria-labelledby="inheritance-samples-title">
+          <div class="panel-heading"><div><p class="kicker">OUTPUT · CORRECTNESS · LITERARY STATUS · PROVENANCE</p><h3 id="inheritance-samples-title">Blind samples</h3></div><span id="inheritance-blind-state" class="truth-label">model mapping hidden</span></div>
+          <div id="inheritance-sample-list" class="inheritance-sample-list" aria-live="polite"><div class="empty-state">No durable samples loaded.</div></div>
+        </section>
+        <section class="panel inheritance-not-tested" aria-labelledby="inheritance-not-tested-title">
+          <div class="panel-heading"><div><p class="kicker">HONEST LIMITS</p><h3 id="inheritance-not-tested-title">Not tested and recovery</h3></div><button class="ghost compact" id="inheritance-lab-verify" type="button">Verify reload stability</button></div>
+          <div id="inheritance-not-tested" aria-live="polite"><div class="empty-state">Loading limitations…</div></div>
+          <p class="fine-print" id="inheritance-recovery-receipt"></p>
+        </section>
+      </section>
+
       <section class="view" id="view-lineage" aria-labelledby="view-lineage-title" hidden>
         <div class="section-header"><div><p class="eyebrow">SOURCE CHRONOLOGY · SEMANTIC ZOOM</p><h2 id="view-lineage-title" tabindex="-1">Experience</h2></div><div class="section-actions"><span class="status-dot amber" id="memory-experience-status" role="status" aria-live="polite">Loading memory custody…</span><button class="secondary compact" id="memory-experience-refresh" type="button">Refresh memory</button></div></div>
         <div class="truth-warning memory-experience-boundary"><strong>Recorded evidence, not current authority.</strong> Imported text and tool traffic are displayed as historical data. Browsing root → phase → episode → exact source performs no model call and cannot change source, accepted state, canon, or an external system.</div>
@@ -802,5 +832,6 @@
   <script src="/partial-acceptance.js" defer></script>
   <script src="/memory-experience.js" defer></script>
   <script src="/memory-inspector.js" defer></script>
+  <script src="/inheritance-lab.js" defer></script>
 </body>
 </html>

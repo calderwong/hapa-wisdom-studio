@@ -85,6 +85,7 @@ async function refreshAll() {
     await loadEvents();
     if (typeof window.loadMemoryExperience === 'function') await window.loadMemoryExperience();
     if (typeof window.loadMemoryInspector === 'function') await window.loadMemoryInspector();
+    if (typeof window.loadInheritanceLab === 'function') await window.loadInheritanceLab();
     if (typeof loadToolAuthority === 'function') await loadToolAuthority();
     await Promise.all([loadCardQuality(), loadSemanticQualityReference()]);
   } catch (error) { $('#health-label').textContent = 'Storage/API unavailable'; state.readiness = null; renderReadiness(error); toast(error.message); }

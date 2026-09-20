@@ -1,0 +1,16 @@
+{
+  "inheritancePacketId": "inheritance-packet-7aceeec02014f7914d0d06fa",
+  "evidenceCapsuleIds": ["evidence-capsule-abe74003f5c84616c07cc68e"],
+  "providerId": "omlx-local",
+  "modelId": "qwen38-flash-next",
+  "expectedModelRevision": "revision:2615fc0e976e65c2f3b55daca3a948f1cdc5b9f8",
+  "executionId": "recollection-execution:mwp-043-inheritance-lab-omlx-v1",
+  "promptRevision": "hapa-generated-recollection-v1.1",
+  "purpose": "Compare a second qualified local model over the exact frozen inheritance packet without mutating memory authority, canon, or manuscript.",
+  "agentIdentityId": "local-agent:hapa-wisdom-memory-pilot-v1",
+  "characterInstanceId": "character-instance:hapa-wisdom-memory-pilot-main",
+  "conflictRefs": ["conflict-future-routing-vs-recorded-claim"],
+  "uncertaintyRefs": ["branch-bounded-selection", "question-external-acknowledgement"],
+  "perspectiveBeliefs": [],
+  "unavailableMediaRefs": []
+}

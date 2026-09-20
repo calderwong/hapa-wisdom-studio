@@ -606,6 +606,8 @@ def parser() -> argparse.ArgumentParser:
     memory_recollection_show.add_argument("generation_id")
     memory_inspector = memory_sub.add_parser("inspector")
     memory_inspector.add_argument("--project-id")
+    memory_inheritance_lab = memory_sub.add_parser("inheritance-lab")
+    memory_inheritance_lab.add_argument("--packet-id")
     memory_inspector_entries = memory_sub.add_parser("inspector-entries")
     memory_inspector_entries.add_argument("--target-type")
     memory_inspector_entries.add_argument("--target-id")
@@ -1949,6 +1951,8 @@ def main(argv: list[str] | None = None) -> int:
                 result = store.generated_recollection(args.generation_id)
             elif subcommand == "inspector":
                 result = operations.inspector_overview(args.project_id)
+            elif subcommand == "inheritance-lab":
+                result = operations.inheritance_lab_overview(args.packet_id)
             elif subcommand == "inspector-entries":
                 result = store.inspector_annotations(
                     target_type=args.target_type,

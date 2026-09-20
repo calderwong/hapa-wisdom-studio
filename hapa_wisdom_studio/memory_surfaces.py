@@ -80,6 +80,11 @@ def handle_memory_get(
             return MemorySurfaceResult(
                 200, operations.inspector_overview(values.get("projectId"))
             )
+        if len(parts) == 3 and parts[2] == "inheritance-lab":
+            values = _closed_query(query, {"packetId"}, "memory inheritance lab")
+            return MemorySurfaceResult(
+                200, operations.inheritance_lab_overview(values.get("packetId"))
+            )
         if len(parts) == 3 and parts[2] == "inspector-annotations":
             values = _closed_query(
                 query, {"targetType", "targetId", "limit"},

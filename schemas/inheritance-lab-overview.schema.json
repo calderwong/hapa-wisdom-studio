@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/inheritance-lab-overview.schema.json",
+  "title": "Inheritance Lab read-only projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "selectedPacket", "packets", "qualifiedModels", "blindSamples", "blindMapping", "notTested", "counts", "recovery", "authority", "observedAt", "projectionDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.inheritance-lab-overview.v1"},
+    "selectedPacket": {"type": ["object", "null"]},
+    "packets": {"type": "array", "items": {"type": "object"}},
+    "qualifiedModels": {"type": "array", "items": {"type": "object"}},
+    "blindSamples": {"type": "array", "items": {"$ref": "#/$defs/blindSample"}},
+    "blindMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["modelIdentitiesExcludedFromSamples", "sampleIdentifiersExcludedFromQualifiedModels", "mappingDisclosure", "unblindPerformed"],
+      "properties": {
+        "modelIdentitiesExcludedFromSamples": {"const": true},
+        "sampleIdentifiersExcludedFromQualifiedModels": {"const": true},
+        "mappingDisclosure": {"const": "not-present-in-projection"},
+        "unblindPerformed": {"const": false}
+      }
+    },
+    "notTested": {"type": "array", "items": {"$ref": "#/$defs/notTested"}},
+    "counts": {"type": "object"},
+    "recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "projectionInputDigest", "reloadStable", "writeRequired"],
+      "properties": {
+        "source": {"const": "append-only-memory-records"},
+        "projectionInputDigest": {"$ref": "#/$defs/digest"},
+        "reloadStable": {"const": true},
+        "writeRequired": {"const": false}
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["readOnlyProjection", "modelInvocationPerformed", "blindMappingDisclosed", "sourceMutationPerformed", "acceptedStateMutationPerformed", "canonMutationPerformed", "manuscriptMutationPerformed", "humanReviewSimulated"],
+      "properties": {
+        "readOnlyProjection": {"const": true},
+        "modelInvocationPerformed": {"const": false},
+        "blindMappingDisclosed": {"const": false},
+        "sourceMutationPerformed": {"const": false},
+        "acceptedStateMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "manuscriptMutationPerformed": {"const": false},
+        "humanReviewSimulated": {"const": false}
+      }
+    },
+    "observedAt": {"type": ["string", "null"]},
+    "projectionDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "notTested": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["configuration", "reason"],
+      "properties": {"configuration": {"type": "string"}, "reason": {"type": "string"}}
+    },
+    "blindSample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blindSampleId", "output", "correctness", "literaryReview", "provenance", "resources"],
+      "properties": {
+        "blindSampleId": {"type": "string"},
+        "output": {"type": "object"},
+        "correctness": {"type": "object"},
+        "literaryReview": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "reviewKind", "reason"],
+          "properties": {
+            "status": {"enum": ["not-tested", "reviewed"]},
+            "reviewKind": {"type": "string"},
+            "reason": {"type": "string"}
+          }
+        },
+        "provenance": {"type": "object"},
+        "resources": {"type": "object"}
+      }
+    }
+  }
+}
