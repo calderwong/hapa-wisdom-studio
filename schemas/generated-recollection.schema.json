@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/generated-recollection.schema.json",
+  "title": "Evidence-linked generated recollection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "owner", "generationId", "inheritancePacketId", "artifactId", "requestDigest", "invocation", "result", "classification", "authority", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.generated-recollection.v1"},
+    "owner": {"const": "hapa-wisdom-studio-memory"},
+    "generationId": {"type": "string"},
+    "inheritancePacketId": {"type": "string"},
+    "artifactId": {"type": "string"},
+    "requestDigest": {"$ref": "#/$defs/digest"},
+    "invocation": {"$ref": "#/$defs/invocation"},
+    "result": {"$ref": "#/$defs/result"},
+    "classification": {"$ref": "#/$defs/classification"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "createdAt": {"type": "string"},
+    "recordDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["content", "epistemicStatus", "truthStatus", "evidenceCapsuleIds", "constraintRefs", "beliefRef"],
+      "properties": {
+        "content": {"type": "string"},
+        "epistemicStatus": {"enum": ["remembered", "uncertain", "perspective-belief"]},
+        "truthStatus": {"enum": ["supported", "contested", "unknown", "contradicted"]},
+        "evidenceCapsuleIds": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+        "constraintRefs": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+        "beliefRef": {"type": ["string", "null"]}
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "sourcePacketId", "disposition", "firstPersonText", "claims", "constraintAcknowledgements", "unavailableMediaRefs", "omissions"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.generated-recollection-result.v1"},
+        "sourcePacketId": {"type": "string"},
+        "disposition": {"enum": ["generated", "abstained"]},
+        "firstPersonText": {"type": "string"},
+        "claims": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
+        "constraintAcknowledgements": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+        "unavailableMediaRefs": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+        "omissions": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+      }
+    },
+    "executionProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["providerId", "providerVersion", "adapterId", "adapterVersion", "modelId", "modelVersion", "startedAt", "completedAt", "liveExecuted"],
+      "properties": {
+        "providerId": {"type": "string"}, "providerVersion": {"type": "string"},
+        "adapterId": {"type": "string"}, "adapterVersion": {"type": "string"},
+        "modelId": {"type": "string"}, "modelVersion": {"type": "string"},
+        "startedAt": {"type": "string"}, "completedAt": {"type": "string"},
+        "liveExecuted": {"const": true}
+      }
+    },
+    "invocationAuthority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outputDisposition", "autobiographicalFact", "structuredTruthMutationPerformed", "acceptedHeadWritePerformed", "canonMutationPerformed", "externalMutationPerformed"],
+      "properties": {
+        "outputDisposition": {"const": "candidate-literary-recollection-only"},
+        "autobiographicalFact": {"const": false},
+        "structuredTruthMutationPerformed": {"const": false},
+        "acceptedHeadWritePerformed": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "externalMutationPerformed": {"const": false}
+      }
+    },
+    "invocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "executionId", "sourcePacketId", "promptRevision", "promptDigest", "configurationDigest", "result", "resultDigest", "executionProvenance", "authority"],
+      "properties": {
+        "schemaVersion": {"const": "hapa.generated-recollection-provider-invocation.v1"},
+        "executionId": {"type": "string"}, "sourcePacketId": {"type": "string"},
+        "promptRevision": {"type": "string"}, "promptDigest": {"$ref": "#/$defs/digest"},
+        "configurationDigest": {"$ref": "#/$defs/digest"},
+        "result": {"$ref": "#/$defs/result"}, "resultDigest": {"$ref": "#/$defs/digest"},
+        "executionProvenance": {"$ref": "#/$defs/executionProvenance"},
+        "authority": {"$ref": "#/$defs/invocationAuthority"}
+      }
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidateLayer", "structuredTruth", "acceptedCanon", "autobiographicalFact"],
+      "properties": {
+        "candidateLayer": {"const": "generated-recollection"},
+        "structuredTruth": {"const": false}, "acceptedCanon": {"const": false},
+        "autobiographicalFact": {"const": false}
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidateOnly", "stateMutation", "canonMutation", "manuscriptMutation", "toolAuthorityGranted", "externalPublication", "humanReviewRequired"],
+      "properties": {
+        "candidateOnly": {"const": true}, "stateMutation": {"const": false},
+        "canonMutation": {"const": false}, "manuscriptMutation": {"const": false},
+        "toolAuthorityGranted": {"const": false}, "externalPublication": {"const": false},
+        "humanReviewRequired": {"const": true}
+      }
+    }
+  }
+}

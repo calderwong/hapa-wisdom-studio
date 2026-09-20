@@ -585,6 +585,10 @@ def parser() -> argparse.ArgumentParser:
     memory_inheritance_packet.add_argument("request", help="Exact target-tokenized inheritance packet request JSON string or path")
     memory_inheritance_packet_show = memory_sub.add_parser("inheritance-packet-show")
     memory_inheritance_packet_show.add_argument("packet_id")
+    memory_recollection = memory_sub.add_parser("recollection")
+    memory_recollection.add_argument("request", help="Exact evidence-linked generated recollection request JSON string or path")
+    memory_recollection_show = memory_sub.add_parser("recollection-show")
+    memory_recollection_show.add_argument("generation_id")
     memory_packet = memory_sub.add_parser("packet")
     memory_packet.add_argument("request", help="Exact orientation packet request JSON string or path")
     memory_sub.add_parser("replay")
@@ -1811,6 +1815,7 @@ def main(argv: list[str] | None = None) -> int:
             elif subcommand in {
                 "capsule", "reconcile", "artifact", "packet", "rgb-qualify", "state-compile",
                 "compact", "compact-invalidate", "compact-expand", "compact-evaluate", "inheritance-packet",
+                "recollection",
             }:
                 request = load_json_arg(args.request)
                 if not isinstance(request, dict):
@@ -1839,6 +1844,8 @@ def main(argv: list[str] | None = None) -> int:
                     result = store.evaluate_compaction_retrieval(request)
                 elif subcommand == "inheritance-packet":
                     result = store.compile_inheritance_packet(request, provider_registry)
+                elif subcommand == "recollection":
+                    result = store.generate_recollection(request, provider_registry)
                 else:
                     result = store.compile_orientation_packet(request)
             elif subcommand == "artifact-show":
@@ -1853,6 +1860,8 @@ def main(argv: list[str] | None = None) -> int:
                 result = store.compaction_node(args.node_id)
             elif subcommand == "inheritance-packet-show":
                 result = store.inheritance_packet(args.packet_id)
+            elif subcommand == "recollection-show":
+                result = store.generated_recollection(args.generation_id)
             else:
                 result = store.replay()
         elif command == "experience":

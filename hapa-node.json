@@ -348,6 +348,7 @@
     "memoryCompactionExpansionSchema": "schemas/memory-compaction-expansion.schema.json",
     "memoryCompactionRetrievalEvaluationSchema": "schemas/memory-compaction-retrieval-evaluation.schema.json",
     "inheritancePacketSchema": "schemas/inheritance-packet.schema.json",
+    "generatedRecollectionSchema": "schemas/generated-recollection.schema.json",
     "contextPacketManifestSchema": "schemas/context-packet-manifest.schema.json",
     "evidenceAnchorSchema": "schemas/evidence-anchor.schema.json",
     "evidenceAnchorProjectionSchema": "schemas/evidence-anchor-projection.schema.json",

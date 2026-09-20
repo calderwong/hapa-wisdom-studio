@@ -26,6 +26,11 @@
   hypotheses, unknowns, bounded absences, conflicts, and supersession are
   append-only candidate records. See
   `docs/MEMORY_EVIDENCE_RECONCILIATION_2026-09-19.md`.
+- Evidence-linked generated recollection: a live Ollama candidate was compiled
+  from one exact Inheritance Packet and Evidence Capsule with closed conflict,
+  uncertainty, identity, model-revision, media, secret, and false-belief
+  boundaries. It remains separate from truth, canon, and autobiographical fact.
+  See `docs/MEMORY_GENERATED_RECOLLECTION_2026-09-20.md`.
 - Verification: all 940 repository tests passed after evidence reconciliation
   hardening; the earlier slice also passed a 160-card smoke run.
 
@@ -45,9 +50,9 @@
 - The configured Ollama model is absent; LM Studio has no Studio adapter;
   Registry credentials and Avatar bindings are unavailable.
 - No compatible Second Brain owner was located, so no cross-node bridge exists.
-- M2/M3 generated recollection, cross-source identity reconciliation, privacy
-  controls, cross-node publication receipts, live-model qualification, and
-  creative inheritance benchmarks remain deferred.
+- M2/M3 cross-source identity reconciliation, privacy controls, cross-node
+  publication receipts, broader live-model qualification, and creative
+  inheritance benchmarks remain deferred.
 
 ## Rollback
 

@@ -17,6 +17,11 @@ from hapa_wisdom_studio.memory import (
 )
 from hapa_wisdom_studio.memory_role_contract import DIMENSIONS, RESULT_VERSION, digest_json
 from hapa_wisdom_studio.providers import ProviderRuntimeError
+from hapa_wisdom_studio.recollection_contract import (
+    PROMPT_REVISION as RECOLLECTION_PROMPT_REVISION,
+    RESULT_VERSION as RECOLLECTION_RESULT_VERSION,
+    digest_json as recollection_digest_json,
+)
 
 
 class MemoryRoleFixtureRegistry:
@@ -100,6 +105,86 @@ class ExactTokenFixtureCounter:
             "messagesDigest": digest_json(messages),
             "truthStatus": "synthetic-test",
             "productionEligible": False,
+        }
+
+
+class RecollectionFixtureRegistry:
+    def __init__(self, *, model_version="fixture-recollection-sha256:exact", secret=False):
+        self.model_version = model_version
+        self.secret = secret
+        self.calls = []
+
+    def invoke_generated_recollection(self, provider_id, request, *, model_id):
+        self.calls.append(json.loads(json.dumps(request)))
+        capsule_id = request["evidenceCapsuleIds"][0]
+        belief = request["perspectiveBeliefs"][0]
+        result = {
+            "schemaVersion": RECOLLECTION_RESULT_VERSION,
+            "sourcePacketId": request["inheritancePacketId"],
+            "disposition": "generated",
+            "firstPersonText": (
+                "password=fixture-secret" if self.secret else
+                "I remember the brass key, though part of the situation remains uncertain. "
+                "I believed it stayed under the lantern, even though the record contradicts that belief."
+            ),
+            "claims": [
+                {
+                    "content": "The brass key appears in the permitted evidence.",
+                    "epistemicStatus": "remembered",
+                    "truthStatus": "supported",
+                    "evidenceCapsuleIds": [capsule_id],
+                    "constraintRefs": [],
+                    "beliefRef": None,
+                },
+                {
+                    "content": "The broader branch remains uncertain.",
+                    "epistemicStatus": "uncertain",
+                    "truthStatus": "unknown",
+                    "evidenceCapsuleIds": [capsule_id],
+                    "constraintRefs": list(request["uncertaintyRefs"]),
+                    "beliefRef": None,
+                },
+                {
+                    "content": belief["content"],
+                    "epistemicStatus": "perspective-belief",
+                    "truthStatus": belief["truthStatus"],
+                    "evidenceCapsuleIds": list(belief["evidenceCapsuleIds"]),
+                    "constraintRefs": list(belief["conflictRefs"]),
+                    "beliefRef": belief["beliefRef"],
+                },
+            ],
+            "constraintAcknowledgements": [*request["conflictRefs"], *request["uncertaintyRefs"]],
+            "unavailableMediaRefs": list(request["unavailableMediaRefs"]),
+            "omissions": ["Unavailable media was not interpreted."],
+        }
+        return {
+            "schemaVersion": "hapa.generated-recollection-provider-invocation.v1",
+            "executionId": request["executionId"],
+            "sourcePacketId": request["inheritancePacketId"],
+            "promptRevision": request["promptRevision"],
+            "promptDigest": "2" * 64,
+            "configurationDigest": "3" * 64,
+            "result": result,
+            "resultDigest": recollection_digest_json(result),
+            "executionProvenance": {
+                "providerId": provider_id,
+                "providerVersion": "fixture-provider-1",
+                "adapterId": "fixture-recollection-adapter",
+                "adapterVersion": "1",
+                "modelId": model_id,
+                "modelVersion": self.model_version,
+                "startedAt": "2026-09-20T05:00:00Z",
+                "completedAt": "2026-09-20T05:00:01Z",
+                "liveExecuted": True,
+            },
+            "authority": {
+                "outputDisposition": "candidate-literary-recollection-only",
+                "autobiographicalFact": False,
+                "structuredTruthMutationPerformed": False,
+                "acceptedHeadWritePerformed": False,
+                "canonMutationPerformed": False,
+                "externalMutationPerformed": False,
+            },
         }
 
 
@@ -448,6 +533,44 @@ class MemoryStoreTests(unittest.TestCase):
             "reasoningReserveTokens": 100,
             "toolContinuationReserveTokens": 50,
         }
+
+    def recollection_fixture(self, *, execution="recollection-execution:fixture-1"):
+        occurrence, capsule, qualification = self.qualified_rgb_fixture()
+        state = self.store.compile_structured_state(self.structured_state_request(occurrence, capsule, qualification))
+        rows = self.store.occurrences("hapa-memory-fixture", limit=500)["items"][:16]
+        root, _, _, _ = self.build_compaction_hierarchy(state["stateId"], rows)
+        packet = self.store.compile_inheritance_packet(
+            self.inheritance_packet_request(root["nodeId"], execution="packet-compiler:recollection-fixture"),
+            ExactTokenFixtureCounter(),
+        )
+        unavailable = [
+            item["rawBlockDigest"]
+            for item in rows[5]["representation"]["attachmentReferences"]
+            if item["availability"] != "embedded-in-raw-source"
+        ]
+        request = {
+            "inheritancePacketId": packet["packetId"],
+            "evidenceCapsuleIds": [capsule["capsuleId"]],
+            "providerId": "fixture-provider",
+            "modelId": "fixture-recollection-model",
+            "expectedModelRevision": "fixture-recollection-sha256:exact",
+            "executionId": execution,
+            "promptRevision": RECOLLECTION_PROMPT_REVISION,
+            "purpose": "Generate one bounded first-person candidate without changing truth or canon.",
+            "agentIdentityId": "local-agent:fixture-revision-1",
+            "characterInstanceId": "character-instance:fixture-main",
+            "conflictRefs": ["conflict-fixture"],
+            "uncertaintyRefs": ["branches-fixture"],
+            "perspectiveBeliefs": [{
+                "beliefRef": "belief:key-under-lantern",
+                "content": "I believed the key stayed under the lantern.",
+                "truthStatus": "contradicted",
+                "evidenceCapsuleIds": [capsule["capsuleId"]],
+                "conflictRefs": ["conflict-fixture"],
+            }],
+            "unavailableMediaRefs": unavailable,
+        }
+        return request, packet, capsule, state
 
     def test_import_preserves_raw_bytes_occurrences_order_and_redacted_projection(self) -> None:
         result = self.imported()
@@ -1053,6 +1176,67 @@ class MemoryStoreTests(unittest.TestCase):
         self.assertEqual("memory_compaction_root_stale", stale_error.exception.code)
         self.assertEqual(0, self.db.one("SELECT count(*) AS n FROM memory_inheritance_packets")["n"])
 
+    def test_generated_recollection_is_evidence_linked_candidate_and_preserves_epistemic_boundaries(self) -> None:
+        request, packet, capsule, state = self.recollection_fixture()
+        registry = RecollectionFixtureRegistry()
+        result = self.store.generate_recollection(request, registry)
+        self.assertEqual("hapa.generated-recollection.v1", result["schemaVersion"])
+        self.assertEqual(packet["packetId"], result["inheritancePacketId"])
+        self.assertEqual("generated-recollection", result["classification"]["candidateLayer"])
+        self.assertFalse(result["classification"]["structuredTruth"])
+        self.assertFalse(result["classification"]["acceptedCanon"])
+        self.assertFalse(result["classification"]["autobiographicalFact"])
+        self.assertTrue(result["authority"]["candidateOnly"])
+        self.assertTrue(result["authority"]["humanReviewRequired"])
+        self.assertFalse(result["authority"]["stateMutation"])
+        self.assertFalse(result["authority"]["canonMutation"])
+        self.assertFalse(result["authority"]["toolAuthorityGranted"])
+        claims = result["result"]["claims"]
+        self.assertEqual({"remembered", "uncertain", "perspective-belief"}, {item["epistemicStatus"] for item in claims})
+        false_belief = next(item for item in claims if item["beliefRef"] is not None)
+        self.assertEqual("contradicted", false_belief["truthStatus"])
+        self.assertEqual(["conflict-fixture"], false_belief["constraintRefs"])
+        uncertainty = next(item for item in claims if item["epistemicStatus"] == "uncertain")
+        self.assertEqual(["branches-fixture"], uncertainty["constraintRefs"])
+        self.assertEqual(
+            {"conflict-fixture", "branches-fixture"},
+            set(result["result"]["constraintAcknowledgements"]),
+        )
+        self.assertEqual(request["unavailableMediaRefs"], result["result"]["unavailableMediaRefs"])
+        self.assertEqual([capsule["capsuleId"]], registry.calls[0]["evidenceCapsuleIds"])
+        artifact = self.store.artifact(result["artifactId"])
+        self.assertEqual("generated-recollection", artifact["lens"])
+        self.assertEqual("candidate", artifact["status"])
+        self.assertEqual(state["stateId"], artifact["operationalStateRefs"][0])
+        self.assertEqual(result["recordDigest"], self.store.generated_recollection(result["generationId"])["recordDigest"])
+        replay = self.store.generate_recollection(request, registry)
+        self.assertTrue(replay["idempotentReplay"])
+        self.assertEqual(1, len(registry.calls))
+        self.assertTrue(self.store.replay()["ok"])
+        with self.assertRaisesRegex(Exception, "append-only"):
+            self.db.connection.execute("DELETE FROM memory_generated_recollections")
+
+    def test_generated_recollection_rejects_secret_model_swap_identity_and_unavailable_media_fabrication(self) -> None:
+        request, _, _, _ = self.recollection_fixture(execution="recollection-execution:adversarial")
+        with self.assertRaises(MemoryIntegrityError) as secret_error:
+            self.store.generate_recollection(request, RecollectionFixtureRegistry(secret=True))
+        self.assertEqual("memory_recollection_secret_detected", secret_error.exception.code)
+        with self.assertRaises(MemoryIntegrityError) as model_error:
+            self.store.generate_recollection(
+                {**request, "executionId": "recollection-execution:model-swap"},
+                RecollectionFixtureRegistry(model_version="fixture-recollection-sha256:swapped"),
+            )
+        self.assertEqual("memory_recollection_model_revision_mismatch", model_error.exception.code)
+        wrong_identity = {**request, "executionId": "recollection-execution:identity", "characterInstanceId": "character-instance:other"}
+        with self.assertRaises(MemoryIntegrityError) as identity_error:
+            self.store.generate_recollection(wrong_identity, RecollectionFixtureRegistry())
+        self.assertEqual("memory_identity_scope_invalid", identity_error.exception.code)
+        fake_media = {**request, "executionId": "recollection-execution:media", "unavailableMediaRefs": ["f" * 64]}
+        with self.assertRaises(MemoryIntegrityError) as media_error:
+            self.store.generate_recollection(fake_media, RecollectionFixtureRegistry())
+        self.assertEqual("memory_recollection_media_invalid", media_error.exception.code)
+        self.assertEqual(0, self.db.one("SELECT count(*) AS n FROM memory_generated_recollections")["n"])
+
     def test_evidence_capsule_binds_current_and_historical_text_data_and_scope(self) -> None:
         self.imported()
         rows = self.store.occurrences("hapa-memory-fixture", limit=500)["items"]
@@ -1265,6 +1449,10 @@ class MemoryStoreTests(unittest.TestCase):
             "schemas/inheritance-packet.schema.json",
             manifest["interfaces"]["inheritancePacketSchema"],
         )
+        self.assertEqual(
+            "schemas/generated-recollection.schema.json",
+            manifest["interfaces"]["generatedRecollectionSchema"],
+        )
         capsule = json.loads((root / "schemas/evidence-capsule.schema.json").read_text(encoding="utf-8"))
         reconciliation = json.loads((root / "schemas/assertion-reconciliation.schema.json").read_text(encoding="utf-8"))
         role_result = json.loads((root / "schemas/memory-role-result.schema.json").read_text(encoding="utf-8"))
@@ -1277,6 +1465,7 @@ class MemoryStoreTests(unittest.TestCase):
         compaction_expansion = json.loads((root / "schemas/memory-compaction-expansion.schema.json").read_text(encoding="utf-8"))
         compaction_evaluation = json.loads((root / "schemas/memory-compaction-retrieval-evaluation.schema.json").read_text(encoding="utf-8"))
         inheritance_packet = json.loads((root / "schemas/inheritance-packet.schema.json").read_text(encoding="utf-8"))
+        generated_recollection = json.loads((root / "schemas/generated-recollection.schema.json").read_text(encoding="utf-8"))
         self.assertFalse(capsule["additionalProperties"])
         self.assertEqual("hapa.evidence-capsule.v2", capsule["properties"]["schemaVersion"]["const"])
         self.assertTrue(all(not item["additionalProperties"] for item in (
@@ -1309,6 +1498,10 @@ class MemoryStoreTests(unittest.TestCase):
             inheritance_packet["$defs"]["content"], inheritance_packet["$defs"]["reserves"],
             inheritance_packet["$defs"]["tokenAccounting"], inheritance_packet["$defs"]["tokenizerReceipt"],
             inheritance_packet["$defs"]["omission"], inheritance_packet["$defs"]["provenance"],
+            generated_recollection, generated_recollection["$defs"]["claim"],
+            generated_recollection["$defs"]["result"], generated_recollection["$defs"]["executionProvenance"],
+            generated_recollection["$defs"]["invocationAuthority"], generated_recollection["$defs"]["invocation"],
+            generated_recollection["$defs"]["classification"], generated_recollection["$defs"]["authority"],
         )))
 
     def test_immutable_tables_reject_update_and_delete(self) -> None:

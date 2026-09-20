@@ -20,6 +20,15 @@ from .memory_role_contract import (
     model_prompt as memory_role_model_prompt,
 )
 from .providers import ProviderRuntimeError
+from .recollection_contract import (
+    PROMPT_REVISION as RECOLLECTION_PROMPT_REVISION,
+    RECORD_VERSION as RECOLLECTION_VERSION,
+    REQUEST_VERSION as RECOLLECTION_REQUEST_VERSION,
+    RecollectionContractError,
+    digest_json as recollection_digest_json,
+    model_prompt as recollection_model_prompt,
+    validate_result as validate_recollection_result,
+)
 
 
 IMPORT_VERSION = "hapa.experience-import.v1"
@@ -32,6 +41,7 @@ COMPACTION_NODE_VERSION = "hapa.memory-compaction-node.v1"
 COMPACTION_INVALIDATION_VERSION = "hapa.memory-compaction-invalidation.v1"
 COMPACTION_RETRIEVAL_VERSION = "hapa.memory-compaction-retrieval-evaluation.v1"
 INHERITANCE_PACKET_VERSION = "hapa.inheritance-packet.v1"
+GENERATED_RECOLLECTION_VERSION = RECOLLECTION_VERSION
 PACKET_VERSION = "hapa.context-packet-manifest.v1"
 PARSER_VERSION = "hapa.codex-rollout-parser.v3"
 TOOL_CALL_TYPES = {
@@ -702,6 +712,14 @@ class MemoryStore:
               record_digest TEXT NOT NULL UNIQUE,
               created_at TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS memory_generated_recollections (
+              generation_id TEXT PRIMARY KEY,
+              packet_id TEXT NOT NULL REFERENCES memory_inheritance_packets(packet_id),
+              artifact_id TEXT NOT NULL REFERENCES memory_artifacts(artifact_id),
+              record_json TEXT NOT NULL,
+              record_digest TEXT NOT NULL UNIQUE,
+              created_at TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS memory_packets (
               packet_id TEXT PRIMARY KEY,
               packet_kind TEXT NOT NULL,
@@ -730,6 +748,7 @@ class MemoryStore:
             "memory_compaction_invalidations",
             "memory_compaction_retrieval_evaluations",
             "memory_inheritance_packets",
+            "memory_generated_recollections",
             "memory_packets",
         ):
             self.db.connection.executescript(
@@ -3315,6 +3334,297 @@ class MemoryStore:
             raise MemoryIntegrityError("memory_inheritance_packet_unknown", "inheritance packet was not found", status=404)
         return json_load(row["record_json"], {})
 
+    def generated_recollection(self, generation_id: str) -> dict[str, Any]:
+        row = self.db.one(
+            "SELECT record_json FROM memory_generated_recollections WHERE generation_id=?",
+            (generation_id,),
+        )
+        if row is None:
+            raise MemoryIntegrityError("memory_generated_recollection_unknown", "generated recollection was not found", status=404)
+        return json_load(row["record_json"], {})
+
+    def generate_recollection(self, request: Mapping[str, Any], provider_registry: Any) -> dict[str, Any]:
+        value = _closed(
+            request,
+            "request",
+            {
+                "inheritancePacketId", "evidenceCapsuleIds", "providerId", "modelId",
+                "expectedModelRevision", "executionId", "promptRevision", "purpose",
+                "agentIdentityId", "characterInstanceId", "conflictRefs", "uncertaintyRefs",
+                "perspectiveBeliefs", "unavailableMediaRefs",
+            },
+        )
+        packet = self.inheritance_packet(_text(value["inheritancePacketId"], "request.inheritancePacketId", 200))
+        provider_id = _text(value["providerId"], "request.providerId", 200)
+        model_id = _text(value["modelId"], "request.modelId", 500)
+        expected_model_revision = _text(value["expectedModelRevision"], "request.expectedModelRevision", 500)
+        execution_id = _text(value["executionId"], "request.executionId", 500)
+        prompt_revision = _text(value["promptRevision"], "request.promptRevision", 200)
+        if prompt_revision != RECOLLECTION_PROMPT_REVISION:
+            raise MemoryIntegrityError("memory_recollection_prompt_invalid", "recollection prompt revision is unsupported", status=400)
+        purpose = _text(value["purpose"], "request.purpose", 2_000)
+        agent_identity_id = _text(value["agentIdentityId"], "request.agentIdentityId", 500)
+        character_instance_id = _text(value["characterInstanceId"], "request.characterInstanceId", 500)
+        packet_identity = packet["content"]["identity"]
+        if packet_identity["agentIdentityId"] != agent_identity_id or packet_identity["characterInstanceId"] != character_instance_id:
+            raise MemoryIntegrityError(
+                "memory_identity_scope_invalid",
+                "recollection identity and character instance must exactly match the inheritance packet",
+                status=409,
+            )
+        if packet["authority"].get("orientationOnly") is not True:
+            raise MemoryIntegrityError("memory_recollection_packet_invalid", "recollection requires an orientation-only packet", status=409)
+
+        capsule_ids = _text_list(value["evidenceCapsuleIds"], "request.evidenceCapsuleIds", 200)
+        if not capsule_ids:
+            raise MemoryIntegrityError("memory_recollection_evidence_invalid", "recollection requires permitted exact evidence", status=400)
+        capsules = [self._capsule(identifier) for identifier in capsule_ids]
+        root = self._compaction_node(packet["provenance"]["rootNodeId"])
+        if self._compaction_invalidations(root["nodeId"]):
+            raise MemoryIntegrityError("memory_compaction_root_stale", "stale packet root cannot ground recollection", status=409)
+        manifest = self._compaction_manifest(root["coverageManifest"]["manifestId"])
+        root_occurrences = set(manifest["occurrenceIds"])
+        capsule_occurrences: list[str] = []
+        for capsule in capsules:
+            if capsule["realm"] != packet["content"]["scope"]["realm"]:
+                raise MemoryIntegrityError("evidence_cross_realm", "recollection evidence crosses packet realm", status=409)
+            if capsule.get("timeline") != packet["content"]["scope"]["timeline"]:
+                raise MemoryIntegrityError("evidence_cross_timeline", "recollection evidence crosses packet timeline", status=409)
+            if capsule.get("accessScope") != "local-private":
+                raise MemoryIntegrityError("evidence_inaccessible", "recollection evidence is outside local-private scope", status=403)
+            for selector in [*capsule.get("evidence", []), *capsule.get("counterevidence", [])]:
+                occurrence_id = selector["occurrenceId"]
+                if occurrence_id not in root_occurrences:
+                    raise MemoryIntegrityError(
+                        "memory_recollection_evidence_invalid",
+                        "recollection evidence is outside packet root coverage",
+                        status=409,
+                    )
+                capsule_occurrences.append(occurrence_id)
+
+        state = self.structured_state(packet["provenance"]["structuredStateId"])
+        known_conflicts = {item["localId"] for item in state["conflicts"]}
+        known_uncertainties = {
+            item["localId"]
+            for category in STRUCTURED_STATE_KINDS
+            for item in state["state"][category]
+            if item["truthStatus"] in {"unknown", "contradicted"} or item["knowledgeStatus"] in {"unknown", "misremembered"}
+        }
+        conflict_refs = _text_list(value["conflictRefs"], "request.conflictRefs", 200)
+        uncertainty_refs = _text_list(value["uncertaintyRefs"], "request.uncertaintyRefs", 200)
+        if not set(conflict_refs) <= known_conflicts:
+            raise MemoryIntegrityError("memory_recollection_constraint_invalid", "unknown structured-state conflict reference", status=409)
+        if not set(uncertainty_refs) <= known_uncertainties:
+            raise MemoryIntegrityError("memory_recollection_constraint_invalid", "unknown structured-state uncertainty reference", status=409)
+
+        raw_beliefs = value["perspectiveBeliefs"]
+        if not isinstance(raw_beliefs, list) or len(raw_beliefs) > 100:
+            raise MemoryIntegrityError("memory_contract_invalid", "request.perspectiveBeliefs must contain at most 100 items", status=400)
+        beliefs = []
+        belief_refs = set()
+        for index, raw in enumerate(raw_beliefs):
+            belief = _closed(
+                raw,
+                f"request.perspectiveBeliefs[{index}]",
+                {"beliefRef", "content", "truthStatus", "evidenceCapsuleIds", "conflictRefs"},
+            )
+            belief["beliefRef"] = _text(belief["beliefRef"], f"request.perspectiveBeliefs[{index}].beliefRef", 500)
+            if belief["beliefRef"] in belief_refs:
+                raise MemoryIntegrityError("memory_contract_invalid", "perspective belief references must be unique", status=400)
+            belief_refs.add(belief["beliefRef"])
+            belief["content"] = _text(belief["content"], f"request.perspectiveBeliefs[{index}].content", 2_000)
+            if belief["truthStatus"] not in {"supported", "contested", "unknown", "contradicted"}:
+                raise MemoryIntegrityError("memory_contract_invalid", "perspective belief truth status is unsupported", status=400)
+            belief["evidenceCapsuleIds"] = _text_list(
+                belief["evidenceCapsuleIds"], f"request.perspectiveBeliefs[{index}].evidenceCapsuleIds", 500,
+            )
+            belief["conflictRefs"] = _text_list(
+                belief["conflictRefs"], f"request.perspectiveBeliefs[{index}].conflictRefs", 500,
+            )
+            if not belief["evidenceCapsuleIds"] or not set(belief["evidenceCapsuleIds"]) <= set(capsule_ids):
+                raise MemoryIntegrityError("memory_recollection_evidence_invalid", "perspective belief lacks permitted evidence", status=409)
+            if not set(belief["conflictRefs"]) <= set(conflict_refs):
+                raise MemoryIntegrityError("memory_recollection_constraint_invalid", "perspective belief cites an unselected conflict", status=409)
+            beliefs.append(belief)
+
+        unavailable_media_refs = _text_list(value["unavailableMediaRefs"], "request.unavailableMediaRefs", 100)
+        known_unavailable_media = {
+            attachment["rawBlockDigest"]
+            for occurrence_id in root_occurrences
+            for attachment in self.occurrence(occurrence_id)["representation"]["attachmentReferences"]
+            if attachment["availability"] != "embedded-in-raw-source"
+        }
+        if not set(unavailable_media_refs) <= known_unavailable_media:
+            raise MemoryIntegrityError(
+                "memory_recollection_media_invalid",
+                "unavailable media references must resolve inside packet coverage",
+                status=409,
+            )
+
+        provider_request = {
+            "schemaVersion": RECOLLECTION_REQUEST_VERSION,
+            "inheritancePacketId": packet["packetId"],
+            "executionId": execution_id,
+            "promptRevision": prompt_revision,
+            "purpose": purpose,
+            "identity": {
+                "agentIdentityId": agent_identity_id,
+                "characterInstanceId": character_instance_id,
+            },
+            "scope": packet["content"]["scope"],
+            "inheritancePacket": {
+                "recordDigest": packet["recordDigest"],
+                "content": packet["content"],
+                "omissions": packet["omissions"],
+            },
+            "evidenceCapsuleIds": capsule_ids,
+            "evidenceCapsules": capsules,
+            "conflictRefs": conflict_refs,
+            "uncertaintyRefs": uncertainty_refs,
+            "perspectiveBeliefs": beliefs,
+            "unavailableMediaRefs": unavailable_media_refs,
+            "authority": {
+                "candidateOnly": True,
+                "autobiographicalFact": False,
+                "structuredTruth": False,
+                "acceptedCanon": False,
+                "stateMutationAllowed": False,
+                "toolAuthorityGranted": False,
+                "externalMutationAllowed": False,
+            },
+        }
+        if SECRET_PATTERN.search(recollection_model_prompt(provider_request)):
+            raise MemoryIntegrityError("memory_recollection_secret_detected", "recollection input contains credential-shaped material", status=409)
+        generation_identity = {
+            "requestDigest": recollection_digest_json(provider_request),
+            "providerId": provider_id,
+            "modelId": model_id,
+            "expectedModelRevision": expected_model_revision,
+        }
+        generation_id = f"generated-recollection-{_digest(generation_identity)[:24]}"
+        prior = self.db.one(
+            "SELECT record_json FROM memory_generated_recollections WHERE generation_id=?",
+            (generation_id,),
+        )
+        if prior:
+            return {**json_load(prior["record_json"], {}), "idempotentReplay": True}
+        try:
+            invocation = provider_registry.invoke_generated_recollection(
+                provider_id,
+                provider_request,
+                model_id=model_id,
+            )
+            result = validate_recollection_result(invocation["result"], provider_request)
+        except (ProviderRuntimeError, RecollectionContractError) as error:
+            code = error.code if isinstance(error, ProviderRuntimeError) else "generated_recollection_contract_invalid"
+            safe_detail = str(error) if code == "generated_recollection_contract_invalid" else code
+            raise MemoryIntegrityError(
+                "memory_recollection_unavailable",
+                f"recollection generation failed closed ({safe_detail})",
+                status=503,
+            ) from error
+        provenance = invocation["executionProvenance"]
+        if provenance["modelVersion"] != expected_model_revision:
+            raise MemoryIntegrityError(
+                "memory_recollection_model_revision_mismatch",
+                "recollection provider result does not match the expected model revision",
+                status=409,
+            )
+        if provenance.get("liveExecuted") is not True:
+            raise MemoryIntegrityError("memory_recollection_not_live", "recollection was not executed by a live provider", status=409)
+        serialized_result = json_dump(result)
+        if SECRET_PATTERN.search(serialized_result):
+            raise MemoryIntegrityError("memory_recollection_secret_detected", "recollection output contains credential-shaped material", status=409)
+
+        artifact = self.append_artifact({
+            "lens": "generated-recollection",
+            "sourceOccurrenceIds": list(dict.fromkeys(capsule_occurrences)),
+            "childArtifactIds": [],
+            "summary": result["firstPersonText"] or "The model abstained from generating a recollection.",
+            "assertions": [{
+                "subject": character_instance_id,
+                "content": claim["content"],
+                "assertionType": "generated-recollection-" + claim["epistemicStatus"],
+                "speaker": character_instance_id,
+                "evidenceStatus": "contradicted" if claim["truthStatus"] == "contradicted" else "inferred",
+                "evidenceRefs": claim["evidenceCapsuleIds"],
+                "conflictRefs": claim["constraintRefs"],
+                "sourceTime": None,
+                "validityTime": None,
+                "realm": packet["content"]["scope"]["realm"],
+                "timeline": packet["content"]["scope"]["timeline"],
+                "authorityScope": "candidate-generated-recollection-only",
+            } for claim in result["claims"]],
+            "unresolvedIssues": [
+                *result["omissions"],
+                *[f"Unavailable media not interpreted: {item}" for item in result["unavailableMediaRefs"]],
+            ],
+            "omissionMap": packet["omissions"] and [json_dump(item) for item in packet["omissions"]] or [],
+            "evidenceCapsuleIds": capsule_ids,
+            "operationalStateRefs": [packet["content"]["structuredState"]["stateId"]],
+            "provenance": {
+                "actorId": f"model:generated-recollection:{character_instance_id}",
+                "providerId": provenance["providerId"],
+                "modelRevision": provenance["modelVersion"],
+                "executionId": execution_id,
+                "promptRevision": prompt_revision,
+                "generatedAt": provenance["completedAt"],
+                "liveExecuted": True,
+            },
+            "accessPolicy": "local-private",
+        })
+        identity = {
+            "schemaVersion": GENERATED_RECOLLECTION_VERSION,
+            "owner": "hapa-wisdom-studio-memory",
+            "generationId": generation_id,
+            "inheritancePacketId": packet["packetId"],
+            "artifactId": artifact["artifactId"],
+            "requestDigest": generation_identity["requestDigest"],
+            "invocation": invocation,
+            "result": result,
+            "classification": {
+                "candidateLayer": "generated-recollection",
+                "structuredTruth": False,
+                "acceptedCanon": False,
+                "autobiographicalFact": False,
+            },
+            "authority": {
+                "candidateOnly": True,
+                "stateMutation": False,
+                "canonMutation": False,
+                "manuscriptMutation": False,
+                "toolAuthorityGranted": False,
+                "externalPublication": False,
+                "humanReviewRequired": True,
+            },
+        }
+        record = {**identity, "createdAt": utc_now()}
+        record["recordDigest"] = _digest(record)
+        with self.db.transaction() as connection:
+            connection.execute(
+                "INSERT INTO memory_generated_recollections VALUES (?,?,?,?,?,?)",
+                (
+                    generation_id, packet["packetId"], artifact["artifactId"],
+                    json_dump(record), record["recordDigest"], record["createdAt"],
+                ),
+            )
+            self.db.append_event(
+                "memory.generated-recollection-appended",
+                "generated-recollection",
+                generation_id,
+                {
+                    "recordDigest": record["recordDigest"],
+                    "artifactId": artifact["artifactId"],
+                    "packetId": packet["packetId"],
+                    "modelRevision": expected_model_revision,
+                    "disposition": result["disposition"],
+                },
+                actor_id=execution_id,
+                correlation_id=packet["packetId"],
+                connection=connection,
+            )
+        return {**record, "idempotentReplay": False}
+
     def compile_orientation_packet(self, request: Mapping[str, Any]) -> dict[str, Any]:
         value = _closed(
             request,
@@ -3450,6 +3760,7 @@ class MemoryStore:
             ("memory_compaction_invalidations", "invalidation_id"),
             ("memory_compaction_retrieval_evaluations", "evaluation_id"),
             ("memory_inheritance_packets", "packet_id"),
+            ("memory_generated_recollections", "generation_id"),
             ("memory_packets", "packet_id"),
         )
         counts: dict[str, int] = {}

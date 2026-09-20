@@ -25,6 +25,7 @@ from hapa_wisdom_studio.providers import (
 )
 from hapa_wisdom_studio.cards import digest_text
 from hapa_wisdom_studio.readiness import current_readiness
+from hapa_wisdom_studio.recollection_contract import RESULT_VERSION as RECOLLECTION_RESULT_VERSION
 from hapa_wisdom_studio.server import WisdomHTTPServer
 
 
@@ -74,7 +75,33 @@ class FixtureProviderHandler(BaseHTTPRequestHandler):
             isinstance(body.get("format"), dict)
             and "candidates" in body["format"].get("properties", {})
         ) or "Distill semantic candidates" in str(body.get("prompt", ""))
-        if is_distillation:
+        is_recollection = (
+            isinstance(body.get("format"), dict)
+            and "sourcePacketId" in body["format"].get("properties", {})
+            and "claims" in body["format"].get("properties", {})
+        )
+        if is_recollection:
+            schema = body["format"]
+            packet_id = schema["properties"]["sourcePacketId"]["const"]
+            capsule_id = schema["properties"]["claims"]["items"]["properties"]["evidenceCapsuleIds"]["items"]["enum"][0]
+            result = {
+                "schemaVersion": RECOLLECTION_RESULT_VERSION,
+                "sourcePacketId": packet_id,
+                "disposition": "generated",
+                "firstPersonText": "I remember the exact fixture evidence.",
+                "claims": [{
+                    "content": "The fixture evidence is remembered.",
+                    "epistemicStatus": "remembered",
+                    "truthStatus": "supported",
+                    "evidenceCapsuleIds": [capsule_id],
+                    "constraintRefs": [],
+                    "beliefRef": None,
+                }],
+                "constraintAcknowledgements": [],
+                "unavailableMediaRefs": [],
+                "omissions": [],
+            }
+        elif is_distillation:
             schema = body.get("format", {})
             request_id = schema.get("properties", {}).get("requestId", {}).get("const")
             if not request_id:
@@ -373,6 +400,46 @@ class ProviderRuntimeTests(unittest.TestCase):
             counted = [item for item in FixtureProviderHandler.requests if item["path"] == "/api/chat"][-1]
             self.assertEqual(1, counted["body"]["options"]["num_predict"])
             self.assertFalse(counted["body"]["think"])
+        finally:
+            server.shutdown(); server.server_close(); thread.join(timeout=2)
+
+    def test_ollama_generated_recollection_is_closed_live_and_candidate_only(self):
+        server, thread, endpoint = self._fixture_server()
+        try:
+            registry = self.registry(HAPA_WISDOM_STUDIO_OLLAMA_URL=endpoint)
+            request = {
+                "schemaVersion": "hapa.generated-recollection-request.v1",
+                "inheritancePacketId": "inheritance-packet-fixture",
+                "executionId": "recollection-execution-fixture",
+                "promptRevision": "hapa-generated-recollection-v1",
+                "purpose": "Provider adapter fixture.",
+                "identity": {"agentIdentityId": "agent:fixture", "characterInstanceId": "character:fixture"},
+                "scope": {"realm": "simulation", "timeline": None},
+                "inheritancePacket": {"recordDigest": "1" * 64, "content": {}, "omissions": []},
+                "evidenceCapsuleIds": ["capsule-fixture"],
+                "evidenceCapsules": [],
+                "conflictRefs": [],
+                "uncertaintyRefs": [],
+                "perspectiveBeliefs": [],
+                "unavailableMediaRefs": [],
+                "authority": {"candidateOnly": True},
+            }
+            invocation = registry.invoke_generated_recollection(
+                "ollama-local", request, model_id="fixture-model",
+            )
+            self.assertEqual("hapa.generated-recollection-provider-invocation.v1", invocation["schemaVersion"])
+            self.assertEqual("sha256:" + "a" * 64, invocation["executionProvenance"]["modelVersion"])
+            self.assertTrue(invocation["executionProvenance"]["liveExecuted"])
+            self.assertEqual("candidate-literary-recollection-only", invocation["authority"]["outputDisposition"])
+            self.assertFalse(invocation["authority"]["autobiographicalFact"])
+            posted = [
+                item for item in FixtureProviderHandler.requests
+                if item["path"] == "/api/chat"
+                and "sourcePacketId" in item["body"].get("format", {}).get("properties", {})
+            ][0]
+            self.assertFalse(posted["body"]["think"])
+            self.assertEqual(0.2, posted["body"]["options"]["temperature"])
+            self.assertFalse(posted["body"]["format"]["additionalProperties"])
         finally:
             server.shutdown(); server.server_close(); thread.join(timeout=2)
 

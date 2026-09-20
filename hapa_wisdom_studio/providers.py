@@ -52,6 +52,13 @@ from .memory_role_contract import (
     result_schema as memory_role_result_schema,
     validate_result as validate_memory_role_result,
 )
+from .recollection_contract import (
+    RecollectionContractError,
+    digest_json as recollection_digest_json,
+    model_prompt as recollection_model_prompt,
+    result_schema as recollection_result_schema,
+    validate_result as validate_recollection_result,
+)
 from .readiness import ALL_MODES, build_readiness
 from .semantic_distiller import (
     DISTILLATION_REQUEST_VERSION,
@@ -2118,6 +2125,17 @@ class ProviderAdapter:
             status=409,
         )
 
+    def generate_recollection(
+        self,
+        request: Mapping[str, Any],
+        model_id: str,
+    ) -> tuple[dict[str, Any], dict[str, str]]:
+        raise ProviderRuntimeError(
+            "generated_recollection_not_supported",
+            "This provider adapter does not implement the generated-recollection contract.",
+            status=409,
+        )
+
     def count_chat_tokens(
         self,
         messages: list[dict[str, str]],
@@ -2292,6 +2310,44 @@ class OllamaAdapter(ProviderAdapter):
             result = validate_memory_role_result(raw, request)
         except MemoryRoleContractError as error:
             raise ProviderRuntimeError("memory_role_contract_invalid", str(error), status=409) from error
+        return result, {
+            "providerVersion": compatible["providerVersion"],
+            "modelVersion": model["version"],
+        }
+
+    def generate_recollection(
+        self,
+        request: Mapping[str, Any],
+        model_id: str,
+    ) -> tuple[dict[str, Any], dict[str, str]]:
+        compatible = self.compatibility()
+        model = next((item for item in compatible["models"] if item["id"] == model_id), None)
+        if not model:
+            raise ProviderRuntimeError("model_not_available", "Selected model is not available from this provider.", status=400)
+        payload = {
+            "model": model_id,
+            "stream": False,
+            "format": recollection_result_schema(request),
+            "messages": [{"role": "user", "content": recollection_model_prompt(request)}],
+            "think": False,
+            "options": {"temperature": 0.2, "seed": 0, "num_predict": 3200},
+        }
+        value = _http_json(
+            self.endpoint,
+            "/api/chat",
+            method="POST",
+            payload=payload,
+            timeout=self.card_answer_timeout,
+        )
+        if value.get("done") is not True or value.get("model") != model_id:
+            raise ProviderRuntimeError("provider_model_mismatch", "Provider recollection did not match the selected model.")
+        if not isinstance(value.get("message"), dict) or value["message"].get("role") != "assistant":
+            raise ProviderRuntimeError("provider_malformed_output", "Provider returned an unsupported recollection envelope.")
+        raw = _parse_model_json(value["message"].get("content"), label="generated recollection")
+        try:
+            result = validate_recollection_result(raw, request)
+        except RecollectionContractError as error:
+            raise ProviderRuntimeError("generated_recollection_contract_invalid", str(error), status=409) from error
         return result, {
             "providerVersion": compatible["providerVersion"],
             "modelVersion": model["version"],
@@ -4535,6 +4591,77 @@ class ProviderRegistry:
             "authority": {
                 "outputDisposition": "candidate-only",
                 "selfCertificationAccepted": False,
+                "acceptedHeadWritePerformed": False,
+                "canonMutationPerformed": False,
+                "externalMutationPerformed": False,
+            },
+        }
+
+    def invoke_generated_recollection(
+        self,
+        provider_id: str,
+        request: Mapping[str, Any],
+        *,
+        model_id: str,
+    ) -> dict[str, Any]:
+        """Execute one closed recollection candidate without granting truth or mutation authority."""
+
+        adapter = self._adapter(provider_id)
+        if adapter.test_only or not adapter.production_eligible:
+            raise ProviderRuntimeError(
+                "generated_recollection_provider_ineligible",
+                "Generated recollection requires a production-eligible provider adapter.",
+                status=409,
+            )
+        prompt = recollection_model_prompt(request)
+        started = utc_now()
+        try:
+            result, runtime = adapter.generate_recollection(request, model_id)
+            result = validate_recollection_result(result, request)
+        except RecollectionContractError as error:
+            raise ProviderRuntimeError("generated_recollection_contract_invalid", str(error), status=409) from error
+        serialized = json.dumps(result, ensure_ascii=False, sort_keys=True)
+        secret_values = {
+            str(value)
+            for key, value in self.env.items()
+            if any(marker in key.upper() for marker in ("TOKEN", "SECRET", "API_KEY", "PASSWORD"))
+            and isinstance(value, str)
+            and len(value) >= 8
+        }
+        if any(secret in serialized for secret in secret_values):
+            raise ProviderRuntimeError("provider_secret_echo", "Provider recollection contained protected credential material.")
+        completed = utc_now()
+        configuration = {
+            "providerId": provider_id,
+            "endpoint": adapter.endpoint_display,
+            "adapterId": adapter.adapter_id,
+            "adapterVersion": ADAPTER_VERSION,
+            "modelId": model_id,
+        }
+        return {
+            "schemaVersion": "hapa.generated-recollection-provider-invocation.v1",
+            "executionId": request["executionId"],
+            "sourcePacketId": request["inheritancePacketId"],
+            "promptRevision": request["promptRevision"],
+            "promptDigest": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+            "configurationDigest": recollection_digest_json(configuration),
+            "result": result,
+            "resultDigest": recollection_digest_json(result),
+            "executionProvenance": {
+                "providerId": provider_id,
+                "providerVersion": runtime["providerVersion"],
+                "adapterId": adapter.adapter_id,
+                "adapterVersion": ADAPTER_VERSION,
+                "modelId": model_id,
+                "modelVersion": runtime["modelVersion"],
+                "startedAt": started,
+                "completedAt": completed,
+                "liveExecuted": True,
+            },
+            "authority": {
+                "outputDisposition": "candidate-literary-recollection-only",
+                "autobiographicalFact": False,
+                "structuredTruthMutationPerformed": False,
                 "acceptedHeadWritePerformed": False,
                 "canonMutationPerformed": False,
                 "externalMutationPerformed": False,
