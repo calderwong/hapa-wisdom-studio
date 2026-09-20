@@ -895,3 +895,12 @@ read-only projections. A portable manifest contains digests and origin
 metadata, never source bodies, absolute custody paths, or credentials. Details
 and the complete surface map are in
 `docs/MEMORY_OPERATIONS_API_CLI_2026-09-20.md`.
+
+The browser's Experience projection uses an immutable import ID as its phase
+boundary. Phase episodes join append-only occurrence witnesses to their exact
+witness-bound representations; they do not silently substitute the latest
+conversation representation. The body-free overview and virtualized episode
+table expose source versus ingestion time, partial-order parent references,
+memory levels, RGB receipt labels, and sideways decision/case/character-memory
+references without invoking a model. See
+`docs/MEMORY_EXPERIENCE_BROWSER_2026-09-20.md`.

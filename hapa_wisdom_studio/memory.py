@@ -1144,6 +1144,76 @@ class MemoryStore:
             "items": [json_load(row["record_json"], {}) for row in rows],
         }
 
+    def import_occurrences(self, import_id: str, *, offset: int = 0, limit: int = 100) -> dict[str, Any]:
+        """Return the exact witness sequence and representation captured by one import."""
+        row = self.db.one(
+            "SELECT native_conversation_id FROM memory_imports WHERE import_id=?",
+            (import_id,),
+        )
+        if row is None:
+            raise MemoryIntegrityError("memory_import_unknown", "import was not found", status=404)
+        checked_limit = max(1, min(int(limit), 500))
+        checked_offset = max(0, int(offset))
+        rows = self.db.all(
+            """SELECT w.witness_id,w.source_line,w.raw_line_digest,
+                      o.record_json AS occurrence_json,
+                      r.record_json AS representation_json
+               FROM memory_occurrence_witnesses w
+               JOIN memory_occurrences o ON o.occurrence_id=w.occurrence_id
+               LEFT JOIN memory_witness_representations wr ON wr.witness_id=w.witness_id
+               LEFT JOIN memory_occurrence_representations r
+                 ON r.representation_id=wr.representation_id
+               WHERE w.import_id=?
+               ORDER BY w.source_line,w.witness_id LIMIT ? OFFSET ?""",
+            (import_id, checked_limit, checked_offset),
+        )
+        total = self.db.one(
+            "SELECT count(*) AS n FROM memory_occurrence_witnesses WHERE import_id=?",
+            (import_id,),
+        )
+        items = []
+        exact_representation_count = 0
+        for item in rows:
+            occurrence = json_load(item["occurrence_json"], {})
+            representation = json_load(item["representation_json"], None)
+            if representation is not None:
+                exact_representation_count += 1
+                occurrence["representation"] = {
+                    key: representation[key]
+                    for key in (
+                        "representationId",
+                        "transformationVersion",
+                        "selectorUnits",
+                        "text",
+                        "textDigest",
+                        "credentialRedactions",
+                        "attachmentReferences",
+                    )
+                }
+            occurrence["witness"] = {
+                "witnessId": item["witness_id"],
+                "sourceLine": item["source_line"],
+                "rawLineDigest": item["raw_line_digest"],
+                "representationBinding": (
+                    "witness-bound" if representation is not None else "legacy-occurrence-record"
+                ),
+                "representationRecordDigest": (
+                    representation["recordDigest"] if representation is not None else None
+                ),
+            }
+            items.append(occurrence)
+        return {
+            "schemaVersion": "hapa.import-occurrence-list.v1",
+            "importId": import_id,
+            "nativeConversationId": row["native_conversation_id"],
+            "offset": checked_offset,
+            "limit": checked_limit,
+            "total": total["n"] if total else 0,
+            "exactRepresentationCount": exact_representation_count,
+            "legacyFallbackCount": len(items) - exact_representation_count,
+            "items": items,
+        }
+
     def query(self, query: str, *, limit: int = 20) -> dict[str, Any]:
         checked = _text(query, "query", 500).strip()
         rows = self.db.all(

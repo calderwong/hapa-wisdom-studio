@@ -12,6 +12,7 @@ the Studio store.
 | Doctor / replay integrity | `GET /v1/memory/doctor`; `GET /v1/memory/replay` | `memory doctor`; `memory replay` |
 | Import and resume | durable `memory-import` AI job; AI-job resume/recover routes | `ai-job submit ... memory-import`; `ai-job resume|recover` |
 | Import coverage | `GET /v1/memory/imports/{importId}` | `memory coverage IMPORT_ID` |
+| Experience semantic zoom | `GET /v1/memory/experience-overview`; `GET /v1/memory/imports/{importId}/occurrences` | Read-only browser projection over the same store |
 | Inspect/query | occurrence, representation, conversation, typed-record, and query reads below `/v1/memory` | `memory show|representations|list|query` and typed `*-show` commands |
 | Evidence/context | `POST /v1/memory/capsules`; `POST /v1/memory/context-packets` | `memory capsule`; `memory packet` |
 | RGB inference | bounded qualification primitive or durable `memory-role-inference` AI job | `memory rgb-qualify`; durable `ai-job` commands |
@@ -27,6 +28,11 @@ Long operations use the durable job plane. Each attempt has an immutable lease,
 append-only heartbeats, unit checkpoints, explicit output commit status, linked
 retry ancestry, and expiry-aware recovery. Request-lifetime primitives remain
 available for small, bounded operations and use the same stores and contracts.
+
+The Experience overview is body-free. A bounded phase episode is keyed by
+immutable import ID and joins every witness to the exact representation that
+the import captured. This preserves phase chronology across late imports and
+representation changes. See `docs/MEMORY_EXPERIENCE_BROWSER_2026-09-20.md`.
 
 ## Security and authority
 
@@ -63,4 +69,5 @@ Focused coverage lives in `tests/test_memory_operations.py` and
 `tests/test_memory_surfaces.py`. It verifies direct/CLI parity, bearer
 authentication, closed queries, browser CSRF/origin enforcement, body-free
 portable exports, tamper rejection, and read-only doctor/audit/rebuild/rollback
-operations.
+operations. `tests/test_memory_experience_ui.py` adds virtualized keyboard UI,
+semantic-zoom, RGB-label, no-model, and read-only route coverage.

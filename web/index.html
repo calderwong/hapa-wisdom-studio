@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/tool-authority.css">
   <link rel="stylesheet" href="/avatar-councils.css">
   <link rel="stylesheet" href="/avatar-council-recovery.css">
+  <link rel="stylesheet" href="/memory-experience.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to studio workspace</a>
@@ -718,8 +719,33 @@
       </section>
 
       <section class="view" id="view-lineage" aria-labelledby="view-lineage-title" hidden>
-        <div class="section-header"><div><p class="eyebrow">APPEND-ONLY CASE MEMORY</p><h2 id="view-lineage-title" tabindex="-1">Experience</h2></div><span class="status-dot">History preserved</span></div>
-        <div class="timeline" id="event-timeline" aria-live="polite"></div>
+        <div class="section-header"><div><p class="eyebrow">SOURCE CHRONOLOGY · SEMANTIC ZOOM</p><h2 id="view-lineage-title" tabindex="-1">Experience</h2></div><div class="section-actions"><span class="status-dot amber" id="memory-experience-status" role="status" aria-live="polite">Loading memory custody…</span><button class="secondary compact" id="memory-experience-refresh" type="button">Refresh memory</button></div></div>
+        <div class="truth-warning memory-experience-boundary"><strong>Recorded evidence, not current authority.</strong> Imported text and tool traffic are displayed as historical data. Browsing root → phase → episode → exact source performs no model call and cannot change source, accepted state, canon, or an external system.</div>
+        <section class="memory-experience-summary" id="memory-experience-summary" aria-label="Provider and memory coverage"><div class="empty-state">Loading provider coverage and memory levels…</div></section>
+        <section class="panel memory-experience-panel" aria-labelledby="memory-chronology-title">
+          <div class="panel-heading memory-experience-heading"><div><p class="kicker">PARTIAL ORDER · SOURCE TIME ≠ INGESTION TIME</p><h3 id="memory-chronology-title">Actual turns and tool events</h3></div><div class="memory-rgb-legend" aria-label="Independent memory lenses"><span data-memory-lens="red"><i aria-hidden="true">R</i>Red · literal</span><span data-memory-lens="blue"><i aria-hidden="true">B</i>Blue · interpretive</span><span data-memory-lens="green"><i aria-hidden="true">G</i>Green · reconciliation</span></div></div>
+          <nav class="memory-zoom-path" id="memory-zoom-path" aria-label="Memory semantic zoom"><button type="button" data-memory-zoom="root">Memory root</button><span aria-hidden="true">/</span><button type="button" data-memory-zoom="phase" disabled>Choose phase</button><span aria-hidden="true">/</span><button type="button" data-memory-zoom="episode" disabled>Choose episode</button><span aria-hidden="true">/</span><span id="memory-zoom-source">Exact source</span></nav>
+          <div class="memory-experience-controls">
+            <label for="memory-phase-select"><span>Phase / import</span><select id="memory-phase-select"><option value="">No imports available</option></select></label>
+            <label for="memory-episode-select"><span>Episode / bounded window</span><select id="memory-episode-select"><option value="">No episodes available</option></select></label>
+            <label for="memory-event-filter"><span>Filter loaded events</span><input id="memory-event-filter" type="search" autocomplete="off" placeholder="Role, event type, source ID"></label>
+          </div>
+          <p class="memory-chronology-note" id="memory-chronology-note">Causal parent references are shown when the source recorded them. Source order is never mislabeled as causal order.</p>
+          <div class="memory-experience-layout">
+            <div class="memory-event-viewport" id="memory-event-viewport" role="region" aria-label="Virtualized source occurrence table" tabindex="0">
+              <table class="memory-event-table">
+                <thead><tr><th scope="col">Order / exact source</th><th scope="col">Role & event</th><th scope="col">Source time</th><th scope="col">Ingested</th></tr></thead>
+                <tbody id="memory-event-rows"><tr><td colspan="4"><div class="empty-state">Choose a phase and episode.</div></td></tr></tbody>
+              </table>
+            </div>
+            <article class="memory-source-detail" id="memory-source-detail" tabindex="-1" aria-live="polite"><div class="empty-state">Select an exact source occurrence. The normalized local-private representation appears here with its digest and authority scope.</div></article>
+          </div>
+        </section>
+        <section class="memory-sideways" aria-labelledby="memory-sideways-title">
+          <div class="panel-heading"><div><p class="kicker">SIDEWAYS LINKS · NO RE-INFERENCE</p><h3 id="memory-sideways-title">Decisions, cases, and character memory</h3></div><span class="status-dot">Read-only projections</span></div>
+          <div class="memory-sideways-grid" id="memory-sideways-grid"><div class="empty-state">Loading linked projections…</div></div>
+        </section>
+        <details class="memory-system-ledger"><summary>Studio-wide append-only system events</summary><div class="timeline" id="event-timeline" aria-live="polite"></div></details>
         <section class="panel tool-authority-panel" data-tool-authority-panel aria-labelledby="tool-authority-title">
           <div class="panel-heading tool-authority-heading">
             <div><p class="kicker">CLOSED POLICY · EXACT TARGET · BODY-FREE AUDIT</p><h3 id="tool-authority-title">Tool Authority decisions</h3></div>
@@ -750,5 +776,6 @@
   <script src="/avatar-councils.js" defer></script>
   <script src="/avatar-council-recovery.js" defer></script>
   <script src="/partial-acceptance.js" defer></script>
+  <script src="/memory-experience.js" defer></script>
 </body>
 </html>

@@ -1397,6 +1397,7 @@ reported at `operations.modeOrchestration.contracts`. See
 - [Source review](docs/SOURCE_REVIEW.md)
 - [UI/API/CLI contract](docs/API_CLI_UI.md)
 - [Memory operations API/CLI and portable export](docs/MEMORY_OPERATIONS_API_CLI_2026-09-20.md)
+- [Memory Experience chronology and semantic zoom](docs/MEMORY_EXPERIENCE_BROWSER_2026-09-20.md)
 - [Novel-scale benchmark contract and pinned evidence](docs/NOVEL_SCALE_BENCHMARK.md)
 - [Security and publication boundary](docs/SECURITY_AND_PUBLICATION.md)
 

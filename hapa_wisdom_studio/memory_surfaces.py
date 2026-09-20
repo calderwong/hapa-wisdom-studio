@@ -62,7 +62,7 @@ def handle_memory_get(
         operations = MemoryOperations(db)
         if len(parts) == 3 and parts[2] in {
             "doctor", "audit", "export", "replay", "rebuild-verification",
-            "rollback-verification",
+            "rollback-verification", "experience-overview",
         }:
             _closed_query(query, set(), f"memory {parts[2]}")
             document = {
@@ -72,11 +72,22 @@ def handle_memory_get(
                 "replay": store.replay,
                 "rebuild-verification": operations.rebuild_verification,
                 "rollback-verification": operations.rollback_verification,
+                "experience-overview": operations.experience_overview,
             }[parts[2]]()
             return MemorySurfaceResult(200, document)
         if len(parts) == 4 and parts[2] == "imports":
             _closed_query(query, set(), "memory import coverage")
             return MemorySurfaceResult(200, store.coverage(parts[3]))
+        if len(parts) == 5 and parts[2] == "imports" and parts[4] == "occurrences":
+            values = _closed_query(query, {"offset", "limit"}, "memory import occurrence list")
+            return MemorySurfaceResult(
+                200,
+                store.import_occurrences(
+                    parts[3],
+                    offset=_bounded_int(values.get("offset", "0"), "offset", minimum=0, maximum=10_000_000),
+                    limit=_bounded_int(values.get("limit", "100"), "limit", minimum=1, maximum=500),
+                ),
+            )
         if len(parts) == 4 and parts[2] == "occurrences":
             _closed_query(query, set(), "memory occurrence")
             return MemorySurfaceResult(200, store.occurrence(parts[3]))

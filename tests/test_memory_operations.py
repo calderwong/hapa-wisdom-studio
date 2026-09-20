@@ -81,6 +81,7 @@ class MemoryOperationsTests(unittest.TestCase):
         verified = self.operations.verify_export(manifest)
         rebuild = self.operations.rebuild_verification()
         rollback = self.operations.rollback_verification()
+        overview = self.operations.experience_overview()
 
         self.assertEqual("ok", doctor["sqliteIntegrity"])
         self.assertTrue(doctor["memoryReplayOk"])
@@ -91,6 +92,14 @@ class MemoryOperationsTests(unittest.TestCase):
         self.assertEqual(1, rebuild["sourceBlobCount"])
         self.assertTrue(rebuild["rebuildInputsAvailable"])
         self.assertFalse(rollback["destructiveDeleteRequired"])
+        self.assertEqual(3, overview["root"]["occurrenceCount"])
+        self.assertEqual(1, overview["root"]["phaseCount"])
+        self.assertEqual(3, overview["phases"][0]["witnessCount"])
+        self.assertEqual(3, overview["phases"][0]["witnessRepresentationBoundCount"])
+        self.assertEqual(0, overview["phases"][0]["legacyOccurrenceFallbackCount"])
+        self.assertEqual(1, len(overview["phases"][0]["episodes"]))
+        self.assertFalse(overview["authority"]["modelInvocationPerformed"])
+        self.assertNotIn("brass key", json.dumps(overview))
         self.assertEqual(before, self.db.counts())
 
     def test_portable_manifest_excludes_bodies_paths_and_credentials_and_fails_closed(self) -> None:
@@ -144,6 +153,7 @@ class MemoryOperationsTests(unittest.TestCase):
             "memory-operations-audit.schema.json",
             "memory-rebuild-verification.schema.json",
             "memory-rollback-verification.schema.json",
+            "memory-experience-overview.schema.json",
         )
         for name in names:
             schema = json.loads((ROOT / "schemas" / name).read_text(encoding="utf-8"))
@@ -156,6 +166,10 @@ class MemoryOperationsTests(unittest.TestCase):
         self.assertEqual(
             "GET /v1/memory/doctor",
             manifest["memoryOperationsPlane"]["studioApi"]["doctor"],
+        )
+        self.assertEqual(
+            "GET /v1/memory/experience-overview",
+            manifest["memoryOperationsPlane"]["studioApi"]["experienceOverview"],
         )
 
 

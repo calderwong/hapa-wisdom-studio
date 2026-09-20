@@ -15,6 +15,7 @@ DOCTOR_VERSION = "hapa.memory-doctor.v1"
 AUDIT_VERSION = "hapa.memory-operations-audit.v1"
 REBUILD_VERSION = "hapa.memory-rebuild-verification.v1"
 ROLLBACK_VERSION = "hapa.memory-rollback-verification.v1"
+EXPERIENCE_OVERVIEW_VERSION = "hapa.memory-experience-overview.v1"
 
 _DIGEST = re.compile(r"^[a-f0-9]{64}$")
 _PORTABLE_TABLES = (
@@ -82,6 +83,177 @@ class MemoryOperations:
             "missingTriggers": sorted(expected - actual),
             "unexpectedMemoryTriggers": sorted(actual - expected),
         }
+
+    def _table_exists(self, table: str) -> bool:
+        return self.db.one(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name=?", (table,)
+        ) is not None
+
+    def experience_overview(self) -> dict[str, Any]:
+        """Build a source-body-free hierarchy for the Experience browser."""
+        episode_size = 100
+        phases = []
+        provider_totals: dict[str, dict[str, Any]] = {}
+        for row in self.db.all(
+            "SELECT record_json FROM memory_imports ORDER BY created_at,import_id"
+        ):
+            record = json_load(row["record_json"], {})
+            coverage = record.get("coverage", {})
+            provider = record.get("provider", "unknown")
+            actual = int(coverage.get("actualMessageCount", 0))
+            occurrences = int(coverage.get("occurrenceCount", 0))
+            witnesses = int(coverage.get("witnessCount", occurrences))
+            bound_row = self.db.one(
+                """SELECT COUNT(*) AS n FROM memory_occurrence_witnesses w
+                   JOIN memory_witness_representations wr ON wr.witness_id=w.witness_id
+                   WHERE w.import_id=?""",
+                (record["importId"],),
+            )
+            bound_witnesses = int(bound_row["n"] if bound_row else 0)
+            total = provider_totals.setdefault(
+                provider,
+                {
+                    "provider": provider,
+                    "importCount": 0,
+                    "occurrenceCount": 0,
+                    "actualMessageCount": 0,
+                    "toolCallCount": 0,
+                    "toolResultCount": 0,
+                    "attachmentReferenceCount": 0,
+                    "credentialRedactionCount": 0,
+                },
+            )
+            total["importCount"] += 1
+            total["occurrenceCount"] += occurrences
+            total["actualMessageCount"] += actual
+            for key in (
+                "toolCallCount", "toolResultCount", "attachmentReferenceCount",
+                "credentialRedactionCount",
+            ):
+                total[key] += int(coverage.get(key, 0))
+            episode_count = (witnesses + episode_size - 1) // episode_size
+            phases.append(
+                {
+                    "phaseId": record["importId"],
+                    "provider": provider,
+                    "nativeConversationId": record["nativeConversationId"],
+                    "realm": record["realm"],
+                    "authorityScope": record["authorityScope"],
+                    "createdAt": record["createdAt"],
+                    "blobDigest": record["blobDigest"],
+                    "recordDigest": record["recordDigest"],
+                    "sourceCount": int(coverage.get("sourceCount", 0)),
+                    "occurrenceCount": occurrences,
+                    "witnessCount": witnesses,
+                    "witnessRepresentationBoundCount": bound_witnesses,
+                    "legacyOccurrenceFallbackCount": witnesses - bound_witnesses,
+                    "actualMessageCount": actual,
+                    "toolCallCount": int(coverage.get("toolCallCount", 0)),
+                    "toolResultCount": int(coverage.get("toolResultCount", 0)),
+                    "firstSourceTime": coverage.get("firstSourceTime"),
+                    "lastSourceTime": coverage.get("lastSourceTime"),
+                    "completeClaim": coverage.get("completeClaim") is True,
+                    "episodes": [
+                        {
+                            "episodeId": f"{record['importId']}:episode:{index + 1}",
+                            "ordinal": index + 1,
+                            "offset": index * episode_size,
+                            "limit": episode_size,
+                        }
+                        for index in range(episode_count)
+                    ],
+                }
+            )
+        level_rows = self.db.all(
+            "SELECT level,COUNT(*) AS n FROM memory_compaction_nodes GROUP BY level ORDER BY level"
+        )
+        levels = [
+            {"level": "exact-source", "count": self.db.one("SELECT COUNT(*) AS n FROM memory_occurrences")["n"]},
+            *[{"level": row["level"], "count": row["n"]} for row in level_rows],
+            {"level": "structured-perspective", "count": self.db.one("SELECT COUNT(*) AS n FROM memory_structured_states")["n"]},
+            {"level": "generated-recollection", "count": self.db.one("SELECT COUNT(*) AS n FROM memory_generated_recollections")["n"]},
+        ]
+        rgb = [
+            dict(row)
+            for row in self.db.all(
+                "SELECT role,outcome,COUNT(*) AS count FROM memory_role_receipts GROUP BY role,outcome ORDER BY role,outcome"
+            )
+        ]
+        decisions = []
+        if self._table_exists("wisdom_candidate_decisions"):
+            for row in self.db.all(
+                "SELECT record_json FROM wisdom_candidate_decisions ORDER BY decided_at DESC,id DESC LIMIT 50"
+            ):
+                record = json_load(row["record_json"], {})
+                decisions.append(
+                    {
+                        "decisionId": record.get("decisionId"),
+                        "candidateId": record.get("candidateId"),
+                        "decision": record.get("decision"),
+                        "actorId": record.get("actorId"),
+                        "decidedAt": record.get("decidedAt"),
+                        "decisionDigest": record.get("decisionDigest"),
+                    }
+                )
+        cases = []
+        if self._table_exists("card_governance_cases"):
+            cases = [
+                {
+                    "caseId": row["id"],
+                    "cardId": row["card_id"],
+                    "cardRevisionId": row["card_revision_id"],
+                    "caseType": row["case_type"],
+                    "truthStatus": json_load(row["record_json"], {}).get("truthStatus"),
+                    "observedAt": row["observed_at"],
+                    "caseDigest": row["case_digest"],
+                }
+                for row in self.db.all(
+                    "SELECT id,card_id,card_revision_id,case_type,record_json,case_digest,observed_at FROM card_governance_cases ORDER BY observed_at DESC,id DESC LIMIT 50"
+                )
+            ]
+        character_memory = [
+            {
+                "stateId": row["state_id"],
+                "characterInstanceId": row["character_instance_id"],
+                "realm": row["realm"],
+                "timeline": row["timeline"],
+                "createdAt": row["created_at"],
+                "recordDigest": row["record_digest"],
+            }
+            for row in self.db.all(
+                "SELECT state_id,character_instance_id,realm,timeline,created_at,record_digest FROM memory_structured_states ORDER BY created_at DESC,state_id DESC LIMIT 50"
+            )
+        ]
+        return _seal(
+            {
+                "schemaVersion": EXPERIENCE_OVERVIEW_VERSION,
+                "root": {
+                    "rootId": "hapa-wisdom-studio-memory",
+                    "phaseCount": len(phases),
+                    "occurrenceCount": self.db.one("SELECT COUNT(*) AS n FROM memory_occurrences")["n"],
+                    "episodeSize": episode_size,
+                },
+                "providerCoverage": list(provider_totals.values()),
+                "phases": phases,
+                "memoryLevels": levels,
+                "rgbCoverage": rgb,
+                "sideways": {
+                    "decisions": decisions,
+                    "cases": cases,
+                    "characterMemory": character_memory,
+                },
+                "authority": {
+                    "sourceMutationPerformed": False,
+                    "modelInvocationPerformed": False,
+                    "canonMutationPerformed": False,
+                    "acceptedStateMutationPerformed": False,
+                    "externalWritebackPerformed": False,
+                },
+                "generatedAt": utc_now(),
+                "overviewDigest": "",
+            },
+            "overviewDigest",
+        )
 
     def doctor(self) -> dict[str, Any]:
         integrity = self.db.connection.execute("PRAGMA integrity_check").fetchone()[0]
@@ -315,5 +487,5 @@ class MemoryOperations:
 
 __all__ = [
     "AUDIT_VERSION", "DOCTOR_VERSION", "EXPORT_VERSION", "MemoryOperations",
-    "REBUILD_VERSION", "ROLLBACK_VERSION", "VERIFY_VERSION",
+    "EXPERIENCE_OVERVIEW_VERSION", "REBUILD_VERSION", "ROLLBACK_VERSION", "VERIFY_VERSION",
 ]

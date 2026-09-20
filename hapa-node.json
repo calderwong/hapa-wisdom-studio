@@ -340,6 +340,7 @@
     "memoryReplay": "http://127.0.0.1:8800/v1/memory/replay",
     "memoryRebuildVerification": "http://127.0.0.1:8800/v1/memory/rebuild-verification",
     "memoryRollbackVerification": "http://127.0.0.1:8800/v1/memory/rollback-verification",
+    "memoryExperienceOverview": "http://127.0.0.1:8800/v1/memory/experience-overview",
     "wisdomCandidates": "http://127.0.0.1:8800/v1/wisdom-candidates",
     "cardExperienceAppendSchema": "schemas/card-experience-append-request.schema.json",
     "cardExperienceEventSchema": "schemas/card-experience-event.schema.json",
@@ -375,6 +376,7 @@
     "memoryOperationsAuditSchema": "schemas/memory-operations-audit.schema.json",
     "memoryRebuildVerificationSchema": "schemas/memory-rebuild-verification.schema.json",
     "memoryRollbackVerificationSchema": "schemas/memory-rollback-verification.schema.json",
+    "memoryExperienceOverviewSchema": "schemas/memory-experience-overview.schema.json",
     "contextPacketManifestSchema": "schemas/context-packet-manifest.schema.json",
     "evidenceAnchorSchema": "schemas/evidence-anchor.schema.json",
     "evidenceAnchorProjectionSchema": "schemas/evidence-anchor-projection.schema.json",
@@ -499,6 +501,7 @@
     "authenticated-memory-api-cli-parity",
     "body-free-portable-memory-manifests",
     "read-only-memory-rebuild-rollback-verification",
+    "accessible-memory-chronology-semantic-zoom",
     "append-only-card-lifecycle-governance",
     "hash-linked-card-experience-v2",
     "experience-correction-and-supersession",
@@ -1516,7 +1519,8 @@
       "portableManifest": "schemas/memory-portable-manifest.schema.json",
       "portableManifestVerification": "schemas/memory-portable-manifest-verification.schema.json",
       "rebuildVerification": "schemas/memory-rebuild-verification.schema.json",
-      "rollbackVerification": "schemas/memory-rollback-verification.schema.json"
+      "rollbackVerification": "schemas/memory-rollback-verification.schema.json",
+      "experienceOverview": "schemas/memory-experience-overview.schema.json"
     },
     "studioApi": {
       "doctor": "GET /v1/memory/doctor",
@@ -1526,12 +1530,15 @@
       "inspectAndQuery": "GET /v1/memory/{resource}",
       "boundedPrimitives": "POST /v1/memory/{operation}",
       "wisdomCandidates": "GET|POST /v1/wisdom-candidates",
-      "wisdomCandidateDecision": "POST /v1/wisdom-candidates/{candidateId}/decision"
+      "wisdomCandidateDecision": "POST /v1/wisdom-candidates/{candidateId}/decision",
+      "experienceOverview": "GET /v1/memory/experience-overview",
+      "experiencePhaseEpisode": "GET /v1/memory/imports/{importId}/occurrences"
     },
     "cli": "memory doctor|audit|export|export-verify|rebuild-verify|rollback-verify|benchmark plus import, inspect, query, compact, expand, context packet and replay commands",
     "longWorkBoundary": "Memory import, recursive compaction, live role inference, benchmark, creative actor, and scene work execute through restart-safe durable AI jobs with resume and recovery rather than request-lifetime state.",
     "securityBoundary": "Every API route uses the Studio bearer-or-session authentication gate; browser mutation additionally requires exact Origin and session-bound double-submit CSRF, and all routes retain global host, rate, body-size, timeout, and URL-credential checks.",
     "exportBoundary": "Portable manifests contain stable IDs, record digests, timestamps, counts, and body-free source-blob metadata. They exclude raw and normalized bodies, absolute custody paths, and credentials; export verification performs no write.",
+    "experienceBoundary": "The Experience browser reads provider coverage, exact occurrence metadata and normalized local-private source on explicit selection, source and ingestion times, partial-order parent references, semantic-zoom levels, RGB receipt labels, decisions, cases, and character-memory references without invoking a model or mutating any record.",
     "authority": "Memory operations remain append-only proposal/evidence custody. Doctor, audit, export, rebuild verification, and rollback verification are read-only; no operation accepts prose, promotes canon, moves an accepted head, or performs external writeback."
   },
   "benchmarkPlane": {

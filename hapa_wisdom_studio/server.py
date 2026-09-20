@@ -186,6 +186,7 @@ CAPABILITIES = {
         "recursive-bounded-memory-compaction", "orientation-only-context-packet-compilation",
         "deterministic-memory-replay", "authenticated-memory-api-cli-parity",
         "body-free-portable-memory-manifests", "read-only-memory-rebuild-rollback-verification",
+        "accessible-memory-chronology-semantic-zoom",
         "experience-correction-and-supersession", "deterministic-card-health-replay-and-recovery",
         "lineage-events", "ui-api-cli-parity", "provider-neutral-avatar-contract",
         "provider-adapter-runtime", "semantic-output-contracts", "append-only-semantic-ledger",

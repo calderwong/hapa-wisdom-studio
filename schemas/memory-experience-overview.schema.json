@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/memory-experience-overview.schema.json",
+  "title": "Body-free Experience chronology and semantic-zoom overview",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "root", "providerCoverage", "phases", "memoryLevels", "rgbCoverage", "sideways", "authority", "generatedAt", "overviewDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-experience-overview.v1"},
+    "root": {"$ref": "#/$defs/root"},
+    "providerCoverage": {"type": "array", "items": {"$ref": "#/$defs/providerCoverage"}},
+    "phases": {"type": "array", "items": {"$ref": "#/$defs/phase"}},
+    "memoryLevels": {"type": "array", "items": {"$ref": "#/$defs/level"}},
+    "rgbCoverage": {"type": "array", "items": {"$ref": "#/$defs/rgb"}},
+    "sideways": {"$ref": "#/$defs/sideways"},
+    "authority": {"$ref": "#/$defs/authority"},
+    "generatedAt": {"type": "string"},
+    "overviewDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "$defs": {
+    "root": {
+      "type": "object", "additionalProperties": false,
+      "required": ["rootId", "phaseCount", "occurrenceCount", "episodeSize"],
+      "properties": {
+        "rootId": {"const": "hapa-wisdom-studio-memory"}, "phaseCount": {"type": "integer", "minimum": 0},
+        "occurrenceCount": {"type": "integer", "minimum": 0}, "episodeSize": {"type": "integer", "minimum": 1}
+      }
+    },
+    "providerCoverage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["provider", "importCount", "occurrenceCount", "actualMessageCount", "toolCallCount", "toolResultCount", "attachmentReferenceCount", "credentialRedactionCount"],
+      "properties": {
+        "provider": {"type": "string"}, "importCount": {"type": "integer", "minimum": 0},
+        "occurrenceCount": {"type": "integer", "minimum": 0}, "actualMessageCount": {"type": "integer", "minimum": 0},
+        "toolCallCount": {"type": "integer", "minimum": 0}, "toolResultCount": {"type": "integer", "minimum": 0},
+        "attachmentReferenceCount": {"type": "integer", "minimum": 0}, "credentialRedactionCount": {"type": "integer", "minimum": 0}
+      }
+    },
+    "episode": {
+      "type": "object", "additionalProperties": false,
+      "required": ["episodeId", "ordinal", "offset", "limit"],
+      "properties": {
+        "episodeId": {"type": "string"}, "ordinal": {"type": "integer", "minimum": 1},
+        "offset": {"type": "integer", "minimum": 0}, "limit": {"type": "integer", "minimum": 1}
+      }
+    },
+    "phase": {
+      "type": "object", "additionalProperties": false,
+      "required": ["phaseId", "provider", "nativeConversationId", "realm", "authorityScope", "createdAt", "blobDigest", "recordDigest", "sourceCount", "occurrenceCount", "witnessCount", "witnessRepresentationBoundCount", "legacyOccurrenceFallbackCount", "actualMessageCount", "toolCallCount", "toolResultCount", "firstSourceTime", "lastSourceTime", "completeClaim", "episodes"],
+      "properties": {
+        "phaseId": {"type": "string"}, "provider": {"type": "string"}, "nativeConversationId": {"type": "string"},
+        "realm": {"type": "string"}, "authorityScope": {"type": "string"}, "createdAt": {"type": "string"},
+        "blobDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}, "recordDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "sourceCount": {"type": "integer", "minimum": 0}, "occurrenceCount": {"type": "integer", "minimum": 0},
+        "witnessCount": {"type": "integer", "minimum": 0},
+        "witnessRepresentationBoundCount": {"type": "integer", "minimum": 0},
+        "legacyOccurrenceFallbackCount": {"type": "integer", "minimum": 0},
+        "actualMessageCount": {"type": "integer", "minimum": 0}, "toolCallCount": {"type": "integer", "minimum": 0},
+        "toolResultCount": {"type": "integer", "minimum": 0}, "firstSourceTime": {"type": ["string", "null"]},
+        "lastSourceTime": {"type": ["string", "null"]}, "completeClaim": {"type": "boolean"},
+        "episodes": {"type": "array", "items": {"$ref": "#/$defs/episode"}}
+      }
+    },
+    "level": {
+      "type": "object", "additionalProperties": false, "required": ["level", "count"],
+      "properties": {"level": {"type": "string"}, "count": {"type": "integer", "minimum": 0}}
+    },
+    "rgb": {
+      "type": "object", "additionalProperties": false, "required": ["role", "outcome", "count"],
+      "properties": {"role": {"enum": ["red", "green", "blue"]}, "outcome": {"type": "string"}, "count": {"type": "integer", "minimum": 0}}
+    },
+    "decision": {
+      "type": "object", "additionalProperties": false,
+      "required": ["decisionId", "candidateId", "decision", "actorId", "decidedAt", "decisionDigest"],
+      "properties": {
+        "decisionId": {"type": ["string", "null"]}, "candidateId": {"type": ["string", "null"]},
+        "decision": {"type": ["string", "null"]}, "actorId": {"type": ["string", "null"]},
+        "decidedAt": {"type": ["string", "null"]}, "decisionDigest": {"type": ["string", "null"]}
+      }
+    },
+    "case": {
+      "type": "object", "additionalProperties": false,
+      "required": ["caseId", "cardId", "cardRevisionId", "caseType", "truthStatus", "observedAt", "caseDigest"],
+      "properties": {
+        "caseId": {"type": "string"}, "cardId": {"type": "string"}, "cardRevisionId": {"type": "string"},
+        "caseType": {"type": "string"}, "truthStatus": {"type": ["string", "null"]}, "observedAt": {"type": "string"},
+        "caseDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "characterMemory": {
+      "type": "object", "additionalProperties": false,
+      "required": ["stateId", "characterInstanceId", "realm", "timeline", "createdAt", "recordDigest"],
+      "properties": {
+        "stateId": {"type": "string"}, "characterInstanceId": {"type": "string"}, "realm": {"type": "string"},
+        "timeline": {"type": ["string", "null"]}, "createdAt": {"type": "string"},
+        "recordDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "sideways": {
+      "type": "object", "additionalProperties": false,
+      "required": ["decisions", "cases", "characterMemory"],
+      "properties": {
+        "decisions": {"type": "array", "items": {"$ref": "#/$defs/decision"}},
+        "cases": {"type": "array", "items": {"$ref": "#/$defs/case"}},
+        "characterMemory": {"type": "array", "items": {"$ref": "#/$defs/characterMemory"}}
+      }
+    },
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sourceMutationPerformed", "modelInvocationPerformed", "canonMutationPerformed", "acceptedStateMutationPerformed", "externalWritebackPerformed"],
+      "properties": {
+        "sourceMutationPerformed": {"const": false}, "modelInvocationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false}, "acceptedStateMutationPerformed": {"const": false},
+        "externalWritebackPerformed": {"const": false}
+      }
+    }
+  }
+}

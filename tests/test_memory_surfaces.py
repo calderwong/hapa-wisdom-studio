@@ -103,6 +103,19 @@ class MemorySurfaceTests(unittest.TestCase):
         self.assertEqual(200, status)
         self.assertEqual(self.imported["coverage"], coverage)
 
+        status, phase, _ = self.request(
+            f"/v1/memory/imports/{self.imported['importId']}/occurrences?offset=0&limit=1",
+            headers=self.bearer,
+        )
+        self.assertEqual(200, status)
+        self.assertEqual(self.imported["importId"], phase["importId"])
+        self.assertEqual(1, len(phase["items"]))
+        self.assertEqual(1, phase["exactRepresentationCount"])
+        self.assertEqual(0, phase["legacyFallbackCount"])
+        self.assertEqual(1, phase["items"][0]["witness"]["sourceLine"])
+        self.assertEqual("witness-bound", phase["items"][0]["witness"]["representationBinding"])
+        self.assertIn("representationRecordDigest", phase["items"][0]["witness"])
+
         status, queried, _ = self.request(
             "/v1/memory/query?q=brass%20key&limit=5", headers=self.bearer
         )
@@ -114,6 +127,14 @@ class MemorySurfaceTests(unittest.TestCase):
         )
         self.assertEqual(400, status)
         self.assertEqual("memory_surface_contract_invalid", error["code"])
+
+        status, overview, _ = self.request(
+            "/v1/memory/experience-overview", headers=self.bearer
+        )
+        self.assertEqual(200, status)
+        self.assertFalse(overview["authority"]["modelInvocationPerformed"])
+        self.assertEqual(2, overview["root"]["occurrenceCount"])
+        self.assertNotIn("brass key", json.dumps(overview))
 
         status, candidates, _ = self.request(
             "/v1/wisdom-candidates", headers=self.bearer
@@ -169,6 +190,29 @@ class MemorySurfaceTests(unittest.TestCase):
         )
         self.assertEqual(200, status)
         self.assertEqual(manifest["manifestDigest"], verified_bearer["manifestDigest"])
+
+    def test_legacy_import_without_representation_links_remains_visible_and_truth_labeled(self) -> None:
+        with Database(self.db_path) as db:
+            db.connection.executescript(
+                """DROP TRIGGER memory_witness_representations_no_delete;
+                   DROP TRIGGER memory_occurrence_representations_no_delete;
+                   DELETE FROM memory_witness_representations;
+                   DELETE FROM memory_occurrence_representations;"""
+            )
+            db.connection.commit()
+        status, phase, _ = self.request(
+            f"/v1/memory/imports/{self.imported['importId']}/occurrences?offset=0&limit=1",
+            headers=self.bearer,
+        )
+        self.assertEqual(200, status)
+        self.assertEqual(1, len(phase["items"]))
+        self.assertEqual(0, phase["exactRepresentationCount"])
+        self.assertEqual(1, phase["legacyFallbackCount"])
+        self.assertEqual(
+            "legacy-occurrence-record",
+            phase["items"][0]["witness"]["representationBinding"],
+        )
+        self.assertIsNone(phase["items"][0]["witness"]["representationRecordDigest"])
 
 
 if __name__ == "__main__":

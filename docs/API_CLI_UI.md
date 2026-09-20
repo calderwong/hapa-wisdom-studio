@@ -2133,3 +2133,11 @@ same global HTTP security envelope as every other `/v1/*` route. Long-running
 import, compaction, role inference, benchmark, actor, and scene work use the
 restart-safe AI-job plane; bounded inspection and compilation primitives use
 the same origin stores directly.
+
+The Experience pane adds a no-model semantic-zoom read path over that store.
+`GET /v1/memory/experience-overview` returns the body-free root, provider and
+phase projection. `GET /v1/memory/imports/{importId}/occurrences` returns one
+bounded, witness-ordered phase episode with the exact representation captured
+by that import. The virtualized keyboard table can then open exact source and
+navigate sideways to decisions, Card cases, or character memory without a
+provider call or write. See `docs/MEMORY_EXPERIENCE_BROWSER_2026-09-20.md`.
