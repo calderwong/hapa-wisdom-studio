@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/avatar-councils.css">
   <link rel="stylesheet" href="/avatar-council-recovery.css">
   <link rel="stylesheet" href="/memory-experience.css">
+  <link rel="stylesheet" href="/memory-inspector.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to studio workspace</a>
@@ -122,6 +123,17 @@
 
       <section class="view" id="view-story" aria-labelledby="view-story-title" hidden>
         <div class="section-header"><div><p class="eyebrow">ONE SOURCE · MANY PROJECTIONS</p><h2 id="view-story-title" tabindex="-1">Story World</h2></div><div class="segmented" id="story-tabs" role="group" aria-label="Story World projection"><button class="active" type="button" data-type="scene" aria-pressed="true">Scenes</button><button type="button" data-type="character" aria-pressed="false">Characters</button><button type="button" data-type="plot_point" aria-pressed="false">Plot</button><button type="button" data-type="timeline_event" aria-pressed="false">Timeline</button></div></div>
+        <section class="panel memory-inspector-panel" id="memory-inspector" aria-labelledby="memory-inspector-title">
+          <div class="panel-heading memory-inspector-heading"><div><p class="kicker">ACTUAL · RED · BLUE · GREEN · PERSPECTIVE</p><h3 id="memory-inspector-title">Memory Inspector</h3></div><div class="button-row"><span class="status-dot amber" id="memory-inspector-status" role="status" aria-live="polite">Loading authoritative stores…</span><button class="ghost compact" id="memory-inspector-refresh" type="button">Refresh inspector</button></div></div>
+          <p class="memory-inspector-boundary"><strong>Compare projections without collapsing them.</strong> Claims, omissions, conflicts, stale ancestors, re-compaction diffs, timeline forks, canon snapshots, incarnations, and point-in-time character knowledge retain their exact stored authority. Editing appends an annotation, proposal, or decision; it never edits source, accepted state, canon, or manuscript prose.</p>
+          <div class="memory-inspector-counts" id="memory-inspector-counts" aria-live="polite"></div>
+          <div class="segmented memory-inspector-lenses" id="memory-inspector-lenses" role="group" aria-label="Memory comparison lens"><button class="active" type="button" data-inspector-lens="actual" aria-pressed="true">Actual</button><button type="button" data-inspector-lens="red" aria-pressed="false">Red</button><button type="button" data-inspector-lens="blue" aria-pressed="false">Blue</button><button type="button" data-inspector-lens="green" aria-pressed="false">Green</button><button type="button" data-inspector-lens="perspective" aria-pressed="false">Perspective</button></div>
+          <div class="memory-inspector-layout"><nav class="memory-inspector-records" id="memory-inspector-records" aria-label="Records in selected memory lens"><div class="empty-state">Loading lens records…</div></nav><article class="memory-inspector-detail" id="memory-inspector-detail" tabindex="-1" aria-live="polite"><div class="empty-state">Choose a record to inspect its evidence and authority.</div></article></div>
+          <div class="memory-inspector-diagnostics"><section><div class="panel-heading"><div><p class="kicker">RECURSIVE COMPACTION</p><h4>Staleness and re-compaction diffs</h4></div></div><div id="memory-inspector-compactions"><div class="empty-state">No compaction nodes loaded.</div></div></section><section><div class="panel-heading"><div><p class="kicker">STORY WORLD IDENTITY</p><h4>Timelines, canon snapshots, and incarnations</h4></div></div><div id="memory-inspector-identities"><div class="empty-state">No identity bindings loaded.</div></div></section></div>
+          <section class="memory-character-knowledge" aria-labelledby="memory-character-knowledge-title"><div class="panel-heading"><div><p class="kicker">OBSERVATION BOUNDARIES · STORY/DISCOURSE TIME</p><h4 id="memory-character-knowledge-title">Point-in-time character knowledge</h4></div></div><div id="memory-character-knowledge"><div class="empty-state">No append-only knowledge/belief model loaded for this project.</div></div></section>
+          <form class="memory-inspector-annotation" id="memory-inspector-annotation-form"><div><p class="kicker">APPEND-ONLY INSPECTOR ENTRY</p><h4>Record an annotation, proposal, or decision</h4><p id="memory-inspector-annotation-target" class="fine-print">Select a stored record first.</p></div><label><span>Entry kind</span><select id="memory-inspector-entry-kind"><option value="annotation">Annotation</option><option value="proposal">Proposal</option><option value="decision">Decision</option></select></label><label><span>Note</span><textarea id="memory-inspector-note" required maxlength="8000" placeholder="What should a reviewer know?"></textarea></label><label><span>Rationale</span><textarea id="memory-inspector-rationale" required maxlength="8000" placeholder="Why is this entry warranted by the inspected record?"></textarea></label><button class="secondary" id="memory-inspector-append" type="submit" disabled>Append without mutation</button></form>
+          <details class="memory-inspector-history"><summary>Inspector annotation, proposal, and decision history <span id="memory-inspector-annotation-count">0</span></summary><div id="memory-inspector-annotations"><div class="empty-state">No inspector entries yet.</div></div></details>
+        </section>
         <section class="panel causality-panel" id="causality-panel" aria-labelledby="causality-title" aria-describedby="causality-scope">
           <div class="panel-heading causality-heading">
             <div><p class="kicker">SEALED CAUSAL ANALYSIS · READ ONLY</p><h3 id="causality-title">Causality graph</h3></div>
@@ -777,5 +789,6 @@
   <script src="/avatar-council-recovery.js" defer></script>
   <script src="/partial-acceptance.js" defer></script>
   <script src="/memory-experience.js" defer></script>
+  <script src="/memory-inspector.js" defer></script>
 </body>
 </html>

@@ -604,6 +604,17 @@ def parser() -> argparse.ArgumentParser:
     memory_recollection.add_argument("request", help="Exact evidence-linked generated recollection request JSON string or path")
     memory_recollection_show = memory_sub.add_parser("recollection-show")
     memory_recollection_show.add_argument("generation_id")
+    memory_inspector = memory_sub.add_parser("inspector")
+    memory_inspector.add_argument("--project-id")
+    memory_inspector_entries = memory_sub.add_parser("inspector-entries")
+    memory_inspector_entries.add_argument("--target-type")
+    memory_inspector_entries.add_argument("--target-id")
+    memory_inspector_entries.add_argument("--limit", type=int, default=200)
+    memory_inspector_entry = memory_sub.add_parser("inspector-entry")
+    memory_inspector_entry.add_argument("request", help="Exact append-only inspector entry request JSON string or path")
+    memory_inspector_entry.add_argument("--actor-id", default="human:authenticated-cli")
+    memory_inspector_entry_show = memory_sub.add_parser("inspector-entry-show")
+    memory_inspector_entry_show.add_argument("annotation_id")
     memory_sub.add_parser("bridge-map")
     memory_bridge_enqueue = memory_sub.add_parser("bridge-enqueue")
     memory_bridge_enqueue.add_argument("request", help="Exact portable memory bridge enqueue request JSON string or path")
@@ -1887,7 +1898,7 @@ def main(argv: list[str] | None = None) -> int:
             elif subcommand in {
                 "capsule", "reconcile", "artifact", "packet", "rgb-qualify", "state-compile",
                 "compact", "compact-invalidate", "compact-expand", "compact-evaluate", "inheritance-packet",
-                "recollection",
+                "recollection", "inspector-entry",
             }:
                 request = load_json_arg(args.request)
                 if not isinstance(request, dict):
@@ -1918,6 +1929,8 @@ def main(argv: list[str] | None = None) -> int:
                     result = store.compile_inheritance_packet(request, provider_registry)
                 elif subcommand == "recollection":
                     result = store.generate_recollection(request, provider_registry)
+                elif subcommand == "inspector-entry":
+                    result = store.append_inspector_annotation(request, actor_id=args.actor_id)
                 else:
                     result = store.compile_orientation_packet(request)
             elif subcommand == "artifact-show":
@@ -1934,6 +1947,16 @@ def main(argv: list[str] | None = None) -> int:
                 result = store.inheritance_packet(args.packet_id)
             elif subcommand == "recollection-show":
                 result = store.generated_recollection(args.generation_id)
+            elif subcommand == "inspector":
+                result = operations.inspector_overview(args.project_id)
+            elif subcommand == "inspector-entries":
+                result = store.inspector_annotations(
+                    target_type=args.target_type,
+                    target_id=args.target_id,
+                    limit=args.limit,
+                )
+            elif subcommand == "inspector-entry-show":
+                result = store.inspector_annotation(args.annotation_id)
             elif subcommand == "bridge-map":
                 result = ownership_map()
             elif subcommand in {"bridge-enqueue", "bridge-ack", "bridge-revoke"}:

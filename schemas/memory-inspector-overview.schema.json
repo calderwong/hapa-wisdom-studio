@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/memory-inspector-overview.schema.json",
+  "title": "Memory Inspector and Story World identity/knowledge overview",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "projectId", "lenses", "qualificationCount", "compactions", "characterKnowledge", "identityAndTime", "annotations", "counts", "authority", "generatedAt", "overviewDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-inspector-overview.v1"},
+    "projectId": {"type": ["string", "null"]},
+    "lenses": {
+      "type": "object", "additionalProperties": false,
+      "required": ["actual", "red", "blue", "green", "perspective"],
+      "properties": {
+        "actual": {"type": "object"}, "red": {"type": "array"}, "blue": {"type": "array"},
+        "green": {"type": "array"}, "perspective": {"type": "array"}
+      }
+    },
+    "qualificationCount": {"type": "integer", "minimum": 0},
+    "compactions": {"type": "array"},
+    "characterKnowledge": {"type": "array"},
+    "identityAndTime": {
+      "type": "object", "additionalProperties": false,
+      "required": ["timelineIds", "canonSnapshots", "incarnations"],
+      "properties": {
+        "timelineIds": {"type": "array", "items": {"type": "string"}},
+        "canonSnapshots": {"type": "array", "items": {"type": "string"}},
+        "incarnations": {"type": "array"}
+      }
+    },
+    "annotations": {"type": "array", "items": {"$ref": "memory-inspector-annotation.schema.json"}},
+    "counts": {"type": "object"},
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["readOnlyProjection", "modelInvocationPerformed", "sourceMutationPerformed", "acceptedStateMutationPerformed", "canonMutationPerformed", "manuscriptMutationPerformed", "inspectorEditsAppendAnnotationsOnly"],
+      "properties": {
+        "readOnlyProjection": {"const": true}, "modelInvocationPerformed": {"const": false},
+        "sourceMutationPerformed": {"const": false}, "acceptedStateMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false}, "manuscriptMutationPerformed": {"const": false},
+        "inspectorEditsAppendAnnotationsOnly": {"const": true}
+      }
+    },
+    "generatedAt": {"type": "string"},
+    "overviewDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

@@ -145,6 +145,21 @@ class MemoryOperationsTests(unittest.TestCase):
         )
         self.assertTrue(cli_verification["valid"])
 
+        inspector = self.invoke_cli("memory", "inspector", "--project-id", "project-fixture")
+        self.assertEqual(3, inspector["counts"]["actual"])
+        entry_request = {
+            "targetType": "actual", "targetId": "memory-actual-root",
+            "entryKind": "annotation", "note": "CLI parity fixture.",
+            "rationale": "The inspector contract requires the same append-only primitive.",
+            "clientRequestId": "memory-operations-cli-entry-1", "parentAnnotationId": None,
+        }
+        entry = self.invoke_cli("memory", "inspector-entry", json.dumps(entry_request))
+        listed = self.invoke_cli(
+            "memory", "inspector-entries", "--target-type", "actual",
+            "--target-id", "memory-actual-root",
+        )
+        self.assertEqual(entry["annotationId"], listed["items"][0]["annotationId"])
+
     def test_operation_contract_schemas_are_closed_and_manifest_ready(self) -> None:
         names = (
             "memory-portable-manifest.schema.json",
@@ -154,6 +169,8 @@ class MemoryOperationsTests(unittest.TestCase):
             "memory-rebuild-verification.schema.json",
             "memory-rollback-verification.schema.json",
             "memory-experience-overview.schema.json",
+            "memory-inspector-overview.schema.json",
+            "memory-inspector-annotation.schema.json",
         )
         for name in names:
             schema = json.loads((ROOT / "schemas" / name).read_text(encoding="utf-8"))
@@ -170,6 +187,10 @@ class MemoryOperationsTests(unittest.TestCase):
         self.assertEqual(
             "GET /v1/memory/experience-overview",
             manifest["memoryOperationsPlane"]["studioApi"]["experienceOverview"],
+        )
+        self.assertEqual(
+            "GET /v1/memory/inspector-overview?projectId={projectId}",
+            manifest["memoryOperationsPlane"]["studioApi"]["inspectorOverview"],
         )
 
 

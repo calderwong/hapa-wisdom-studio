@@ -75,6 +75,26 @@ def handle_memory_get(
                 "experience-overview": operations.experience_overview,
             }[parts[2]]()
             return MemorySurfaceResult(200, document)
+        if len(parts) == 3 and parts[2] == "inspector-overview":
+            values = _closed_query(query, {"projectId"}, "memory inspector overview")
+            return MemorySurfaceResult(
+                200, operations.inspector_overview(values.get("projectId"))
+            )
+        if len(parts) == 3 and parts[2] == "inspector-annotations":
+            values = _closed_query(
+                query, {"targetType", "targetId", "limit"},
+                "memory inspector annotation list",
+            )
+            return MemorySurfaceResult(
+                200,
+                store.inspector_annotations(
+                    target_type=values.get("targetType"),
+                    target_id=values.get("targetId"),
+                    limit=_bounded_int(
+                        values.get("limit", "200"), "limit", minimum=1, maximum=2_000
+                    ),
+                ),
+            )
         if len(parts) == 4 and parts[2] == "imports":
             _closed_query(query, set(), "memory import coverage")
             return MemorySurfaceResult(200, store.coverage(parts[3]))
@@ -125,6 +145,7 @@ def handle_memory_get(
             "compactions": store.compaction_node,
             "inheritance-packets": store.inheritance_packet,
             "recollections": store.generated_recollection,
+            "inspector-annotations": store.inspector_annotation,
         }
         if len(parts) == 4 and parts[2] in readers:
             _closed_query(query, set(), f"memory {parts[2]} inspection")
@@ -193,6 +214,9 @@ def handle_memory_post(
             "inheritance-packets": lambda value: store.compile_inheritance_packet(value, providers),
             "recollections": lambda value: store.generate_recollection(value, providers),
             "context-packets": store.compile_orientation_packet,
+            "inspector-annotations": lambda value: store.append_inspector_annotation(
+                value, actor_id=actor_id
+            ),
         }
         if len(parts) == 3 and parts[2] in operations_map:
             return MemorySurfaceResult(201, operations_map[parts[2]](body))

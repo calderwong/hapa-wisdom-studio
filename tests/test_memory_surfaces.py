@@ -136,11 +136,71 @@ class MemorySurfaceTests(unittest.TestCase):
         self.assertEqual(2, overview["root"]["occurrenceCount"])
         self.assertNotIn("brass key", json.dumps(overview))
 
+        status, inspector, _ = self.request(
+            "/v1/memory/inspector-overview?projectId=project-fixture",
+            headers=self.bearer,
+        )
+        self.assertEqual(200, status)
+        self.assertEqual(2, inspector["counts"]["actual"])
+        self.assertTrue(inspector["authority"]["inspectorEditsAppendAnnotationsOnly"])
+        self.assertFalse(inspector["authority"]["sourceMutationPerformed"])
+        self.assertNotIn("brass key", json.dumps(inspector))
+
         status, candidates, _ = self.request(
             "/v1/wisdom-candidates", headers=self.bearer
         )
         self.assertEqual(200, status)
         self.assertEqual([], candidates["items"])
+
+    def test_inspector_edits_append_entries_without_mutating_source(self) -> None:
+        with Database(self.db_path) as db:
+            before_occurrences = db.one("SELECT COUNT(*) AS n FROM memory_occurrences")["n"]
+        request = {
+            "targetType": "actual",
+            "targetId": "memory-actual-root",
+            "entryKind": "proposal",
+            "note": "Review the source boundary before adopting this interpretation.",
+            "rationale": "The Actual lens records occurrence custody, not omniscient truth.",
+            "clientRequestId": "surface-inspector-proposal-1",
+            "parentAnnotationId": None,
+        }
+        status, created, _ = self.request(
+            "/v1/memory/inspector-annotations", "POST", request, self.bearer
+        )
+        self.assertEqual(201, status)
+        self.assertEqual("candidate-not-applied", created["status"])
+        self.assertFalse(created["authority"]["sourceMutationPerformed"])
+        self.assertFalse(created["authority"]["canonMutationPerformed"])
+
+        status, replayed, _ = self.request(
+            "/v1/memory/inspector-annotations", "POST", request, self.bearer
+        )
+        self.assertEqual(201, status)
+        self.assertTrue(replayed["idempotentReplay"])
+        self.assertEqual(created["annotationId"], replayed["annotationId"])
+
+        status, listed, _ = self.request(
+            "/v1/memory/inspector-annotations?targetType=actual&targetId=memory-actual-root",
+            headers=self.bearer,
+        )
+        self.assertEqual(200, status)
+        self.assertEqual(1, listed["count"])
+        self.assertEqual(created["annotationId"], listed["items"][0]["annotationId"])
+        invalid = dict(request)
+        invalid["targetId"] = "missing-source-root"
+        invalid["clientRequestId"] = "surface-inspector-proposal-missing"
+        status, error, _ = self.request(
+            "/v1/memory/inspector-annotations", "POST", invalid, self.bearer
+        )
+        self.assertEqual(404, status)
+        self.assertEqual("memory_inspector_annotation_target_unknown", error["code"])
+        with Database(self.db_path) as db:
+            self.assertEqual(before_occurrences, db.one("SELECT COUNT(*) AS n FROM memory_occurrences")["n"])
+            with self.assertRaisesRegex(Exception, "append-only"):
+                db.connection.execute(
+                    "UPDATE memory_inspector_annotations SET entry_kind='decision' WHERE annotation_id=?",
+                    (created["annotationId"],),
+                )
 
     def test_portable_export_and_browser_mutation_preserve_security_boundaries(self) -> None:
         status, manifest, _ = self.request("/v1/memory/export", headers=self.bearer)

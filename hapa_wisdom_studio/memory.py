@@ -43,6 +43,7 @@ COMPACTION_RETRIEVAL_VERSION = "hapa.memory-compaction-retrieval-evaluation.v1"
 INHERITANCE_PACKET_VERSION = "hapa.inheritance-packet.v1"
 GENERATED_RECOLLECTION_VERSION = RECOLLECTION_VERSION
 PACKET_VERSION = "hapa.context-packet-manifest.v1"
+INSPECTOR_ANNOTATION_VERSION = "hapa.memory-inspector-annotation.v1"
 PARSER_VERSION = "hapa.codex-rollout-parser.v3"
 TOOL_CALL_TYPES = {
     "custom_tool_call",
@@ -728,6 +729,21 @@ class MemoryStore:
               record_digest TEXT NOT NULL UNIQUE,
               created_at TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS memory_inspector_annotations (
+              annotation_id TEXT PRIMARY KEY,
+              target_type TEXT NOT NULL,
+              target_id TEXT NOT NULL,
+              entry_kind TEXT NOT NULL CHECK(entry_kind IN ('annotation','proposal','decision')),
+              parent_annotation_id TEXT REFERENCES memory_inspector_annotations(annotation_id),
+              client_request_id TEXT NOT NULL,
+              actor_id TEXT NOT NULL,
+              record_json TEXT NOT NULL,
+              record_digest TEXT NOT NULL UNIQUE,
+              created_at TEXT NOT NULL,
+              UNIQUE(actor_id,client_request_id)
+            );
+            CREATE INDEX IF NOT EXISTS idx_memory_inspector_annotation_target
+              ON memory_inspector_annotations(target_type,target_id,created_at,annotation_id);
             """
         )
         for table in (
@@ -750,6 +766,7 @@ class MemoryStore:
             "memory_inheritance_packets",
             "memory_generated_recollections",
             "memory_packets",
+            "memory_inspector_annotations",
         ):
             self.db.connection.executescript(
                 f"""
@@ -762,6 +779,214 @@ class MemoryStore:
                 """
             )
         self.db.connection.commit()
+
+    def append_inspector_annotation(
+        self,
+        request: Mapping[str, Any],
+        *,
+        actor_id: str,
+    ) -> dict[str, Any]:
+        """Append an inspector note without mutating any inspected source."""
+        value = _closed(
+            request,
+            "request",
+            {
+                "targetType", "targetId", "entryKind", "note", "rationale",
+                "clientRequestId", "parentAnnotationId",
+            },
+        )
+        target_type = value["targetType"]
+        if target_type not in {
+            "actual", "red", "blue", "green", "perspective", "structured-state",
+            "compaction", "character-knowledge", "timeline", "canon-snapshot",
+        }:
+            raise MemoryIntegrityError(
+                "memory_inspector_annotation_invalid",
+                "request.targetType is unsupported",
+                status=400,
+            )
+        entry_kind = value["entryKind"]
+        if entry_kind not in {"annotation", "proposal", "decision"}:
+            raise MemoryIntegrityError(
+                "memory_inspector_annotation_invalid",
+                "request.entryKind is unsupported",
+                status=400,
+            )
+        target_id = _text(value["targetId"], "request.targetId", 500)
+        target_exists = False
+        if target_type == "actual":
+            target_exists = target_id == "memory-actual-root"
+        elif target_type in {"red", "blue", "green"}:
+            target_exists = self.db.one(
+                "SELECT artifact_id FROM memory_artifacts WHERE artifact_id=? AND lens=?",
+                (target_id, target_type),
+            ) is not None
+        elif target_type in {"perspective", "structured-state"}:
+            target_exists = self.db.one(
+                "SELECT state_id FROM memory_structured_states WHERE state_id=?",
+                (target_id,),
+            ) is not None
+        elif target_type == "compaction":
+            target_exists = self.db.one(
+                "SELECT node_id FROM memory_compaction_nodes WHERE node_id=?",
+                (target_id,),
+            ) is not None
+        elif target_type == "character-knowledge":
+            table = self.db.one(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name='knowledge_state_revisions'"
+            )
+            target_exists = bool(table) and self.db.one(
+                "SELECT revision_id FROM knowledge_state_revisions WHERE revision_id=?",
+                (target_id,),
+            ) is not None
+        elif target_type in {"timeline", "canon-snapshot"}:
+            for row in self.db.all("SELECT record_json FROM memory_structured_states"):
+                perspective = json_load(row["record_json"], {}).get("perspective", {})
+                candidate = (
+                    perspective.get("timeline")
+                    if target_type == "timeline"
+                    else perspective.get("canonSnapshotRef")
+                )
+                if candidate == target_id:
+                    target_exists = True
+                    break
+        if not target_exists:
+            raise MemoryIntegrityError(
+                "memory_inspector_annotation_target_unknown",
+                "inspector annotation target was not found in an authoritative store",
+                status=404,
+            )
+        parent_annotation_id = value["parentAnnotationId"]
+        if parent_annotation_id is not None:
+            parent_annotation_id = _text(
+                parent_annotation_id, "request.parentAnnotationId", 200
+            )
+            if self.db.one(
+                "SELECT annotation_id FROM memory_inspector_annotations WHERE annotation_id=?",
+                (parent_annotation_id,),
+            ) is None:
+                raise MemoryIntegrityError(
+                    "memory_inspector_annotation_parent_unknown",
+                    "parent inspector annotation was not found",
+                    status=404,
+                )
+        identity = {
+            "schemaVersion": INSPECTOR_ANNOTATION_VERSION,
+            "owner": "hapa-wisdom-studio-memory",
+            "targetType": target_type,
+            "targetId": target_id,
+            "entryKind": entry_kind,
+            "note": _text(value["note"], "request.note", 8_000),
+            "rationale": _text(value["rationale"], "request.rationale", 8_000),
+            "clientRequestId": _text(value["clientRequestId"], "request.clientRequestId", 500),
+            "parentAnnotationId": parent_annotation_id,
+            "actorId": _text(actor_id, "actorId", 500),
+            "status": {
+                "annotation": "recorded-not-applied",
+                "proposal": "candidate-not-applied",
+                "decision": "decision-recorded-no-source-mutation",
+            }[entry_kind],
+            "authority": {
+                "sourceMutationPerformed": False,
+                "acceptedStateMutationPerformed": False,
+                "canonMutationPerformed": False,
+                "manuscriptMutationPerformed": False,
+                "externalPublicationPerformed": False,
+            },
+        }
+        annotation_id = f"memory-inspector-{entry_kind}-{_digest(identity)[:24]}"
+        record = {
+            **identity,
+            "annotationId": annotation_id,
+            "createdAt": utc_now(),
+        }
+        record["recordDigest"] = _digest(record)
+        with self.db.transaction() as connection:
+            prior = connection.execute(
+                "SELECT record_json FROM memory_inspector_annotations WHERE actor_id=? AND client_request_id=?",
+                (identity["actorId"], identity["clientRequestId"]),
+            ).fetchone()
+            if prior:
+                existing = json_load(prior[0], {})
+                if existing.get("annotationId") != annotation_id:
+                    raise MemoryIntegrityError(
+                        "memory_inspector_annotation_idempotency_conflict",
+                        "clientRequestId was already used for a different inspector entry",
+                        status=409,
+                    )
+                return {**existing, "idempotentReplay": True}
+            connection.execute(
+                "INSERT INTO memory_inspector_annotations VALUES (?,?,?,?,?,?,?,?,?,?)",
+                (
+                    annotation_id, identity["targetType"], identity["targetId"],
+                    entry_kind, parent_annotation_id, identity["clientRequestId"],
+                    identity["actorId"], json_dump(record), record["recordDigest"],
+                    record["createdAt"],
+                ),
+            )
+            self.db.append_event(
+                "memory.inspector-entry-appended",
+                "memory-inspector-annotation",
+                annotation_id,
+                {
+                    "targetType": identity["targetType"],
+                    "targetId": identity["targetId"],
+                    "entryKind": entry_kind,
+                    "recordDigest": record["recordDigest"],
+                    "sourceMutationPerformed": False,
+                },
+                actor_id=identity["actorId"],
+                correlation_id=identity["targetId"],
+                connection=connection,
+            )
+        return {**record, "idempotentReplay": False}
+
+    def inspector_annotation(self, annotation_id: str) -> dict[str, Any]:
+        row = self.db.one(
+            "SELECT record_json FROM memory_inspector_annotations WHERE annotation_id=?",
+            (_text(annotation_id, "annotationId", 200),),
+        )
+        if row is None:
+            raise MemoryIntegrityError(
+                "memory_inspector_annotation_unknown",
+                "inspector annotation was not found",
+                status=404,
+            )
+        return json_load(row["record_json"], {})
+
+    def inspector_annotations(
+        self,
+        *,
+        target_type: str | None = None,
+        target_id: str | None = None,
+        limit: int = 200,
+    ) -> dict[str, Any]:
+        clauses: list[str] = []
+        params: list[Any] = []
+        if target_type is not None:
+            clauses.append("target_type=?")
+            params.append(target_type)
+        if target_id is not None:
+            clauses.append("target_id=?")
+            params.append(target_id)
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        params.append(limit)
+        rows = self.db.all(
+            f"SELECT record_json FROM memory_inspector_annotations{where} ORDER BY created_at DESC,annotation_id DESC LIMIT ?",
+            tuple(params),
+        )
+        return {
+            "schemaVersion": "hapa.memory-inspector-annotation-list.v1",
+            "targetType": target_type,
+            "targetId": target_id,
+            "items": [json_load(row["record_json"], {}) for row in rows],
+            "count": len(rows),
+            "authority": {
+                "readOnlyProjection": True,
+                "sourceMutationPerformed": False,
+                "canonMutationPerformed": False,
+            },
+        }
 
     def import_codex_rollout(
         self,

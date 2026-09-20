@@ -16,6 +16,7 @@ AUDIT_VERSION = "hapa.memory-operations-audit.v1"
 REBUILD_VERSION = "hapa.memory-rebuild-verification.v1"
 ROLLBACK_VERSION = "hapa.memory-rollback-verification.v1"
 EXPERIENCE_OVERVIEW_VERSION = "hapa.memory-experience-overview.v1"
+INSPECTOR_OVERVIEW_VERSION = "hapa.memory-inspector-overview.v1"
 
 _DIGEST = re.compile(r"^[a-f0-9]{64}$")
 _PORTABLE_TABLES = (
@@ -35,6 +36,7 @@ _PORTABLE_TABLES = (
     ("memory_inheritance_packets", "packet_id"),
     ("memory_generated_recollections", "generation_id"),
     ("memory_packets", "packet_id"),
+    ("memory_inspector_annotations", "annotation_id"),
 )
 
 
@@ -254,6 +256,159 @@ class MemoryOperations:
             },
             "overviewDigest",
         )
+
+    def inspector_overview(self, project_id: str | None = None) -> dict[str, Any]:
+        """Project the existing memory and story-knowledge stores into one inspector."""
+        artifacts: dict[str, list[dict[str, Any]]] = {"red": [], "blue": [], "green": []}
+        for row in self.db.all(
+            "SELECT record_json FROM memory_artifacts WHERE lens IN ('red','blue','green') ORDER BY created_at DESC,artifact_id DESC LIMIT 150"
+        ):
+            record = json_load(row["record_json"], {})
+            lens = record.get("lens")
+            if lens in artifacts:
+                artifacts[lens].append({
+                    key: copy.deepcopy(record.get(key))
+                    for key in (
+                        "artifactId", "lens", "inputSnapshotDigest", "summary", "assertions",
+                        "unresolvedIssues", "omissionMap", "evidenceCapsuleIds", "provenance",
+                        "status", "createdAt", "recordDigest",
+                    )
+                })
+
+        structured_states = []
+        timeline_ids: set[str] = set()
+        for row in self.db.all(
+            "SELECT record_json FROM memory_structured_states ORDER BY created_at DESC,state_id DESC LIMIT 100"
+        ):
+            record = json_load(row["record_json"], {})
+            perspective = record.get("perspective", {})
+            if perspective.get("timeline"):
+                timeline_ids.add(str(perspective["timeline"]))
+            structured_states.append({
+                key: copy.deepcopy(record.get(key))
+                for key in (
+                    "stateId", "qualification", "perspective", "authorization", "summary",
+                    "state", "proposedChanges", "conflicts", "unresolvedIssues", "omissionMap",
+                    "authority", "status", "createdAt", "recordDigest",
+                )
+            })
+
+        compactions = []
+        for row in self.db.all(
+            "SELECT node_id FROM memory_compaction_nodes ORDER BY created_at DESC,node_id DESC LIMIT 200"
+        ):
+            record = self.store.compaction_node(row["node_id"])
+            compactions.append({
+                key: copy.deepcopy(record.get(key))
+                for key in (
+                    "nodeId", "level", "realm", "timeline", "structuredStateId",
+                    "sourceOccurrenceIds", "childNodeIds", "summary", "keyClaims",
+                    "unresolvedIssues", "omissionMap", "crossLinks", "coverageManifest",
+                    "supersedesNodeId", "recompactionDiff", "projection", "authority",
+                    "status", "createdAt", "recordDigest",
+                )
+            })
+
+        knowledge_models: list[dict[str, Any]] = []
+        if self._table_exists("knowledge_state_revisions"):
+            params: tuple[Any, ...] = ()
+            where = ""
+            if project_id:
+                where = " WHERE project_id=?"
+                params = (project_id,)
+            seen: set[str] = set()
+            for row in self.db.all(
+                f"SELECT record_json FROM knowledge_state_revisions{where} ORDER BY created_at DESC,revision_id DESC",
+                params,
+            ):
+                record = json_load(row["record_json"], {})
+                model_id = record.get("modelId")
+                if not model_id or model_id in seen:
+                    continue
+                seen.add(model_id)
+                temporal = record.get("temporalBinding", {})
+                if temporal.get("temporalModelId"):
+                    timeline_ids.add(str(temporal["temporalModelId"]))
+                knowledge_models.append({
+                    key: copy.deepcopy(record.get(key))
+                    for key in (
+                        "projectId", "modelId", "revisionId", "sequence", "modelVersion",
+                        "parentRevisionId", "acceptedHead", "temporalBinding", "identityBindings",
+                        "claims", "accessStates", "knowledgeIndex", "conflicts", "authority",
+                        "truthBoundary", "createdAt", "recordDigest",
+                    )
+                })
+                if len(knowledge_models) >= 50:
+                    break
+
+        annotations = self.store.inspector_annotations(limit=200)["items"]
+        occurrence_count = int(
+            self.db.one("SELECT COUNT(*) AS n FROM memory_occurrences")["n"]
+        )
+        qualification_count = int(
+            self.db.one("SELECT COUNT(*) AS n FROM memory_role_qualifications")["n"]
+        )
+        result = {
+            "schemaVersion": INSPECTOR_OVERVIEW_VERSION,
+            "projectId": project_id,
+            "lenses": {
+                "actual": {
+                    "sourceOccurrenceCount": occurrence_count,
+                    "claimPolicy": "immutable-recorded-occurrences-only",
+                },
+                "red": artifacts["red"],
+                "blue": artifacts["blue"],
+                "green": artifacts["green"],
+                "perspective": structured_states,
+            },
+            "qualificationCount": qualification_count,
+            "compactions": compactions,
+            "characterKnowledge": knowledge_models,
+            "identityAndTime": {
+                "timelineIds": sorted(timeline_ids),
+                "canonSnapshots": sorted({
+                    str(item.get("perspective", {}).get("canonSnapshotRef"))
+                    for item in structured_states
+                    if item.get("perspective", {}).get("canonSnapshotRef")
+                }),
+                "incarnations": [
+                    {
+                        "characterInstanceId": item.get("perspective", {}).get("characterInstanceId"),
+                        "agentIdentityId": item.get("perspective", {}).get("agentIdentityId"),
+                        "compilerExecutionId": item.get("perspective", {}).get("compilerExecutionId"),
+                        "realm": item.get("perspective", {}).get("realm"),
+                        "timeline": item.get("perspective", {}).get("timeline"),
+                        "canonSnapshotRef": item.get("perspective", {}).get("canonSnapshotRef"),
+                        "knowledgeCutoff": item.get("perspective", {}).get("knowledgeCutoff"),
+                        "stateId": item.get("stateId"),
+                    }
+                    for item in structured_states
+                ],
+            },
+            "annotations": annotations,
+            "counts": {
+                "actual": occurrence_count,
+                "red": len(artifacts["red"]),
+                "blue": len(artifacts["blue"]),
+                "green": len(artifacts["green"]),
+                "perspective": len(structured_states),
+                "compactions": len(compactions),
+                "characterKnowledgeModels": len(knowledge_models),
+                "annotations": len(annotations),
+            },
+            "authority": {
+                "readOnlyProjection": True,
+                "modelInvocationPerformed": False,
+                "sourceMutationPerformed": False,
+                "acceptedStateMutationPerformed": False,
+                "canonMutationPerformed": False,
+                "manuscriptMutationPerformed": False,
+                "inspectorEditsAppendAnnotationsOnly": True,
+            },
+            "generatedAt": utc_now(),
+            "overviewDigest": "",
+        }
+        return _seal(result, "overviewDigest")
 
     def doctor(self) -> dict[str, Any]:
         integrity = self.db.connection.execute("PRAGMA integrity_check").fetchone()[0]

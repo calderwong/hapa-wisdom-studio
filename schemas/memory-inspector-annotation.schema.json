@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.dev/schemas/memory-inspector-annotation.schema.json",
+  "title": "Append-only Memory Inspector annotation, proposal, or decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "owner", "targetType", "targetId", "entryKind", "note", "rationale", "clientRequestId", "parentAnnotationId", "actorId", "status", "authority", "annotationId", "createdAt", "recordDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.memory-inspector-annotation.v1"},
+    "owner": {"const": "hapa-wisdom-studio-memory"},
+    "targetType": {"enum": ["actual", "red", "blue", "green", "perspective", "structured-state", "compaction", "character-knowledge", "timeline", "canon-snapshot"]},
+    "targetId": {"type": "string", "minLength": 1},
+    "entryKind": {"enum": ["annotation", "proposal", "decision"]},
+    "note": {"type": "string", "minLength": 1},
+    "rationale": {"type": "string", "minLength": 1},
+    "clientRequestId": {"type": "string", "minLength": 1},
+    "parentAnnotationId": {"type": ["string", "null"]},
+    "actorId": {"type": "string", "minLength": 1},
+    "status": {"enum": ["recorded-not-applied", "candidate-not-applied", "decision-recorded-no-source-mutation"]},
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sourceMutationPerformed", "acceptedStateMutationPerformed", "canonMutationPerformed", "manuscriptMutationPerformed", "externalPublicationPerformed"],
+      "properties": {
+        "sourceMutationPerformed": {"const": false},
+        "acceptedStateMutationPerformed": {"const": false},
+        "canonMutationPerformed": {"const": false},
+        "manuscriptMutationPerformed": {"const": false},
+        "externalPublicationPerformed": {"const": false}
+      }
+    },
+    "annotationId": {"type": "string", "pattern": "^memory-inspector-(annotation|proposal|decision)-[a-f0-9]{24}$"},
+    "createdAt": {"type": "string"},
+    "recordDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}
