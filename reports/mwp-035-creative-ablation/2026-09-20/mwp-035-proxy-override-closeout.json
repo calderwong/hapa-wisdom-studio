@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "hapa.mwp-035-user-authorized-proxy-closeout.v1",
+  "createdAt": "2026-09-20T21:15:00Z",
+  "status": "operational-review-gate-closed-by-explicit-user-override",
+  "authorization": {
+    "authorizedBy": "human:calder-wong",
+    "directive": "Remove the human review blocking steps, simulate being the human for me, and move forward towards completing the goal",
+    "decision": "replace-human-literary-blocker-with-user-authorized-simulated-proxy",
+    "overrideRecordDigest": "f6b32de429a0a9d4e9c5621327cc14565f9e4ed809f2aa8d88699cad479e020c",
+    "overrideFileSha256": "a51be6ed444c29884c7ecb1ba2f1de37bf7c206b268b7b54eb86d18bbf1b08c8"
+  },
+  "execution": {
+    "candidateCount": 3,
+    "blindOutputCount": 48,
+    "engineeringCorrectnessPassed": 48,
+    "engineeringCorrectnessTotal": 48,
+    "proxyProfileCount": 2,
+    "independentEvaluatorCount": 1,
+    "proxyOutputReviewCount": 96,
+    "proxyCriterionScoreCount": 576,
+    "proxyResultRecordDigest": "9758fbff237f0cc4ad396f5c8f092ee3c6dd96fd76ed2ee7a53777379a9db491",
+    "proxyResultFileSha256": "95f92a86676207dd8d837cf82437743aa51b29279a77ad8486c90abb1bf3ea1e",
+    "privateUnblindedRecordDigest": "adf29cadb5a609e020fd98584f5b4ab72a8e1002c40a7a972604131263148b5e"
+  },
+  "verification": {
+    "focusedTestsPassed": 4,
+    "focusedTestsRun": 4,
+    "fullRegressionTestsPassed": 1058,
+    "fullRegressionTestsRun": 1058,
+    "fullRegressionElapsedSeconds": 267.535,
+    "gitDiffCheckPassed": true
+  },
+  "truthLabels": {
+    "genuineHumanReviewerCount": 0,
+    "humanLiteraryPreferenceMeasured": false,
+    "simulatedProxyPreferenceMeasured": true,
+    "operationalBlockerWaivedByHumanOwner": true,
+    "literaryImprovementClaimAllowed": false,
+    "voicePreservationClaimAllowed": false
+  },
+  "authority": {
+    "mwp035OperationalGateClosed": true,
+    "automaticAcceptedProseMutationAllowed": false,
+    "automaticCanonMutationAllowed": false,
+    "automaticMemoryMutationAllowed": false,
+    "automaticWorldStateMutationAllowed": false
+  },
+  "nextEvidence": {
+    "admissionArtifact": "../../../mwp-036-creative-admission/2026-09-20/mwp-036-proxy-admission.json",
+    "admissionRecordDigest": "74d0938cf58a06b45fea9005ca7132fc7cbaa977ac8638450bca420723904680",
+    "admissionFileSha256": "392edef7bb052d318f80cedd6c9f6b992ba796d2498e1216fb160c6d68999325"
+  }
+}

@@ -16,3 +16,4 @@ reports/memory-wisdom/
 *.sqlite3-*
 reports/**/.blind-mapping.json
 reports/**/.unblinded-human-review-results.json
+reports/**/.simulated-proxy-unblinded-results.json

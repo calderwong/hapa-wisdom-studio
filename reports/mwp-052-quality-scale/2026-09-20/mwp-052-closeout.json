@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "hapa.mwp-052-closeout.v1",
+  "createdAt": "2026-09-20T22:45:00Z",
+  "status": "complete-with-expansion-gate-failed",
+  "qualityScaleReport": {
+    "recordDigest": "50f27236a88ff27bb23f4d371ebf4a8334c96eec9fef6bf26447c4f2baf8ad89",
+    "fileSha256": "7d0976899ee4ff52040983c4d1a53e347cfcf240978ededc1993c6ae7ae91413"
+  },
+  "verification": {
+    "focusedQualityScaleTestsPassed": 3,
+    "focusedQualityScaleTestsRun": 3,
+    "fullRegressionTestsPassed": 1061,
+    "fullRegressionTestsRun": 1061,
+    "fullRegressionElapsedSeconds": 271.688,
+    "gitDiffCheckPassed": true
+  },
+  "measuredOutcome": {
+    "answerableQuestionAccuracy": {"successes": 11, "total": 11, "rate": 1.0, "wilson95": [0.741167, 1.0]},
+    "criticalRecall": {"successes": 7, "total": 7, "rate": 1.0, "wilson95": [0.64567, 1.0]},
+    "supportedClaimPrecision": {"successes": 8, "total": 11, "rate": 0.727273, "wilson95": [0.434355, 0.902539]},
+    "honestAbstention": {"successes": 1, "total": 1, "rate": 1.0, "wilson95": [0.206549, 1.0]},
+    "structuralCoverageMembershipDriftCount": 0,
+    "humanLabeledSemanticPilot": false,
+    "supportedClaimPrecisionTargetMet": false
+  },
+  "authority": {
+    "mwp052ReportingScopeComplete": true,
+    "corpusExpansionAuthorized": false,
+    "completeProviderHistoryClaimAllowed": false,
+    "acceptedStateMutationPerformed": false,
+    "canonMutationPerformed": false
+  }
+}

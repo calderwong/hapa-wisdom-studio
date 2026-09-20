@@ -1,0 +1,175 @@
+{
+  "ablationReportDigest": "23bb8552026df3153c2325773e97e43a4a737587f821132ceceb8bd92eea48a5",
+  "admitted": [
+    {
+      "candidateId": "baseline-omlx-qwen38-flash-next",
+      "evidenceTypes": [
+        "live-engineering-correctness-plus-simulated-proxy-advisory",
+        "user-authorized-simulated-proxy-only"
+      ],
+      "reasons": [
+        "Frozen instruction baseline passed every engineering correctness sample and remains the control for structured and identity-sensitive work.",
+        "Highest disclosed simulated-proxy overall mean; this is exploratory routing evidence, not a human literary preference or improvement claim.",
+        "Highest disclosed simulated-proxy distinctness mean; voice preservation remains unmeasured."
+      ],
+      "roles": [
+        "instruction-baseline",
+        "identity-sensitive-planning",
+        "structured-output-fallback",
+        "simulated-proxy-ranked-exploration",
+        "lexical-distinctness-exploration"
+      ]
+    },
+    {
+      "candidateId": "creative-ollama-meromero-26b",
+      "evidenceTypes": [
+        "live-runtime-and-correctness"
+      ],
+      "reasons": [
+        "Lowest measured mean live duration among the frozen candidates while passing every engineering correctness sample."
+      ],
+      "roles": [
+        "latency-frontier-interactive-draft",
+        "dialogue-action-draft"
+      ]
+    }
+  ],
+  "authority": {
+    "acceptedHeadMutationPerformed": false,
+    "admissionPolicyArtifactCreated": true,
+    "canonMutationPerformed": false,
+    "memoryMutationPerformed": false,
+    "providerConfigurationMutated": false
+  },
+  "candidateDispositions": [
+    {
+      "candidateId": "baseline-omlx-qwen38-flash-next",
+      "disposition": "admitted-for-listed-bounded-roles",
+      "reason": "Candidate occupies at least one measured role-specific Pareto frontier.",
+      "roles": [
+        "instruction-baseline",
+        "identity-sensitive-planning",
+        "structured-output-fallback",
+        "simulated-proxy-ranked-exploration",
+        "lexical-distinctness-exploration"
+      ]
+    },
+    {
+      "candidateId": "creative-omlx-qwen38-flash-next-abliterated",
+      "disposition": "qualified-but-not-admitted-on-current-frontier",
+      "reason": "Candidate passed frozen engineering correctness but was dominated on the currently measured latency and disclosed proxy aggregates; retain for future evidence rather than declaring it generally inferior.",
+      "roles": []
+    },
+    {
+      "candidateId": "creative-ollama-meromero-26b",
+      "disposition": "admitted-for-listed-bounded-roles",
+      "reason": "Candidate occupies at least one measured role-specific Pareto frontier.",
+      "roles": [
+        "latency-frontier-interactive-draft",
+        "dialogue-action-draft"
+      ]
+    }
+  ],
+  "createdAt": "2026-09-20T21:15:00Z",
+  "measurements": [
+    {
+      "candidateId": "baseline-omlx-qwen38-flash-next",
+      "correctnessPassed": 16,
+      "correctnessTotal": 16,
+      "meanDurationMs": 16272.188,
+      "modelId": "qwen38-flash-next",
+      "providerId": "omlx-local",
+      "proxyMeanScores": {
+        "causality": 4.0,
+        "constraint-fidelity": 4.78125,
+        "distinctness": 4.625,
+        "overall-preference": 4.125,
+        "specificity": 4.4375,
+        "style-voice-preservation": 3.3125
+      },
+      "proxyRatingCount": 32
+    },
+    {
+      "candidateId": "creative-omlx-qwen38-flash-next-abliterated",
+      "correctnessPassed": 16,
+      "correctnessTotal": 16,
+      "meanDurationMs": 22330.625,
+      "modelId": "Qwen3.8-Flash-Next-Abliterated-MLX-4bit",
+      "providerId": "omlx-local",
+      "proxyMeanScores": {
+        "causality": 3.875,
+        "constraint-fidelity": 4.5625,
+        "distinctness": 4.125,
+        "overall-preference": 3.96875,
+        "specificity": 4.25,
+        "style-voice-preservation": 2.875
+      },
+      "proxyRatingCount": 32
+    },
+    {
+      "candidateId": "creative-ollama-meromero-26b",
+      "correctnessPassed": 16,
+      "correctnessTotal": 16,
+      "meanDurationMs": 11243.688,
+      "modelId": "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M",
+      "providerId": "ollama-local",
+      "proxyMeanScores": {
+        "causality": 4.0,
+        "constraint-fidelity": 4.25,
+        "distinctness": 4.375,
+        "overall-preference": 4.0,
+        "specificity": 4.5,
+        "style-voice-preservation": 3.0
+      },
+      "proxyRatingCount": 32
+    }
+  ],
+  "notTested": [
+    {
+      "configuration": "genuine human literary preference and voice preservation",
+      "reason": "User explicitly removed the blocking human-review requirement and authorized a simulated proxy; no genuine human literary score set exists."
+    },
+    {
+      "configuration": "general literary improvement beyond the frozen NAR-007 fixtures",
+      "reason": "The proxy evaluates only 48 short frozen outputs and cannot establish broad literary efficacy."
+    }
+  ],
+  "paretoFrontier": {
+    "instructionBaseline": "baseline-omlx-qwen38-flash-next",
+    "latencyFrontier": "creative-ollama-meromero-26b",
+    "simulatedProxyDistinctnessFrontier": "baseline-omlx-qwen38-flash-next",
+    "simulatedProxyOverallFrontier": "baseline-omlx-qwen38-flash-next",
+    "universalWinnerDeclared": false
+  },
+  "proxyUnblindedDigest": "adf29cadb5a609e020fd98584f5b4ab72a8e1002c40a7a972604131263148b5e",
+  "recordDigest": "74d0938cf58a06b45fea9005ca7132fc7cbaa977ac8638450bca420723904680",
+  "rejected": [
+    {
+      "configuration": "monologue-only-experimental as a production truth source",
+      "reason": "Generated recollection is not source fact and the monologue-only condition is explicitly experimental."
+    },
+    {
+      "configuration": "automatic accepted-prose, canon, memory, or world-state mutation from any admitted role",
+      "reason": "Admission grants bounded proposal execution only; existing explicit acceptance and canon authorities remain unchanged."
+    },
+    {
+      "configuration": "global-best-model routing",
+      "reason": "The measured candidates occupy role-specific latency, instruction, and proxy-quality positions; no universal winner is supported."
+    }
+  ],
+  "rollback": {
+    "action": "Disable the affected admitted role, preserve this artifact, and revert routing to the frozen MWP-030 instruction baseline pending a new explicit decision.",
+    "destructiveHistoryRewrite": false,
+    "trigger": "Any later human evidence, canary, drift, or runtime result contradicts this proxy-authorized admission."
+  },
+  "schemaVersion": "hapa.mwp-036-user-authorized-creative-admission.v1",
+  "truthLabels": {
+    "genuineHumanLiteraryEvidencePresent": false,
+    "humanGovernanceDirectivePresent": true,
+    "literaryImprovementClaimAllowed": false,
+    "operationalRoleAdmissionAllowed": true,
+    "simulatedProxyEvidencePresent": true,
+    "voicePreservationClaimAllowed": false
+  },
+  "userAuthorizedOverrideDigest": "f6b32de429a0a9d4e9c5621327cc14565f9e4ed809f2aa8d88699cad479e020c"
+}

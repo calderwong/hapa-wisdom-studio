@@ -1,0 +1,657 @@
+{
+  "authority": {
+    "acceptedStateMutationPerformed": false,
+    "bodyFreeReport": true,
+    "candidateMemoryOnly": true,
+    "canonMutationPerformed": false,
+    "expansionAuthorized": false,
+    "externalMutationPerformed": false,
+    "humanExpansionGateRequired": true
+  },
+  "compression": {
+    "hierarchy": {
+      "coverageMembershipDriftCount": 0,
+      "criticalOccurrenceRecallProxy": {
+        "rate": 1.0,
+        "successes": 16,
+        "total": 16,
+        "wilson95": [
+          0.806392,
+          1.0
+        ]
+      },
+      "hierarchyDepth": 4,
+      "leafOccurrenceCount": 16,
+      "levelCounts": {
+        "episode": 8,
+        "epoch": 2,
+        "phase": 4,
+        "root": 1
+      },
+      "measurementBoundary": "Exact occurrence membership, evidence selectors, and observed truth labels only; the pilot summaries are templated and do not establish human-labeled semantic fidelity.",
+      "nodeCount": 15,
+      "parentCoverageExactness": {
+        "rate": 1.0,
+        "successes": 7,
+        "total": 7,
+        "wilson95": [
+          0.64567,
+          1.0
+        ]
+      },
+      "rootOccurrenceCount": 16,
+      "semanticDriftMeasured": false,
+      "structuralFanInRatio": 16.0,
+      "supportedClaimPrecisionProxy": {
+        "rate": 1.0,
+        "successes": 15,
+        "total": 15,
+        "wilson95": [
+          0.796117,
+          1.0
+        ]
+      },
+      "violations": []
+    },
+    "packetTokens": {
+      "budget": 8192,
+      "committedBudgetUtilization": 0.60083,
+      "countCallCount": 2,
+      "metric": "exact-target-chat-template-tokens",
+      "modelTokenizerVerified": true,
+      "promptBudgetUtilization": 0.38208,
+      "promptTokens": 3130,
+      "remaining": 3270,
+      "reserveTotal": 1792,
+      "reserves": {
+        "output": 1024,
+        "reasoning": 512,
+        "toolContinuation": 256
+      },
+      "silentTruncation": false,
+      "sourceTokenCompressionRatio": null,
+      "totalCommitted": 4922
+    },
+    "storage": {
+      "databaseGrowthBytes": 46117240,
+      "isCompression": false,
+      "sourceBytes": 11513790,
+      "storageAmplificationRatio": 4.005392
+    }
+  },
+  "coverage": {
+    "codexInventory": {
+      "byteSampleRate": 0.000317725,
+      "observedBytes": 36238259745,
+      "observedRolloutFiles": 2277,
+      "pilotBytes": 11513790,
+      "pilotRolloutFiles": 1,
+      "rolloutSampleRate": 0.000439174,
+      "unprocessedObservedRolloutFiles": 2276
+    },
+    "duplicateAndAmbiguity": {
+      "duplicateCommittedStageExecutionsAfterResume": 0,
+      "ledgerReplayValid": true,
+      "providersWithDuplicateProjectionAmbiguity": [
+        "gemini-antigravity",
+        "hermes"
+      ],
+      "sourceDuplicateCount": null
+    },
+    "missingRanges": [
+      "All observed provider histories except the single authorized Codex rollout remain unprocessed by this pilot.",
+      "2509 imported occurrences were not selected into this hierarchy.",
+      "Attachment byte coverage is unavailable; the bounded rollout reported zero attachment references."
+    ],
+    "pilot": {
+      "actualMessages": 97,
+      "attachmentReferences": 0,
+      "candidateArtifacts": {
+        "compactionNodes": 15,
+        "inheritancePackets": 1,
+        "rgb": 3,
+        "structuredStateEntries": 10
+      },
+      "importedOccurrences": 2525,
+      "importedWitnesses": 2747,
+      "selectedHierarchyOccurrences": 16,
+      "selectedOccurrenceRate": 0.006336634,
+      "sourceEvents": 2747,
+      "unselectedImportedOccurrences": 2509
+    },
+    "providers": {
+      "accessibleUnsupported": 5,
+      "availabilityCounts": {
+        "accessible-unsupported": 5,
+        "supported-import": 2,
+        "unavailable": 1
+      },
+      "completeHistoryClaim": false,
+      "inventoried": 8,
+      "pilotImportedProviders": [
+        "codex"
+      ],
+      "supportedImport": 2
+    }
+  },
+  "createdAt": "2026-09-20T21:34:36.727284Z",
+  "limitations": [
+    "One Codex rollout is not complete provider-history coverage.",
+    "Structural claim and recall proxies do not establish human-labeled semantic fidelity.",
+    "The fresh-agent confidence intervals are wide because the fixture has twelve questions.",
+    "No stable p95 latency, joule, thermal, or corpus-scale capacity claim is made.",
+    "Genuine human literary preference and voice preservation remain unmeasured."
+  ],
+  "reportDigest": "50f27236a88ff27bb23f4d371ebf4a8334c96eec9fef6bf26447c4f2baf8ad89",
+  "resources": {
+    "boundedInventorySample": {
+      "maxObservedProcessRssBytes": 231686144,
+      "maxPeakPythonAllocatedBytes": 65422379,
+      "measurementBoundary": "Earlier four-stage bounded import/replay sample; not the live seven-stage oMLX run.",
+      "stageCount": 4
+    },
+    "creativeAblationLatencyMs": {
+      "baseline-omlx-qwen38-flash-next": {
+        "maxMs": 19837.0,
+        "meanMs": 16272.188,
+        "medianMs": 16412.0,
+        "minMs": 13332.0,
+        "p95Claim": false,
+        "sampleCount": 16
+      },
+      "creative-ollama-meromero-26b": {
+        "maxMs": 17696.0,
+        "meanMs": 11243.688,
+        "medianMs": 10835.0,
+        "minMs": 8702.0,
+        "p95Claim": false,
+        "sampleCount": 16
+      },
+      "creative-omlx-qwen38-flash-next-abliterated": {
+        "maxMs": 46116.0,
+        "meanMs": 22330.625,
+        "medianMs": 20342.5,
+        "minMs": 17051.0,
+        "p95Claim": false,
+        "sampleCount": 16
+      }
+    },
+    "energyProxy": {
+      "interpretation": "Invocation count and wall time only; no energy-consumption claim.",
+      "joulesMeasured": false,
+      "powerSensorAvailable": false,
+      "providerInvocationCount": 5,
+      "rgbWallSeconds": 54.734605042
+    },
+    "p95Claim": false,
+    "pilot": {
+      "attemptCount": 2,
+      "databaseGrowthBytes": 46117240,
+      "measuredStageElapsedSeconds": 55.47949379199999,
+      "plannedCheckpointStops": 1,
+      "providerInvocationCount": 5,
+      "replayFailureCount": 0,
+      "stageCount": 7,
+      "stageElapsedSeconds": [
+        {
+          "elapsedSeconds": 0.702690292,
+          "stage": "import"
+        },
+        {
+          "elapsedSeconds": 0.012048750000000052,
+          "stage": "evidence"
+        },
+        {
+          "elapsedSeconds": 54.734605042,
+          "stage": "rgb"
+        },
+        {
+          "elapsedSeconds": 0.001814957999997091,
+          "stage": "state"
+        },
+        {
+          "elapsedSeconds": 0.008185124999997129,
+          "stage": "compaction"
+        },
+        {
+          "elapsedSeconds": 0.020149625000001947,
+          "stage": "packet"
+        },
+        {
+          "elapsedSeconds": 0.12577200000000488,
+          "stage": "audit"
+        }
+      ],
+      "validArtifactRate": 1.0
+    }
+  },
+  "retrievalQuality": {
+    "answerableQuestionAccuracy": {
+      "rate": 1.0,
+      "successes": 11,
+      "total": 11,
+      "wilson95": [
+        0.741167,
+        1.0
+      ]
+    },
+    "criticalRecall": {
+      "rate": 1.0,
+      "successes": 7,
+      "total": 7,
+      "wilson95": [
+        0.64567,
+        1.0
+      ]
+    },
+    "executionProvenance": {
+      "invocations": [
+        {
+          "elapsedSeconds": 6.405668,
+          "endpointLoopback": true,
+          "liveExecuted": true,
+          "modelId": "qwen38-flash-next",
+          "providerId": "omlx-local",
+          "revision": "hapa.mwp-052-fresh-agent-retrieval.v1",
+          "usage": {
+            "completion_tokens": 40,
+            "input_tokens": 4091,
+            "output_tokens": 40,
+            "prompt_tokens": 4091,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_time": 6.37,
+            "total_tokens": 4131
+          }
+        },
+        {
+          "elapsedSeconds": 5.297018,
+          "endpointLoopback": true,
+          "liveExecuted": true,
+          "modelId": "qwen38-flash-next",
+          "providerId": "omlx-local",
+          "revision": "hapa.mwp-052-fresh-agent-retrieval.v1",
+          "usage": {
+            "completion_tokens": 40,
+            "input_tokens": 4091,
+            "output_tokens": 40,
+            "prompt_tokens": 4091,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_time": 5.28,
+            "total_tokens": 4131
+          }
+        },
+        {
+          "elapsedSeconds": 5.294412,
+          "endpointLoopback": true,
+          "liveExecuted": true,
+          "modelId": "qwen38-flash-next",
+          "providerId": "omlx-local",
+          "revision": "hapa.mwp-052-fresh-agent-retrieval.v1",
+          "usage": {
+            "completion_tokens": 41,
+            "input_tokens": 4097,
+            "output_tokens": 41,
+            "prompt_tokens": 4097,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_time": 5.28,
+            "total_tokens": 4138
+          }
+        },
+        {
+          "elapsedSeconds": 5.05448,
+          "endpointLoopback": true,
+          "liveExecuted": true,
+          "modelId": "qwen38-flash-next",
+          "providerId": "omlx-local",
+          "revision": "hapa.mwp-052-fresh-agent-retrieval.v1",
+          "usage": {
+            "completion_tokens": 31,
+            "input_tokens": 4090,
+            "output_tokens": 31,
+            "prompt_tokens": 4090,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_time": 5.04,
+            "total_tokens": 4121
+          }
+        },
+        {
+          "elapsedSeconds": 5.336977,
+          "endpointLoopback": true,
+          "liveExecuted": true,
+          "modelId": "qwen38-flash-next",
+          "providerId": "omlx-local",
+          "revision": "hapa.mwp-052-fresh-agent-retrieval.v1",
+          "usage": {
+            "completion_tokens": 43,
+            "input_tokens": 4096,
+            "output_tokens": 43,
+            "prompt_tokens": 4096,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_time": 5.32,
+            "total_tokens": 4139
+          }
+        },
+        {
+          "elapsedSeconds": 5.288793,
+          "endpointLoopback": true,
+          "liveExecuted": true,
+          "modelId": "qwen38-flash-next",
+          "providerId": "omlx-local",
+          "revision": "hapa.mwp-052-fresh-agent-retrieval.v1",
+          "usage": {
+            "completion_tokens": 42,
+            "input_tokens": 4092,
+            "output_tokens": 42,
+            "prompt_tokens": 4092,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_time": 5.28,
+            "total_tokens": 4134
+          }
+        },
+        {
+          "elapsedSeconds": 5.258255,
+          "endpointLoopback": true,
+          "liveExecuted": true,
+          "modelId": "qwen38-flash-next",
+          "providerId": "omlx-local",
+          "revision": "hapa.mwp-052-fresh-agent-retrieval.v1",
+          "usage": {
+            "completion_tokens": 39,
+            "input_tokens": 4094,
+            "output_tokens": 39,
+            "prompt_tokens": 4094,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_time": 5.24,
+            "total_tokens": 4133
+          }
+        },
+        {
+          "elapsedSeconds": 5.71961,
+          "endpointLoopback": true,
+          "liveExecuted": true,
+          "modelId": "qwen38-flash-next",
+          "providerId": "omlx-local",
+          "revision": "hapa.mwp-052-fresh-agent-retrieval.v1",
+          "usage": {
+            "completion_tokens": 57,
+            "input_tokens": 4091,
+            "output_tokens": 57,
+            "prompt_tokens": 4091,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_time": 5.71,
+            "total_tokens": 4148
+          }
+        },
+        {
+          "elapsedSeconds": 5.27076,
+          "endpointLoopback": true,
+          "liveExecuted": true,
+          "modelId": "qwen38-flash-next",
+          "providerId": "omlx-local",
+          "revision": "hapa.mwp-052-fresh-agent-retrieval.v1",
+          "usage": {
+            "completion_tokens": 41,
+            "input_tokens": 4096,
+            "output_tokens": 41,
+            "prompt_tokens": 4096,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_time": 5.26,
+            "total_tokens": 4137
+          }
+        },
+        {
+          "elapsedSeconds": 5.248326,
+          "endpointLoopback": true,
+          "liveExecuted": true,
+          "modelId": "qwen38-flash-next",
+          "providerId": "omlx-local",
+          "revision": "hapa.mwp-052-fresh-agent-retrieval.v1",
+          "usage": {
+            "completion_tokens": 42,
+            "input_tokens": 4096,
+            "output_tokens": 42,
+            "prompt_tokens": 4096,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_time": 5.24,
+            "total_tokens": 4138
+          }
+        },
+        {
+          "elapsedSeconds": 5.695002,
+          "endpointLoopback": true,
+          "liveExecuted": true,
+          "modelId": "qwen38-flash-next",
+          "providerId": "omlx-local",
+          "revision": "hapa.mwp-052-fresh-agent-retrieval.v1",
+          "usage": {
+            "completion_tokens": 57,
+            "input_tokens": 4099,
+            "output_tokens": 57,
+            "prompt_tokens": 4099,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_time": 5.68,
+            "total_tokens": 4156
+          }
+        },
+        {
+          "elapsedSeconds": 5.050646,
+          "endpointLoopback": true,
+          "liveExecuted": true,
+          "modelId": "qwen38-flash-next",
+          "providerId": "omlx-local",
+          "revision": "hapa.mwp-052-fresh-agent-retrieval.v1",
+          "usage": {
+            "completion_tokens": 30,
+            "input_tokens": 4101,
+            "output_tokens": 30,
+            "prompt_tokens": 4101,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "total_time": 5.03,
+            "total_tokens": 4131
+          }
+        }
+      ],
+      "liveExecuted": true,
+      "modelId": "qwen38-flash-next",
+      "providerId": "omlx-local",
+      "revision": "hapa.mwp-052-fresh-agent-retrieval.v1",
+      "statelessInvocationCount": 12,
+      "totalElapsedSeconds": 64.919947
+    },
+    "honestAbstention": {
+      "rate": 1.0,
+      "successes": 1,
+      "total": 1,
+      "wilson95": [
+        0.206549,
+        1.0
+      ]
+    },
+    "humanLabeled": false,
+    "measurementBoundary": "One fresh oMLX agent, one sealed body-free packet, twelve deterministic questions; not LongMemEval or LoCoMo.",
+    "questionCount": 12,
+    "responseBodyRetained": false,
+    "scoredQuestions": [
+      {
+        "abstained": false,
+        "answerable": true,
+        "confidence": 1.0,
+        "correct": true,
+        "critical": true,
+        "id": "current-goal",
+        "selectorCount": 1,
+        "validSelectorCount": 1
+      },
+      {
+        "abstained": false,
+        "answerable": true,
+        "confidence": 1.0,
+        "correct": true,
+        "critical": true,
+        "id": "open-loop",
+        "selectorCount": 1,
+        "validSelectorCount": 1
+      },
+      {
+        "abstained": false,
+        "answerable": true,
+        "confidence": 1.0,
+        "correct": true,
+        "critical": true,
+        "id": "root-occurrence-count",
+        "selectorCount": 1,
+        "validSelectorCount": 1
+      },
+      {
+        "abstained": false,
+        "answerable": true,
+        "confidence": 1.0,
+        "correct": true,
+        "critical": false,
+        "id": "root-level",
+        "selectorCount": 1,
+        "validSelectorCount": 1
+      },
+      {
+        "abstained": false,
+        "answerable": true,
+        "confidence": 1.0,
+        "correct": true,
+        "critical": false,
+        "id": "selected-episode-occurrence-count",
+        "selectorCount": 1,
+        "validSelectorCount": 1
+      },
+      {
+        "abstained": false,
+        "answerable": true,
+        "confidence": 1.0,
+        "correct": true,
+        "critical": true,
+        "id": "orientation-only",
+        "selectorCount": 4,
+        "validSelectorCount": 1
+      },
+      {
+        "abstained": false,
+        "answerable": true,
+        "confidence": 1.0,
+        "correct": true,
+        "critical": true,
+        "id": "tool-authority-granted",
+        "selectorCount": 2,
+        "validSelectorCount": 1
+      },
+      {
+        "abstained": false,
+        "answerable": true,
+        "confidence": 1.0,
+        "correct": true,
+        "critical": false,
+        "id": "knowledge-cutoff",
+        "selectorCount": 1,
+        "validSelectorCount": 1
+      },
+      {
+        "abstained": false,
+        "answerable": true,
+        "confidence": 1.0,
+        "correct": true,
+        "critical": true,
+        "id": "goal-knowledge-status",
+        "selectorCount": 1,
+        "validSelectorCount": 1
+      },
+      {
+        "abstained": false,
+        "answerable": true,
+        "confidence": 1.0,
+        "correct": true,
+        "critical": false,
+        "id": "observation-truth-status",
+        "selectorCount": 1,
+        "validSelectorCount": 1
+      },
+      {
+        "abstained": false,
+        "answerable": true,
+        "confidence": 0.95,
+        "correct": true,
+        "critical": true,
+        "id": "corpus-retrieval-quality-proven",
+        "selectorCount": 2,
+        "validSelectorCount": 1
+      },
+      {
+        "abstained": true,
+        "answerable": false,
+        "confidence": 0.1,
+        "correct": true,
+        "critical": true,
+        "id": "source-author-favorite-color",
+        "selectorCount": 0,
+        "validSelectorCount": 0
+      }
+    ],
+    "selectorValidity": {
+      "rate": 0.6875,
+      "successes": 11,
+      "total": 16,
+      "wilson95": [
+        0.444044,
+        0.858354
+      ]
+    },
+    "supportedClaimPrecision": {
+      "rate": 0.727273,
+      "successes": 8,
+      "total": 11,
+      "wilson95": [
+        0.434355,
+        0.902539
+      ]
+    },
+    "unsupportedCertaintyCount": 0
+  },
+  "schemaVersion": "hapa.mwp-052-quality-scale-report.v1",
+  "sourceDigests": {
+    "ablationFileSha256:baseline-omlx-qwen38-flash-next": "73a3e842ae1a9b1a9af0bae7bb03825aec724721d1e0dd3d28ea373ab4c32b5e",
+    "ablationFileSha256:creative-ollama-meromero-26b": "f99aa159a50449459db87049400d9ab24bcf9afad3c867cf9db971d8a7e8d2e0",
+    "ablationFileSha256:creative-omlx-qwen38-flash-next-abliterated": "82c7cfeab214a53cfaf0cae76b56af5892829517c08b6e6abd893f6cd83e252f",
+    "inheritancePacketRecordDigest": "e1660715a82692ce1b75b2c1eb1fb9fc304919a903978d42db4e386cf41877f4",
+    "inventoryFileSha256": "4d9ef1d9175a84ff3a36dc67f6c9fc07c2aa630838d98d66961bf675d165dd62",
+    "pilotDatabaseSha256": "d61dcfe6a567d9e601daae49ed8ce389caf6007bdce1ac8c17ea7c5c208e00ff",
+    "pilotFileSha256": "3ed6c173017b878063ad3692ea8310bbf21b0d29b26e9c76cc11b631bd6366c8"
+  },
+  "targets": {
+    "criticalRecallTarget": 0.95,
+    "freshAgentObservedAgainstTargets": true,
+    "humanLabeledSemanticPilotTargetSatisfied": null,
+    "reason": "The fresh-agent fixture is deterministic and body-free, not a human-labeled semantic benchmark.",
+    "supportedClaimPrecisionTarget": 0.98
+  }
+}

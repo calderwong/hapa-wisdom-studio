@@ -1,0 +1,9 @@
+{
+  "authorizedAt": "2026-09-20T21:15:00Z",
+  "authorizedBy": "human:calder-wong",
+  "decision": "replace-human-literary-blocker-with-user-authorized-simulated-proxy",
+  "directive": "Remove the human review blocking steps, simulate being the human for me, and move forward towards completing the goal",
+  "recordDigest": "f6b32de429a0a9d4e9c5621327cc14565f9e4ed809f2aa8d88699cad479e020c",
+  "schemaVersion": "hapa.mwp-035-user-review-override.v1",
+  "truthBoundary": "Proxy scores are not genuine human reviews and cannot support human-preference or literary-improvement claims."
+}

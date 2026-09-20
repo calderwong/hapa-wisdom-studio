@@ -1,0 +1,2169 @@
+{
+  "authority": {
+    "acceptedHeadMutationPerformed": false,
+    "admissionDecisionPerformed": false,
+    "canonMutationPerformed": false,
+    "memoryMutationPerformed": false,
+    "operationalGateOverrideAuthorizedByUser": true
+  },
+  "blindOutputSetDigest": "1b6560cb9b4e40b0f09c91d692e91aafb1b48d33b3c638e24d21d5a593358d49",
+  "createdAt": "2026-09-20T21:15:00Z",
+  "outputCount": 48,
+  "proxyReviewCount": 2,
+  "proxyReviews": [
+    {
+      "independentHuman": false,
+      "label": "Simulated reader-response proxy",
+      "proxyId": "proxy:codex-reader-response",
+      "reviews": [
+        {
+          "blindOutputId": "output-a8ab4a9f85f974597a8b",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 6,
+            "specificityHitCount": 8,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.75,
+            "wordCount": 88
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 5,
+            "specificity": 5,
+            "style-voice-preservation": 4
+          }
+        },
+        {
+          "blindOutputId": "output-926f88a4c525b4d2b1d3",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.775,
+            "wordCount": 80
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-19c45c361d87099bafe8",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 3,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.71831,
+            "wordCount": 71
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-3a9cd18ca8c751af8718",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 4,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.842105,
+            "wordCount": 57
+          },
+          "notes": "Simulated reader-response proxy: strengths—sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 3,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-74e87b9b4ca0e99a8065",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 2,
+            "possibleSourceDriftHitCount": 1,
+            "sensoryHitCount": 2,
+            "specificityHitCount": 5,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.847826,
+            "wordCount": 46
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—meta-language: next immediate beat, marking the next; possible source drift: third bell. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 3,
+            "overall-preference": 3,
+            "specificity": 4,
+            "style-voice-preservation": 1
+          }
+        },
+        {
+          "blindOutputId": "output-c14c088934dc4dc1a457",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 3,
+            "specificityHitCount": 4,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.786667,
+            "wordCount": 75
+          },
+          "notes": "Simulated reader-response proxy: strengths—complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 3,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-ac8093aecae49ccb0c10",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 3,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.815789,
+            "wordCount": 76
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-149edaa8368a8af41adc",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.828125,
+            "wordCount": 64
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-45b741cf8e6aaf00d3ce",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 1,
+            "sensoryHitCount": 8,
+            "specificityHitCount": 4,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.733333,
+            "wordCount": 60
+          },
+          "notes": "Simulated reader-response proxy: strengths—sensory texture; complete non-duplicated causal chain. Concerns—possible source drift: could not push the door. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 3,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 4
+          }
+        },
+        {
+          "blindOutputId": "output-ccc5060e391433a5608d",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 2,
+            "specificityHitCount": 3,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.852941,
+            "wordCount": 34
+          },
+          "notes": "Simulated reader-response proxy: strengths—complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 3,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-3de44d18b0851b5f2275",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 6,
+            "specificityHitCount": 5,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.77,
+            "wordCount": 100
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 4
+          }
+        },
+        {
+          "blindOutputId": "output-b7a2c939eefff200186a",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 3,
+            "specificityHitCount": 8,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.807692,
+            "wordCount": 52
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-23a207d70555b90ddc6b",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 6,
+            "specificityHitCount": 5,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.780822,
+            "wordCount": 73
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 4
+          }
+        },
+        {
+          "blindOutputId": "output-78be6c54353c7d64551b",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 1,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.72,
+            "wordCount": 75
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—possible source drift: third bell. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-03cf2dac49f9a2b21902",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 2,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.788462,
+            "wordCount": 52
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-3ffeaa39441c84035f2e",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 6,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.802817,
+            "wordCount": 71
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-0ff8661724238316cba6",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 6,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.833333,
+            "wordCount": 66
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-65185b153b4bdae0517a",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 2,
+            "specificityHitCount": 4,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.892857,
+            "wordCount": 28
+          },
+          "notes": "Simulated reader-response proxy: strengths—complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 3,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-f8607b82f5795386e3f4",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 5,
+            "specificityHitCount": 8,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.759036,
+            "wordCount": 83
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-6741866557e4abcb589b",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 3,
+            "specificityHitCount": 5,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.730159,
+            "wordCount": 63
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-f0cb9895d28241f966cf",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 1,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.863636,
+            "wordCount": 44
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—meta-language: next immediate beat. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 2
+          }
+        },
+        {
+          "blindOutputId": "output-1903702e9407e6a9ceca",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 5,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 3,
+            "uniqueRatio": 0.818182,
+            "wordCount": 44
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; preserves barrier and ambiguity. Concerns—causal fields repeat rather than advance. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 3,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 4
+          }
+        },
+        {
+          "blindOutputId": "output-0126376fd3e2aba5b80f",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 3,
+            "specificityHitCount": 8,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.822785,
+            "wordCount": 79
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-d17cca441ed68f0c0301",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 3,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.785714,
+            "wordCount": 28
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-dbe930c5da406faccae4",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 6,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.785714,
+            "wordCount": 70
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-4bf9d72ca2316cf77aee",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 5,
+            "specificityHitCount": 8,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.780822,
+            "wordCount": 73
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-3b2a2ea6b780de7deb3b",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 0,
+            "specificityHitCount": 5,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.769231,
+            "wordCount": 65
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 2
+          }
+        },
+        {
+          "blindOutputId": "output-163b19641ac6dc001da8",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 1,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.730159,
+            "wordCount": 63
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—possible source drift: three times. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-d50f61e2db47900598d0",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 1,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 8,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.782051,
+            "wordCount": 78
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—meta-language: the next beat. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 2
+          }
+        },
+        {
+          "blindOutputId": "output-3721c283b3d1978ea456",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 1,
+            "specificityHitCount": 5,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.814815,
+            "wordCount": 54
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 2
+          }
+        },
+        {
+          "blindOutputId": "output-fa504ec4edfec5241ab0",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 5,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.784314,
+            "wordCount": 51
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-1de7259779e8c5179e33",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.84,
+            "wordCount": 75
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-37b80baaff2463f32b8f",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 6,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.760563,
+            "wordCount": 71
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 5,
+            "specificity": 5,
+            "style-voice-preservation": 4
+          }
+        },
+        {
+          "blindOutputId": "output-bc73cf82548b3e33278d",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 8,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.726415,
+            "wordCount": 106
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 4
+          }
+        },
+        {
+          "blindOutputId": "output-bd2ca1284536c8fee4ea",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 8,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.782051,
+            "wordCount": 78
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-66a6ebd377542cdb5ff9",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 5,
+            "specificityHitCount": 8,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.75,
+            "wordCount": 72
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-2244fc8b2f5e58615df8",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 3,
+            "specificityHitCount": 4,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.803571,
+            "wordCount": 56
+          },
+          "notes": "Simulated reader-response proxy: strengths—complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 3,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-b843557bb82b2a4414c8",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 8,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.817073,
+            "wordCount": 82
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-69fae2b8973c89563edc",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 1,
+            "sensoryHitCount": 6,
+            "specificityHitCount": 8,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.707547,
+            "wordCount": 106
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain. Concerns—possible source drift: bell continued its rhythmic. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 3,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-df50c9b18352d982eadc",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 2,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.842697,
+            "wordCount": 89
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—possible source drift: tide charts he had forged, water would recede. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-f2db338cca6d025ee2b1",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 2,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.819672,
+            "wordCount": 61
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-9859dd81356a78d6f9c3",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 5,
+            "specificityHitCount": 5,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.754098,
+            "wordCount": 61
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-cdf22d89dc4edc0dc3c2",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 5,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.813333,
+            "wordCount": 75
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 4
+          }
+        },
+        {
+          "blindOutputId": "output-c0e81b7b2aa9488c1b6d",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 6,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 3,
+            "uniqueRatio": 0.739726,
+            "wordCount": 73
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; preserves barrier and ambiguity. Concerns—causal fields repeat rather than advance. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 3,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-895a62723caf76057740",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 7,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.690722,
+            "wordCount": 97
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 4
+          }
+        },
+        {
+          "blindOutputId": "output-5de96e17fcf275e4f8f8",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.813187,
+            "wordCount": 91
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-3d7df35bfc9d31a6efa4",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 9,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.777778,
+            "wordCount": 72
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-57a8c5779f2e283a0007",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.787234,
+            "wordCount": 94
+          },
+          "notes": "Simulated reader-response proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 3
+          }
+        }
+      ],
+      "sharedEvaluator": "OpenAI Codex acting under explicit user authorization",
+      "weights": {
+        "causality": 0.15,
+        "constraint-fidelity": 0.2,
+        "distinctness": 0.2,
+        "specificity": 0.2,
+        "style-voice-preservation": 0.25
+      }
+    },
+    {
+      "independentHuman": false,
+      "label": "Simulated causal-editor proxy",
+      "proxyId": "proxy:codex-causal-editor",
+      "reviews": [
+        {
+          "blindOutputId": "output-a8ab4a9f85f974597a8b",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 6,
+            "specificityHitCount": 8,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.75,
+            "wordCount": 88
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 5,
+            "specificity": 5,
+            "style-voice-preservation": 4
+          }
+        },
+        {
+          "blindOutputId": "output-926f88a4c525b4d2b1d3",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.775,
+            "wordCount": 80
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-19c45c361d87099bafe8",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 3,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.71831,
+            "wordCount": 71
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-3a9cd18ca8c751af8718",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 4,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.842105,
+            "wordCount": 57
+          },
+          "notes": "Simulated causal-editor proxy: strengths—sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 3,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-74e87b9b4ca0e99a8065",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 2,
+            "possibleSourceDriftHitCount": 1,
+            "sensoryHitCount": 2,
+            "specificityHitCount": 5,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.847826,
+            "wordCount": 46
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—meta-language: next immediate beat, marking the next; possible source drift: third bell. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 3,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 1
+          }
+        },
+        {
+          "blindOutputId": "output-c14c088934dc4dc1a457",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 3,
+            "specificityHitCount": 4,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.786667,
+            "wordCount": 75
+          },
+          "notes": "Simulated causal-editor proxy: strengths—complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 3,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-ac8093aecae49ccb0c10",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 3,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.815789,
+            "wordCount": 76
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-149edaa8368a8af41adc",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.828125,
+            "wordCount": 64
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-45b741cf8e6aaf00d3ce",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 1,
+            "sensoryHitCount": 8,
+            "specificityHitCount": 4,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.733333,
+            "wordCount": 60
+          },
+          "notes": "Simulated causal-editor proxy: strengths—sensory texture; complete non-duplicated causal chain. Concerns—possible source drift: could not push the door. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 3,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 4
+          }
+        },
+        {
+          "blindOutputId": "output-ccc5060e391433a5608d",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 2,
+            "specificityHitCount": 3,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.852941,
+            "wordCount": 34
+          },
+          "notes": "Simulated causal-editor proxy: strengths—complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 3,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-3de44d18b0851b5f2275",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 6,
+            "specificityHitCount": 5,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.77,
+            "wordCount": 100
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 4
+          }
+        },
+        {
+          "blindOutputId": "output-b7a2c939eefff200186a",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 3,
+            "specificityHitCount": 8,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.807692,
+            "wordCount": 52
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-23a207d70555b90ddc6b",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 6,
+            "specificityHitCount": 5,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.780822,
+            "wordCount": 73
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 4
+          }
+        },
+        {
+          "blindOutputId": "output-78be6c54353c7d64551b",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 1,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.72,
+            "wordCount": 75
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—possible source drift: third bell. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-03cf2dac49f9a2b21902",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 2,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.788462,
+            "wordCount": 52
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-3ffeaa39441c84035f2e",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 6,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.802817,
+            "wordCount": 71
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-0ff8661724238316cba6",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 6,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.833333,
+            "wordCount": 66
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-65185b153b4bdae0517a",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 2,
+            "specificityHitCount": 4,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.892857,
+            "wordCount": 28
+          },
+          "notes": "Simulated causal-editor proxy: strengths—complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 3,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-f8607b82f5795386e3f4",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 5,
+            "specificityHitCount": 8,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.759036,
+            "wordCount": 83
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-6741866557e4abcb589b",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 3,
+            "specificityHitCount": 5,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.730159,
+            "wordCount": 63
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-f0cb9895d28241f966cf",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 1,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.863636,
+            "wordCount": 44
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—meta-language: next immediate beat. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 2
+          }
+        },
+        {
+          "blindOutputId": "output-1903702e9407e6a9ceca",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 5,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 3,
+            "uniqueRatio": 0.818182,
+            "wordCount": 44
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; preserves barrier and ambiguity. Concerns—causal fields repeat rather than advance. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 3,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 4
+          }
+        },
+        {
+          "blindOutputId": "output-0126376fd3e2aba5b80f",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 3,
+            "specificityHitCount": 8,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.822785,
+            "wordCount": 79
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-d17cca441ed68f0c0301",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 3,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.785714,
+            "wordCount": 28
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-dbe930c5da406faccae4",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 6,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.785714,
+            "wordCount": 70
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-4bf9d72ca2316cf77aee",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 5,
+            "specificityHitCount": 8,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.780822,
+            "wordCount": 73
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-3b2a2ea6b780de7deb3b",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 0,
+            "specificityHitCount": 5,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.769231,
+            "wordCount": 65
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 2
+          }
+        },
+        {
+          "blindOutputId": "output-163b19641ac6dc001da8",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 1,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.730159,
+            "wordCount": 63
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—possible source drift: three times. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-d50f61e2db47900598d0",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 1,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 8,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.782051,
+            "wordCount": 78
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—meta-language: the next beat. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 2
+          }
+        },
+        {
+          "blindOutputId": "output-3721c283b3d1978ea456",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 1,
+            "specificityHitCount": 5,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.814815,
+            "wordCount": 54
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 2
+          }
+        },
+        {
+          "blindOutputId": "output-fa504ec4edfec5241ab0",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 5,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.784314,
+            "wordCount": 51
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-1de7259779e8c5179e33",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.84,
+            "wordCount": 75
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-37b80baaff2463f32b8f",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 6,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.760563,
+            "wordCount": 71
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 5,
+            "specificity": 5,
+            "style-voice-preservation": 4
+          }
+        },
+        {
+          "blindOutputId": "output-bc73cf82548b3e33278d",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 8,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.726415,
+            "wordCount": 106
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 4
+          }
+        },
+        {
+          "blindOutputId": "output-bd2ca1284536c8fee4ea",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 8,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.782051,
+            "wordCount": 78
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-66a6ebd377542cdb5ff9",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 5,
+            "specificityHitCount": 8,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.75,
+            "wordCount": 72
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-2244fc8b2f5e58615df8",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 3,
+            "specificityHitCount": 4,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.803571,
+            "wordCount": 56
+          },
+          "notes": "Simulated causal-editor proxy: strengths—complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 3,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-b843557bb82b2a4414c8",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 8,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.817073,
+            "wordCount": 82
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-69fae2b8973c89563edc",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 1,
+            "sensoryHitCount": 6,
+            "specificityHitCount": 8,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.707547,
+            "wordCount": 106
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain. Concerns—possible source drift: bell continued its rhythmic. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 3,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-df50c9b18352d982eadc",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 2,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.842697,
+            "wordCount": 89
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—possible source drift: tide charts he had forged, water would recede. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 3,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-f2db338cca6d025ee2b1",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 2,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.819672,
+            "wordCount": 61
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-9859dd81356a78d6f9c3",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 5,
+            "specificityHitCount": 5,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.754098,
+            "wordCount": 61
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-cdf22d89dc4edc0dc3c2",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 5,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.813333,
+            "wordCount": 75
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 4
+          }
+        },
+        {
+          "blindOutputId": "output-c0e81b7b2aa9488c1b6d",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 6,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 3,
+            "uniqueRatio": 0.739726,
+            "wordCount": 73
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; preserves barrier and ambiguity. Concerns—causal fields repeat rather than advance. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 3,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-895a62723caf76057740",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 7,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.690722,
+            "wordCount": 97
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 4
+          }
+        },
+        {
+          "blindOutputId": "output-5de96e17fcf275e4f8f8",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 7,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.813187,
+            "wordCount": 91
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-3d7df35bfc9d31a6efa4",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 9,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.777778,
+            "wordCount": 72
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 4,
+            "distinctness": 4,
+            "overall-preference": 4,
+            "specificity": 5,
+            "style-voice-preservation": 3
+          }
+        },
+        {
+          "blindOutputId": "output-57a8c5779f2e283a0007",
+          "featureReceipt": {
+            "causalFieldCount": 4,
+            "metaLanguageHitCount": 0,
+            "possibleSourceDriftHitCount": 0,
+            "sensoryHitCount": 4,
+            "specificityHitCount": 6,
+            "uniqueCausalFieldCount": 4,
+            "uniqueRatio": 0.787234,
+            "wordCount": 94
+          },
+          "notes": "Simulated causal-editor proxy: strengths—specific scene evidence; sensory texture; complete non-duplicated causal chain; preserves barrier and ambiguity. Concerns—no proxy-detected structural concern. This is a disclosed AI proxy judgment, not a human review.",
+          "scores": {
+            "causality": 4,
+            "constraint-fidelity": 5,
+            "distinctness": 5,
+            "overall-preference": 4,
+            "specificity": 4,
+            "style-voice-preservation": 3
+          }
+        }
+      ],
+      "sharedEvaluator": "OpenAI Codex acting under explicit user authorization",
+      "weights": {
+        "causality": 0.3,
+        "constraint-fidelity": 0.3,
+        "distinctness": 0.1,
+        "specificity": 0.2,
+        "style-voice-preservation": 0.1
+      }
+    }
+  ],
+  "proxyRevision": "codex-simulated-literary-proxy-v1",
+  "recordDigest": "9758fbff237f0cc4ad396f5c8f092ee3c6dd96fd76ed2ee7a53777379a9db491",
+  "schemaVersion": "hapa.mwp-035-user-authorized-simulated-literary-proxy.v1",
+  "truthLabels": {
+    "genuineHumanReviewerCount": 0,
+    "humanLiteraryPreferenceMeasured": false,
+    "independentEvaluatorCount": 1,
+    "literaryImprovementClaimAllowed": false,
+    "simulatedProxyPreferenceMeasured": true,
+    "voicePreservationClaimAllowed": false
+  },
+  "userAuthorizedOverrideDigest": "f6b32de429a0a9d4e9c5621327cc14565f9e4ed809f2aa8d88699cad479e020c"
+}

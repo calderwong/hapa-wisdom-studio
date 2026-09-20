@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "hapa.mwp-053-user-authorized-proxy-expansion-decision.v1",
+  "createdAt": "2026-09-20T22:45:00Z",
+  "decision": "narrow",
+  "summary": "Reject corpus-scale history processing now; authorize only a bounded evidence-selector remediation and repeat evaluation.",
+  "authority": {
+    "authorizedBy": "human:calder-wong",
+    "authorizationBasis": "Explicit directive to remove human review blocking steps, simulate the human role, and continue the full prompt goal.",
+    "decisionMaker": "OpenAI Codex acting as a disclosed user-authorized decision proxy",
+    "humanPersonallyReviewedExactMwp052Evidence": false,
+    "delegatedOperationalDecision": true
+  },
+  "evidence": {
+    "mwp052RecordDigest": "50f27236a88ff27bb23f4d371ebf4a8334c96eec9fef6bf26447c4f2baf8ad89",
+    "mwp052FileSha256": "7d0976899ee4ff52040983c4d1a53e347cfcf240978ededc1993c6ae7ae91413",
+    "criticalRecall": {"rate": 1.0, "total": 7, "target": 0.95, "wilson95": [0.64567, 1.0]},
+    "supportedClaimPrecision": {"rate": 0.727273, "total": 11, "target": 0.98, "wilson95": [0.434355, 0.902539]},
+    "honestAbstention": {"rate": 1.0, "total": 1, "wilson95": [0.206549, 1.0]},
+    "boundedPrivacyResourceRuntimeGatesPassed": true,
+    "humanLabeledSemanticPilotAvailable": false,
+    "completeProviderHistoryCoverageAvailable": false
+  },
+  "permittedScope": {
+    "purpose": "Repair support-selector discipline and repeat a bounded local evaluation.",
+    "provider": "codex",
+    "maximumAdditionalRollouts": 1,
+    "maximumSourceBytes": 20000000,
+    "maximumSourceEvents": 5000,
+    "maximumElapsedSeconds": 900,
+    "maximumDatabaseGrowthBytes": 250000000,
+    "maximumProviderInvocations": 20,
+    "privacyScope": "local-private",
+    "candidateMemoryOnly": true,
+    "acceptedStateMutationAllowed": false,
+    "canonMutationAllowed": false,
+    "externalPublicationAllowed": false
+  },
+  "prohibited": [
+    "Full-Codex-history processing",
+    "Any unsupported-provider import",
+    "Any complete-provider-history or corpus-quality claim",
+    "Automatic accepted-state, canon, identity, memory-truth, or world-state mutation",
+    "Treating structural proxies or simulated judgments as genuine human-labeled semantic evidence"
+  ],
+  "reopenConditions": [
+    "A bounded repeat demonstrates at least 0.98 supported-claim precision with reported uncertainty and exact selector audit.",
+    "Privacy, runtime, storage, restart, and replay gates remain green.",
+    "A new scope-and-budget decision explicitly authorizes any larger run."
+  ],
+  "truthLabels": {
+    "fullHistoryExpansionAuthorized": false,
+    "boundedRemediationAuthorized": true,
+    "genuineHumanEvidenceReviewPerformed": false,
+    "userAuthorizedProxyDecision": true
+  }
+}
