@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 import hashlib
-import os
 import re
-import stat
 import unicodedata
 from collections import Counter
 from pathlib import Path
@@ -12,6 +10,12 @@ from typing import Any
 from .cards import CardCatalog, digest_text
 from .db import Database, json_dump, json_load, new_id, utc_now
 from .distillation_store import SemanticDistillationStore
+from .format_adapters import (
+    MAX_SOURCE_BYTES,
+    SUPPORTED_SUFFIXES,
+    TEXT_SUFFIXES,
+    load_manuscript_source,
+)
 from .hierarchy import HierarchyStore
 from .storyboard import StoryboardStore
 
@@ -27,9 +31,9 @@ TEMPORAL_RE = re.compile(
     re.IGNORECASE,
 )
 
-MAX_INGEST_BYTES = 16 * 1024 * 1024
+MAX_INGEST_BYTES = MAX_SOURCE_BYTES
 MAX_SOURCE_NAME_CHARACTERS = 255
-INGEST_SUFFIXES = {".txt", ".md", ".markdown"}
+INGEST_SUFFIXES = TEXT_SUFFIXES
 
 COMMON_CAPITALIZED = {
     "The", "This", "That", "There", "Then", "When", "Where", "What", "Why", "How",
@@ -48,7 +52,7 @@ def word_count(text: str) -> int:
     return len(re.findall(r"\b\w+[’'-]?\w*\b", text, re.UNICODE))
 
 
-def validate_source_name(value: Any) -> str:
+def validate_source_name(value: Any, *, suffixes: set[str] | None = None) -> str:
     """Return one bounded display basename, never a path or URI."""
 
     if not isinstance(value, str):
@@ -60,8 +64,9 @@ def validate_source_name(value: Any) -> str:
         raise ValueError("sourceName must be a bounded manuscript base name")
     if any(unicodedata.category(character) in {"Cc", "Cf"} for character in name):
         raise ValueError("sourceName must be a bounded manuscript base name")
-    if Path(name).name != name or Path(name).suffix.lower() not in INGEST_SUFFIXES:
-        raise ValueError("sourceName must be a .txt, .md, or .markdown base name")
+    allowed = INGEST_SUFFIXES if suffixes is None else suffixes
+    if Path(name).name != name or Path(name).suffix.lower() not in allowed:
+        raise ValueError("sourceName has an unsupported manuscript suffix")
     return name
 
 
@@ -304,29 +309,17 @@ class StoryStudio:
 
     def ingest_file(self, project_id: str, path: str | Path, actor_id: str = "human") -> dict[str, Any]:
         source = Path(path).expanduser()
-        source_name = validate_source_name(source.name)
-        if source.suffix.lower() not in INGEST_SUFFIXES:
-            raise ValueError("MVP ingestion accepts UTF-8 plain text and Markdown; conversion adapters are planned")
-        descriptor: int | None = None
-        try:
-            flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
-            descriptor = os.open(source, flags)
-            metadata = os.fstat(descriptor)
-            if not stat.S_ISREG(metadata.st_mode) or metadata.st_size > MAX_INGEST_BYTES:
-                raise ValueError("local manuscript input must be one bounded regular file")
-            with os.fdopen(descriptor, "rb", closefd=True) as handle:
-                descriptor = None
-                encoded = handle.read(MAX_INGEST_BYTES + 1)
-            if len(encoded) > MAX_INGEST_BYTES:
-                raise ValueError("local manuscript input exceeds the bounded size limit")
-            content = encoded.decode("utf-8", errors="strict")
-            source_path = str(source.resolve(strict=True))
-        except (OSError, UnicodeDecodeError) as error:
-            raise ValueError("local manuscript input must be a readable UTF-8 regular non-symlink file") from error
-        finally:
-            if descriptor is not None:
-                os.close(descriptor)
-        return self.ingest_text(project_id, content, source_name, source_path, actor_id)
+        imported = load_manuscript_source(source)
+        source_name = validate_source_name(imported.source_name, suffixes=SUPPORTED_SUFFIXES)
+        source_path = str(source.resolve(strict=True))
+        return self.ingest_text(
+            project_id,
+            imported.content,
+            source_name,
+            source_path,
+            actor_id,
+            source_import=imported.receipt(),
+        )
 
     def ingest_text(
         self,
@@ -337,10 +330,14 @@ class StoryStudio:
         actor_id: str = "human",
         branch_name: str = "main",
         change_summary: str = "Source import",
+        source_import: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         if not self.get_project(project_id):
             raise KeyError(project_id)
-        source_name = validate_source_name(source_name)
+        source_name = validate_source_name(
+            source_name,
+            suffixes=SUPPORTED_SUFFIXES if source_import is not None else INGEST_SUFFIXES,
+        )
         if not content.strip():
             raise ValueError("writing content is empty")
         content_bytes = content.encode("utf-8")
@@ -359,7 +356,7 @@ class StoryStudio:
                 """INSERT INTO source_documents(
                    id,project_id,source_name,media_type,source_path,content_digest,byte_count,word_count,imported_by,created_at)
                    VALUES(?,?,?,?,?,?,?,?,?,?)""",
-                (document_id, project_id, source_name, "text/markdown" if source_name.lower().endswith((".md", ".markdown")) else "text/plain",
+                (document_id, project_id, source_name, "text/markdown" if source_import is not None or source_name.lower().endswith((".md", ".markdown")) else "text/plain",
                  source_path, content_digest, len(content_bytes), word_count(content), actor_id, now),
             )
             current = cx.execute("SELECT current_manuscript_version_id FROM projects WHERE id=?", (project_id,)).fetchone()[0]
@@ -400,15 +397,24 @@ class StoryStudio:
                 "UPDATE projects SET current_manuscript_version_id=?, updated_at=? WHERE id=?",
                 (version_id, now, project_id),
             )
+            import_event = {
+                "documentId": document_id,
+                "versionId": version_id,
+                "contentDigest": content_digest,
+                "wordCount": word_count(content),
+                "chunkCount": len(chunks),
+                "sourceName": source_name,
+                "hierarchyManifestId": hierarchy["manifestId"],
+                "hierarchyProjectionDigest": hierarchy["projectionDigest"],
+            }
+            if source_import is not None:
+                import_event["sourceImport"] = source_import
             self.db.append_event(
                 "manuscript.imported", "project", project_id,
-                {"documentId": document_id, "versionId": version_id, "contentDigest": content_digest,
-                 "wordCount": word_count(content), "chunkCount": len(chunks), "sourceName": source_name,
-                 "hierarchyManifestId": hierarchy["manifestId"],
-                 "hierarchyProjectionDigest": hierarchy["projectionDigest"]},
+                import_event,
                 actor_id=actor_id, connection=cx,
             )
-        return {
+        result = {
             "projectId": project_id,
             "documentId": document_id,
             "manuscriptVersionId": version_id,
@@ -419,6 +425,9 @@ class StoryStudio:
             "hierarchyProjectionDigest": hierarchy["projectionDigest"],
             "hierarchyCounts": hierarchy["counts"],
         }
+        if source_import is not None:
+            result["sourceImport"] = source_import
+        return result
 
     def split_chunks(self, content: str, max_chars: int = 9000) -> list[dict[str, Any]]:
         starts = [match.start() for match in CHAPTER_RE.finditer(content)]

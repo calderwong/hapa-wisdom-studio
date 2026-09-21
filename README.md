@@ -99,6 +99,11 @@ experience records.
   canon, voice, ethics, non-goals, and final authority.
 - Imports UTF-8 Markdown/plain-text manuscripts and creates stable chunks for
   long-form work.
+- Imports bounded operator-owned DOCX, EPUB, Fountain, Final Draft FDX, and
+  Scrivener projects through the local CLI, normalizes their headings and text
+  into the same immutable manuscript pipeline, reports unsupported constructs,
+  and records original-source digests without rewriting the source. See
+  `docs/FORMAT_ADAPTERS.md`.
 - Runs isolated, body-free synthetic release benchmarks at 50,000, 150,000,
   and serial-scale 500,000 words. The suite measures import, hierarchy query,
   full and incremental planning, representative replay/recovery, memory,
@@ -1013,6 +1018,7 @@ python3 -m hapa_wisdom_studio activation-bundles
 python3 -m hapa_wisdom_studio activation-bundles --retrieve scene-chapter-review
 python3 -m hapa_wisdom_studio project create "My Novel"
 python3 -m hapa_wisdom_studio ingest <project-id> ~/Documents/novel.md
+python3 -m hapa_wisdom_studio ingest <project-id> ~/Documents/novel.docx
 python3 -m hapa_wisdom_studio distill <project-id>
 python3 -m hapa_wisdom_studio semantic-distill-plan <project-id> --unit-type scene
 python3 -m hapa_wisdom_studio semantic-distill-run <project-id> \
@@ -1441,6 +1447,7 @@ reported at `operations.modeOrchestration.contracts`. See
 ## Documentation
 
 - [Authenticated allowlisted in-app public documentation](docs/IN_APP_DOCUMENTATION.md)
+- [Local DOCX, EPUB, Fountain, FDX, and Scrivener adapters](docs/FORMAT_ADAPTERS.md)
 - [Applicable stack parity and non-applicable Unity boundary](docs/STACK_PARITY.md)
 - [Deterministic structured smoke receipt](docs/SMOKE_RECEIPT.md)
 - [Product design](docs/PRODUCT_DESIGN.md)

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/manuscript-import.schema.json",
+  "title": "Hapa Wisdom manuscript import receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "sourceName", "sourceFormat", "sourceMediaType", "sourceSha256", "sourceByteCount", "sourceFileCount", "normalizedMediaType", "normalizedSha256", "headingCount", "unsupportedConstructs", "sourceRewritten", "authority"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.wisdom-manuscript-import.v1"},
+    "sourceName": {"type": "string", "minLength": 1, "maxLength": 255},
+    "sourceFormat": {"enum": ["txt", "md", "markdown", "docx", "epub", "fountain", "fdx", "scrivener"]},
+    "sourceMediaType": {"type": "string", "minLength": 1},
+    "sourceSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "sourceByteCount": {"type": "integer", "minimum": 1, "maximum": 67108864},
+    "sourceFileCount": {"type": "integer", "minimum": 1, "maximum": 4096},
+    "normalizedMediaType": {"const": "text/markdown"},
+    "normalizedSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "headingCount": {"type": "integer", "minimum": 0},
+    "unsupportedConstructs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["construct", "count", "disposition"],
+        "properties": {
+          "construct": {"type": "string", "minLength": 1},
+          "count": {"type": "integer", "minimum": 1},
+          "disposition": {"enum": ["preserved-as-text", "omitted-with-count"]}
+        }
+      }
+    },
+    "sourceRewritten": {"const": false},
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["localOperatorFileRead", "sourceMutation", "externalWrite"],
+      "properties": {
+        "localOperatorFileRead": {"const": true},
+        "sourceMutation": {"const": false},
+        "externalWrite": {"const": false}
+      }
+    }
+  }
+}

@@ -14,6 +14,11 @@ than a new durable CLI workflow: both surfaces read the same packaged public
 allowlist, accept no paths or query fields, and grant no mutation authority.
 See [IN_APP_DOCUMENTATION.md](IN_APP_DOCUMENTATION.md).
 
+Local CLI file import additionally supports DOCX, EPUB, Fountain, FDX, and
+Scrivener through one source-digest and unsupported-construct receipt. The
+browser/API stays content-only and path-blind; it does not acquire server-file
+authority. See [FORMAT_ADAPTERS.md](FORMAT_ADAPTERS.md).
+
 ## Parity rule
 
 Every durable action belongs in `CardCatalog`, `StoryStudio`, or `WisdomEngine`.

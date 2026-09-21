@@ -934,7 +934,10 @@ def parser() -> argparse.ArgumentParser:
 
     ingest = commands.add_parser("ingest")
     ingest.add_argument("project_id")
-    ingest.add_argument("path")
+    ingest.add_argument(
+        "path",
+        help="Local TXT, Markdown, DOCX, EPUB, Fountain, FDX, .scriv, or .scrivx source",
+    )
 
     distill = commands.add_parser("distill")
     distill.add_argument("project_id")

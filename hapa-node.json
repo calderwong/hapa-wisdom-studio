@@ -354,6 +354,7 @@
     "stackParityReportSchema": "schemas/stack-parity-report.schema.json",
     "smokeReceiptSchema": "schemas/smoke-receipt.schema.json",
     "publicDocSchema": "schemas/public-doc.schema.json",
+    "manuscriptImportSchema": "schemas/manuscript-import.schema.json",
     "experienceOccurrenceSchema": "schemas/experience-occurrence.schema.json",
     "evidenceCapsuleSchema": "schemas/evidence-capsule.schema.json",
     "assertionReconciliationSchema": "schemas/assertion-reconciliation.schema.json",
@@ -663,7 +664,8 @@
     "applicable-stack-parity-audit",
     "standard-smoke-receipt",
     "in-app-documentation-viewer",
-    "allowlisted-read-only-public-docs"
+    "allowlisted-read-only-public-docs",
+    "bounded-local-manuscript-format-adapters"
   ],
   "plannedCapabilities": [],
   "durableAIJobPlane": {
