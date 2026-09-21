@@ -237,6 +237,52 @@ function rewriteReviewTruthValue(value) {
   return rewriteReviewStateLabel(value);
 }
 
+function rewriteReviewDiffHunks(content) {
+  const lines = String(content || '').split('\n');
+  const hunks = [];
+  let current = null;
+  let oldLine = null;
+  let newLine = null;
+  for (const source of lines) {
+    const match = source.match(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$/);
+    if (match) {
+      current = {header:source, context:match[5].trim(), lines:[]};
+      hunks.push(current);
+      oldLine = Number(match[1]);
+      newLine = Number(match[3]);
+      continue;
+    }
+    if (!current) continue;
+    let kind = 'context';
+    let prior = oldLine;
+    let next = newLine;
+    if (source.startsWith('+') && !source.startsWith('+++')) {
+      kind = 'addition';
+      prior = null;
+      newLine += 1;
+    } else if (source.startsWith('-') && !source.startsWith('---')) {
+      kind = 'deletion';
+      next = null;
+      oldLine += 1;
+    } else if (source.startsWith(' ')) {
+      oldLine += 1;
+      newLine += 1;
+    } else {
+      kind = 'meta';
+      prior = null;
+      next = null;
+    }
+    current.lines.push({kind,prior,next,text:source});
+  }
+  return hunks;
+}
+
+function rewriteReviewDiffMarkup(content) {
+  const hunks = rewriteReviewDiffHunks(content);
+  if (!hunks.length) return `<pre tabindex="0" aria-label="Server-verified unified prose diff">${esc(content)}</pre>`;
+  return `<div class="rewrite-review-hunks" role="list" aria-label="Readable server-verified prose changes">${hunks.map((hunk, index) => `<article class="rewrite-review-hunk" role="listitem"><header><div><span>CHANGE ${formatNumber(index + 1)} OF ${formatNumber(hunks.length)}</span><strong>${esc(hunk.context || 'Exact bounded source span')}</strong></div><code>${esc(hunk.header)}</code></header><ol>${hunk.lines.map(line => `<li class="is-${line.kind}"><span aria-label="Old line">${line.prior ?? ''}</span><span aria-label="New line">${line.next ?? ''}</span><code>${esc(line.text)}</code></li>`).join('')}</ol></article>`).join('')}</div><details class="rewrite-review-raw-diff"><summary>Inspect the exact raw unified diff</summary><pre tabindex="0" aria-label="Server-verified raw unified prose diff">${esc(content)}</pre></details>`;
+}
+
 function rewriteReviewImpactItems(label, items) {
   const values = Array.isArray(items) ? items : [];
   const contents = values.length
@@ -326,13 +372,80 @@ function rewriteReviewMarkup(review) {
       <section class="rewrite-review-gate-card" aria-label="Server-derived rewrite eligibility"><p class="kicker">CURRENT SERVER ACCEPTANCE GATE</p><h5>${esc(rewriteReviewStateLabel(eligibility.state))}</h5><p>${esc(eligibility.detail)}</p><dl><div><dt>Reason code</dt><dd>${esc(eligibility.reasonCode || 'none')}</dd></div><div><dt>Eligible</dt><dd>${esc(rewriteReviewTruthValue(eligibility.eligible))}</dd></div><div><dt>Human decision required</dt><dd>${esc(rewriteReviewTruthValue(eligibility.humanDecisionRequired))}</dd></div><div><dt>Already decided</dt><dd>${esc(rewriteReviewTruthValue(eligibility.selectedCandidateAlreadyDecided))}</dd></div><div><dt>Expected accepted head</dt><dd>${esc(eligibility.expectedHead.manuscriptVersionId)}<br>${esc(shortRewriteDigest(eligibility.expectedHead.manuscriptDigest))}</dd></div><div><dt>Current accepted head</dt><dd>${esc(eligibility.currentHead.manuscriptVersionId)}<br>${esc(shortRewriteDigest(eligibility.currentHead.manuscriptDigest))}</dd></div></dl><small>Displayed exactly from the trusted review service. The browser does not recompute eligibility.</small></section>
       <section class="rewrite-review-sentinel" aria-label="Continuity Sentinel applicability"><p class="kicker">CONTINUITY SENTINEL</p><h5>${esc(rewriteReviewStateLabel(sentinel.state))}</h5><dl><div><dt>Applies to selected candidate</dt><dd>${esc(rewriteReviewTruthValue(sentinel.appliesToSelectedCandidate))}</dd></div><div><dt>Merge eligibility result</dt><dd>${esc(rewriteReviewStateLabel(sentinel.mergeEligibility))}</dd></div><div><dt>Source stale</dt><dd>${esc(rewriteReviewTruthValue(sentinel.sourceStale))}</dd></div><div><dt>Replay valid</dt><dd>${esc(rewriteReviewTruthValue(sentinel.replayValid))}</dd></div><div><dt>Sentinel</dt><dd>${esc(sentinel.sentinelId || 'not run')}<br>${esc(shortRewriteDigest(sentinel.recordDigest))}</dd></div></dl>${sentinelCounts}<div class="rewrite-review-blockers"><h6>Recorded blockers</h6>${sentinelBlockers}</div></section>
     </div>
-    <section class="rewrite-review-diff"><header><div><p class="kicker">INTEGRITY-VERIFIED BRANCHDIFF ARTIFACT</p><h5>Unified prose diff</h5></div><span>${esc(review.proseDiff.branchDiff.diffId)} · ${formatNumber(review.proseDiff.branchDiff.changedSpans?.length || 0)} spans</span></header><pre tabindex="0" aria-label="Server-verified unified prose diff">${esc(review.proseDiff.content)}</pre></section>
+    <section class="rewrite-review-diff"><header><div><p class="kicker">INTEGRITY-VERIFIED BRANCHDIFF ARTIFACT</p><h5>Readable prose changes</h5></div><span>${esc(review.proseDiff.branchDiff.diffId)} · ${formatNumber(review.proseDiff.branchDiff.changedSpans?.length || 0)} exact spans</span></header>${rewriteReviewDiffMarkup(review.proseDiff.content)}</section>
     <section class="rewrite-review-impact" aria-label="Server-derived semantic impact projection"><header><div><p class="kicker">CURRENT CANDIDATE · READ-ONLY PROJECTION</p><h5>Semantic impact and explicit unknowns</h5></div><span>${esc(shortRewriteDigest(impact.impactDigest))}</span></header><div class="rewrite-review-declared"><div><strong>Declared-only semantic summary</strong><p>${esc(declared.summary || 'No declared summary recorded.')}</p><small>${esc(declared.intent || 'No declared intent recorded.')} · ${esc(impact.declaredEffects?.evidenceClass || 'evidence class unknown')}</small></div><div><strong>Narrative effects</strong><ul>${(declared.narrativeEffects || []).map(item => `<li>${esc(item)}</li>`).join('') || '<li>None declared.</li>'}</ul></div><div><strong>Continuity risks</strong><ul>${(declared.continuityRisks || []).map(item => `<li>${esc(item)}</li>`).join('') || '<li>None declared.</li>'}</ul></div></div><div class="rewrite-review-impact-grid">${impactGroups.map(([label, items]) => rewriteReviewImpactItems(label, items)).join('')}</div><div class="rewrite-review-coverage"><h6>Bound model coverage</h6><dl>${coverage.map(([key, value]) => `<div><dt>${esc(rewriteReviewStateLabel(key))}</dt><dd>${esc(rewriteReviewStateLabel(value.status))}${value.impactedCount === undefined ? '' : ` · ${formatNumber(value.impactedCount)} impacted`}</dd></div>`).join('')}</dl></div><div class="rewrite-review-unknowns"><div><h6>Unknowns preserved by the server</h6><ul>${semantic.unknowns.map(item => `<li><code>${esc(item)}</code></li>`).join('')}</ul></div><dl><div><dt>Semantic certification</dt><dd>${esc(rewriteReviewStateLabel(semantic.semanticCertification))}</dd></div><div><dt>Candidate continuity validation</dt><dd>${esc(rewriteReviewStateLabel(semantic.candidateContinuityValidation))}</dd></div><div><dt>Source preview applies</dt><dd>${esc(rewriteReviewTruthValue(semantic.sourcePatchPreview.appliesToSelectedCandidate))}</dd></div><div><dt>Source preview stale head</dt><dd>${esc(rewriteReviewTruthValue(semantic.sourcePatchPreview.staleHead))}</dd></div></dl></div></section>
     <section class="rewrite-review-story" aria-label="Affected Story Objects"><header><div><p class="kicker">DECLARED + DEPENDENCY PROJECTION</p><h5>Affected Story Objects</h5></div><span>${formatNumber(affected.count)} projected · ${formatNumber(affected.declaredIds.length)} declared · ${formatNumber(affected.dependencyOnlyIds.length)} dependency-only</span></header>${affectedItems}</section>
     <section class="rewrite-review-supersession" aria-label="Append-only rewrite supersession"><header><div><p class="kicker">NO HISTORY REWRITTEN</p><h5>Supersession and rollback lineage</h5></div><span>Selected ${esc(supersession.selectedRevisionId)} · current ${esc(supersession.currentRevisionId)}</span></header><ol>${supersessionItems}</ol></section>
     <section class="rewrite-review-provenance" aria-label="Writer Card Mode and provider provenance"><header><div><p class="kicker">EXACT IMPLEMENTATION + GUIDANCE CUSTODY</p><h5>Writer, Card, Mode, and provider provenance</h5></div><span>${esc(provenance.provider.attributionState)}</span></header><div class="rewrite-review-provenance-grid"><article><h6>Writer source</h6><dl><div><dt>Generation</dt><dd>${esc(writer.generationId)} · ${esc(writer.generationState)}</dd></div><div><dt>Variant</dt><dd>${esc(writer.variant.variantId)} · ${esc(writer.variant.title)}</dd></div><div><dt>Implementation participant</dt><dd>${esc(rewriteReviewParticipant(writerParticipant))}</dd></div><div><dt>Generation record</dt><dd>${esc(shortRewriteDigest(writer.generationRecordDigest))}</dd></div></dl></article><article><h6>Selected Wisdom Cards</h6><ul class="rewrite-review-compact-list">${selectedCards}</ul><p>Source state verified: <strong>${esc(rewriteReviewTruthValue(cards.sourceStateVerified))}</strong></p></article><article><h6>Card protocol runs</h6><ul class="rewrite-review-compact-list">${protocolRuns}</ul></article><article><h6>Mode receipt</h6><p><strong>${esc(rewriteReviewStateLabel(mode.state))}</strong></p>${modeReceipt}</article><article><h6>Candidate attribution</h6><dl><div><dt>Source Writer implementation</dt><dd>${esc(rewriteReviewParticipant(provenance.provider.sourceWriterImplementation))}</dd></div><div><dt>Selected revision editor</dt><dd>${esc(rewriteReviewParticipant(provenance.provider.selectedRevisionEditor))}</dd></div><div><dt>Effective candidate participant</dt><dd>${esc(rewriteReviewParticipant(provenance.provider.effectiveCandidateParticipant))}</dd></div></dl></article><article><h6>Semantic guidance</h6><dl><div><dt>Source kind</dt><dd>${esc(provenance.semantic.sourceKind)}</dd></div><div><dt>Guidance digest</dt><dd>${esc(shortRewriteDigest(provenance.semantic.guidanceDigest))}</dd></div><div><dt>Certification</dt><dd>${esc(rewriteReviewStateLabel(provenance.semantic.semanticCertification))}</dd></div></dl></article></div></section>
     <section class="rewrite-review-tool-authority" aria-label="Tool Authority and accepted-head decision state"><header><div><p class="kicker">EXACT ALLOW RECORDS · DECISION STATE</p><h5>Tool Authority custody</h5></div><span>${esc(rewriteReviewStateLabel(decision.state))}</span></header><div class="rewrite-review-audit-grid">${rewriteReviewAuditCard('Mode run', authority.modeRun)}${rewriteReviewAuditCard('Branch proposal', authority.branchProposal)}${rewriteReviewAuditCard('Rewrite proposal', authority.rewriteProposal)}${rewriteReviewAuditCard('Accepted-head decision', decision.auditRecord)}</div><article class="rewrite-review-decision"><h6>Accepted-head decision state</h6><dl><div><dt>State</dt><dd>${esc(rewriteReviewStateLabel(decision.state))}</dd></div><div><dt>Decision</dt><dd>${esc(rewriteReviewStateLabel(decision.decision))}</dd></div><div><dt>Decision ID</dt><dd>${esc(decision.decisionId || 'none')}</dd></div><div><dt>Decision record</dt><dd>${esc(shortRewriteDigest(decision.decisionRecordDigest))}</dd></div></dl><h6>Recorded authority attempts</h6>${decisionAttempts}</article></section>
     <footer class="rewrite-review-boundary"><strong>Read-only review authority.</strong> ${esc(review.truthBoundary)}<br><small>Projection ${esc(shortRewriteDigest(review.projectionDigest))} · no merge or apply control is exposed here.</small></footer>`;
+}
+
+function rewriteReviewActionGuideMarkup(review) {
+  const eligibility = review.eligibility;
+  const decision = review.toolAuthority.acceptedHeadDecision;
+  const preview = review.semanticImpact.sourcePatchPreview;
+  const diff = review.proseDiff.branchDiff;
+  const history = review.supersession.history || [];
+  const decided = ['accepted', 'rejected'].includes(decision.state);
+  const currentHeadMatches = eligibility.expectedHead.manuscriptVersionId === eligibility.currentHead.manuscriptVersionId
+    && eligibility.expectedHead.manuscriptDigest === eligibility.currentHead.manuscriptDigest;
+  const partialCount = (state.partialMerges?.items || []).filter(item => item.diffId === diff.diffId).length;
+  const canChoosePartial = !decided
+    && eligibility.eligible === true
+    && preview.appliesToSelectedCandidate === true
+    && preview.staleHead === false
+    && preview.storyStateStale === false
+    && (diff.changedSpans || []).length >= 2;
+  const partialActionCopy = (diff.changedSpans || []).length >= 2
+    ? 'Accept + discard every bound operation'
+    : 'Requires at least two exact prose spans';
+  const stateTitle = decided
+    ? `${rewriteReviewStateLabel(decision.decision)} decision sealed`
+    : eligibility.eligible
+      ? 'Choose one exact next action'
+      : 'Resolve the recorded gate before deciding';
+  const stateCopy = decided
+    ? 'The receipt below is append-only. Open the exact branch to inspect the decision and any future rollback proposal.'
+    : eligibility.eligible
+      ? 'Edit the inert proposal, choose exact spans, or open the whole-change accept/reject decision. Only the last path can move the accepted head.'
+      : 'The browser will not work around a stale head, missing Sentinel, mismatched preview, or server-owned policy block.';
+  return `<section class="rewrite-review-actions" aria-labelledby="rewrite-review-actions-title"><header><div><p class="kicker">SAFE NEXT ACTION · EXISTING AUTHORITATIVE PATHS</p><h5 id="rewrite-review-actions-title">${esc(stateTitle)}</h5><p>${esc(stateCopy)}</p></div><span class="rewrite-review-action-state ${decided ? 'is-decided' : eligibility.eligible ? 'is-ready' : 'is-blocked'}">${esc(decided ? decision.state : eligibility.state)}</span></header><ol class="rewrite-review-steps"><li class="is-complete"><span>1</span><div><strong>Inspect</strong><small>Diff, impact, Sentinel, source, and authority joined</small></div></li><li class="${decided ? 'is-complete' : 'is-current'}"><span>2</span><div><strong>Choose</strong><small>Edit, exact subset, whole accept, or reject</small></div></li><li class="${decided ? 'is-complete' : ''}"><span>3</span><div><strong>Record</strong><small>One explicit accepted-head decision at most</small></div></li><li class="${decided ? 'is-current' : ''}"><span>4</span><div><strong>Recover</strong><small>Receipt, replay, and append-only rollback path</small></div></li></ol><div class="rewrite-review-action-grid"><button class="secondary" id="rewrite-action-edit" type="button" ${decided ? 'disabled' : ''}><strong>Edit inert proposal</strong><span>Append a bounded peer revision</span></button><button class="secondary" id="rewrite-action-undo" type="button" ${decided || history.length < 2 ? 'disabled' : ''}><strong>Undo proposal edit</strong><span>Append a rollback pointer; accepted prose stays put</span></button><button class="primary" id="rewrite-action-partial" type="button" ${canChoosePartial ? '' : 'disabled'}><strong>Choose exact spans</strong><span>${esc(partialActionCopy)}</span></button><button class="secondary" id="rewrite-action-whole" type="button"><strong>${decided ? 'Inspect sealed decision' : 'Open whole-change decision'}</strong><span>Exact accept/reject authority and rationale</span></button><button class="secondary" id="rewrite-action-partial-acceptance" type="button" ${partialCount ? '' : 'disabled'}><strong>Continue partial acceptance</strong><span>${partialCount ? `${formatNumber(partialCount)} exact partial decision${partialCount === 1 ? '' : 's'} available` : 'Record an exact partial decision first'}</span></button><button class="ghost" id="rewrite-action-refresh" type="button"><strong>Refresh current gate</strong><span>Re-read the server; infer nothing locally</span></button></div><dl class="rewrite-review-receipt"><div><dt>Proposal revision</dt><dd>${esc(review.supersession.selectedRevisionId)}<br>${esc(shortRewriteDigest(review.rewrite.selectedRevision.recordDigest))}</dd></div><div><dt>Source preview</dt><dd>${esc(preview.proposalId)} · ${esc(preview.revisionId)}<br>${esc(shortRewriteDigest(preview.recordDigest))}</dd></div><div><dt>Accepted-head comparison</dt><dd>${currentHeadMatches ? 'EXACT MATCH' : 'STALE / MOVED'}<br>${esc(shortRewriteDigest(eligibility.currentHead.manuscriptDigest))}</dd></div><div><dt>Decision receipt</dt><dd>${esc(decision.decisionId || 'not recorded')}<br>${esc(shortRewriteDigest(decision.decisionRecordDigest))}</dd></div></dl><details class="rewrite-review-command-map"><summary>Inspect exact UI → API → CLI mappings</summary><table><thead><tr><th>Intent</th><th>Authoritative API</th><th>CLI parity</th></tr></thead><tbody><tr><td>Edit / undo proposal</td><td><code>POST …/rewrite-variants/{id}/revisions</code></td><td><code>rewrite-variant revise</code></td></tr><tr><td>Choose exact subset</td><td><code>GET …/partial-merge-template</code> then <code>POST …/partial-merges</code></td><td><code>partial-merge template/create</code></td></tr><tr><td>Accept exact subset</td><td><code>POST …/partial-merges/{id}/acceptances</code></td><td><code>partial-merge accept</code></td></tr><tr><td>Accept or reject whole diff</td><td><code>POST …/revision-head/decisions</code></td><td><code>revision-control decide</code></td></tr></tbody></table></details><p class="rewrite-review-action-boundary"><strong>Authority stays separate.</strong> Opening a form, editing, choosing spans, or materializing a subset cannot move the manuscript head. The server rechecks the exact accepted head, decision tail, diff, preview, Sentinel, and tool-authority bindings at the final decision.</p></section>`;
+}
+
+function bindRewriteReviewActions(review) {
+  $('#rewrite-action-edit')?.addEventListener('click', () => {
+    const target = $('#rewrite-variant-editor input[name="title"]');
+    if (!target) return toast('This sealed decision has no editable proposal action.', {assertive:true});
+    scrollToElement($('#rewrite-variant-editor'), 'center');
+    focusSoon(target);
+  });
+  $('#rewrite-action-undo')?.addEventListener('click', () => {
+    const target = $('[data-rewrite-rollback]', $('#rewrite-variant-detail'));
+    if (!target) return toast('Append another proposal revision before an undo pointer is available.', {assertive:true});
+    scrollToElement(target.closest('.rewrite-variant-revision'), 'center');
+    focusSoon(target);
+  });
+  $('#rewrite-action-partial')?.addEventListener('click', async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      await startPartialMergeDraft(review.semanticImpact.sourcePatchPreview.proposalId);
+    } catch (error) {
+      toast(error.message, {assertive:true});
+    } finally {
+      button.disabled = false;
+    }
+  });
+  $('#rewrite-action-whole')?.addEventListener('click', async () => {
+    const branchId = review.proseDiff.branchDiff.branchId || rewriteVariantState.detail?.currentRevision?.candidate?.branchId;
+    await inspectRewriteVariantBranch(branchId);
+  });
+  $('#rewrite-action-partial-acceptance')?.addEventListener('click', async () => {
+    await loadPartialAcceptanceWorkbench({focus:true});
+    scrollToElement($('#partial-acceptance-panel'), 'start');
+  });
+  $('#rewrite-action-refresh')?.addEventListener('click', () => loadRewriteReview(review.rewriteVariantId));
 }
 
 function renderRewriteReview() {
@@ -348,7 +461,8 @@ function renderRewriteReview() {
   }
   status.textContent = rewriteReviewStateLabel(review.eligibility.state);
   status.className = `status-dot rewrite-review-status ${review.eligibility.eligible ? 'is-pass' : 'is-error'}`;
-  panel.innerHTML = rewriteReviewMarkup(review);
+  panel.innerHTML = `${rewriteReviewMarkup(review)}${rewriteReviewActionGuideMarkup(review)}`;
+  bindRewriteReviewActions(review);
 }
 
 async function loadRewriteReview(rewriteVariantId) {

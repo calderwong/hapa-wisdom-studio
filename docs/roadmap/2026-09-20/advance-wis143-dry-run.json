@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "apply": false,
+  "reportSha256": "c1fb3bc6450069fed6a5500bc4d36f07a05959d56f9545021506d82f558be158",
+  "eventsAppended": 0,
+  "pendingEvents": 4,
+  "totalTasks": 193,
+  "columns": {
+    "backlog": 63,
+    "in_progress": 1,
+    "done": 129
+  },
+  "active": [
+    "wis-071-opportunity-workflow"
+  ],
+  "ready": [],
+  "dependencyHealth": {
+    "ok": true,
+    "totalEdges": 367,
+    "unknown": [],
+    "cycles": [],
+    "readyViolations": [],
+    "milestoneInversions": [],
+    "proseDependencyGaps": [],
+    "unrootedGates": [],
+    "criticalPathInversions": []
+  }
+}

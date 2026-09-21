@@ -87,13 +87,14 @@ class RewriteVariantUITests(unittest.TestCase):
             "avatarParticipation !== 'not-invoked'",
         ):
             self.assertIn(assertion, self.script)
-        for forbidden in (
-            "/revision-head",
-            "/proposal-decision",
-            "/experience/append",
-            "/canon",
+        for forbidden_call in (
+            "api(`/v1/projects/${state.projectId}/revision-head",
+            "api(`/v1/proposal-decision",
+            "api(`/v1/experience/append",
+            "api(`/v1/canon",
         ):
-            self.assertNotIn(forbidden, self.script)
+            self.assertNotIn(forbidden_call, self.script)
+        self.assertIn("POST …/revision-head/decisions", self.script)
         self.assertIn("not a Writer-model result", self.script)
         self.assertIn("Continuity Sentinel", self.script)
 

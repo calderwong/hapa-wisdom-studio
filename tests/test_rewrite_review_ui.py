@@ -262,6 +262,9 @@ class RewriteReviewUIContractTests(unittest.TestCase):
         start = cls.script.index("function rewriteReviewStateLabel")
         end = cls.script.index("async function selectRewriteVariant", start)
         cls.review_script = cls.script[start:end]
+        markup_start = cls.script.index("function rewriteReviewMarkup", start)
+        markup_end = cls.script.index("function rewriteReviewActionGuideMarkup", markup_start)
+        cls.read_only_markup_script = cls.script[markup_start:markup_end]
 
     def test_accessible_changes_pane_hosts_a_distinct_read_only_review(self) -> None:
         for identifier in (
@@ -272,7 +275,7 @@ class RewriteReviewUIContractTests(unittest.TestCase):
             self.assertIn(f'id="{identifier}"', self.html)
         self.assertIn('aria-live="polite"', self.html)
         self.assertIn('aria-busy="false"', self.html)
-        self.assertIn("JOINED REWRITE REVIEW · SERVER TRUTH ONLY", self.html)
+        self.assertIn("JOINED EVIDENCE · ONE SAFE NEXT ACTION", self.html)
         self.assertIn("No eligibility is inferred in the browser", self.html)
 
     def test_review_fetch_is_selection_project_and_token_scoped(self) -> None:
@@ -303,7 +306,7 @@ class RewriteReviewUIContractTests(unittest.TestCase):
             "authority.readOnly !== true",
             "authority.humanDecisionRequired !== true",
             "CURRENT SERVER ACCEPTANCE GATE",
-            "Unified prose diff",
+            "Readable prose changes",
             "Semantic impact and explicit unknowns",
             "CONTINUITY SENTINEL",
             "Affected Story Objects",
@@ -317,11 +320,75 @@ class RewriteReviewUIContractTests(unittest.TestCase):
         ):
             self.assertIn(fragment, self.script)
         self.assertNotIn("method:'POST'", self.review_script)
-        self.assertNotIn("<button", self.review_script)
-        self.assertNotIn("<form", self.review_script)
-        self.assertNotIn("/revision-head", self.review_script)
-        self.assertNotIn("/accepted-head", self.review_script)
-        self.assertNotIn("/proposal-decisions", self.review_script)
+        self.assertNotIn("<button", self.read_only_markup_script)
+        self.assertNotIn("<form", self.read_only_markup_script)
+        self.assertNotIn("/revision-head", self.read_only_markup_script)
+        self.assertNotIn("/accepted-head", self.read_only_markup_script)
+        self.assertNotIn("/proposal-decisions", self.read_only_markup_script)
+
+    def test_safe_action_guide_reuses_existing_authoritative_workflows(self) -> None:
+        for fragment in (
+            "function rewriteReviewActionGuideMarkup",
+            "SAFE NEXT ACTION · EXISTING AUTHORITATIVE PATHS",
+            "Edit inert proposal",
+            "Undo proposal edit",
+            "Choose exact spans",
+            "Open whole-change decision",
+            "Continue partial acceptance",
+            "Refresh current gate",
+            "startPartialMergeDraft(review.semanticImpact.sourcePatchPreview.proposalId)",
+            "loadPartialAcceptanceWorkbench({focus:true})",
+            "rewrite-variant revise",
+            "partial-merge template/create",
+            "partial-merge accept",
+            "revision-control decide",
+        ):
+            self.assertIn(fragment, self.script)
+        self.assertIn("preview.staleHead === false", self.script)
+        self.assertIn("preview.storyStateStale === false", self.script)
+        self.assertIn("eligibility.eligible === true", self.script)
+        self.assertIn("(diff.changedSpans || []).length >= 2", self.script)
+        self.assertIn("Requires at least two exact prose spans", self.script)
+
+    def test_verified_raw_diff_is_rendered_as_readable_numbered_hunks(self) -> None:
+        harness = textwrap.dedent(
+            """
+            const fs = require('fs');
+            const vm = require('vm');
+            const source = fs.readFileSync(process.argv[1], 'utf8');
+            const context = {
+              document: {addEventListener() {}},
+              crypto: {randomUUID() { return 'uuid'; }},
+              esc(value) {
+                return String(value ?? '')
+                  .replaceAll('&', '&amp;')
+                  .replaceAll('<', '&lt;')
+                  .replaceAll('>', '&gt;')
+                  .replaceAll('"', '&quot;');
+              },
+              formatNumber(value) { return String(Number(value || 0)); },
+            };
+            vm.createContext(context);
+            vm.runInContext(source, context);
+            const diff = '--- a/story.md\\n+++ b/story.md\\n@@ -10,2 +10,2 @@ Harbor gate\\n-The gate was closed.\\n+The gate remembered her.\\n Context stays.';
+            process.stdout.write(vm.runInContext('rewriteReviewDiffMarkup(' + JSON.stringify(diff) + ')', context));
+            """
+        )
+        completed = subprocess.run(
+            ["node", "-e", harness, str(ROOT / "web" / "rewrite-variants.js")],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(0, completed.returncode, completed.stderr)
+        rendered = completed.stdout
+        self.assertIn("CHANGE 1 OF 1", rendered)
+        self.assertIn("Harbor gate", rendered)
+        self.assertIn('class="is-deletion"', rendered)
+        self.assertIn('class="is-addition"', rendered)
+        self.assertIn('aria-label="Old line">10', rendered)
+        self.assertIn('aria-label="New line">10', rendered)
+        self.assertIn("Inspect the exact raw unified diff", rendered)
 
     def test_markup_behavior_displays_server_gate_without_sentinel_inference(self) -> None:
         harness = textwrap.dedent(
