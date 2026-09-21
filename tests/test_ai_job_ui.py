@@ -79,6 +79,26 @@ class DurableAIJobUITests(unittest.TestCase):
             self.assertIn(copy, self.javascript)
         self.assertNotIn("Cancellation requested</h4>", self.javascript)
 
+    def test_global_activity_includes_fail_closed_avatar_council_recovery(self) -> None:
+        for copy in (
+            "/v1/avatar-councils?limit=25",
+            ")}/recovery`",
+            "councilNeedsAttention",
+            "Partial Council · recovery available",
+            "Cancellation requested · not stopped",
+            "does not prove Hermes or another remote provider stopped",
+            "partial results accepted No",
+            "remote cancellation confirmed No",
+            "Open Council recovery",
+            "activateView('council')",
+            "focusRecovery",
+            "successor-created",
+            "Incomplete Councils are not inferred complete",
+        ):
+            self.assertIn(copy, self.javascript)
+        self.assertIn("PERSISTED RUNS + AVATAR COUNCILS", self.html)
+        self.assertIn("incomplete Councils cannot become verdicts", self.html)
+
     def test_job_panel_is_responsive_and_javascript_is_valid(self) -> None:
         for selector in (
             ".ai-job-panel",
@@ -89,6 +109,8 @@ class DurableAIJobUITests(unittest.TestCase):
             ".studio-activity-dialog",
             ".studio-runtime-stages",
             ".ai-job-scope",
+            ".avatar-council-activity-card",
+            ".avatar-council-activity-failure",
         ):
             self.assertIn(selector, self.styles)
         self.assertRegex(

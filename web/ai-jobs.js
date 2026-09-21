@@ -7,6 +7,8 @@
   let loading = false;
   let jobs = [];
   let telemetry = null;
+  let avatarCouncils = [];
+  let avatarCouncilLoadError = null;
 
   const idempotency = prefix => `${prefix}-${crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`}`;
   const title = value => String(value || '').replaceAll('-', ' ').replace(/\b\w/g, letter => letter.toUpperCase());
@@ -98,8 +100,100 @@
     refreshButton?.addEventListener('click', () => refresh(true));
     dialog.addEventListener('click', event => {
       const action = event.target.closest('[data-ai-job-action]');
+      const council = event.target.closest('[data-avatar-council-open]');
       if (action) act(action.dataset.aiJobAction, action.dataset.jobId, action);
+      if (council) openAvatarCouncilRecovery(council.dataset.avatarCouncilOpen);
     });
+  }
+
+  function councilIsActive(council) {
+    return council?.terminal === false;
+  }
+
+  function councilNeedsAttention(council) {
+    if (!council?.terminal) return false;
+    if (council.state === 'completed' && council.seal && council.completion?.allVerifiedExecuted === true) return false;
+    return council.recovery?.state !== 'successor-created';
+  }
+
+  function councilActivityItems() {
+    return avatarCouncils.filter(council => councilIsActive(council) || councilNeedsAttention(council));
+  }
+
+  function councilStateCopy(council) {
+    if (councilIsActive(council)) {
+      const cancelling = (council.seats || []).filter(seat => seat.status === 'cancel-requested').length;
+      return {
+        label: cancelling ? 'Cancellation requested · not stopped' : 'Council still running',
+        guidance: cancelling
+          ? 'The local executor recorded a request. This does not prove Hermes or another remote provider stopped.'
+          : 'Wait for every seat to become terminal before linking any replacement attempt.',
+        intent: 'warning',
+      };
+    }
+    if (council.recovery?.state === 'materialization-pending') return {
+      label: 'Recovery interrupted · local link pending',
+      guidance: 'Finish the append-only local successor link. Prior attempts and partial outputs remain immutable.',
+      intent: 'danger',
+    };
+    if (council.recovery?.retryEligible === true) return {
+      label: 'Partial Council · recovery available',
+      guidance: 'Link already-recorded replacement jobs. This screen does not launch or cancel Hermes.',
+      intent: 'danger',
+    };
+    return {
+      label: 'Incomplete Council · inspect recovery',
+      guidance: avatarCouncilLoadError
+        ? 'The recovery projection is unavailable. The incomplete attempt remains visible and is not treated as a verdict.'
+        : 'No complete Council verdict exists. Inspect preserved seats and the exact recovery choices.',
+      intent: 'danger',
+    };
+  }
+
+  function renderCouncilActivity(council) {
+    const completion = council.completion || {};
+    const failure = council.councilFailure;
+    const recovery = council.recovery;
+    const copy = councilStateCopy(council);
+    const failed = Number(completion.failed || 0) + Number(completion.cancelled || 0) + Number(completion['timed-out'] || 0);
+    const seal = council.seal ? 'Council seal present' : 'No Council verdict seal';
+    const recoveryState = recovery?.state ? title(recovery.state) : 'Recovery state unavailable';
+    const nextAction = recovery?.state === 'materialization-pending'
+      ? 'Finish interrupted local successor link'
+      : recovery?.retryEligible === true
+        ? 'Link existing replacement jobs'
+        : councilIsActive(council)
+          ? 'Wait, or request executor cancellation separately'
+          : 'Inspect preserved attempt evidence';
+    return `<article class="ai-job-card avatar-council-activity-card is-${esc(council.state)}" data-council-id="${esc(council.councilId)}" data-intent="${esc(copy.intent)}">
+      <div class="ai-job-card-head"><div><span class="ai-job-kind">Avatar Council · proposal evidence</span><h4>${esc(copy.label)}</h4></div><button class="secondary compact" type="button" data-avatar-council-open="${esc(council.councilId)}">Open Council recovery</button></div>
+      <p class="ai-job-guidance">${esc(copy.guidance)}</p>
+      <p>${formatNumber(completion.verifiedExecuted || 0)} of ${formatNumber(council.seatCount || completion.requested || 0)} independently verified seats · ${formatNumber(failed)} failed/cancelled/timed out · partial results accepted No</p>
+      ${failure ? `<p class="avatar-council-activity-failure" role="alert">${esc(failure.message)} Failed seats: ${esc((failure.seatIds || []).join(', ') || 'identity unavailable')}.</p>` : ''}
+      <p class="ai-job-scope"><span>Council ID</span><strong>${esc(council.councilId)}</strong><span>Project</span><strong>${esc(council.projectId || 'No project binding')}</strong><span>Verdict</span><strong>${esc(seal)}</strong><span>Recovery</span><strong>${esc(recoveryState)}</strong><span>Next action</span><strong>${esc(nextAction)}</strong></p>
+      <small>Accepted-head write No · canon write No · Card Experience write No · remote cancellation confirmed No.</small>
+    </article>`;
+  }
+
+  function openAvatarCouncilRecovery(councilId) {
+    activityDialog()?.close();
+    if (typeof activateView === 'function') activateView('council');
+    if (typeof loadAvatarCouncils === 'function') loadAvatarCouncils();
+    if (typeof loadAvatarCouncilRecovery === 'function') loadAvatarCouncilRecovery();
+    let attempts = 0;
+    const focusRecovery = () => {
+      const recovery = document.querySelector(`[data-recovery-card="${CSS.escape(councilId)}"]`);
+      if (!recovery && attempts < 20) {
+        attempts += 1;
+        window.setTimeout(focusRecovery, 100);
+        return;
+      }
+      const target = recovery || document.querySelector('#avatar-council-recovery-title');
+      target?.scrollIntoView({behavior: 'smooth', block: 'start'});
+      if (recovery instanceof HTMLElement) recovery.setAttribute('tabindex', '-1');
+      target?.focus?.({preventScroll: true});
+    };
+    window.setTimeout(focusRecovery, 100);
   }
 
   function runtimeSummary() {
@@ -134,24 +228,28 @@
     const count = document.querySelector('#studio-activity-count');
     if (!summary || !list || !open || !buttonState || !count) return;
     summary.innerHTML = runtimeSummary();
-    const active = jobs.filter(job => job.active).length;
-    const attention = jobs.filter(job => job.cancelRequested || attentionStates.has(job.state)).length;
-    const buttonCount = jobs.filter(job => job.active || job.cancelRequested || attentionStates.has(job.state)).length;
+    const councils = councilActivityItems();
+    const active = jobs.filter(job => job.active).length + councils.filter(councilIsActive).length;
+    const attention = jobs.filter(job => job.cancelRequested || attentionStates.has(job.state)).length + councils.filter(councilNeedsAttention).length;
+    const buttonCount = jobs.filter(job => job.active || job.cancelRequested || attentionStates.has(job.state)).length + councils.length;
     count.textContent = String(buttonCount);
-    const activityCountLabel = buttonCount ? `${buttonCount} active or attention-needed job${buttonCount === 1 ? '' : 's'}` : 'no active or attention-needed jobs';
+    const activityCountLabel = buttonCount ? `${buttonCount} active or attention-needed run${buttonCount === 1 ? '' : 's'}` : 'no active or attention-needed runs';
     count.setAttribute('aria-label', activityCountLabel[0].toUpperCase() + activityCountLabel.slice(1));
     if (attention) buttonState.textContent = `${attention} run${attention === 1 ? '' : 's'} need attention`;
     else if (active) buttonState.textContent = `${active} run${active === 1 ? '' : 's'} active`;
     else buttonState.textContent = state.readiness?.state === 'provider-ready' ? 'Local AI · ready' : 'Activity';
     open.setAttribute('aria-label', `Activity and recovery · ${activityCountLabel}`);
     renderTelemetry();
-    if (!projectId) {
-      list.innerHTML = '<div class="empty-state">Choose a project to inspect persisted jobs. Writing and deterministic browsing remain available according to the readiness state above.</div>';
-      return;
-    }
-    list.innerHTML = jobs.length
-      ? jobs.map(job => renderJob(job, {activity: true})).join('')
-      : '<div class="empty-state">No durable work has been recorded for this project. Starting a verified workflow creates a persisted job here.</div>';
+    const councilHtml = councils.map(renderCouncilActivity).join('');
+    const jobHtml = projectId ? jobs.map(job => renderJob(job, {activity: true})).join('') : '';
+    const loadWarning = avatarCouncilLoadError
+      ? `<div class="empty-state is-warning">Council status unavailable: ${esc(avatarCouncilLoadError.message)} Incomplete Councils are not inferred complete.</div>`
+      : '';
+    list.innerHTML = councilHtml || jobHtml || loadWarning
+      ? `${loadWarning}${councilHtml}${jobHtml}`
+      : projectId
+        ? '<div class="empty-state">No durable work has been recorded for this project, and no Council needs attention. Starting a verified workflow creates a persisted run here.</div>'
+        : '<div class="empty-state">No Council needs attention. Choose a project to inspect its other persisted jobs.</div>';
   }
 
   function metric(value, suffix = '') {
@@ -377,24 +475,45 @@
       telemetry = null;
       force = true;
     }
-    if (!projectId || loading) {
+    if (loading) {
       render();
       schedule(1500);
       return;
     }
     loading = true;
     try {
-      const [result, telemetryResult] = await Promise.all([
-        api(`/v1/projects/${encodeURIComponent(projectId)}/ai-jobs`),
-        api(`/v1/projects/${encodeURIComponent(projectId)}/agent-telemetry`)
+      const councilResult = api('/v1/avatar-councils?limit=25')
+        .then(async value => {
+          const items = value.items || [];
+          const projected = await Promise.all(items.map(async council => {
+            if (!council.terminal || (council.state === 'completed' && council.seal)) return council;
+            try {
+              const recovery = await api(`/v1/avatar-councils/${encodeURIComponent(council.councilId)}/recovery`);
+              return {...council, recovery};
+            } catch (error) {
+              return {...council, recoveryError: error.message};
+            }
+          }));
+          return {value: projected};
+        })
+        .catch(error => ({error}));
+      const [result, telemetryResult, councilsResult] = await Promise.all([
+        projectId ? api(`/v1/projects/${encodeURIComponent(projectId)}/ai-jobs`) : Promise.resolve({items: []}),
+        projectId ? api(`/v1/projects/${encodeURIComponent(projectId)}/agent-telemetry`)
           .then(value => ({value}))
-          .catch(error => ({error})),
+          .catch(error => ({error})) : Promise.resolve({value: null}),
+        councilResult,
       ]);
       jobs = result.items || [];
       telemetry = telemetryResult.value || null;
+      if (councilsResult.value) avatarCouncils = councilsResult.value;
+      avatarCouncilLoadError = councilsResult.error || null;
       render();
       if (force && telemetryResult.error) {
         toast(`Project telemetry unavailable: ${telemetryResult.error.message}`);
+      }
+      if (force && councilsResult.error) {
+        toast(`Council status unavailable: ${councilsResult.error.message}`);
       }
     } catch (error) {
       if (force) toast(error.message);
@@ -405,7 +524,7 @@
       document.querySelector('#studio-activity-inline-retry')?.addEventListener('click', () => refresh(true));
     } finally {
       loading = false;
-      schedule(jobs.some(job => job.active) ? 1200 : 5000);
+      schedule(jobs.some(job => job.active) || avatarCouncils.some(councilIsActive) ? 1200 : 5000);
     }
   }
 

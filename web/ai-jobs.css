@@ -59,10 +59,15 @@
 .studio-runtime-summary > p, .studio-activity-boundary { margin: .85rem 0 0; color: var(--muted); font-size: .78rem; }
 .studio-activity-list { display: grid; gap: .75rem; margin-top: .75rem; }
 .studio-activity-list .ai-job-card { background: var(--panel); }
+.avatar-council-activity-card { border-left-color: var(--danger, #ff6b7c); }
+.avatar-council-activity-card.is-running, .avatar-council-activity-card.is-queued { border-left-color: var(--amber, #ffbc69); }
+.avatar-council-activity-failure { padding: .65rem .75rem; border: 1px solid rgba(255,107,124,.38); border-radius: .55rem; background: rgba(255,107,124,.06); color: #ffd1d7; }
+.empty-state.is-warning { border-color: rgba(255,188,105,.38); color: var(--amber, #ffbc69); }
 .ai-job-scope { display: grid; grid-template-columns: auto minmax(0,1fr); gap: .25rem .75rem; padding-top: .45rem; border-top: 1px solid var(--line); }
 .ai-job-scope strong { min-width: 0; overflow-wrap: anywhere; font-size: .75rem; }
 @media (max-width: 720px) {
   .ai-job-heading, .ai-job-card-head { align-items: flex-start; flex-direction: column; }
+  .avatar-council-activity-card .ai-job-card-head button { width: 100%; }
   .ai-job-actions { width: 100%; justify-content: space-between; }
   .studio-activity-dialog { width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); }
   .studio-runtime-heading, .studio-activity-section-head { align-items: flex-start; flex-direction: column; }
