@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="/media-handoffs.css">
   <link rel="stylesheet" href="/m6-status.css">
   <link rel="stylesheet" href="/public-docs.css">
+  <link rel="stylesheet" href="/character-engine.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to studio workspace</a>
@@ -153,6 +154,23 @@
 
       <section class="view" id="view-story" aria-labelledby="view-story-title" hidden>
         <div class="section-header"><div><p class="eyebrow">ONE SOURCE · MANY PROJECTIONS</p><h2 id="view-story-title" tabindex="-1">Story World</h2></div><div class="segmented" id="story-tabs" role="group" aria-label="Story World projection"><button class="active" type="button" data-type="scene" aria-pressed="true">Scenes</button><button type="button" data-type="character" aria-pressed="false">Characters</button><button type="button" data-type="plot_point" aria-pressed="false">Plot</button><button type="button" data-type="timeline_event" aria-pressed="false">Timeline</button></div></div>
+        <section class="character-engine panel" id="character-engine" aria-labelledby="character-engine-title" hidden>
+          <header class="character-engine-header">
+            <div><p class="kicker">CHARACTER ENGINE · APPEND-ONLY PROFILE</p><h3 id="character-engine-title" tabindex="-1">Character workspace</h3></div>
+            <div class="character-engine-actions"><span class="status-dot amber" id="character-engine-status" role="status" aria-live="polite">Choose Characters to load the workspace.</span><button class="ghost compact" id="character-engine-refresh" type="button">Refresh exact records</button></div>
+          </header>
+          <p class="character-engine-boundary"><strong>Edit interpretation without rewriting evidence.</strong> Saving appends a human-attributed profile revision. Source references, relationship edges, identity resolution, character knowledge, canon, and manuscript prose stay read-only under their original authority.</p>
+          <div class="character-engine-workspace">
+            <nav class="character-resident-pane" aria-label="Characters in this project">
+              <label class="character-search"><span>Find a character</span><input id="character-engine-search" type="search" autocomplete="off" placeholder="Name or role"></label>
+              <p class="selection-count" id="character-engine-count" role="status" aria-live="polite">0 characters</p>
+              <div class="character-resident-list" id="character-resident-list"><div class="empty-state">No Character Story Objects loaded.</div></div>
+            </nav>
+            <article class="character-dossier" id="character-dossier" tabindex="-1" aria-live="polite">
+              <div class="empty-state">Select a character to edit profile fields and inspect linked evidence.</div>
+            </article>
+          </div>
+        </section>
         <section class="panel memory-inspector-panel" id="memory-inspector" aria-labelledby="memory-inspector-title">
           <div class="panel-heading memory-inspector-heading"><div><p class="kicker">ACTUAL · RED · BLUE · GREEN · PERSPECTIVE</p><h3 id="memory-inspector-title">Memory Inspector</h3></div><div class="button-row"><span class="status-dot amber" id="memory-inspector-status" role="status" aria-live="polite">Loading authoritative stores…</span><button class="ghost compact" id="memory-inspector-refresh" type="button">Refresh inspector</button></div></div>
           <p class="memory-inspector-boundary"><strong>Compare projections without collapsing them.</strong> Claims, omissions, conflicts, stale ancestors, re-compaction diffs, timeline forks, canon snapshots, incarnations, and point-in-time character knowledge retain their exact stored authority. Editing appends an annotation, proposal, or decision; it never edits source, accepted state, canon, or manuscript prose.</p>
@@ -1004,5 +1022,6 @@
   <script src="/media-handoffs.js" defer></script>
   <script src="/m6-status.js" defer></script>
   <script src="/public-docs.js" defer></script>
+  <script src="/character-engine.js" defer></script>
 </body>
 </html>

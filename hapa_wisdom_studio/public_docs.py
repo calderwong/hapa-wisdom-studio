@@ -23,6 +23,7 @@ class PublicDocument:
 PUBLIC_DOCUMENTS = (
     PublicDocument("studio-overview", "Studio overview", "What Wisdom Studio does, owns, and deliberately does not claim.", "README.md"),
     PublicDocument("product-design", "Product design", "Workspaces, user journeys, and interaction truth boundaries.", "docs/PRODUCT_DESIGN.md"),
+    PublicDocument("character-engine", "Character engine", "Editable character profiles, linked evidence, and append-only authority boundaries.", "docs/CHARACTER_ENGINE.md"),
     PublicDocument("security-publication", "Security and publication", "Authentication, local custody, and publication boundaries.", "docs/SECURITY_AND_PUBLICATION.md"),
     PublicDocument("desktop-lifecycle", "Desktop lifecycle", "Package, install, upgrade, recovery, and rollback behavior.", "docs/DESKTOP_LIFECYCLE.md"),
     PublicDocument("agent-telemetry", "Agent telemetry", "Body-free model, cost, latency, calibration, and runtime telemetry.", "docs/AGENT_TELEMETRY.md"),

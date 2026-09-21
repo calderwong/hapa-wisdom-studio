@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/character-profile-revision-request.schema.json",
+  "title": "Character profile append request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["expectedRevisionId", "profile"],
+  "properties": {
+    "expectedRevisionId": {"type": "string", "minLength": 1},
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["goals", "needs", "fears", "identityCommitments", "copingStrategies", "arc"],
+      "properties": {
+        "goals": {"$ref": "#/$defs/textList"},
+        "needs": {"$ref": "#/$defs/textList"},
+        "fears": {"$ref": "#/$defs/textList"},
+        "identityCommitments": {"$ref": "#/$defs/textList"},
+        "copingStrategies": {"$ref": "#/$defs/textList"},
+        "arc": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["openingState", "pressure", "turningPoint", "change", "residue"],
+          "properties": {
+            "openingState": {"type": "string", "maxLength": 4000},
+            "pressure": {"type": "string", "maxLength": 4000},
+            "turningPoint": {"type": "string", "maxLength": 4000},
+            "change": {"type": "string", "maxLength": 4000},
+            "residue": {"type": "string", "maxLength": 4000}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "textList": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {"type": "string", "maxLength": 800}
+    }
+  }
+}

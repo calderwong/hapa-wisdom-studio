@@ -1215,6 +1215,9 @@ Authenticated:
 
 - `GET /capabilities`
 - `GET /v1/public-docs`, `GET /v1/public-docs/{documentId}`
+- `GET /v1/projects/{projectId}/characters`
+- `GET /v1/projects/{projectId}/characters/{characterId}`
+- `POST /v1/projects/{projectId}/characters/{characterId}/profile-revisions`
 - `GET /v1/readiness`
 - `GET /v1/provider-contract`
 - `GET /v1/providers`, `GET /v1/providers/{id}`

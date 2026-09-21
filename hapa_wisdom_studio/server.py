@@ -54,6 +54,7 @@ from .causality_surfaces import (
     scoped_causality_graph,
     scoped_causality_replay,
 )
+from .character_workspace import CharacterWorkspace, CharacterWorkspaceError
 from .continuity_sentinel import ContinuitySentinelError, ContinuitySentinelStore
 from .artifact_store import (
     ArtifactStoreError,
@@ -201,6 +202,7 @@ CAPABILITIES = {
         "provider-backed-card-reasoning", "sealed-card-protocol-runs",
         "source-audited-activation-bundle-registry", "typed-card-relationship-registry", "deadlock-free-requires-gate",
         "stable-manuscript-hierarchy", "append-only-boundary-corrections",
+        "character-engine-append-only-profile-workspace",
         "durable-storyboard-artifact-store", "tamper-evident-storyboard-recovery",
         "provider-backed-semantic-distillation", "semantic-candidate-review-queue",
         "cross-object-semantic-review-workbench", "append-only-semantic-review-lineage",
@@ -2702,6 +2704,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
             self._json(error.status, error.document())
         except WisdomCandidateError as error:
             self._json(error.status, error.document())
+        except CharacterWorkspaceError as error:
+            self._json(error.status, error.document())
         except ModeOrchestrationError as error:
             self._json(error.status, error.document())
         except ToolAuthorityError as error:
@@ -3437,6 +3441,15 @@ class WisdomHandler(BaseHTTPRequestHandler):
                 project_id,
                 query.get("version", [None])[0],
                 query.get("history", ["0"])[0].lower() in {"1", "true", "yes"},
+            )
+        elif suffix == "characters" and len(parts) == 4:
+            self._closed_query(query, set(), "character workspace list")
+            item = CharacterWorkspace(studio.db).list(project_id)
+        elif suffix == "characters" and len(parts) == 5:
+            self._closed_query(query, set(), "character workspace detail")
+            item = CharacterWorkspace(studio.db).get(
+                project_id,
+                urllib.parse.unquote(parts[4]),
             )
         elif suffix == "story-objects":
             item = {"items": studio.story_objects(project_id, query.get("type", [None])[0])}
@@ -4193,6 +4206,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
             self._json(error.status, error.document())
         except WisdomCandidateError as error:
             self._json(error.status, error.document())
+        except CharacterWorkspaceError as error:
+            self._json(error.status, error.document())
         except ModeOrchestrationError as error:
             self._json(error.status, error.document())
         except ToolAuthorityError as error:
@@ -4342,6 +4357,28 @@ class WisdomHandler(BaseHTTPRequestHandler):
         distillation: SemanticDistillationService,
     ) -> dict[str, Any]:
         parts = path.strip("/").split("/")
+        if (
+            len(parts) == 6
+            and parts[:2] == ["v1", "projects"]
+            and parts[3] == "characters"
+            and parts[5] == "profile-revisions"
+        ):
+            allowed = {"expectedRevisionId", "profile"}
+            unknown = sorted(set(body) - allowed)
+            missing = sorted(allowed - set(body))
+            if unknown or missing:
+                raise CharacterWorkspaceError(
+                    "character_profile_invalid",
+                    "character profile revision requires the closed expectedRevisionId and profile contract",
+                    details={"unsupportedFields": unknown, "missingFields": missing},
+                )
+            return CharacterWorkspace(studio.db).append_profile_revision(
+                parts[2],
+                urllib.parse.unquote(parts[4]),
+                body["expectedRevisionId"],
+                body["profile"],
+                actor_id="requester:authenticated-api",
+            )
         if len(parts) >= 4 and parts[3] == "storyboard-workbench":
             return handle_storyboard_workbench_post(
                 studio.db,

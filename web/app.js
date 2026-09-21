@@ -1468,11 +1468,13 @@ function selectStoryObject(objectId, {syncGraph = true, openSheet = false, trigg
 }
 async function loadStory(){
   if (!state.projectId) return;
+  if (typeof window.setCharacterEngineMode === 'function') window.setCharacterEngineMode(state.storyType === 'character');
   try {
     const data = await api(`/v1/projects/${state.projectId}/story-objects?type=${encodeURIComponent(state.storyType)}`);
     state.storyObjects = Array.isArray(data.items) ? data.items : [];
     if (!state.storyObjects.some(item => item.id === state.selectedStoryObjectId)) state.selectedStoryObjectId = null;
     renderStoryObjects();
+    if (state.storyType === 'character' && typeof window.loadCharacterWorkspace === 'function') await window.loadCharacterWorkspace();
   } catch(error) { state.storyObjects = []; renderStoryObjects(); toast(error.message); }
 }
 async function loadStoryboardFocusIndex() {

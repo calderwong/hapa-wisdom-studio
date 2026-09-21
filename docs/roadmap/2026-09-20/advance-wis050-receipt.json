@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "apply": true,
+  "reportSha256": "d5a95a1114af4f03a0047d7b5bca3269f583df7430cba438dbb444ec8f39cd41",
+  "eventsAppended": 4,
+  "pendingEvents": 0,
+  "totalTasks": 195,
+  "columns": {
+    "backlog": 56,
+    "in_progress": 1,
+    "done": 138
+  },
+  "active": [
+    "wis-053-plot-causality-ui"
+  ],
+  "ready": [],
+  "dependencyHealth": {
+    "ok": true,
+    "totalEdges": 369,
+    "unknown": [],
+    "cycles": [],
+    "readyViolations": [],
+    "milestoneInversions": [],
+    "proseDependencyGaps": [],
+    "unrootedGates": [],
+    "criticalPathInversions": []
+  }
+}
