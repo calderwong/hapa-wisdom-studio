@@ -1,4 +1,4 @@
-const state = { projects: [], projectId: localStorage.getItem('hapa-wisdom-project') || null, cards: [], decks: [], selectedCardId: localStorage.getItem('hapa-wisdom-card') || 'NAR-007', workspace: null, opportunities: null, selectedOpportunityId: null, hierarchy: null, manuscriptVersion: null, manuscriptUnits: [], selectedHierarchyUnitId: null, storyType: 'scene', storyObjects: [], storyObjectIndex: [], selectedStoryObjectId: null, capabilities: null, readiness: null, providers: null, providerBusy: false, activationBundles: null, cardRelationships: null, tagRegistry: null, subdeckTaxonomy: null, cardQuality: null, semanticQualityReport: null, semanticQualityLoading: false, causalityGraphs: [], causalityGraph: null, selectedCausalityGraphId: null, selectedCausalityTarget: null, causalityBusy: false, causalitySync: {hierarchyUnitIds:[], storyObjectIds:[]}, cardAnswerCoverage: null, agentRegistry: null, agentResolutions: [], avatarExecutor: null, storyArtifacts: null, storyArtifactCatalog: [], selectedStoryArtifactId: null, selectedStoryArtifactDetail: null, storyboardGenerationInputs: null, storyboardFocusSemanticQueue: null, storyboardWorkbenchTemplate: null, storyboardWorkbenchCommands: null, storyboardWorkbenchOperation: 'edit', storyboardWorkbenchDraft: null, storyboardWorkbenchStagedHistory: [], reverseOutline: null, reverseOutlinePlans: null, reverseOutlineGroupId: null, reverseOutlineOriginalOrder: [], reverseOutlineOrder: [], reverseOutlineMoveHistory: [], selectedReverseOutlineCardId: null, draggedReverseOutlineUnitId: null, distillationPlan: null, semanticQueue: null, semanticReviewProjection: null, semanticReviewSelection: [], semanticReviewTypeOptions: {storyObjectTypes:[], relationshipTypes:[]}, incrementalDistillationPlan: null, incrementalDistillationRun: null, incrementalDistillationRunId: null, incrementalDistillationBusy: false, revisionPass: null, revisionPassTargets: null, revisionPassHistory: null, revisionHead: null, revisionBranches: null, revisionBranch: null, revisionHeadHistory: null, selectedRevisionBranchId: null, revisionDiffContents: {}, patchPreviews: null, selectedPatchPreviewId: null, patchPreview: null, patchPreviewTemplate: null, patchPreviewDraftMode: null, patchPreviewDraftDiffId: null, partialMerges: null, selectedPartialMergeId: null, partialMerge: null, partialMergeTemplate: null, partialMergeDraftMode: null, writerAcceptedPlans: [], writerPlanId: null, writerPreviewId: null, writerTemplate: null, writerGenerations: null, continuitySentinels: null, continuitySentinelTemplate: null, continuitySentinelVariant: null, continuitySentinelCandidateText: null, readerProfiles: [], blindSessions: [], selectedBlindSessionId: null, blindSession: null, blindPacket: null, blindVersionOptions: [] };
+const state = { projects: [], projectId: localStorage.getItem('hapa-wisdom-project') || null, cards: [], decks: [], selectedCardId: localStorage.getItem('hapa-wisdom-card') || 'NAR-007', workspace: null, opportunities: null, selectedOpportunityId: null, guidedChange: null, hierarchy: null, manuscriptVersion: null, manuscriptUnits: [], selectedHierarchyUnitId: null, storyType: 'scene', storyObjects: [], storyObjectIndex: [], selectedStoryObjectId: null, capabilities: null, readiness: null, providers: null, providerBusy: false, activationBundles: null, cardRelationships: null, tagRegistry: null, subdeckTaxonomy: null, cardQuality: null, semanticQualityReport: null, semanticQualityLoading: false, causalityGraphs: [], causalityGraph: null, selectedCausalityGraphId: null, selectedCausalityTarget: null, causalityBusy: false, causalitySync: {hierarchyUnitIds:[], storyObjectIds:[]}, cardAnswerCoverage: null, agentRegistry: null, agentResolutions: [], avatarExecutor: null, storyArtifacts: null, storyArtifactCatalog: [], selectedStoryArtifactId: null, selectedStoryArtifactDetail: null, storyboardGenerationInputs: null, storyboardFocusSemanticQueue: null, storyboardWorkbenchTemplate: null, storyboardWorkbenchCommands: null, storyboardWorkbenchOperation: 'edit', storyboardWorkbenchDraft: null, storyboardWorkbenchStagedHistory: [], reverseOutline: null, reverseOutlinePlans: null, reverseOutlineGroupId: null, reverseOutlineOriginalOrder: [], reverseOutlineOrder: [], reverseOutlineMoveHistory: [], selectedReverseOutlineCardId: null, draggedReverseOutlineUnitId: null, distillationPlan: null, semanticQueue: null, semanticReviewProjection: null, semanticReviewSelection: [], semanticReviewTypeOptions: {storyObjectTypes:[], relationshipTypes:[]}, incrementalDistillationPlan: null, incrementalDistillationRun: null, incrementalDistillationRunId: null, incrementalDistillationBusy: false, revisionPass: null, revisionPassTargets: null, revisionPassHistory: null, revisionHead: null, revisionBranches: null, revisionBranch: null, revisionHeadHistory: null, selectedRevisionBranchId: null, revisionDiffContents: {}, patchPreviews: null, selectedPatchPreviewId: null, patchPreview: null, patchPreviewTemplate: null, patchPreviewDraftMode: null, patchPreviewDraftDiffId: null, partialMerges: null, selectedPartialMergeId: null, partialMerge: null, partialMergeTemplate: null, partialMergeDraftMode: null, writerAcceptedPlans: [], writerPlanId: null, writerPreviewId: null, writerTemplate: null, writerGenerations: null, continuitySentinels: null, continuitySentinelTemplate: null, continuitySentinelVariant: null, continuitySentinelCandidateText: null, readerProfiles: [], blindSessions: [], selectedBlindSessionId: null, blindSession: null, blindPacket: null, blindVersionOptions: [] };
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const esc = (value = '') => String(value).replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
@@ -21,6 +21,7 @@ const selectionRequestGenerations = new Map();
 let cardSelectionTrigger = null;
 let storySelectionTrigger = null;
 let opportunitySelectionTrigger = null;
+let guidedChangeTrigger = null;
 function beginSelectionRequest(surface, recordId) {
   const generation = (selectionRequestGenerations.get(surface)?.generation || 0) + 1;
   const request = {generation, recordId}; selectionRequestGenerations.set(surface, request); return request;
@@ -798,9 +799,20 @@ function bindNavigation() {
   $('#card-inspector-close').addEventListener('click', () => $('#card-inspector-dialog').close());
   $('#story-inspector-close').addEventListener('click', () => $('#story-inspector-dialog').close());
   $('#opportunity-inspector-close').addEventListener('click', () => $('#opportunity-inspector-dialog').close());
+  $('#guided-change-close').addEventListener('click', () => $('#guided-change-dialog').close());
   $('#card-inspector-dialog').addEventListener('close', () => focusSoon(cardSelectionTrigger));
   $('#story-inspector-dialog').addEventListener('close', () => focusSoon(storySelectionTrigger));
   $('#opportunity-inspector-dialog').addEventListener('close', () => focusSoon(opportunitySelectionTrigger));
+  $('#guided-change-dialog').addEventListener('close', () => focusSoon(guidedChangeTrigger));
+  $('#guided-change-form').addEventListener('submit', runGuidedChange);
+  $('#guided-change-form').addEventListener('input', renderGuidedPreflight);
+  $('#guided-change-form').addEventListener('change', renderGuidedPreflight);
+  $('#guided-change-open-settings').addEventListener('click', () => {
+    $('#guided-change-dialog').close();
+    activateView('mode-studio');
+    scrollToElement($('#mode-studio-preflight'), 'start');
+    focusSoon($('#view-mode-studio-title'));
+  });
   activateView(hashView() || localStorage.getItem(navigationStorageKey()) || 'studio', {focus:false,writeHash:false});
   $('#refresh-button').addEventListener('click', refreshAll);
   $('#opportunity-recover').addEventListener('click', recoverOpportunities);
@@ -1251,13 +1263,121 @@ function renderSelectedManuscriptUnit(unitId) {
   });
   const content = unit.content ?? sliceUnicodeOffsets(state.manuscriptVersion.content, unit.startOffset, unit.endOffset);
   const boundaryKind = unit.boundarySource?.kind || 'stored-boundary';
-  $('#reader').innerHTML = `<h3>${esc(unit.title)}</h3><span class="truth-label">${esc(unit.type)} · ${esc(boundaryKind)} · ${unit.startOffset}–${unit.endOffset} · ${esc(String(unit.contentDigest || '').slice(0,12))}</span><pre>${esc(content)}</pre><p class="fine-print route-digest">Stable unit ${esc(unit.unitId)}${state.hierarchy ? ` · hierarchy ${esc(state.hierarchy.projectionDigest)}` : ' · legacy chunk fallback'}</p>`;
+  $('#reader').innerHTML = `<div class="reader-title-row"><div><h3>${esc(unit.title)}</h3><span class="truth-label">${esc(unit.type)} · ${esc(boundaryKind)} · ${unit.startOffset}–${unit.endOffset} · ${esc(String(unit.contentDigest || '').slice(0,12))}</span></div><button class="primary compact" id="guided-change-open" type="button">Guide selected passage</button></div><p class="reader-selection-help">Select exact text below, then guide it with NAR-007. With no selection, the full stable unit is used.</p><pre id="manuscript-reader-content" tabindex="0">${esc(content)}</pre><p class="fine-print route-digest">Stable unit ${esc(unit.unitId)}${state.hierarchy ? ` · hierarchy ${esc(state.hierarchy.projectionDigest)}` : ' · legacy chunk fallback'}</p>`;
+  $('#guided-change-open').addEventListener('click', event => openGuidedChange(event.currentTarget));
   renderContextBar();
 }
 function selectManuscriptUnit(unitId, {syncGraph = true} = {}) {
   if (!state.manuscriptUnits.some(item => item.unitId === unitId)) return;
   renderSelectedManuscriptUnit(unitId);
   if (syncGraph) syncCausalitySelectionFromReference('hierarchyUnitIds', unitId);
+}
+
+function readerSelectionCodeUnitOffset(root, node, offset) {
+  const range = document.createRange(); range.selectNodeContents(root); range.setEnd(node, offset); return range.toString().length;
+}
+
+function guidedPassageScope() {
+  const unit = state.manuscriptUnits.find(item => item.unitId === state.selectedHierarchyUnitId);
+  const pre = $('#manuscript-reader-content');
+  if (!unit || !pre || !state.manuscriptVersion) throw new Error('Select one stable manuscript unit first.');
+  const content = pre.textContent || '';
+  const selection = window.getSelection();
+  let localStart = 0; let localEnd = [...content].length; let selected = content;
+  if (selection && !selection.isCollapsed && pre.contains(selection.anchorNode) && pre.contains(selection.focusNode)) {
+    const anchor = codeUnitToUnicodeOffset(content, readerSelectionCodeUnitOffset(pre, selection.anchorNode, selection.anchorOffset));
+    const focus = codeUnitToUnicodeOffset(content, readerSelectionCodeUnitOffset(pre, selection.focusNode, selection.focusOffset));
+    localStart = Math.min(anchor, focus); localEnd = Math.max(anchor, focus);
+    selected = sliceUnicodeOffsets(content, localStart, localEnd);
+    if (!selected.trim()) { localStart = 0; localEnd = [...content].length; selected = content; }
+  }
+  return {
+    projectId: state.projectId,
+    projectName: currentProject()?.name || 'Current project',
+    manuscriptVersionId: state.manuscriptVersion.id,
+    manuscriptDigest: state.manuscriptVersion.content_digest || state.manuscriptVersion.contentDigest,
+    unitId: unit.unitId,
+    unitType: unit.type,
+    unitTitle: unit.title,
+    unitDigest: unit.contentDigest,
+    startOffset: Number(unit.startOffset) + localStart,
+    endOffset: Number(unit.startOffset) + localEnd,
+    content: selected,
+    wholeUnit: localStart === 0 && localEnd === [...content].length,
+  };
+}
+
+function guidedSelectedCards(form) {
+  const companions = String(new FormData(form).get('companionCards') || '').split(',').map(value=>value.trim()).filter(Boolean);
+  const cards = [...new Set(['NAR-007', ...companions])];
+  if (cards.length > 3) throw new Error('The authoritative Card capacity is three; choose at most two companions.');
+  const unknown = cards.filter(cardId=>!state.cards.some(card=>card.cardId===cardId));
+  if (unknown.length) throw new Error(`Unknown Card ID: ${unknown.join(', ')}`);
+  return cards;
+}
+
+function renderGuidedPreflight() {
+  const scope = state.guidedChange?.scope; if (!scope) return;
+  const form = $('#guided-change-form'); const data = new FormData(form); const executionPath = data.get('executionPath');
+  const ready = state.readiness?.operations?.cardReasoning?.available === true;
+  const selection = state.providers?.selection || {}; const provider = state.providers?.providers?.find(item=>providerId(item)===selection.providerId);
+  let cards;
+  try { cards = guidedSelectedCards(form); } catch (error) { cards = ['NAR-007']; }
+  const providerLabel = selection.providerId ? `${provider?.displayName||selection.providerId} / ${selection.modelId||'model not selected'}` : 'No provider selected';
+  const allowed = executionPath === 'deterministic' || ready;
+  $('#guided-preflight-detail').innerHTML = `<dl><div><dt>Exact payload</dt><dd>${formatNumber([...scope.content].length)} characters · ${formatNumber(scope.content.trim().split(/\s+/).filter(Boolean).length)} words · ${esc(scope.startOffset)}–${esc(scope.endOffset)}</dd></div><div><dt>Cards</dt><dd>${esc(cards.join(', '))} · ${formatNumber(cards.length)} of 3</dd></div><div><dt>Runtime</dt><dd>${executionPath==='verified-provider'?esc(providerLabel):'Deterministic engine · no model or Avatar'}<br>${executionPath==='verified-provider'?(ready?'Capability verified':'Card reasoning capability is not verified'):'Available without provider, Hermes, Avatar, or media owners'}</dd></div><div><dt>Change budget</dt><dd>Local · proposal plan only · accepted prose unchanged</dd></div><div><dt>Privacy</dt><dd>Only this displayed passage is sent to the selected local route. The rest of the manuscript is omitted.</dd></div><div><dt>Token / time ceilings</dt><dd>Not exposed by the current Card-run contract; no numeric ceiling is invented here.</dd></div><div><dt>Authority</dt><dd>Run may append evidence, a revision transaction, proposal plan, opportunity, and Experience. It cannot create accepted prose or canon.</dd></div></dl>`;
+  $('#guided-change-start').disabled = !allowed;
+  $('#guided-change-start').title = allowed ? 'Start one persisted authoritative Card run.' : 'Verify the selected local provider, or choose the deterministic evidence brief.';
+  $$('[data-guided-step]').forEach(item=>item.classList.toggle('is-complete',['scope','card','preflight'].includes(item.dataset.guidedStep)));
+}
+
+async function openGuidedChange(trigger) {
+  try {
+    const scope = guidedPassageScope(); scope.contentDigest = await sha256Text(scope.content);
+    state.guidedChange = {scope,result:null,decision:null}; guidedChangeTrigger = trigger;
+    $('#guided-scope-receipt').innerHTML = `<dl><div><dt>Project</dt><dd>${esc(scope.projectName)}</dd></div><div><dt>Source version</dt><dd>${esc(scope.manuscriptVersionId)}<br>${esc(scope.manuscriptDigest)}</dd></div><div><dt>Stable unit</dt><dd>${esc(scope.unitTitle)} · ${esc(scope.unitId)}</dd></div><div><dt>Exact offsets</dt><dd>${formatNumber(scope.startOffset)}–${formatNumber(scope.endOffset)} · ${scope.wholeUnit?'whole unit':'selected passage'}</dd></div><div><dt>Passage digest</dt><dd>${esc(scope.contentDigest)}</dd></div></dl>`;
+    $('#guided-scope-content').textContent = scope.content;
+    const form = $('#guided-change-form'); form.reset();
+    form.elements.executionPath.value = state.readiness?.operations?.cardReasoning?.available === true ? 'verified-provider' : 'deterministic';
+    $('#guided-change-error').hidden = true;
+    $('#guided-change-result').innerHTML = '<div class="empty-state">The exact result and its source/provenance receipt will appear here. Starting a run cannot change accepted prose.</div>';
+    renderGuidedPreflight();
+    const dialog = $('#guided-change-dialog'); if (!dialog.open) dialog.showModal(); focusSoon(form.elements.intent);
+  } catch (error) { toast(error.message,{assertive:true}); }
+}
+
+function guidedResultMarkup(result) {
+  const guided = state.guidedChange; const scope = guided.scope; const runs = result.cardRuns || []; const execution = result.execution || {};
+  const selected = runs.map(run=>`<article><span>${esc(run.role||'selected')} · ${esc(run.participantType||'unattributed')}</span><strong>${esc(run.cardId)}</strong><p>${esc(run.diagnosis||run.applicabilityRationale||'No diagnosis returned.')}</p><small>${esc(run.recordDigest||'No sealed digest returned')}</small></article>`).join('');
+  const decision = guided.decision;
+  return `<div class="guided-result-head"><div><p class="kicker">${result.runId?'PERSISTED RUN':'HONEST NO-CARD RESULT'} · SOURCE UNCHANGED</p><h3>${result.runId?'Review the exact proposal plan':'No proposal was created'}</h3></div><span>${decision?esc(decision.toUpperCase()):'AWAITING PLAN DECISION'}</span></div><p class="truth-warning"><strong>${execution.providerId?`${esc(execution.providerId)} / ${esc(execution.modelId||'model')}`:'No model or Avatar'} participated.</strong> ${esc(result.truthBoundary||'The accepted manuscript and canon remain unchanged.')}</p><dl class="guided-result-receipt"><div><dt>Scope</dt><dd>${esc(scope.unitId)} · ${formatNumber(scope.startOffset)}–${formatNumber(scope.endOffset)}<br>${esc(scope.contentDigest)}</dd></div><div><dt>Run</dt><dd>${esc(result.runId||'not created')}<br>${esc(result.executionPath||'route not recorded')}</dd></div><div><dt>Transaction</dt><dd>${esc(result.revisionTransaction?.transactionId||'none')}</dd></div><div><dt>Proposal</dt><dd>${esc(result.proposalId||'none')}</dd></div></dl><div class="guided-result-cards">${selected||'<div class="empty-state">No Card had enough exact evidence to activate. Adjust purpose, passage, or Card selection.</div>'}</div>${result.proposalId?`<label><span>Plan decision rationale</span><textarea id="guided-decision-rationale" rows="2" placeholder="Why should this bounded plan advance, defer, or stop?"></textarea></label><div class="button-row"><button class="primary" type="button" data-guided-decision="accept" ${decision?'disabled':''}>Accept plan · prose unchanged</button><button class="secondary" type="button" data-guided-decision="defer" ${decision?'disabled':''}>Defer and preserve</button><button class="ghost" type="button" data-guided-decision="reject" ${decision?'disabled':''}>Reject and preserve</button></div>`:''}<section class="guided-handoff"><h4>Continue through authoritative stages</h4><ol><li class="is-complete">Exact passage and source version sealed</li><li class="${result.proposalId?'is-complete':''}">Card evidence and bounded plan recorded</li><li class="${decision==='accept'?'is-current':''}">Create or inspect proposal variant in Changes</li><li>Review exact diff; accept subset, reject, defer, or preserve rollback</li><li>Only explicit accepted-head authority creates a new version</li></ol><div class="button-row"><button class="secondary" type="button" data-guided-full-evidence>Open complete Card evidence</button><button class="primary" type="button" data-guided-review>Continue in Review</button></div></section>`;
+}
+
+function bindGuidedResult() {
+  $$('[data-guided-decision]', $('#guided-change-result')).forEach(button=>button.addEventListener('click',()=>decideGuidedPlan(button.dataset.guidedDecision)));
+  $('[data-guided-full-evidence]', $('#guided-change-result'))?.addEventListener('click',()=>{renderCouncilResult(state.guidedChange.result);$('#guided-change-dialog').close();activateView('council');scrollToElement($('#council-result'),'start');focusSoon($('#council-result'));});
+  $('[data-guided-review]', $('#guided-change-result'))?.addEventListener('click',()=>{$('#guided-change-dialog').close();activateView('changes');scrollToElement($('.opportunity-panel'),'start');focusSoon($('#opportunity-title'));});
+}
+
+async function runGuidedChange(event) {
+  event.preventDefault(); const guided = state.guidedChange; if (!guided?.scope) return;
+  const form = event.currentTarget; const errorNode = $('#guided-change-error'); errorNode.hidden = true;
+  try {
+    if (state.projectId !== guided.scope.projectId || state.manuscriptVersion?.id !== guided.scope.manuscriptVersionId || (state.manuscriptVersion.content_digest||state.manuscriptVersion.contentDigest) !== guided.scope.manuscriptDigest) throw new Error('The source version changed. Close this guide and select the passage again.');
+    const cards = guidedSelectedCards(form); const data = new FormData(form); const intent = String(data.get('intent')||'').trim(); if (!intent) throw new Error('Describe what the selected passage should accomplish.');
+    const request = {projectId:state.projectId,mode:'evaluate',executionPath:data.get('executionPath'),unitType:guided.scope.unitType||'scene',developmentStage:'draft',changeBudget:'local',cardIds:cards,intentStatement:intent,observedSymptoms:[`Review the exact selected passage at ${guided.scope.startOffset}–${guided.scope.endOffset}.`],protectedInvariants:['Preserve all accepted manuscript content outside the exact selected passage.'],context:`Stable unit ${guided.scope.unitId}; source version ${guided.scope.manuscriptVersionId}; passage sha256:${guided.scope.contentDigest}.`,writing:guided.scope.content};
+    const button=$('#guided-change-start');button.disabled=true;button.textContent='Starting bounded run…';form.setAttribute('aria-busy','true');$$('[data-guided-step]').forEach(item=>item.classList.toggle('is-current',item.dataset.guidedStep==='run'));
+    const result=await api('/v1/runs',{method:'POST',body:JSON.stringify(request)});guided.result=result;guided.request=request;guided.decision=null;
+    $('#guided-change-result').innerHTML=guidedResultMarkup(result);bindGuidedResult();$$('[data-guided-step]').forEach(item=>{item.classList.toggle('is-complete',['scope','card','preflight','run'].includes(item.dataset.guidedStep));item.classList.toggle('is-current',item.dataset.guidedStep==='review');});
+    await Promise.all([loadChanges(),loadEvents()]);toast(result.runId?'Bounded Card run persisted · review the exact plan':'No Card activated · no run or proposal was created');scrollToElement($('#guided-change-result'),'start');focusSoon($('#guided-change-result h3'));
+  } catch(error) { errorNode.textContent=error.message;errorNode.hidden=false;announceError(error.message); }
+  finally { form.removeAttribute('aria-busy');$('#guided-change-start').textContent='Start bounded Card run';renderGuidedPreflight(); }
+}
+
+async function decideGuidedPlan(decision) {
+  const guided=state.guidedChange;const rationale=String($('#guided-decision-rationale')?.value||'').trim();if(!rationale)return toast('Record why this plan should advance, defer, or stop.',{assertive:true});
+  try {await api(`/v1/proposals/${encodeURIComponent(guided.result.proposalId)}/decision`,{method:'POST',body:JSON.stringify({decision,rationale})});guided.decision=decision;$('#guided-change-result').innerHTML=guidedResultMarkup(guided.result);bindGuidedResult();await Promise.all([loadChanges(),loadEvents()]);toast(`${decision==='accept'?'Plan accepted':decision==='defer'?'Plan deferred':'Plan rejected'} · source and provenance preserved`);}
+  catch(error){toast(error.message,{assertive:true});}
 }
 async function loadManuscript(){
   try {
@@ -1816,7 +1936,8 @@ async function openReverseOutlineSource(source) {
   if (visibleAncestor) { const button = $(`.chapter-button[data-unit="${CSS.escape(visibleAncestor.unitId)}"]`); button?.classList.add('active'); button?.setAttribute('aria-current','page'); }
   const content = sliceUnicodeOffsets(state.manuscriptVersion.content, source.startOffset, source.endOffset);
   if (await sha256Text(content) !== source.contentDigest) return toast('The exact manuscript span digest does not match; refresh before opening source');
-  $('#reader').innerHTML = `<h3>${esc(unit.title)}</h3><span class="truth-label">${esc(unit.type)} · exact reverse-outline sync · ${formatNumber(source.startOffset)}–${formatNumber(source.endOffset)}</span><pre>${esc(content)}</pre><p class="fine-print route-digest">Stable unit ${esc(source.unitId)} · manuscript ${esc(source.manuscriptVersionId)} · hierarchy ${esc(source.hierarchyProjectionDigest)} · content ${esc(source.contentDigest)}</p>`;
+  $('#reader').innerHTML = `<div class="reader-title-row"><div><h3>${esc(unit.title)}</h3><span class="truth-label">${esc(unit.type)} · exact reverse-outline sync · ${formatNumber(source.startOffset)}–${formatNumber(source.endOffset)}</span></div><button class="primary compact" id="guided-change-open" type="button">Guide selected passage</button></div><p class="reader-selection-help">Select exact text below, then guide it with NAR-007. With no selection, the full stable unit is used.</p><pre id="manuscript-reader-content" tabindex="0">${esc(content)}</pre><p class="fine-print route-digest">Stable unit ${esc(source.unitId)} · manuscript ${esc(source.manuscriptVersionId)} · hierarchy ${esc(source.hierarchyProjectionDigest)} · content ${esc(source.contentDigest)}</p>`;
+  $('#guided-change-open').addEventListener('click', event => openGuidedChange(event.currentTarget));
   focusSoon($('#reader'));
 }
 

@@ -947,6 +947,20 @@
       <div class="selection-sheet-content" id="opportunity-inspector-dialog-content"></div>
     </div>
   </dialog>
+  <dialog class="guided-change-dialog" id="guided-change-dialog" aria-labelledby="guided-change-title">
+    <div class="guided-change-shell">
+      <header><div><p class="kicker">SELECTED PASSAGE → REVIEWED CHANGE</p><h2 id="guided-change-title" tabindex="-1">Guide one bounded change</h2></div><button class="ghost compact" id="guided-change-close" type="button">Close guided change</button></header>
+      <ol class="guided-change-steps" aria-label="Guided change stages"><li data-guided-step="scope"><span>1</span>Scope</li><li data-guided-step="card"><span>2</span>Card</li><li data-guided-step="preflight"><span>3</span>Preflight</li><li data-guided-step="run"><span>4</span>Run</li><li data-guided-step="review"><span>5</span>Review</li></ol>
+      <form id="guided-change-form">
+        <section class="guided-scope" aria-labelledby="guided-scope-title"><div><p class="kicker">EXACT SOURCE SCOPE</p><h3 id="guided-scope-title">Passage and version</h3></div><div id="guided-scope-receipt"></div><blockquote id="guided-scope-content"></blockquote></section>
+        <section class="guided-purpose" aria-labelledby="guided-purpose-title"><div><p class="kicker">PURPOSE + CARD CAPACITY</p><h3 id="guided-purpose-title">What should this passage accomplish?</h3></div><label><span>Purpose</span><input name="intent" required placeholder="Strengthen the causal turn without changing the character’s governing choice"></label><div class="guided-card-primary"><span>Starter Card</span><strong>NAR-007 · Causal Chain Integrity</strong><small>Selected 1 of 3 · exact Card definition and guardrails remain authoritative</small></div><label><span>Optional companion Card IDs (up to 2, comma-separated)</span><input name="companionCards" placeholder="NAR-009, REV-023"></label></section>
+        <section class="guided-preflight" aria-labelledby="guided-preflight-title"><div><p class="kicker">LOCAL RUNTIME · BOUNDED AUTHORITY</p><h3 id="guided-preflight-title">Inspect before starting</h3></div><label><span>Execution</span><select name="executionPath"><option value="verified-provider">Verified local provider</option><option value="deterministic">Deterministic evidence brief · no model</option></select></label><div id="guided-preflight-detail"></div><details><summary>Advanced boundary receipt</summary><p>The existing <code>/v1/runs</code> contract receives only the displayed passage, purpose, selected Card IDs, unit type, stage, local change budget, and preservation constraint. The browser creates no parallel job, variant, or acceptance store.</p></details></section>
+        <p class="form-error" id="guided-change-error" role="alert" hidden></p>
+        <div class="guided-change-actions"><button class="primary" id="guided-change-start" type="submit">Start bounded Card run</button><button class="secondary" id="guided-change-open-settings" type="button">Open provider settings</button></div>
+      </form>
+      <section class="guided-result" id="guided-change-result" aria-live="polite"><div class="empty-state">The exact result and its source/provenance receipt will appear here. Starting a run cannot change accepted prose.</div></section>
+    </div>
+  </dialog>
   <script src="/app.js" defer></script>
   <script src="/ai-jobs.js" defer></script>
   <script src="/mode-studio.js" defer></script>
