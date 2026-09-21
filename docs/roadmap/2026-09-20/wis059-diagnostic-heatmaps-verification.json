@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "hapa.wisdom-studio.wis059-diagnostic-heatmaps-verification.v1",
+  "cardId": "wis-059-diagnostic-heatmaps",
+  "generatedAt": "2026-09-21T06:46:00Z",
+  "result": "scoped-pass",
+  "implementationRevision": "b566b45ab878a9ec78d2fdd544237fec33f885cf",
+  "evidenceClasses": {
+    "currentSourceRuntime": true,
+    "deterministicFixture": true,
+    "liveBrowserInteraction": true,
+    "productionReaderOrLiteraryData": false,
+    "genuineHumanLiteraryOrCanon": false
+  },
+  "verification": {
+    "focusedSuite": {
+      "command": "python3 -m unittest tests.test_diagnostic_heatmaps tests.test_diagnostic_heatmaps_ui tests.test_character_workspace tests.test_character_engine_ui tests.test_web_accessibility tests.test_desktop_package tests.test_release_documentation tests.test_stack_parity -v",
+      "testsRun": 42,
+      "failures": 0,
+      "errors": 0,
+      "durationSeconds": 5.479
+    },
+    "upstreamStoreSuite": {
+      "command": "python3 -m unittest tests.test_diagnostic_heatmaps tests.test_diagnostic_heatmaps_ui tests.test_reader_effects tests.test_genre_contract tests.test_dialogue_analysis tests.test_continuity_engine -v",
+      "testsRun": 36,
+      "failures": 0,
+      "errors": 0,
+      "durationSeconds": 4.103
+    },
+    "staticChecks": {
+      "pythonCompile": "passed",
+      "jsonParse": "passed",
+      "nodeSyntax": "passed",
+      "gitDiffCheck": "passed"
+    },
+    "liveRuntime": {
+      "url": "http://127.0.0.1:8831/#view-story",
+      "projectId": "project-81caebebac3347e5",
+      "fixtureClass": "disposable-synthetic",
+      "exactUnitTitle": "Scene 1",
+      "exactSpanStartOffset": 0,
+      "exactSpanEndOffset": 153,
+      "pacingDisplayValue": "7.25 words / sentence",
+      "pacingConfidence": 1.0,
+      "pacingBaselineRange": [8.0, 24.0],
+      "notMeasuredMetrics": ["attention", "emotion", "voice", "continuity"],
+      "authenticatedEndpointObserved": "200",
+      "exactSpanNavigationObserved": true,
+      "approximateSourceJumpUsed": false
+    },
+    "responsive": {
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "dialogLeft": 0,
+      "dialogRight": 390,
+      "dialogWidth": 390,
+      "dialogHeight": 844,
+      "documentScrollWidth": 375,
+      "tableClientWidth": 388,
+      "tableScrollWidth": 1080,
+      "tableOverflowX": "auto",
+      "pageLevelHorizontalOverflowObserved": false
+    }
+  },
+  "acceptance": [
+    {
+      "requirement": "Metrics show caveats and confidence",
+      "status": "passed",
+      "evidence": "Every cell has a truth-preserving state, value or null, display value, confidence and basis, caveat, baseline, and evidence references."
+    },
+    {
+      "requirement": "Genre-sensitive baselines apply",
+      "status": "passed",
+      "evidence": "Exact proposed genre contracts select a labeled family; every range is explicitly a Studio-authored navigation aid, not a research standard or quality target."
+    },
+    {
+      "requirement": "Heatmaps link to exact spans",
+      "status": "passed",
+      "evidence": "Every cell carries an exact manuscript/hierarchy/span receipt and live navigation revalidated all binding fields before opening Scene 1."
+    },
+    {
+      "requirement": "UI_SPEC states, provenance, recovery, and evidence",
+      "status": "passed",
+      "evidence": "Loading, error/retry, empty, filtered-empty, table, detail, exact navigation, evidence provenance, and mobile internal-overflow states are implemented and tested."
+    }
+  ],
+  "authority": {
+    "surfaceReadOnly": true,
+    "queryParametersClosed": true,
+    "qualityJudgmentPerformed": false,
+    "readerInternalStateInferred": false,
+    "manuscriptMutationPerformed": false,
+    "acceptedHeadMutationPerformed": false,
+    "canonMutationPerformed": false,
+    "externalMutationPerformed": false,
+    "productionTruthClaimed": false,
+    "genuineHumanLiteraryAcceptanceClaimed": false
+  }
+}
