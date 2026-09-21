@@ -1,0 +1,127 @@
+{
+  "schemaVersion": "hapa.wisdom-studio.wis150-full-loop-verification.v1",
+  "cardId": "wis-150-real-ai-loop-gate",
+  "generatedAt": "2026-09-21T06:16:00Z",
+  "result": "scoped-pass",
+  "implementationRevision": "dff06f32ec50655ca9e4a32b9cd824cce889ea27",
+  "evidenceClasses": {
+    "currentSourceRuntime": true,
+    "liveLocalProvider": true,
+    "deterministicFixture": true,
+    "operationalProxy": true,
+    "liveProductionAvatar": false,
+    "genuineHumanLiteraryOrCanon": false
+  },
+  "verification": {
+    "fullRegression": {
+      "command": "python3 -m unittest discover -s tests -v",
+      "testsRun": 1210,
+      "failures": 0,
+      "errors": 0,
+      "durationSeconds": 284.74
+    },
+    "focusedLineageParity": {
+      "testsRun": 7,
+      "failures": 0,
+      "errors": 0,
+      "durationSeconds": 7.284
+    },
+    "deterministicSmoke": {
+      "runId": "smoke-d21f9c9e632fde28",
+      "ok": true,
+      "durationSeconds": 0.662331,
+      "cardCount": 160,
+      "wisdomAnswerCount": 160,
+      "selectedCardCount": 3,
+      "appendOnlyEventCount": 175,
+      "manuscriptVersionId": "msv-00f49d94d1774180",
+      "revisionTransactionId": "revision-e8d263fbb4f94998",
+      "providerParticipation": "none",
+      "avatarParticipation": "not-invoked"
+    },
+    "liveProviderProbe": {
+      "probeId": "provider-probe-371151ff243b4579",
+      "checkedAt": "2026-09-21T06:12:38.966483Z",
+      "expiresAt": "2026-09-21T08:12:38.966874Z",
+      "durationMs": 142039,
+      "providerId": "omlx-local",
+      "providerVersion": "0.7.0.dev2",
+      "adapterId": "omlx-openai-compatible",
+      "adapterVersion": "1.8.0",
+      "modelId": "qwen38-flash-next",
+      "modelVersion": "revision:2615fc0e976e65c2f3b55daca3a948f1cdc5b9f8",
+      "contextLimit": 262144,
+      "configured": true,
+      "reachable": true,
+      "compatible": true,
+      "verified": true,
+      "productionEligible": true,
+      "testOnly": false,
+      "truthStatus": "runtime-observation",
+      "cardAndRouteResponseDigest": "f5854fe08174ce640eb12bc79bb39aa1fda7fa00dc908b83235c65bfca8ab272",
+      "routeResponseDigest": "9ea9f0c7112f3427b17e0242834ba56aaf9024d6327b274ea681fec94864f590",
+      "semanticDistillation": {
+        "verified": true,
+        "verificationDigest": "24ffc0c7809c7b658dd46208895a9e58d86dc8807d69272ab226a450854d254b"
+      },
+      "cardAnswerCoverage": {
+        "verified": true,
+        "verificationDigest": "61985207d05d8a54c689193823679e80992fe4473958e942e963481396793f0d"
+      },
+      "storyboardGeneration": {
+        "verified": true,
+        "verificationDigest": "8554887d409b9664a003a971e0155ccee1a034889b4e0e2e1bb2f755b96a4f11"
+      },
+      "boundedWriterGeneration": {
+        "verified": true,
+        "verificationDigest": "470024a07ef96246e7a71ced23dd1871e28c9ad4119ebd45bf8e40b5ddb1aca0"
+      }
+    }
+  },
+  "workflow": [
+    {"stage": "import", "status": "passed", "evidenceClass": "current-source-synthetic-smoke"},
+    {"stage": "semantic-distillation", "status": "passed", "evidenceClass": "live-provider-contract-plus-fixture-lineage"},
+    {"stage": "semantic-review", "status": "passed", "evidenceClass": "api-cli-fixture"},
+    {"stage": "card-reasoning", "status": "passed", "evidenceClass": "live-single-provider-contract"},
+    {"stage": "avatar-council", "status": "successor-linked", "evidenceClass": "fixture-recovery-only", "successor": "WFL-002"},
+    {"stage": "storyboard", "status": "passed", "evidenceClass": "live-provider-contract-plus-fixture-materialization"},
+    {"stage": "bounded-rewrite", "status": "passed", "evidenceClass": "live-provider-contract-plus-fixture-materialization"},
+    {"stage": "continuity-sentinel", "status": "passed", "evidenceClass": "fixture-integration"},
+    {"stage": "blind-evaluation", "status": "passed-mechanism-only", "evidenceClass": "fixture-and-operational-proxy", "successor": "WFL-012"},
+    {"stage": "decision", "status": "passed-operational-proxy", "evidenceClass": "authorized-proxy-no-live-head-mutation"},
+    {"stage": "card-experience", "status": "passed", "evidenceClass": "fixture-append-only-replay-recovery"}
+  ],
+  "representativeParityTests": [
+    "tests.test_semantic_distillation_surfaces.SemanticDistillationSurfaceTests.test_api_and_cli_share_candidate_review_replay_and_recovery",
+    "tests.test_semantic_review_surfaces.SemanticReviewSurfaceTests.test_api_and_cli_append_the_same_projection_lineage",
+    "tests.test_card_answer_storyboard_surfaces.CardAnswerStoryboardSurfaceTests.test_storyboard_api_cli_generation_is_proposed_only_and_malformed_output_fails_closed",
+    "tests.test_writer_generation.WriterGenerationTests.test_api_cli_parity_auth_closed_queries_and_requester_truth",
+    "tests.test_rewrite_review_api_cli.RewriteReviewAPICLIParityTests.test_authenticated_api_and_cli_return_the_same_current_and_historical_aggregate",
+    "tests.test_blind_evaluation_surfaces.BlindEvaluationSurfaceTests.test_api_cli_profile_session_packet_result_seal_and_replay_parity",
+    "tests.test_experience_surfaces.ExperienceSurfaceTests.test_authenticated_api_cli_lifecycle_and_response_parity"
+  ],
+  "inheritedReports": [
+    "reports/mwp-052-quality-scale/2026-09-20/mwp-052-quality-scale-report.json",
+    "reports/mwp-070-security-privacy/2026-09-20/report.json",
+    "reports/mwp-073-final-release/2026-09-20/final-release.json",
+    "docs/roadmap/2026-09-20/UX-005-USABILITY-VERIFICATION.md",
+    "docs/roadmap/2026-09-20/WIS-148-AVATAR-FAILURE-RECOVERY.md"
+  ],
+  "authority": {
+    "operationalProxyAuthorizedBy": "Calder",
+    "operationalProxyActor": "codex:operational-review-proxy",
+    "liveEvaluationDatabaseMutated": false,
+    "acceptedHeadMutationPerformed": false,
+    "canonMutationPerformed": false,
+    "cardSourceMutationPerformed": false,
+    "externalMutationPerformed": false,
+    "productionAvatarParticipationClaimed": false,
+    "genuineHumanLiteraryAcceptanceClaimed": false,
+    "humanCanonJudgmentClaimed": false
+  },
+  "successors": [
+    {"cardId": "WFL-002", "scope": "production Registry/Hermes/oMLX Avatar binding"},
+    {"cardId": "WFL-008", "scope": "repeated real Hermes no-card/A/B/A+B experiment"},
+    {"cardId": "WFL-012", "scope": "genuine human blind judgments and adjudication"}
+  ]
+}
