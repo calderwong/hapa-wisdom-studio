@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "apply": false,
+  "reportSha256": "f0dac6db0b86b0e3f2a4cbbf4a23d9b50d3774e62f425303919667fd25949737",
+  "receiptSha256": "313a2d8f93c40eb54e7e8370149647caa14063137213e87601ee7101c7b4fdeb",
+  "eventsAppended": 0,
+  "pendingEvents": 4,
+  "totalTasks": 195,
+  "columns": {
+    "backlog": 46,
+    "in_progress": 1,
+    "done": 148
+  },
+  "active": [
+    "wis-150-real-ai-loop-gate"
+  ],
+  "ready": [],
+  "dependencyHealth": {
+    "ok": true,
+    "totalEdges": 369,
+    "unknown": [],
+    "cycles": [],
+    "readyViolations": [],
+    "milestoneInversions": [],
+    "proseDependencyGaps": [],
+    "unrootedGates": [],
+    "criticalPathInversions": []
+  }
+}
