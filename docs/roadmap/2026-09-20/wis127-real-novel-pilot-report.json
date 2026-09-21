@@ -1,0 +1,448 @@
+{
+  "schemaVersion": "hapa.real-novel-card-pilot-report.v1",
+  "cardId": "wis-127-real-novel-pilot",
+  "startedAt": "2026-09-21T05:43:23.152354Z",
+  "completedAt": "2026-09-21T05:43:23.947004Z",
+  "implementation": {
+    "sourceRevision": "8d12d6d5ee43061ee3a3923e94cbb342c3cedcfe",
+    "pythonVersion": "3.9.6",
+    "pythonImplementation": "CPython"
+  },
+  "authorization": {
+    "authorizationId": "calder-thread-2026-09-20-operational-proxy-v1",
+    "authorizedBy": "human:calder",
+    "scope": "local-private-isolated-clone-ten-cycle-operational-walkthrough",
+    "privacyAuthorityGranted": true,
+    "externalTransmissionAuthorized": false,
+    "operationalProxyAuthorized": true,
+    "rawAuthorizationStatementIncluded": false
+  },
+  "source": {
+    "sourceKind": "operator-owned-real-novel",
+    "dataClassification": "PRIVATE_REAL",
+    "projectId": "project-811910ca830441db",
+    "projectNameIncluded": false,
+    "manuscriptVersionId": "msv-99d16e946e02409e",
+    "manuscriptDigest": "dd4b0be67be6ae56b24fd08af78c2d66102a8057212e4956218990d848e38f45",
+    "wordCount": 964,
+    "bodyIncluded": false,
+    "absolutePathIncluded": false,
+    "sourceSnapshotSha256": "8f3ee621f4c7915287f2c0d0dbc4314ee35011e2b09289a6db767247e9902891",
+    "workingDatabaseSha256Before": "8f3ee621f4c7915287f2c0d0dbc4314ee35011e2b09289a6db767247e9902891"
+  },
+  "pilot": {
+    "card": {
+      "cardId": "NAR-007",
+      "cardRevisionId": "cardrev-410bb41f4fde409b"
+    },
+    "cycleCount": 10,
+    "comparisonDesign": "one current Card over ten ordered non-overlapping word-balanced spans of one accepted novel version",
+    "cycles": [
+      {
+        "cycle": 1,
+        "sourceSpan": {
+          "startOffset": 0,
+          "endOffset": 736,
+          "wordCount": 94,
+          "contentDigest": "3edfaee5ca0e132bc68991495a2a41f181ba411ca6894b2d5f97e38b1fc23a34",
+          "bodyIncluded": false
+        },
+        "runId": "run-2f726514a10742b8",
+        "routeId": "route-d51feb0c059f492f",
+        "routeDigest": "06f609de15c38886e6429af81d3b559cd98eda0fe6ca65d87df0f3c31af18155",
+        "cardRunRecordId": "cardrun-a73d68b96d0e43fd",
+        "cardRunRecordDigest": "cea449c817b2ef41c7fa7fa243554b1273041b2ba1fd645548e78a99fe166f77",
+        "experienceEventId": "experience-aa7084da738149f7",
+        "experienceEventDigest": "b25e89691cd48107a4092ab2471c193d8396c3d6508e401c51e671e6f1f84cdb",
+        "experienceRecordDigest": "52cfdec76c242567a90cc912011571e2f880d18b9f1f471247580fa3918ff0bb",
+        "revisionTransactionId": "revision-ddfc8c7e10284cc5",
+        "proposalId": "proposal-0af91ca4a0ef4fd4",
+        "proposalState": "proposed",
+        "evidenceSpanCount": 1,
+        "applicable": true,
+        "priorityScore": 20,
+        "execution": {
+          "kind": "deterministic-scaffold",
+          "semantic": false,
+          "providerId": null,
+          "modelId": null,
+          "avatarParticipation": "not-invoked"
+        },
+        "elapsedMilliseconds": 74.481
+      },
+      {
+        "cycle": 2,
+        "sourceSpan": {
+          "startOffset": 737,
+          "endOffset": 1540,
+          "wordCount": 95,
+          "contentDigest": "9948796d6ba0e7790c5bfe24158e05ea3e8cc43fe7126efa98084e2fc8ee8faf",
+          "bodyIncluded": false
+        },
+        "runId": "run-5ad4fa6cf7e042e1",
+        "routeId": "route-54d437f10bd94d92",
+        "routeDigest": "3151ce57b15dbcaf5a759cacaa9662980de9eef3b25ad65e767990f6210dc401",
+        "cardRunRecordId": "cardrun-35f0bf6c175f4b82",
+        "cardRunRecordDigest": "ea1346c0e46812509dad359340597928b552285c373c388d1ae140bc461dca21",
+        "experienceEventId": "experience-fc9ac9cd21264092",
+        "experienceEventDigest": "43ef5107378ddf4b69f325ede0a9354939d8d09405837f23f1d99ef413285404",
+        "experienceRecordDigest": "2c58dae800122dbeed71cbddccc2442b17a28682245f5eb0fdc1316776f45c7e",
+        "revisionTransactionId": "revision-dea017429bc843f1",
+        "proposalId": "proposal-7ba3a68e764e4ea8",
+        "proposalState": "proposed",
+        "evidenceSpanCount": 1,
+        "applicable": true,
+        "priorityScore": 20,
+        "execution": {
+          "kind": "deterministic-scaffold",
+          "semantic": false,
+          "providerId": null,
+          "modelId": null,
+          "avatarParticipation": "not-invoked"
+        },
+        "elapsedMilliseconds": 77.804
+      },
+      {
+        "cycle": 3,
+        "sourceSpan": {
+          "startOffset": 1541,
+          "endOffset": 2284,
+          "wordCount": 95,
+          "contentDigest": "a5d63498e6456b73cc1b3f48f719806d05aba9dd4f6a4fea6fee17e081f18411",
+          "bodyIncluded": false
+        },
+        "runId": "run-f96297a1f1de4445",
+        "routeId": "route-2426bc07948a40c7",
+        "routeDigest": "2b1528b53f39088eddb2be2690aa8e2b902e6716c39eb8761eba5cb522522865",
+        "cardRunRecordId": "cardrun-8fde61f751094e0d",
+        "cardRunRecordDigest": "5763cef4887b22769ea955495e1a60a79fdb4174dfd24f00d6d698690c84df65",
+        "experienceEventId": "experience-488968a747604b1a",
+        "experienceEventDigest": "e525be7330ecdd0d03ed78b569a0e4a6c728068329d007da877d0f70a5cae13d",
+        "experienceRecordDigest": "434a07db9d27c6f31de15491d028e697e06259377993b4a1f7e79aaad9e0b7f2",
+        "revisionTransactionId": "revision-a3ca4c4bad704b5b",
+        "proposalId": "proposal-ab3bb81887a7463a",
+        "proposalState": "proposed",
+        "evidenceSpanCount": 2,
+        "applicable": true,
+        "priorityScore": 20,
+        "execution": {
+          "kind": "deterministic-scaffold",
+          "semantic": false,
+          "providerId": null,
+          "modelId": null,
+          "avatarParticipation": "not-invoked"
+        },
+        "elapsedMilliseconds": 72.647
+      },
+      {
+        "cycle": 4,
+        "sourceSpan": {
+          "startOffset": 2285,
+          "endOffset": 2978,
+          "wordCount": 95,
+          "contentDigest": "557565c47cb07db993d784c0a774ceaf948e2b4044521cbceb7807aef0512fcf",
+          "bodyIncluded": false
+        },
+        "runId": "run-393aca63b1b24d33",
+        "routeId": "route-c3d5ad3c57364d35",
+        "routeDigest": "aac97761b2398186ab444fb481c9e7b4273d38c69ba80132ca1f0fdecbb038a5",
+        "cardRunRecordId": "cardrun-60e34a65ffb24020",
+        "cardRunRecordDigest": "d38b4095796aeafc9619c0edd93b3c4c1d4f061c2d018cc2208a09550b409ec0",
+        "experienceEventId": "experience-e0cf1d70ba2d4ccc",
+        "experienceEventDigest": "cdd4079a8e299ced66d5c0d6e58f366b6a8ac0c87500575355d023952ef51a01",
+        "experienceRecordDigest": "552b8ec44724aa8df7bf47d0bd23edc5370a5f8571cc4c2999ba5ca5a42ee5e6",
+        "revisionTransactionId": "revision-5b5af48c09ea4f2e",
+        "proposalId": "proposal-478282514e924e70",
+        "proposalState": "proposed",
+        "evidenceSpanCount": 0,
+        "applicable": true,
+        "priorityScore": 5,
+        "execution": {
+          "kind": "deterministic-scaffold",
+          "semantic": false,
+          "providerId": null,
+          "modelId": null,
+          "avatarParticipation": "not-invoked"
+        },
+        "elapsedMilliseconds": 77.557
+      },
+      {
+        "cycle": 5,
+        "sourceSpan": {
+          "startOffset": 2979,
+          "endOffset": 3683,
+          "wordCount": 95,
+          "contentDigest": "1d9bb17d8dc614580157b72c5181dd8ceaf397ae68ec6b5afdf9714bc7b0819d",
+          "bodyIncluded": false
+        },
+        "runId": "run-f59840696c3f492a",
+        "routeId": "route-360bd47497904ea4",
+        "routeDigest": "ae5ba9b8886870049aa180fdf6a017981074da9477b95fb6b786836657d38f5f",
+        "cardRunRecordId": "cardrun-782ea8fd2e064b01",
+        "cardRunRecordDigest": "5d1467faff58f2cac105615ad39f15540a1937f713ae42d0434d88dfdb1549e1",
+        "experienceEventId": "experience-79d38a1be23f47d9",
+        "experienceEventDigest": "283f6d50d3830b825fa2bcfe2c47f93fedff46b153cfbe2dd296013877264814",
+        "experienceRecordDigest": "751b703f540b401b13756b508cb636eae804398f57ea0acd31a43d45c0db8be9",
+        "revisionTransactionId": "revision-4ee4d3b126c54e07",
+        "proposalId": "proposal-978682f884c046b1",
+        "proposalState": "proposed",
+        "evidenceSpanCount": 1,
+        "applicable": true,
+        "priorityScore": 20,
+        "execution": {
+          "kind": "deterministic-scaffold",
+          "semantic": false,
+          "providerId": null,
+          "modelId": null,
+          "avatarParticipation": "not-invoked"
+        },
+        "elapsedMilliseconds": 73.072
+      },
+      {
+        "cycle": 6,
+        "sourceSpan": {
+          "startOffset": 3684,
+          "endOffset": 4376,
+          "wordCount": 95,
+          "contentDigest": "176763aabf110f801813819c4b69722d8914af855199031824b0c0fb29b6c18c",
+          "bodyIncluded": false
+        },
+        "runId": "run-eaca509799064f8f",
+        "routeId": "route-23c0d380ac6b4e13",
+        "routeDigest": "5f3f43e76f587b2606565d0d2a783271433756ca10392f585ad3dd020cf12d4f",
+        "cardRunRecordId": "cardrun-809291a0427f411e",
+        "cardRunRecordDigest": "46324faaef89516f38ca89c655492917f64f6363d4f988847b5bb3184b15714b",
+        "experienceEventId": "experience-61a8da5b8f364611",
+        "experienceEventDigest": "bfa837a13f92722c4681cdfd9dfc02402496c92e1c816176ab454a6e96459994",
+        "experienceRecordDigest": "16472228b9e52f00184130099d481533b28995c5b71e234333cb95d90e65171e",
+        "revisionTransactionId": "revision-ee00359cf2524b56",
+        "proposalId": "proposal-ca1f3829067d44b8",
+        "proposalState": "proposed",
+        "evidenceSpanCount": 0,
+        "applicable": true,
+        "priorityScore": 5,
+        "execution": {
+          "kind": "deterministic-scaffold",
+          "semantic": false,
+          "providerId": null,
+          "modelId": null,
+          "avatarParticipation": "not-invoked"
+        },
+        "elapsedMilliseconds": 74.637
+      },
+      {
+        "cycle": 7,
+        "sourceSpan": {
+          "startOffset": 4377,
+          "endOffset": 4984,
+          "wordCount": 95,
+          "contentDigest": "3604794a7fe24f32ed1d99fec79cb2bed7609cf4f8f6136cc06d5523a9a77610",
+          "bodyIncluded": false
+        },
+        "runId": "run-68112f71b50f4044",
+        "routeId": "route-716e740d03624adf",
+        "routeDigest": "faa028b5b61854179036bbe85a370a13f8656c3def183c91cb1a89ce06ee903b",
+        "cardRunRecordId": "cardrun-daf4ecc5194144db",
+        "cardRunRecordDigest": "b52c873411886286d42c7cf3de37849ab1b5fea763474143c27a39c74fbfd3e0",
+        "experienceEventId": "experience-97fac761457147e7",
+        "experienceEventDigest": "56ec047b905d6f062c31def6c82a3967332144b9a875ed0bc07a13772c40c089",
+        "experienceRecordDigest": "cb1814eb2761e87d7f9f56db4463f30ed662741958c961af13d706c8964e8ee8",
+        "revisionTransactionId": "revision-4d58b7b9069047d4",
+        "proposalId": "proposal-48098a1d46504bf7",
+        "proposalState": "proposed",
+        "evidenceSpanCount": 0,
+        "applicable": true,
+        "priorityScore": 5,
+        "execution": {
+          "kind": "deterministic-scaffold",
+          "semantic": false,
+          "providerId": null,
+          "modelId": null,
+          "avatarParticipation": "not-invoked"
+        },
+        "elapsedMilliseconds": 76.111
+      },
+      {
+        "cycle": 8,
+        "sourceSpan": {
+          "startOffset": 4985,
+          "endOffset": 5799,
+          "wordCount": 95,
+          "contentDigest": "8fe8e8cacbfaefeb6064ae49af52fb849c5a0eef48af66292297385291d6181c",
+          "bodyIncluded": false
+        },
+        "runId": "run-fbbed36b349f4ba1",
+        "routeId": "route-45cad605c7ec4faf",
+        "routeDigest": "f7fa8fa2f85e2de7beca38e777f3565a36f1e6c53137aa4674dfde564f7d7a77",
+        "cardRunRecordId": "cardrun-b3f1619c8afc45ff",
+        "cardRunRecordDigest": "353bcc0fbdc4b3ca2211aa2837917801bd550bcffdf4cdbedd419415a71a2f2f",
+        "experienceEventId": "experience-668f6ac5c46c49b8",
+        "experienceEventDigest": "0eeed412bcb9fe0a9afffc0df14c42520f08fd904cdb3f00c09a870397697ca0",
+        "experienceRecordDigest": "9a3a9d1e8d6878daa5fad7093b7bd8d72980838546d48ac34c4bfefd68382eaa",
+        "revisionTransactionId": "revision-702682e5bd68474a",
+        "proposalId": "proposal-2018ac9f86804df7",
+        "proposalState": "proposed",
+        "evidenceSpanCount": 1,
+        "applicable": true,
+        "priorityScore": 20,
+        "execution": {
+          "kind": "deterministic-scaffold",
+          "semantic": false,
+          "providerId": null,
+          "modelId": null,
+          "avatarParticipation": "not-invoked"
+        },
+        "elapsedMilliseconds": 75.333
+      },
+      {
+        "cycle": 9,
+        "sourceSpan": {
+          "startOffset": 5800,
+          "endOffset": 6539,
+          "wordCount": 95,
+          "contentDigest": "8d06523543fc61e7e959849ea45955f398d09b4b922b86f99d2c9498ba51c464",
+          "bodyIncluded": false
+        },
+        "runId": "run-064a7ea7c70d41f9",
+        "routeId": "route-983df560f22e4a5f",
+        "routeDigest": "c1b2ed45ecc4b795cd5e1759d21a94d426674d5fe105030b0dea8faee4923347",
+        "cardRunRecordId": "cardrun-23e7aa05432d4fe0",
+        "cardRunRecordDigest": "e1d69696a2fab8b70fdba7a086050755eb387478be648e20913515117ec2f5f6",
+        "experienceEventId": "experience-d8bcfb96aa36448f",
+        "experienceEventDigest": "4fe8cc3f4b140062d2ce97e326609e624dc47a00f8341d9c55d5d4d33568883c",
+        "experienceRecordDigest": "102c838d0e6290936ec86dfb8fc3816d75f45419de2ebeea468faf4f52dca890",
+        "revisionTransactionId": "revision-4b9a19de43f44c12",
+        "proposalId": "proposal-daeacd50bed04ff3",
+        "proposalState": "proposed",
+        "evidenceSpanCount": 1,
+        "applicable": true,
+        "priorityScore": 20,
+        "execution": {
+          "kind": "deterministic-scaffold",
+          "semantic": false,
+          "providerId": null,
+          "modelId": null,
+          "avatarParticipation": "not-invoked"
+        },
+        "elapsedMilliseconds": 88.638
+      },
+      {
+        "cycle": 10,
+        "sourceSpan": {
+          "startOffset": 6540,
+          "endOffset": 7195,
+          "wordCount": 95,
+          "contentDigest": "5273dbb22e0f4a41f6523ee9ed70f86ae42b51d151aab3e9a90d6d2c9fffd8e5",
+          "bodyIncluded": false
+        },
+        "runId": "run-94583212a8454b6d",
+        "routeId": "route-47650a22762d43df",
+        "routeDigest": "c81c61b054a3b3dc3064ebc08cca57cc433c274efd4d806cc791123f7eb74747",
+        "cardRunRecordId": "cardrun-e4535bf6b50e49ce",
+        "cardRunRecordDigest": "4bb7879c57c396175afdecb9b75ab8883571790da263e9bc4cd91818fc0c4ee1",
+        "experienceEventId": "experience-bbb9500d32d64835",
+        "experienceEventDigest": "43a338f96a07491e5520d650cc9c183c4cba27e938d0fe8a5bc040c6894a304d",
+        "experienceRecordDigest": "5f35fb5a531f8a979eb7f3c64e18750783a9092f8647429ddaa36364ba3c2168",
+        "revisionTransactionId": "revision-c9d2bee284144e16",
+        "proposalId": "proposal-decec1336e24415d",
+        "proposalState": "proposed",
+        "evidenceSpanCount": 0,
+        "applicable": true,
+        "priorityScore": 5,
+        "execution": {
+          "kind": "deterministic-scaffold",
+          "semantic": false,
+          "providerId": null,
+          "modelId": null,
+          "avatarParticipation": "not-invoked"
+        },
+        "elapsedMilliseconds": 82.671
+      }
+    ],
+    "countsBefore": {
+      "analysis_runs": 4,
+      "card_run_records": 6,
+      "card_experiences": 6,
+      "revision_transactions": 4,
+      "proposals": 4,
+      "opportunity_tickets": 5,
+      "manuscript_versions": 3,
+      "revision_head_decisions": 1,
+      "story_objects": 17,
+      "events": 872
+    },
+    "countsAfter": {
+      "analysis_runs": 14,
+      "card_run_records": 16,
+      "card_experiences": 16,
+      "revision_transactions": 14,
+      "proposals": 14,
+      "opportunity_tickets": 11,
+      "manuscript_versions": 3,
+      "revision_head_decisions": 1,
+      "story_objects": 17,
+      "events": 892
+    },
+    "countDeltas": {
+      "analysis_runs": 10,
+      "card_run_records": 10,
+      "card_experiences": 10,
+      "revision_transactions": 10,
+      "proposals": 10,
+      "opportunity_tickets": 6,
+      "manuscript_versions": 0,
+      "revision_head_decisions": 0,
+      "story_objects": 0,
+      "events": 20
+    },
+    "allCyclesComplete": true,
+    "allRunsProposalOnly": true,
+    "allSourceSpansBodyFree": true,
+    "acceptedHeadUnchanged": true,
+    "sourceDigestUnchanged": true,
+    "providerInvocationCount": 0,
+    "avatarParticipationCount": 0
+  },
+  "outcomeAndFriction": {
+    "operationalOutcome": "complete",
+    "completedCycleCount": 10,
+    "applicableCycleCount": 10,
+    "evidenceFreeCycleCount": 4,
+    "totalElapsedSeconds": 0.794344,
+    "meanCycleMilliseconds": 77.295,
+    "maximumCycleMilliseconds": 88.638,
+    "frictionObservations": [
+      "The accepted source is one large stored Scene, so the pilot needed exact body-free span partitioning to obtain ten comparable units.",
+      "Every deterministic Card run creates a separate proposal and transaction; the product has no single ten-cycle pilot command or aggregate UI.",
+      "Deterministic explicit selection can verify mechanics without a ready provider, but it cannot establish semantic or literary quality.",
+      "No genuine author outcome was collected; operational completion and literary benefit remain separate facts."
+    ],
+    "recommendedFollowUp": [
+      "Keep multi-cycle experiment lineage and aggregate comparison work in the existing efficacy-lab roadmap.",
+      "Require a separately recorded genuine-author review before any literary-benefit or lovability claim."
+    ],
+    "literaryBenefit": "not-measured",
+    "readerEffectQuality": "not-measured",
+    "canonJudgment": "not-performed"
+  },
+  "review": {
+    "reviewedBy": "codex:calder-authorized-operational-proxy",
+    "reviewKind": "Calder-authorized-operational-proxy",
+    "operationalDecision": "accept-mechanics-and-friction-report",
+    "genuineHumanAuthorReviewPerformed": false,
+    "genuineHumanLiteraryAcceptanceClaimed": false,
+    "humanCanonJudgmentClaimed": false,
+    "qualityMeasured": false
+  },
+  "authority": {
+    "sourceDatabaseMutationPerformed": false,
+    "isolatedCloneMutationPerformed": true,
+    "acceptedStateMutationPerformed": false,
+    "acceptedHeadMutationPerformed": false,
+    "canonMutationPerformed": false,
+    "externalWritebackPerformed": false,
+    "providerInvocationPerformed": false,
+    "avatarInvocationPerformed": false
+  },
+  "receiptDigest": "81df39d412c9d2a55b7f24e5199ce15a8fe8ee209504203ce0191456b93d1fd7"
+}
