@@ -162,6 +162,7 @@ from .storyboard_workbench_cli import (
     add_storyboard_workbench_parser,
     execute_storyboard_workbench_command,
 )
+from .workspace_backup import WorkspaceBackup, WorkspaceBackupError
 
 
 DEFAULT_CATALOG = Path.home() / "Desktop" / "boba-tea-strum-set" / "hapa_card_catalog.csv"
@@ -435,6 +436,28 @@ def parser() -> argparse.ArgumentParser:
     provider_invoke.add_argument("model_id")
     provider_invoke.add_argument("request", help="Provider request JSON string or path")
     commands.add_parser("capabilities")
+
+    workspace_backup = commands.add_parser(
+        "workspace-backup",
+        help="Create, verify, freshly restore, and drill a complete Studio workspace backup",
+    )
+    workspace_backup_sub = workspace_backup.add_subparsers(dest="workspace_backup_command", required=True)
+    backup_create = workspace_backup_sub.add_parser("create")
+    backup_create.add_argument("destination")
+    backup_create.add_argument("--artifact-root")
+    backup_create.add_argument("--overwrite", action="store_true")
+    backup_verify = workspace_backup_sub.add_parser("verify")
+    backup_verify.add_argument("archive")
+    backup_restore = workspace_backup_sub.add_parser("restore")
+    backup_restore.add_argument("archive")
+    backup_restore.add_argument("target_database")
+    backup_restore.add_argument("--target-artifact-root")
+    backup_restore.add_argument("--rebuild-projections", action="store_true")
+    backup_rebuild = workspace_backup_sub.add_parser("rebuild-projections")
+    backup_rebuild.add_argument("database")
+    backup_drill = workspace_backup_sub.add_parser("drill")
+    backup_drill.add_argument("work_root")
+    backup_drill.add_argument("--artifact-root")
 
     registry = commands.add_parser("agent-registry")
     registry_sub = registry.add_subparsers(dest="agent_registry_command", required=True)
@@ -1695,6 +1718,43 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError(f"unknown provider command: {args.provider_command}")
         emit(result)
         return 0
+    if args.command == "workspace-backup":
+        operation = args.workspace_backup_command
+        if operation == "create":
+            result = WorkspaceBackup(args.db, args.artifact_root).create(args.destination, overwrite=args.overwrite)
+        elif operation == "verify":
+            result = WorkspaceBackup.verify(args.archive)
+        elif operation == "restore":
+            result = WorkspaceBackup.restore(args.archive, args.target_database, args.target_artifact_root)
+            if args.rebuild_projections:
+                result["projectionRebuild"] = WorkspaceBackup.rebuild_projections(args.target_database)
+                result["ok"] = result["ok"] and result["projectionRebuild"]["ok"]
+        elif operation == "rebuild-projections":
+            result = WorkspaceBackup.rebuild_projections(args.database)
+        else:
+            work_root = Path(args.work_root).expanduser().resolve()
+            archive = work_root / "workspace.hapa-backup.zip"
+            restored_database = work_root / "restored" / "studio.sqlite3"
+            restored_artifacts = work_root / "restored" / "artifacts"
+            if work_root.exists():
+                raise WorkspaceBackupError("workspace_backup_drill_destination_exists", "drill work root must not already exist")
+            created = WorkspaceBackup(args.db, args.artifact_root).create(archive)
+            verified = WorkspaceBackup.verify(archive)
+            restored = WorkspaceBackup.restore(archive, restored_database, restored_artifacts)
+            rebuilt = WorkspaceBackup.rebuild_projections(restored_database)
+            result = {
+                "ok": created["verified"] and verified["verified"] and restored["verified"] and rebuilt["ok"],
+                "schemaVersion": "hapa.wisdom-studio.workspace-backup-drill.v1",
+                "workRoot": str(work_root),
+                "created": created,
+                "verified": verified,
+                "restored": restored,
+                "projectionRebuild": rebuilt,
+                "custodyEquivalent": created["custody"] == restored["custody"],
+                "qualityMeasured": False,
+            }
+        emit(result)
+        return 0 if result.get("ok") else 2
     if args.command == "card-quality":
         result = evaluate_card_reasoning_quality(
             load_json_arg(args.suite, default_card_reasoning_quality_suite()),
@@ -3351,6 +3411,9 @@ if __name__ == "__main__":
         raise SystemExit(2)
     except ArtifactStoreError as error:
         emit({"ok": False, "code": error.code, "error": str(error)})
+        raise SystemExit(2)
+    except WorkspaceBackupError as error:
+        emit(error.document())
         raise SystemExit(2)
     except (RevisionPassStoreError, RevisionPassPolicyError) as error:
         emit(error.document())

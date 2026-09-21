@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "apply": true,
+  "reportSha256": "1bade1730ede7d1029d4273ed7a5a19f823f22ff95c86281f678e62c971993d3",
+  "eventsAppended": 4,
+  "pendingEvents": 0,
+  "totalTasks": 193,
+  "columns": {
+    "backlog": 64,
+    "in_progress": 1,
+    "done": 128
+  },
+  "active": [
+    "wis-143-rewrite-review-merge-ui"
+  ],
+  "ready": [],
+  "dependencyHealth": {
+    "ok": true,
+    "totalEdges": 367,
+    "unknown": [],
+    "cycles": [],
+    "readyViolations": [],
+    "milestoneInversions": [],
+    "proseDependencyGaps": [],
+    "unrootedGates": [],
+    "criticalPathInversions": []
+  }
+}

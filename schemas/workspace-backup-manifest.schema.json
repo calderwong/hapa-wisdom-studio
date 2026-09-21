@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/workspace-backup-manifest.schema.json",
+  "title": "Hapa Wisdom Studio whole-workspace backup manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "createdAt", "database", "artifacts", "tableAudit", "custody", "health", "restorePolicy", "manifestDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.wisdom-studio.workspace-backup.v1"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "database": {"$ref": "#/$defs/database"},
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["digest", "byteCount", "storageRelpath", "member"],
+        "properties": {
+          "digest": {"$ref": "#/$defs/digest"},
+          "byteCount": {"type": "integer", "minimum": 0},
+          "storageRelpath": {"type": "string", "minLength": 1},
+          "member": {"type": "string", "pattern": "^artifacts/"}
+        }
+      }
+    },
+    "tableAudit": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rowCount", "digest"],
+        "properties": {
+          "rowCount": {"type": "integer", "minimum": 0},
+          "digest": {"$ref": "#/$defs/digest"}
+        }
+      }
+    },
+    "custody": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "health": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["integrityCheck", "foreignKeyErrorCount", "foreignKeyErrors", "healthy"],
+      "properties": {
+        "integrityCheck": {"type": "string"},
+        "foreignKeyErrorCount": {"type": "integer", "minimum": 0},
+        "foreignKeyErrors": {"type": "array"},
+        "healthy": {"type": "boolean"}
+      }
+    },
+    "restorePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["freshDestinationOnly", "automaticLiveRestoreAllowed", "projectionRepairScope"],
+      "properties": {
+        "freshDestinationOnly": {"const": true},
+        "automaticLiveRestoreAllowed": {"const": false},
+        "projectionRepairScope": {"const": "rebuildable-projections-only"}
+      }
+    },
+    "manifestDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "database": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["member", "digest", "byteCount"],
+      "properties": {
+        "member": {"const": "database.sqlite3"},
+        "digest": {"$ref": "#/$defs/digest"},
+        "byteCount": {"type": "integer", "minimum": 1}
+      }
+    }
+  }
+}

@@ -647,6 +647,30 @@ Changes UI exposes the same branch list, semantic effects, affected objects,
 changed-span map, verified unified diff, written rationale, decision, and
 recovery checks as the API and CLI.
 
+## Whole-workspace backup and recovery
+
+`workspace-backup` creates a sealed ZIP64 workspace archive from an online
+SQLite snapshot plus every content-addressed artifact referenced by that
+snapshot. The manifest records SHA-256 digests, a full-table row/digest audit,
+SQLite integrity and foreign-key health, and explicit custody counts for
+accepted heads, rejected decisions, source pointers, artifacts, and Experience
+events. Verification recomputes all of those facts before restore writes
+anything.
+
+```sh
+python3 -m hapa_wisdom_studio --db studio.sqlite3 workspace-backup create workspace.hapa-backup.zip --artifact-root artifacts
+python3 -m hapa_wisdom_studio workspace-backup verify workspace.hapa-backup.zip
+python3 -m hapa_wisdom_studio workspace-backup restore workspace.hapa-backup.zip fresh/studio.sqlite3 --target-artifact-root fresh/artifacts --rebuild-projections
+python3 -m hapa_wisdom_studio --db studio.sqlite3 workspace-backup drill /tmp/hapa-recovery-drill --artifact-root artifacts
+```
+
+Restore is deliberately offline and fresh-destination-only: it never replaces
+a live database, merges histories, or automatically rewinds data. Projection
+recovery is separately bounded to rebuildable Card/Experience projections and
+storyboard head pointers; it cannot change the accepted manuscript head.
+Receipts set `qualityMeasured: false` because custody and integrity are not
+literary-quality evidence.
+
 ## Agent Registry identity discovery
 
 Hapa Agent Registry integration is implemented as a read-only discovery and

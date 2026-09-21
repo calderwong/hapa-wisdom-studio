@@ -442,6 +442,7 @@
     "desktopServiceConfigSchema": "schemas/desktop-service-config.schema.json",
     "desktopServiceStatusSchema": "schemas/desktop-service-status.schema.json",
     "desktopBackupSchema": "schemas/desktop-backup.schema.json",
+    "workspaceBackupManifestSchema": "schemas/workspace-backup-manifest.schema.json",
     "desktopCli": "hapa-wisdom-desktop",
     "apiBase": "http://127.0.0.1:8800/v1",
     "cli": "python3 -m hapa_wisdom_studio"
