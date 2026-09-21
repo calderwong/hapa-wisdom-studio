@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wisdom Studio · interaction prototype</title><link rel="stylesheet" href="prototype.css"></head>
+<body>
+<a class="skip" href="#work">Skip to workspace</a>
+<div class="demo"><strong>INTERACTION PROTOTYPE</strong><span>Synthetic scene · simulated states · no model calls or saved manuscript changes</span><button id="reset">Reset demo</button></div>
+<header class="top"><div class="brand"><span class="sigil" aria-hidden="true">W</span><div><strong>Wisdom Studio</strong><small>A clearer path through your story</small></div></div><div class="utilities"><button id="runtime" class="hapa-btn"><span class="dot"></span>Local AI · demo ready</button><button id="activity" class="hapa-btn">Activity <span id="run-count" class="count">0</span></button></div></header>
+<div class="shell">
+<nav class="rail" aria-label="Main workspaces">
+<p class="micro">WORKSPACE</p>
+<button data-page="write" aria-current="page"><span aria-hidden="true">✎</span>Write</button>
+<button data-page="story"><span aria-hidden="true">◇</span>Story</button>
+<button data-page="cards"><span aria-hidden="true">▤</span>Cards</button>
+<button data-page="review"><span aria-hidden="true">⇄</span>Review <span id="review-count" class="count">2</span></button>
+<button data-page="learn"><span aria-hidden="true">↗</span>Learn</button>
+<div class="rail-bottom"><p class="micro">CURRENT PROJECT</p><strong>The Lighthouse Keeper</strong><p>Local sample project</p><button id="settings">Settings &amp; recovery</button><a href="../UI_SPEC.md" target="_blank">Interaction specification ↗</a></div>
+</nav>
+<div class="main">
+<div class="context"><span>The Lighthouse Keeper <span aria-hidden="true">/</span> Chapter 3 <span aria-hidden="true">/</span> The signal</span><span><b id="version">Main · v12</b><span id="save-state">✓ Sample saved</span></span></div>
+<main id="work" tabindex="-1"></main>
+<footer class="foot"><span id="foot-context">Source unchanged · model output requires an explicit decision</span><span>Local demo <span aria-hidden="true">•</span> Hapa Neoblade</span></footer>
+</div></div>
+<dialog id="dialog" class="hapa-modal" aria-labelledby="dialog-title"><header><h2 id="dialog-title"></h2><button id="close-dialog" aria-label="Close dialog">×</button></header><div id="dialog-body"></div></dialog>
+<div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+<script src="prototype.js"></script></body></html>

@@ -1,0 +1,80 @@
+{
+  "ok": true,
+  "apply": false,
+  "baselineCoverage": 65,
+  "priorDonePreserved": 120,
+  "promptDonePreserved": 42,
+  "newCards": 8,
+  "guildFindings": 4,
+  "digests": {
+    "README.md": "9bd5e07a586857fb5eeea87f29414ebe6ae8336ee6af8e08b9db2077e5329fa2",
+    "UI_SPEC.md": "bc366743ef91b25804a9283028d3dcdded03aef82e0924ffb285435b91bd0b72",
+    "CARD_MAP.md": "5e0a76740c8851bea907658fa2252bf8c8e61a5814924ac8cb10c7fc1b5b7f73",
+    "board-plan.json": "d830b105657a0b0d5ba6f1e0ff6e92a9e2096ace78776a8197c94fbad3be725e",
+    "VERIFICATION.md": "2471a8e8d35f8e4a1149f8b694be38f9802410778433196bf437703eb1d32245",
+    "prototype/index.html": "6d7c947f1a03b171f1b41dd087360b0dca76920b56f22d1f41a8fadb19b0e656",
+    "prototype/prototype.css": "61079a30671465eb35c8b1a14a3255554816fbe44ad06770e4f07a40e872445d",
+    "prototype/prototype.js": "4578f34f57fb75c6a9f6032775cfbc3a7686fbbc508c2b4942307ce91851ea4f"
+  },
+  "results": [
+    {
+      "projectId": "hapa-app-hapa-wisdom-studio",
+      "totalTasks": 193,
+      "columns": {
+        "backlog": 67,
+        "ready": 3,
+        "done": 123
+      },
+      "eventsAppended": 0,
+      "pendingEvents": 0,
+      "existingEventPrefixPreserved": true,
+      "dependencyHealth": {
+        "ok": true,
+        "totalEdges": 367,
+        "unknown": [],
+        "cycles": [],
+        "readyViolations": [],
+        "milestoneInversions": [],
+        "proseDependencyGaps": [],
+        "unrootedGates": [],
+        "criticalPathInversions": []
+      },
+      "ready": [
+        "wis-122-backup-restore",
+        "OPS-001",
+        "UX-003"
+      ]
+    },
+    {
+      "projectId": "hapa-app-hapa-design-system",
+      "totalTasks": 76,
+      "columns": {
+        "backlog": 23,
+        "ready": 5,
+        "in_progress": 1,
+        "done": 47
+      },
+      "eventsAppended": 0,
+      "pendingEvents": 0,
+      "existingEventPrefixPreserved": true,
+      "dependencyHealth": {
+        "ok": true,
+        "totalEdges": 0,
+        "unknown": [],
+        "cycles": [],
+        "readyViolations": [],
+        "milestoneInversions": [],
+        "proseDependencyGaps": [],
+        "unrootedGates": [],
+        "criticalPathInversions": []
+      },
+      "ready": [
+        "hapa-app-hapa-design-system-docs-manifest-gaps",
+        "hapa-app-hapa-design-system-runtime-test-audit",
+        "dg29-hcat-analytics-card-grammar",
+        "dg29-hcat-chart-accessibility",
+        "dg29-hcat-visible-crossfilter"
+      ]
+    }
+  ]
+}

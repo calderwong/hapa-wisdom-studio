@@ -1,0 +1,2548 @@
+{
+  "schemaVersion": "hapa.wisdom-development-path.v1",
+  "date": "2026-09-20",
+  "projectId": "hapa-app-hapa-wisdom-studio",
+  "baselineEventCount": 641,
+  "baselineTasks": 185,
+  "baselineOpenTasks": 65,
+  "policy": {
+    "implementationWipLimit": 2,
+    "reviewWipLimit": 1,
+    "localInferenceConcurrency": 1,
+    "humanProxyIsNotLiteraryEvidence": true,
+    "productionUiChanged": false
+  },
+  "revisions": [
+    {
+      "id": "WFL-000",
+      "phase": 0,
+      "rank": 2,
+      "title": "Record the bounded local efficacy scope and measurement contract",
+      "priority": "P1",
+      "column": "done",
+      "owner": "Overwatch",
+      "milestone": "Reconciled",
+      "lane": "Local Hermes vertical slice",
+      "rationale": "Planning contract accepted through authorized operational proxy: local-only bounded manual experiments, protected dimensions, immutable evidence, no unattended campaign or profile deployment implied.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Approve local-only Hermes/oMLX direction, starter corpus, protected quality dimensions and campaign budgets. Review conditional ratings, attribution limits, human calibration and distinct-style promotion gates. Record a scoped implementation decision; no continuous campaign, cloud spend or profile deployment is implied. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Planning contract accepted through authorized operational proxy: local-only bounded manual experiments, protected dimensions, immutable evidence, no unattended campaign or profile deployment implied.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 2; dependencies take precedence over priority.",
+      "dependsOn": [],
+      "acceptance": [
+        "Approve local-only Hermes/oMLX direction, starter corpus, protected quality dimensions and campaign budgets.",
+        "Review conditional ratings, attribution limits, human calibration and distinct-style promotion gates.",
+        "Record a scoped implementation decision; no continuous campaign, cloud spend or profile deployment is implied.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "roadmap-2026-09-20",
+        "stage-0"
+      ]
+    },
+    {
+      "id": "wis-091-local-inference",
+      "phase": 0,
+      "rank": 3,
+      "title": "Connect LLaDA/MLX local inference for bounded Card work",
+      "priority": "P1",
+      "column": "done",
+      "owner": "Red",
+      "milestone": "Reconciled",
+      "lane": "Agents",
+      "rationale": "Reconciled: bounded authenticated local oMLX integration and five current canaries are evidenced in MWP-073. Optional LLaDA is not mandatory for this acceptance.",
+      "description": "Connect LLaDA/MLX local inference for bounded Card work\n\n2026-09-20 development-path revision: Reconciled: bounded authenticated local oMLX integration and five current canaries are evidenced in MWP-073. Optional LLaDA is not mandatory for this acceptance.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 3; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-092-provider-contract"
+      ],
+      "acceptance": [
+        "Loopback/auth boundaries are respected",
+        "Model context is bounded and versioned",
+        "Offline mode remains functional",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "agents",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-0"
+      ]
+    },
+    {
+      "id": "wis-122-backup-restore",
+      "phase": 1,
+      "rank": 6,
+      "title": "Implement backup, restore, repair, and projection rebuild drills",
+      "priority": "P0",
+      "column": "ready",
+      "owner": "Overwatch",
+      "milestone": "Stage 1 · Usable core",
+      "lane": "Release",
+      "rationale": "Reuse MWP memory backup proof, then prove complete-project accepted heads, rejected cases, source pointers and corruption recovery. The narrower proof does not close this card.",
+      "description": "Implement backup, restore, repair, and projection rebuild drills\n\n2026-09-20 development-path revision: Reuse MWP memory backup proof, then prove complete-project accepted heads, rejected cases, source pointers and corruption recovery. The narrower proof does not close this card.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 6; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-021-artifact-store",
+        "wis-020-experience-integrity"
+      ],
+      "acceptance": [
+        "Fresh restore reproduces heads and health",
+        "Corruption is reported",
+        "No rejected case or source pointer is lost",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "release",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-1"
+      ]
+    },
+    {
+      "id": "wis-143-rewrite-review-merge-ui",
+      "phase": 1,
+      "rank": 9,
+      "title": "Compare, edit, partially accept, reject, and roll back rewrites",
+      "priority": "P0",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 1 · Usable core",
+      "lane": "UI",
+      "rationale": "Finish/re-verify current rewrite review with readable hunk-level decisions, stale-baseline guard, exact partial acceptance, save/undo receipts and source context. Requeue stale July active status.",
+      "description": "Build the human review surface for prose diffs, semantic impact, Sentinel findings, partial acceptance, merge, rejection, and rollback.\n\n2026-09-20 development-path revision: Finish/re-verify current rewrite review with readable hunk-level decisions, stale-baseline guard, exact partial acceptance, save/undo receipts and source context. Requeue stale July active status.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 9; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-074-partial-merge",
+        "wis-096-writer-generation",
+        "wis-097-continuity-sentinel",
+        "wis-142-rewrite-variant-store",
+        "UX-002",
+        "UX-003"
+      ],
+      "acceptance": [
+        "Review shows prose diff, semantic impact, Sentinel findings, and affected story objects",
+        "Partial acceptance preserves causal lineage",
+        "UI actions map exactly to decision API and CLI commands",
+        "Explicit acceptance is the only path that moves the manuscript head",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Partial-merge test",
+        "Accepted-head authority test",
+        "Rollback smoke",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "writers-studio",
+        "provider-backed-ai",
+        "semantic-quality",
+        "safe-rewriting",
+        "roadmap-2026-09-20",
+        "stage-1"
+      ]
+    },
+    {
+      "id": "wis-071-opportunity-workflow",
+      "phase": 1,
+      "rank": 10,
+      "title": "Implement Observed→Eligible→Queued→Active→Trial→Validated workflow",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Overwatch",
+      "milestone": "Stage 1 · Usable core",
+      "lane": "Revision",
+      "rationale": "Expose a plain-language next-action queue with one active transaction per unit; backend states stay exact.",
+      "description": "Implement Observed→Eligible→Queued→Active→Trial→Validated workflow\n\n2026-09-20 development-path revision: Expose a plain-language next-action queue with one active transaction per unit; backend states stay exact.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 10; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-070-revision-pass-gates",
+        "wis-015-requires-dag",
+        "UX-001"
+      ],
+      "acceptance": [
+        "One active transaction per unit",
+        "Dependencies and author priority select next work",
+        "Rejected/blocked/deferred histories persist",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "revision",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-1"
+      ]
+    },
+    {
+      "id": "wis-099-agent-telemetry",
+      "phase": 1,
+      "rank": 13,
+      "title": "Track model cost, latency, context, calibration, and regression",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Red",
+      "milestone": "Stage 1 · Usable core",
+      "lane": "Telemetry",
+      "rationale": "Reuse provider/runtime telemetry; normalize elapsed/cost/token-availability and show unknowns; no private prompt bodies in general logs.",
+      "description": "Track model cost, latency, context, calibration, and regression\n\n2026-09-20 development-path revision: Reuse provider/runtime telemetry; normalize elapsed/cost/token-availability and show unknowns; no private prompt bodies in general logs.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 13; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-093-parallel-advocates"
+      ],
+      "acceptance": [
+        "No prompt/source secrets leak",
+        "Cost-to-gain is project scoped",
+        "Slow/offline/degraded states are visible",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "telemetry",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-1"
+      ]
+    },
+    {
+      "id": "hapa-app-hapa-wisdom-studio-stack-parity-check",
+      "phase": 1,
+      "rank": 14,
+      "title": "Check web-ui/mlx/unity/python parity against Hapa app standards",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Overwatch",
+      "milestone": "Stage 1 · Usable core",
+      "lane": "Docs / Roadmap",
+      "rationale": "Audit only applicable shipped surfaces. Unity is optional unless required by manifest; do not create a new Unity client just to satisfy a generic inventory label.",
+      "description": "Detected stack signals: web-ui, mlx, unity, python. Compare the app against UI, CLI, API, desktop, data, and test expectations that apply to this node.\n\n2026-09-20 development-path revision: Audit only applicable shipped surfaces. Unity is optional unless required by manifest; do not create a new Unity client just to satisfy a generic inventory label.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 14; dependencies take precedence over priority.",
+      "dependsOn": [],
+      "acceptance": [
+        "Required Hapa surfaces are named",
+        "Non-applicable surfaces are justified",
+        "Missing surfaces become explicit follow-up cards",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "protocol",
+        "stack",
+        "parity",
+        "roadmap-2026-09-20",
+        "stage-1"
+      ]
+    },
+    {
+      "id": "wis-030-format-adapters",
+      "phase": 2,
+      "rank": 15,
+      "title": "Add DOCX, EPUB, Fountain, FDX, and Scrivener import adapters",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Red",
+      "milestone": "Stage 2 · Story navigation",
+      "lane": "Ingestion",
+      "rationale": "Deliver and verify one format at a time: DOCX first, then EPUB/Fountain/FDX/Scrivener. Preserve IDs, anchors and explicit unsupported features.",
+      "description": "Add DOCX, EPUB, Fountain, FDX, and Scrivener import adapters\n\n2026-09-20 development-path revision: Deliver and verify one format at a time: DOCX first, then EPUB/Fountain/FDX/Scrivener. Preserve IDs, anchors and explicit unsupported features.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 15; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-021-artifact-store"
+      ],
+      "acceptance": [
+        "Imports preserve headings and source identity",
+        "Unsupported constructs are reported",
+        "No source file is rewritten",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "ingestion",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-2"
+      ]
+    },
+    {
+      "id": "wis-050-character-engine-ui",
+      "phase": 2,
+      "rank": 16,
+      "title": "Build full Character engine and arc workspace",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 2 · Story navigation",
+      "lane": "UI",
+      "rationale": "Build source-linked character tables with resident inspector before additional visual engines.",
+      "description": "Build full Character engine and arc workspace\n\n2026-09-20 development-path revision: Build source-linked character tables with resident inspector before additional visual engines.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 16; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-034-coreference",
+        "wis-037-knowledge-belief-state",
+        "UX-002"
+      ],
+      "acceptance": [
+        "Goals/needs/fears/identity/coping/arc are editable",
+        "Source and revision history stay visible",
+        "Relationship and knowledge views cross-link",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "ui",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-2"
+      ]
+    },
+    {
+      "id": "wis-053-plot-causality-ui",
+      "phase": 2,
+      "rank": 17,
+      "title": "Render causal plot, arc, and subplot braid views",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 2 · Story navigation",
+      "lane": "UI",
+      "rationale": "Use because/choice/consequence chain with uncertain edges and exact source jumps; reuse shared inspector.",
+      "description": "Render causal plot, arc, and subplot braid views\n\n2026-09-20 development-path revision: Use because/choice/consequence chain with uncertain edges and exact source jumps; reuse shared inspector.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 17; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-039-causality-graph",
+        "UX-002"
+      ],
+      "acceptance": [
+        "Cause and sequence-only edges differ visually",
+        "Selecting a node reveals spans and Cards",
+        "Large graphs remain usable",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "ui",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-2"
+      ]
+    },
+    {
+      "id": "wis-054-timeline-ui",
+      "phase": 2,
+      "rank": 18,
+      "title": "Render chronology, discourse time, and event dependencies",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 2 · Story navigation",
+      "lane": "UI",
+      "rationale": "Separate story time from manuscript order; table first with optional timeline and keyboard selection.",
+      "description": "Render chronology, discourse time, and event dependencies\n\n2026-09-20 development-path revision: Separate story time from manuscript order; table first with optional timeline and keyboard selection.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 18; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-040-time-model",
+        "UX-002"
+      ],
+      "acceptance": [
+        "Multiple timescales are filterable",
+        "Character/world histories overlay",
+        "Contradictions are inspectable",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "ui",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-2"
+      ]
+    },
+    {
+      "id": "wis-055-promise-thread-ui",
+      "phase": 2,
+      "rank": 19,
+      "title": "Build promise and M.I.C.E. thread ledger",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 2 · Story navigation",
+      "lane": "UI",
+      "rationale": "Use source-linked promise status ledger with explicit unresolved versus missing evidence.",
+      "description": "Build promise and M.I.C.E. thread ledger\n\n2026-09-20 development-path revision: Use source-linked promise status ledger with explicit unresolved versus missing evidence.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 19; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-038-promises-mice",
+        "UX-002"
+      ],
+      "acceptance": [
+        "Open/progress/payoff/closure order are clear",
+        "Nested and braided threads are supported",
+        "Dormant threads link to tickets",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "ui",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-2"
+      ]
+    },
+    {
+      "id": "wis-056-pov-knowledge-matrix",
+      "phase": 2,
+      "rank": 20,
+      "title": "Build narrator, focalizer, knowledge, and uncertainty matrix",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 2 · Story navigation",
+      "lane": "UI",
+      "rationale": "Distinguish narrator/focalizer/knows/believes/unknown and provide matrix table alternatives.",
+      "description": "Build narrator, focalizer, knowledge, and uncertainty matrix\n\n2026-09-20 development-path revision: Distinguish narrator/focalizer/knows/believes/unknown and provide matrix table alternatives.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 20; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-037-knowledge-belief-state",
+        "UX-002"
+      ],
+      "acceptance": [
+        "Narrator and perceiver are separate",
+        "POV slips are evidence-backed candidates",
+        "Strategic withholding is protected",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "ui",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-2"
+      ]
+    },
+    {
+      "id": "wis-117-portable-export",
+      "phase": 2,
+      "rank": 21,
+      "title": "Export portable project, Card, story-state, and case bundles",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Red",
+      "milestone": "Stage 2 · Story navigation",
+      "lane": "Hapa",
+      "rationale": "Complete-project portable bundle and fresh restore; preserve original accepted/rejected cases, source IDs and lineage. Memory export alone is insufficient.",
+      "description": "Export portable project, Card, story-state, and case bundles\n\n2026-09-20 development-path revision: Complete-project portable bundle and fresh restore; preserve original accepted/rejected cases, source IDs and lineage. Memory export alone is insufficient.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 21; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-021-artifact-store",
+        "wis-020-experience-integrity"
+      ],
+      "acceptance": [
+        "Manifest hashes every artifact",
+        "Private/public scopes are explicit",
+        "Restore test reconstructs current projections",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "hapa",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-2"
+      ]
+    },
+    {
+      "id": "wis-126-documentation-release",
+      "phase": 2,
+      "rank": 22,
+      "title": "Publish operator, author, agent, schema, API, recovery, and contributor docs",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Blue",
+      "milestone": "Stage 2 · Story navigation",
+      "lane": "Release",
+      "rationale": "Update docs for each shipped core workflow; baseline docs already exist. Remove Anvil as a prerequisite for documenting the local release; Anvil docs travel with its own adapter.",
+      "description": "Publish operator, author, agent, schema, API, recovery, and contributor docs\n\n2026-09-20 development-path revision: Update docs for each shipped core workflow; baseline docs already exist. Remove Anvil as a prerequisite for documenting the local release; Anvil docs travel with its own adapter.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 22; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-117-portable-export",
+        "UX-005"
+      ],
+      "acceptance": [
+        "Docs match live routes/commands",
+        "Truth boundaries and known gaps are prominent",
+        "Examples use safe fixtures",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "release",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-2"
+      ]
+    },
+    {
+      "id": "wis-127-real-novel-pilot",
+      "phase": 2,
+      "rank": 23,
+      "title": "Run an approved real novel pilot with author review",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Overwatch",
+      "milestone": "Stage 2 · Story navigation",
+      "lane": "Release",
+      "rationale": "Run bounded ten-cycle author/operational walkthrough only after usable core and complete recovery. Report proxy engineering decisions separately from absent genuine literary judgments.",
+      "description": "Run an approved real novel pilot with author review\n\n2026-09-20 development-path revision: Run bounded ten-cycle author/operational walkthrough only after usable core and complete recovery. Report proxy engineering decisions separately from absent genuine literary judgments.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nOperational ownership moved from Human to the coordinating agent; human creative authority/evidence semantics are preserved.\nDevelopment queue rank: 23; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-077-acceptance-gate",
+        "wis-123-novel-benchmark",
+        "wis-126-documentation-release",
+        "wis-122-backup-restore",
+        "UX-005"
+      ],
+      "acceptance": [
+        "Author grants scope and privacy authority",
+        "At least ten comparable Card cycles complete",
+        "Outcome and friction report is human-reviewed",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence.",
+        "Operational review is coordinated by the assigned agent using Calder-authorized proxy authority; record proxy decisions as proxy. Genuine literary/canon evidence remains unmeasured when absent and is not fabricated."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "release",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-2"
+      ]
+    },
+    {
+      "id": "wis-138-live-avatar-council",
+      "phase": 2,
+      "rank": 24,
+      "title": "Replace decorative Avatar labels with resolved observable participants",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Red",
+      "milestone": "Stage 2 · Story navigation",
+      "lane": "Agents",
+      "rationale": "Preserve existing Council code; remaining live Registry credentials/executor bindings and observable seats need exact evidence. Requeue stale July active status; core solo path stays independent.",
+      "description": "Run real registry-backed Avatar participants and expose identity, provider, capability, status, sealed output, dissent, and failure.\n\n2026-09-20 development-path revision: Preserve existing Council code; remaining live Registry credentials/executor bindings and observable seats need exact evidence. Requeue stale July active status; core solo path stays independent.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 24; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-090-agent-registry",
+        "wis-093-parallel-advocates",
+        "wis-094-separation-of-duty",
+        "wis-095-dissent-synthesis",
+        "wis-137-mode-orchestrator",
+        "wis-151-avatar-executor-binding"
+      ],
+      "acceptance": [
+        "Every seat exposes actor identity, role, provider, capability, status, duration, and sealed result",
+        "Failures and dissent remain visible",
+        "API run records and CLI roster inspection match the UI",
+        "Tests enforce three-Card maximum, independent sealing, authority, and role separation",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Live/fake Council run",
+        "Failure-seat test",
+        "Role-authority audit",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "writers-studio",
+        "provider-backed-ai",
+        "semantic-quality",
+        "avatar-participation",
+        "roadmap-2026-09-20",
+        "stage-2"
+      ]
+    },
+    {
+      "id": "wis-141-storyboard-workbench",
+      "phase": 2,
+      "rank": 25,
+      "title": "Build synchronized storyboard and reverse-outline editing",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 2 · Story navigation",
+      "lane": "UI",
+      "rationale": "Finish/re-verify existing storyboard editing through shared selection inspector, keyboard, undo and source synchronization. Requeue stale July active status.",
+      "description": "Provide a visual storyboard synchronized with manuscript, character, plot, timeline, world, and Card evidence while edits remain proposals.\n\n2026-09-20 development-path revision: Finish/re-verify existing storyboard editing through shared selection inspector, keyboard, undo and source synchronization. Requeue stale July active status.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 25; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-052-reverse-outline-board",
+        "wis-139-storyboard-store",
+        "wis-140-card-guided-storyboard-generator",
+        "UX-002"
+      ],
+      "acceptance": [
+        "Drag, reorder, split, merge, and edit create proposals rather than silent manuscript changes",
+        "Selecting a beat synchronizes manuscript, characters, plot, timeline, and Card evidence",
+        "UI, API, and CLI proposal behavior has parity",
+        "Keyboard, undo, and lineage tests pass",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Browser smoke",
+        "Proposal parity test",
+        "Keyboard/undo test",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "writers-studio",
+        "provider-backed-ai",
+        "semantic-quality",
+        "storyboarding",
+        "roadmap-2026-09-20",
+        "stage-2"
+      ]
+    },
+    {
+      "id": "wis-148-avatar-failure-recovery",
+      "phase": 2,
+      "rank": 26,
+      "title": "Handle partial Councils, retry, cancellation, and provider failure",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Red",
+      "milestone": "Stage 2 · Story navigation",
+      "lane": "Agents",
+      "rationale": "Existing partial/retry/cancel/restart implementation and tests are reusable. Finish common run-status integration and runtime-bound Council recovery evidence; fixtures do not prove remote cancellation.",
+      "description": "Make incomplete or failed Avatar work explicit, recoverable, and lineage-safe.\n\n2026-09-20 development-path revision: Existing partial/retry/cancel/restart implementation and tests are reusable. Finish common run-status integration and runtime-bound Council recovery evidence; fixtures do not prove remote cancellation.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 26; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-131-ai-job-orchestrator",
+        "wis-138-live-avatar-council",
+        "UX-003"
+      ],
+      "acceptance": [
+        "A failed seat cannot masquerade as a complete Council",
+        "Retries preserve prior attempts, partial outputs, seals, and Experience without duplication",
+        "UI, API, and CLI expose recovery choices",
+        "Timeout and restart recovery tests pass",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Partial-Council test",
+        "Retry idempotency",
+        "Restart recovery",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "writers-studio",
+        "provider-backed-ai",
+        "semantic-quality",
+        "avatar-participation",
+        "roadmap-2026-09-20",
+        "stage-2"
+      ]
+    },
+    {
+      "id": "wis-150-real-ai-loop-gate",
+      "phase": 2,
+      "rank": 27,
+      "title": "Verify the full semantic Writers Studio loop",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Overwatch",
+      "milestone": "Stage 2 · Story navigation",
+      "lane": "Release",
+      "rationale": "Retain full semantic loop gate with exact authority and live/fixture distinctions. Usable single-provider slice may ship before optional registry-backed Council evidence.",
+      "description": "Prove one provider-backed workflow from import through semantic state, Card reasoning, live Avatars, storyboard, rewrite, validation, human decision, and Experience.\n\n2026-09-20 development-path revision: Retain full semantic loop gate with exact authority and live/fixture distinctions. Usable single-provider slice may ship before optional registry-backed Council evidence.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nOperational ownership moved from Human to the coordinating agent; human creative authority/evidence semantics are preserved.\nDevelopment queue rank: 27; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-141-storyboard-workbench",
+        "wis-143-rewrite-review-merge-ui",
+        "wis-146-semantic-quality-harness",
+        "wis-147-card-reasoning-quality-harness",
+        "wis-148-avatar-failure-recovery",
+        "wis-149-untrusted-content-boundary",
+        "wis-123-novel-benchmark",
+        "UX-005"
+      ],
+      "acceptance": [
+        "Import, semantic distill, review, Card Council, storyboard, bounded rewrite, Sentinel, blind evaluation, human decision, and Experience succeed",
+        "UI, API, and CLI produce matching lineage",
+        "Novel-scale quality, recovery, security, and performance thresholds pass",
+        "No placeholder capability remains unlabeled",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence.",
+        "Operational review is coordinated by the assigned agent using Calder-authorized proxy authority; record proxy decisions as proxy. Genuine literary/canon evidence remains unmeasured when absent and is not fabricated."
+      ],
+      "evidenceRequirements": [
+        "End-to-end acceptance report",
+        "Lineage comparison",
+        "Benchmark and security reports",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "writers-studio",
+        "provider-backed-ai",
+        "semantic-quality",
+        "provider-backed-alpha-gate",
+        "roadmap-2026-09-20",
+        "stage-2"
+      ]
+    },
+    {
+      "id": "wis-051-relationship-network",
+      "phase": 2,
+      "rank": 28,
+      "title": "Build relationship, status, obligation, and attachment network",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 2 · Story navigation",
+      "lane": "UI",
+      "rationale": "Reuse character records/inspector; accessible relationships table first and optional graph.",
+      "description": "Build relationship, status, obligation, and attachment network\n\n2026-09-20 development-path revision: Reuse character records/inspector; accessible relationships table first and optional graph.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 28; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-050-character-engine-ui"
+      ],
+      "acceptance": [
+        "Edges are time/version aware",
+        "Perspective-specific beliefs are supported",
+        "Graph remains keyboard navigable",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "ui",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-2"
+      ]
+    },
+    {
+      "id": "wis-059-diagnostic-heatmaps",
+      "phase": 2,
+      "rank": 29,
+      "title": "Render pacing, attention, emotion, cognitive load, voice, and continuity heatmaps",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 2 · Story navigation",
+      "lane": "UI",
+      "rationale": "Explain per-cell measurement and uncertainty, provide table alternative; do not visualize unmeasured quality as zero.",
+      "description": "Render pacing, attention, emotion, cognitive load, voice, and continuity heatmaps\n\n2026-09-20 development-path revision: Explain per-cell measurement and uncertainty, provide table alternative; do not visualize unmeasured quality as zero.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 29; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-043-reader-effects",
+        "wis-044-continuity-engine",
+        "UX-002"
+      ],
+      "acceptance": [
+        "Metrics show caveats and confidence",
+        "Genre-sensitive baselines apply",
+        "Heatmaps link to exact spans",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "ui",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-2"
+      ]
+    },
+    {
+      "id": "WFL-001",
+      "phase": 3,
+      "rank": 30,
+      "title": "Audit existing contracts and map reuse versus integration gaps",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Blue",
+      "milestone": "Stage 3 · Bounded experiment",
+      "lane": "Local Hermes vertical slice",
+      "rationale": "Map current contracts and pinned checkout/model/runtime revisions to every WFL acceptance; reuse memory, jobs, contexts, variants and blind-review. Specify deltas before coding.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Map installed release versus source and verify actual provider/model/harness versions without changing running services. Document existing Council three-card cap, human-only blind-review surface, four-call paired measurement and required versioned extensions. Record migration/rollback design and current failing/untested paths; historical Done is not live readiness. Reuse/extend existing tasks (not duplicate completion): wis-151-avatar-executor-binding, wis-138-live-avatar-council, wis-150-real-ai-loop-gate. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Map current contracts and pinned checkout/model/runtime revisions to every WFL acceptance; reuse memory, jobs, contexts, variants and blind-review. Specify deltas before coding.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 30; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-000"
+      ],
+      "acceptance": [
+        "Map installed release versus source and verify actual provider/model/harness versions without changing running services.",
+        "Document existing Council three-card cap, human-only blind-review surface, four-call paired measurement and required versioned extensions.",
+        "Record migration/rollback design and current failing/untested paths; historical Done is not live readiness.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-151-avatar-executor-binding",
+        "wis-138-live-avatar-council",
+        "wis-150-real-ai-loop-gate",
+        "roadmap-2026-09-20",
+        "stage-3"
+      ]
+    },
+    {
+      "id": "WFL-002",
+      "phase": 3,
+      "rank": 31,
+      "title": "Bind Hermes to the currently qualified local oMLX runtime",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Red",
+      "milestone": "Stage 3 · Bounded experiment",
+      "lane": "Local Hermes vertical slice",
+      "rationale": "Discover and verify actual Hermes endpoint and qualified oMLX model identity; remove stale hard-coded port/model assumptions. Binding is optional to core writing, required for Hermes claims.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Use Studio-scoped default Hermes execution backed by discovered qwen38-flash-next:fast at loopback 8001/v1; pin concrete artifact and runtime identities. Preserve interactive conviction profile and services; dedicated experiment profile has isolated memory, deny-by-default tools and no silent fallback. Verify current Hermes lifecycle/auth/SSE/cancel contract against Studio adapter; backup and rollback configuration. Reuse/extend existing tasks (not duplicate completion): wis-091-local-inference, wis-151-avatar-executor-binding. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Discover and verify actual Hermes endpoint and qualified oMLX model identity; remove stale hard-coded port/model assumptions. Binding is optional to core writing, required for Hermes claims.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 31; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-001"
+      ],
+      "acceptance": [
+        "Use Studio-scoped default Hermes execution backed by discovered qwen38-flash-next:fast at loopback 8001/v1; pin concrete artifact and runtime identities.",
+        "Preserve interactive conviction profile and services; dedicated experiment profile has isolated memory, deny-by-default tools and no silent fallback.",
+        "Verify current Hermes lifecycle/auth/SSE/cancel contract against Studio adapter; backup and rollback configuration.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-091-local-inference",
+        "wis-151-avatar-executor-binding",
+        "roadmap-2026-09-20",
+        "stage-3"
+      ]
+    },
+    {
+      "id": "WFL-003",
+      "phase": 3,
+      "rank": 32,
+      "title": "Verify real Card evaluation and bounded enhancement capability",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Red",
+      "milestone": "Stage 3 · Bounded experiment",
+      "lane": "Local Hermes vertical slice",
+      "rationale": "Run separate evaluation/enhancement canaries for the pinned Hermes binding; reject reachability-only readiness.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Independent canaries gate Card evaluation and enhancement, including exact evidence, output schema and no accepted-head mutation. Offline, version drift, malformed output and expired verification fail closed before final writes. Receipt proves actual Hermes agent/model invocation; configuration alone cannot claim participation. Reuse/extend existing tasks (not duplicate completion): wis-129-ai-truth-gate, wis-135-card-protocol-executor, wis-096-writer-generation. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Run separate evaluation/enhancement canaries for the pinned Hermes binding; reject reachability-only readiness.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 32; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-002"
+      ],
+      "acceptance": [
+        "Independent canaries gate Card evaluation and enhancement, including exact evidence, output schema and no accepted-head mutation.",
+        "Offline, version drift, malformed output and expired verification fail closed before final writes.",
+        "Receipt proves actual Hermes agent/model invocation; configuration alone cannot claim participation.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-129-ai-truth-gate",
+        "wis-135-card-protocol-executor",
+        "wis-096-writer-generation",
+        "roadmap-2026-09-20",
+        "stage-3"
+      ]
+    },
+    {
+      "id": "WFL-004",
+      "phase": 3,
+      "rank": 33,
+      "title": "Create immutable experiment, treatment and run lineage",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Blue",
+      "milestone": "Stage 3 · Bounded experiment",
+      "lane": "Local Hermes vertical slice",
+      "rationale": "Adapt existing immutable job/variant/Experience lineage; add experiment/treatment dimensions without a duplicate truth store.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Persist Model + Agent + Context + ordered Card revisions + effective prompt + Output, with all fields specified in REQUIREMENTS.md. Separate campaign/attempt/replicate/root/parent/branch, evaluator and rating events; retries and corrections append. Private artifact access, retention/redaction, schema migration and duplicate-event tests pass; no raw prose or credentials on boards. Reuse/extend existing tasks (not duplicate completion): wis-004-append-only-store, wis-021-artifact-store, wis-142-rewrite-variant-store. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Adapt existing immutable job/variant/Experience lineage; add experiment/treatment dimensions without a duplicate truth store.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 33; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-001"
+      ],
+      "acceptance": [
+        "Persist Model + Agent + Context + ordered Card revisions + effective prompt + Output, with all fields specified in REQUIREMENTS.md.",
+        "Separate campaign/attempt/replicate/root/parent/branch, evaluator and rating events; retries and corrections append.",
+        "Private artifact access, retention/redaction, schema migration and duplicate-event tests pass; no raw prose or credentials on boards.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-004-append-only-store",
+        "wis-021-artifact-store",
+        "wis-142-rewrite-variant-store",
+        "roadmap-2026-09-20",
+        "stage-3"
+      ]
+    },
+    {
+      "id": "WFL-005",
+      "phase": 3,
+      "rank": 34,
+      "title": "Compile explicit one-to-N Card contexts with token budgets",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Blue",
+      "milestone": "Stage 3 · Bounded experiment",
+      "lane": "Local Hermes vertical slice",
+      "rationale": "Reuse exact-token context compiler; expose explicit 1–3 active Cards and validate sequential >3 designs independently. No silent truncation.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Accept arbitrary configured N within verified context budget; reserve output and schema overhead and expose exact loaded order and revisions. Account for dependencies as treatments, duplicates, contradictions and abridgement versions; reject overflow without silent truncation. Keep legacy three-seat Council compatible; test N=1, N>3, maximum fitting hand, rejected overflow and explicit zero-card control. Reuse/extend existing tasks (not duplicate completion): wis-007-avatar-council-mvp, wis-014-dependency-classification, wis-016-card-output-contracts. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Reuse exact-token context compiler; expose explicit 1–3 active Cards and validate sequential >3 designs independently. No silent truncation.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 34; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-004"
+      ],
+      "acceptance": [
+        "Accept arbitrary configured N within verified context budget; reserve output and schema overhead and expose exact loaded order and revisions.",
+        "Account for dependencies as treatments, duplicates, contradictions and abridgement versions; reject overflow without silent truncation.",
+        "Keep legacy three-seat Council compatible; test N=1, N>3, maximum fitting hand, rejected overflow and explicit zero-card control.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-007-avatar-council-mvp",
+        "wis-014-dependency-classification",
+        "wis-016-card-output-contracts",
+        "roadmap-2026-09-20",
+        "stage-3"
+      ]
+    },
+    {
+      "id": "WFL-006",
+      "phase": 3,
+      "rank": 35,
+      "title": "Build matched control, sibling and iterative experiment arms",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Blue",
+      "milestone": "Stage 3 · Bounded experiment",
+      "lane": "Local Hermes vertical slice",
+      "rationale": "Match controls and sibling arms by exact source/seed/runtime/Card revisions with bounded repeat budget.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Same source/model/agent recipe supports original, no-card rewrite, A, B and A+B arms with bounded matched settings. Randomize generation order, replicate fresh sessions and record seeds or unavailability; prevent memory contamination. Separate sibling/root comparisons from sequential parent-relative edits and retain complete treatment order. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Match controls and sibling arms by exact source/seed/runtime/Card revisions with bounded repeat budget.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 35; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-004",
+        "WFL-005"
+      ],
+      "acceptance": [
+        "Same source/model/agent recipe supports original, no-card rewrite, A, B and A+B arms with bounded matched settings.",
+        "Randomize generation order, replicate fresh sessions and record seeds or unavailability; prevent memory contamination.",
+        "Separate sibling/root comparisons from sequential parent-relative edits and retain complete treatment order.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "roadmap-2026-09-20",
+        "stage-3"
+      ]
+    },
+    {
+      "id": "WFL-007",
+      "phase": 3,
+      "rank": 36,
+      "title": "Produce evidence-based critique and inert enhanced variants",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 3 · Bounded experiment",
+      "lane": "Local Hermes vertical slice",
+      "rationale": "Reuse writer-generation and variant contracts; critique cites source spans, proposed enhancement stays inert.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Run selected Card protocols over exact context and generate enhanced output plus critique, intended gains and preservation notes. Original and sibling outputs remain immutable; enhancement never applies itself or changes canon. Validate source/continuity and protected voice; unsupported/no-change and rejected variants remain visible. Reuse/extend existing tasks (not duplicate completion): wis-096-writer-generation, wis-097-continuity-sentinel, wis-143-rewrite-review-merge-ui. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Reuse writer-generation and variant contracts; critique cites source spans, proposed enhancement stays inert.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 36; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-003",
+        "WFL-005",
+        "WFL-006"
+      ],
+      "acceptance": [
+        "Run selected Card protocols over exact context and generate enhanced output plus critique, intended gains and preservation notes.",
+        "Original and sibling outputs remain immutable; enhancement never applies itself or changes canon.",
+        "Validate source/continuity and protected voice; unsupported/no-change and rejected variants remain visible.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-096-writer-generation",
+        "wis-097-continuity-sentinel",
+        "wis-143-rewrite-review-merge-ui",
+        "roadmap-2026-09-20",
+        "stage-3"
+      ]
+    },
+    {
+      "id": "WFL-009",
+      "phase": 3,
+      "rank": 37,
+      "title": "Curate consented benchmark splits and negative controls",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 3 · Bounded experiment",
+      "lane": "Measurement and attribution",
+      "rationale": "Use owned/synthetic starter fixtures, consent metadata, leakage-resistant held-out splits and negative controls.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Build owned/synthetic task cases spanning genre, audience, editing goals and styles; document rights and privacy. Split by manuscript/author/task family to separate exploration, validation and held-out tests; detect duplicates. Include A/A, no-card, irrelevant/harmful cards, conflicting cards and prompt-injection fixtures without revealing held-out answers to generation. Reuse/extend existing tasks (not duplicate completion): wis-145-narrative-golden-fixtures. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Use owned/synthetic starter fixtures, consent metadata, leakage-resistant held-out splits and negative controls.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 37; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-004"
+      ],
+      "acceptance": [
+        "Build owned/synthetic task cases spanning genre, audience, editing goals and styles; document rights and privacy.",
+        "Split by manuscript/author/task family to separate exploration, validation and held-out tests; detect duplicates.",
+        "Include A/A, no-card, irrelevant/harmful cards, conflicting cards and prompt-injection fixtures without revealing held-out answers to generation.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-145-narrative-golden-fixtures",
+        "roadmap-2026-09-20",
+        "stage-3"
+      ]
+    },
+    {
+      "id": "WFL-010",
+      "phase": 3,
+      "rank": 38,
+      "title": "Define quality vectors, voice protections and anchored rubrics",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Blue",
+      "milestone": "Stage 3 · Bounded experiment",
+      "lane": "Measurement and attribution",
+      "rationale": "Define anchored vectors and non-averagable voice/causal safety floors; publish comparison limits before measurement.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Version anchored dimensions for task fulfillment, coherence, clarity, fidelity, specificity and reader effect with task-specific applicability. Separate shared quality floors from style preference and Card-adherence diagnostics. Approve minimum worthwhile gains, regression tolerances and dissent handling before promotion; no average masks a protected violation. Reuse/extend existing tasks (not duplicate completion): wis-076-reader-profiles, wis-077-acceptance-gate. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Define anchored vectors and non-averagable voice/causal safety floors; publish comparison limits before measurement.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nOperational ownership moved from Human to the coordinating agent; human creative authority/evidence semantics are preserved.\nDevelopment queue rank: 38; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-000"
+      ],
+      "acceptance": [
+        "Version anchored dimensions for task fulfillment, coherence, clarity, fidelity, specificity and reader effect with task-specific applicability.",
+        "Separate shared quality floors from style preference and Card-adherence diagnostics.",
+        "Approve minimum worthwhile gains, regression tolerances and dissent handling before promotion; no average masks a protected violation.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence.",
+        "Operational review is coordinated by the assigned agent using Calder-authorized proxy authority; record proxy decisions as proxy. Genuine literary/canon evidence remains unmeasured when absent and is not fabricated."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-076-reader-profiles",
+        "wis-077-acceptance-gate",
+        "roadmap-2026-09-20",
+        "stage-3"
+      ]
+    },
+    {
+      "id": "WFL-012",
+      "phase": 3,
+      "rank": 39,
+      "title": "Add human blind judgments and explicit adjudication",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 3 · Bounded experiment",
+      "lane": "Measurement and attribution",
+      "rationale": "Reuse blind-review capture, allow tie/abstain, seal before reveal; separate human, model and operational proxy schemas. No human wait to ship the interface.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Human can score anonymous alternatives, tie, abstain, annotate protected-style regressions and inspect mapping only after sealing. Store human and model ballots separately; later adjudication is attributable and never erases dissent. Creative acceptance remains a separate action from preference, rating or experiment completion. Reuse/extend existing tasks (not duplicate completion): wis-075-blind-evaluation, wis-076-reader-profiles. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Reuse blind-review capture, allow tie/abstain, seal before reveal; separate human, model and operational proxy schemas. No human wait to ship the interface.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 39; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-004",
+        "WFL-010"
+      ],
+      "acceptance": [
+        "Human can score anonymous alternatives, tie, abstain, annotate protected-style regressions and inspect mapping only after sealing.",
+        "Store human and model ballots separately; later adjudication is attributable and never erases dissent.",
+        "Creative acceptance remains a separate action from preference, rating or experiment completion.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-075-blind-evaluation",
+        "wis-076-reader-profiles",
+        "roadmap-2026-09-20",
+        "stage-3"
+      ]
+    },
+    {
+      "id": "WFL-008",
+      "phase": 3,
+      "rank": 41,
+      "title": "Prove the first real Hermes/Qwen Card-writing loop",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Overwatch",
+      "milestone": "Stage 3 · Bounded experiment",
+      "lane": "Local Hermes vertical slice",
+      "rationale": "Verify first bounded real Hermes loop through setup/compare/receipt UI; proxy operational completion is distinct from genuine human preference evidence.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Use one approved scene with repeated no-card/A/B/A+B arms; preserve real invocation, source/card/output and human-comparison receipts. Demonstrate selected cards actually enter the effective context and produce inspectable evaluations and alternative prose. Review positive, no-effect or negative findings honestly; gate broader campaigns on integration correctness, not a manufactured quality win. Reuse/extend existing tasks (not duplicate completion): wis-150-real-ai-loop-gate. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Verify first bounded real Hermes loop through setup/compare/receipt UI; proxy operational completion is distinct from genuine human preference evidence.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 41; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-007",
+        "WFL-010",
+        "WFL-012",
+        "UX-006"
+      ],
+      "acceptance": [
+        "Use one approved scene with repeated no-card/A/B/A+B arms; preserve real invocation, source/card/output and human-comparison receipts.",
+        "Demonstrate selected cards actually enter the effective context and produce inspectable evaluations and alternative prose.",
+        "Review positive, no-effect or negative findings honestly; gate broader campaigns on integration correctness, not a manufactured quality win.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-150-real-ai-loop-gate",
+        "roadmap-2026-09-20",
+        "stage-3"
+      ]
+    },
+    {
+      "id": "WFL-011",
+      "phase": 4,
+      "rank": 42,
+      "title": "Implement blinded independent reviewer-agent panels",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Red",
+      "milestone": "Stage 4 · Trustworthy measurement",
+      "lane": "Measurement and attribution",
+      "rationale": "Independent blinded reviewer bindings and seals; distinguish model reviewers from genuine human judgments.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Create audience, craft and voice reviewer roles with fresh isolated contexts and actual identity/model receipts. Hide treatment/generator identity and previous scores; randomize A/B and seal first-round ballots before discussion. Allow tie/abstain/error; label same-model correlations and do not count role prompts as independent model families; external judges require explicit approval. Reuse/extend existing tasks (not duplicate completion): wis-075-blind-evaluation, wis-094-separation-of-duty, wis-138-live-avatar-council. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Independent blinded reviewer bindings and seals; distinguish model reviewers from genuine human judgments.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 42; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-003",
+        "WFL-004",
+        "WFL-010"
+      ],
+      "acceptance": [
+        "Create audience, craft and voice reviewer roles with fresh isolated contexts and actual identity/model receipts.",
+        "Hide treatment/generator identity and previous scores; randomize A/B and seal first-round ballots before discussion.",
+        "Allow tie/abstain/error; label same-model correlations and do not count role prompts as independent model families; external judges require explicit approval.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-075-blind-evaluation",
+        "wis-094-separation-of-duty",
+        "wis-138-live-avatar-council",
+        "roadmap-2026-09-20",
+        "stage-4"
+      ]
+    },
+    {
+      "id": "WFL-013",
+      "phase": 4,
+      "rank": 43,
+      "title": "Calibrate judges and audit bias before trusting ratings",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Blue",
+      "milestone": "Stage 4 · Trustworthy measurement",
+      "lane": "Measurement and attribution",
+      "rationale": "Ship calibration machinery with explicit uncalibrated state; genuine human calibration evidence remains a distinct unfulfilled claim when absent.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Measure human agreement, inter-rater disagreement, order swaps, verbosity/style preference, self-preference and adversarial manipulation. Hold out calibration cases and version judge/rubric epochs; uncalibrated or drifting panels are visibly provisional. Aggregate repeated ballots as correlated evidence, not new independent writing samples; preserve calibration exclusions and reasons. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Ship calibration machinery with explicit uncalibrated state; genuine human calibration evidence remains a distinct unfulfilled claim when absent.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 43; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-009",
+        "WFL-011",
+        "WFL-012"
+      ],
+      "acceptance": [
+        "Measure human agreement, inter-rater disagreement, order swaps, verbosity/style preference, self-preference and adversarial manipulation.",
+        "Hold out calibration cases and version judge/rubric epochs; uncalibrated or drifting panels are visibly provisional.",
+        "Aggregate repeated ballots as correlated evidence, not new independent writing samples; preserve calibration exclusions and reasons.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "roadmap-2026-09-20",
+        "stage-4"
+      ]
+    },
+    {
+      "id": "WFL-014",
+      "phase": 4,
+      "rank": 44,
+      "title": "Measure individual Card contribution and combination effects",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Blue",
+      "milestone": "Stage 4 · Trustworthy measurement",
+      "lane": "Measurement and attribution",
+      "rationale": "Measure contribution/interaction only under matched conditions; expose uncertainty and inability to attribute.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Run controlled add/remove and singleton/combination ablations within matched source/model/persona/settings cohorts. Separate card-set performance from per-card marginal utility; never split hand wins equally across all cards. Expose uncertainty, interactions, confounding and insufficient coverage; bounded optional attribution approximations disclose assumptions. Reuse/extend existing tasks (not duplicate completion): wis-078-card-health. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Measure contribution/interaction only under matched conditions; expose uncertainty and inability to attribute.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 44; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-006",
+        "WFL-009",
+        "WFL-013"
+      ],
+      "acceptance": [
+        "Run controlled add/remove and singleton/combination ablations within matched source/model/persona/settings cohorts.",
+        "Separate card-set performance from per-card marginal utility; never split hand wins equally across all cards.",
+        "Expose uncertainty, interactions, confounding and insufficient coverage; bounded optional attribution approximations disclose assumptions.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-078-card-health",
+        "roadmap-2026-09-20",
+        "stage-4"
+      ]
+    },
+    {
+      "id": "wis-078-card-health",
+      "phase": 4,
+      "rank": 45,
+      "title": "Project trigger precision, confirmation, success, gain, regression, calibration, redundancy, and cost",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Blue",
+      "milestone": "Stage 4 · Trustworthy measurement",
+      "lane": "Experience",
+      "rationale": "Reuse existing Experience/memory evidence; show n, condition, uncertainty and unmeasured fields before composite metrics.",
+      "description": "Project trigger precision, confirmation, success, gain, regression, calibration, redundancy, and cost\n\n2026-09-20 development-path revision: Reuse existing Experience/memory evidence; show n, condition, uncertainty and unmeasured fields before composite metrics.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 45; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-020-experience-integrity",
+        "wis-077-acceptance-gate"
+      ],
+      "acceptance": [
+        "Metrics rebuild from events",
+        "Peer-set minimum/shrinkage rules apply",
+        "Card revision health remains distinguishable",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "experience",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-4"
+      ]
+    },
+    {
+      "id": "WFL-015",
+      "phase": 4,
+      "rank": 46,
+      "title": "Build conditional Elo-style ratings with uncertainty",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Blue",
+      "milestone": "Stage 4 · Trustworthy measurement",
+      "lane": "Measurement and attribution",
+      "rationale": "Conditional ratings only after attribution validity; show n, uncertainty, condition and held-out scope.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Validate versioned regularized pairwise/tie-aware model; render Elo-like scale without treating 0/2/4 Card anchors as ratings. Rank within comparable cohorts; show intervals, effective case counts, baseline lift, losses, costs and dimensions; disconnected/sparse groups remain provisional. Pin Card/model/persona/rubric revisions and judge policy; any pooled or transferred priors are explicit. Reuse/extend existing tasks (not duplicate completion): wis-078-card-health. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Conditional ratings only after attribution validity; show n, uncertainty, condition and held-out scope.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 46; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-014"
+      ],
+      "acceptance": [
+        "Validate versioned regularized pairwise/tie-aware model; render Elo-like scale without treating 0/2/4 Card anchors as ratings.",
+        "Rank within comparable cohorts; show intervals, effective case counts, baseline lift, losses, costs and dimensions; disconnected/sparse groups remain provisional.",
+        "Pin Card/model/persona/rubric revisions and judge policy; any pooled or transferred priors are explicit.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-078-card-health",
+        "roadmap-2026-09-20",
+        "stage-4"
+      ]
+    },
+    {
+      "id": "WFL-016",
+      "phase": 4,
+      "rank": 47,
+      "title": "Make rating and Experience projections replayable and correctable",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Blue",
+      "milestone": "Stage 4 · Trustworthy measurement",
+      "lane": "Measurement and attribution",
+      "rationale": "Replay and correction of ratings/Experience with exact event lineage; no destructive retrospective score edits.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Rebuild from eligible sealed judgments with deterministic algorithm/config/seed and matching snapshot digests. Duplicate completion/vote/retry and restart do not double count; corrections/withdrawals create new projections with supersession. Property tests cover ties, order handling, empty/disconnected cohorts, known synthetic effects, revisions and corrupted evidence. Reuse/extend existing tasks (not duplicate completion): wis-020-experience-integrity, wis-078-card-health. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Replay and correction of ratings/Experience with exact event lineage; no destructive retrospective score edits.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 47; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-015"
+      ],
+      "acceptance": [
+        "Rebuild from eligible sealed judgments with deterministic algorithm/config/seed and matching snapshot digests.",
+        "Duplicate completion/vote/retry and restart do not double count; corrections/withdrawals create new projections with supersession.",
+        "Property tests cover ties, order handling, empty/disconnected cohorts, known synthetic effects, revisions and corrupted evidence.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-020-experience-integrity",
+        "wis-078-card-health",
+        "roadmap-2026-09-20",
+        "stage-4"
+      ]
+    },
+    {
+      "id": "WFL-018",
+      "phase": 4,
+      "rank": 48,
+      "title": "Add conditional Card Utility evidence to the shared Experiment Lab",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 4 · Trustworthy measurement",
+      "lane": "Evidence flywheel",
+      "rationale": "Advanced Card Utility dashboard reuses UX-006 early lab; show conditional ratings and uncertainty without rebuilding experiment setup.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Primary flow is source/task → hand selection → compare variants → blind review → evidence history, with exact lineage drilldown. Show Card/set utility by cohort, uncertainty, protected regressions, interaction effects, costs and provisional labels. Support keyboard use, accessible comparison, campaign progress/cancel and local privacy without burying writing under registry metadata. Reuse/extend existing tasks (not duplicate completion): wis-060-answer-coverage, wis-078-card-health, wis-124-accessibility-browser-qa. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Advanced Card Utility dashboard reuses UX-006 early lab; show conditional ratings and uncertainty without rebuilding experiment setup.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 48; dependencies take precedence over priority.",
+      "dependsOn": [
+        "UX-006",
+        "WFL-012",
+        "WFL-015",
+        "WFL-016"
+      ],
+      "acceptance": [
+        "Primary flow is source/task → hand selection → compare variants → blind review → evidence history, with exact lineage drilldown.",
+        "Show Card/set utility by cohort, uncertainty, protected regressions, interaction effects, costs and provisional labels.",
+        "Support keyboard use, accessible comparison and local privacy without burying writing under registry metadata. Shared run progress/cancel UI comes from UX-003; live continuous-campaign wiring and proof are owned by WFL-017.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-060-answer-coverage",
+        "wis-078-card-health",
+        "wis-124-accessibility-browser-qa",
+        "roadmap-2026-09-20",
+        "stage-4"
+      ]
+    },
+    {
+      "id": "WFL-020",
+      "phase": 4,
+      "rank": 49,
+      "title": "Validate the measurement flywheel on a held-out pilot",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Overwatch",
+      "milestone": "Stage 4 · Trustworthy measurement",
+      "lane": "Evidence flywheel",
+      "rationale": "Validate held-out manually bounded pilot before continuous campaigns or policy automation; report absent calibration honestly.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Run approved pilot with predeclared case split, sample plan, gain threshold and regression rules; report effective samples and limitations. Recover planted harmful/null/beneficial controls, demonstrate rating replay and judge calibration, and test crash/duplicate/cancel recovery. A one-scene proof or 144-run provisional budget is not statistical certification; expand only on approved evidence and resource limits. Reuse/extend existing tasks (not duplicate completion): wis-150-real-ai-loop-gate. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Validate held-out manually bounded pilot before continuous campaigns or policy automation; report absent calibration honestly.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 49; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-008",
+        "WFL-009",
+        "WFL-013",
+        "WFL-016",
+        "WFL-018"
+      ],
+      "acceptance": [
+        "Run approved pilot with predeclared case split, sample plan, gain threshold and regression rules; report effective samples and limitations.",
+        "Recover planted harmful/null/beneficial controls, demonstrate rating replay and judge calibration, and test crash/duplicate/cancel recovery.",
+        "A one-scene proof or 144-run provisional budget is not statistical certification; expand only on approved evidence and resource limits.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-150-real-ai-loop-gate",
+        "roadmap-2026-09-20",
+        "stage-4"
+      ]
+    },
+    {
+      "id": "WFL-017",
+      "phase": 4,
+      "rank": 50,
+      "title": "Run opt-in resource-capped continuous experiment campaigns",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Red",
+      "milestone": "Stage 4 · Trustworthy measurement",
+      "lane": "Evidence flywheel",
+      "rationale": "Continuous campaigns only after held-out validation; opt-in finite local budget, concurrency one, explicit stop/resume policy.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Extend durable jobs with finite call/token/time/disk/resource budgets, local concurrency=1 initially, interactive priority and shared inference lock. Pause/resume/cancel, bounded retry and circuit breakers preserve partial attempts; distinguish local cancellation from confirmed remote stop. Schedule exploration and informative trials with recorded selection policy/probabilities; no unattended activation or paid calls without explicit campaign authorization. Reuse/extend existing tasks (not duplicate completion): wis-080-escalation-stop-rules, wis-099-agent-telemetry, wis-131-ai-job-orchestrator, wis-148-avatar-failure-recovery. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Continuous campaigns only after held-out validation; opt-in finite local budget, concurrency one, explicit stop/resume policy.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 50; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-020"
+      ],
+      "acceptance": [
+        "Extend durable jobs with finite call/token/time/disk/resource budgets, local concurrency=1 initially, interactive priority and shared inference lock.",
+        "Pause/resume/cancel, bounded retry and circuit breakers preserve partial attempts; distinguish local cancellation from confirmed remote stop.",
+        "Schedule exploration and informative trials with recorded selection policy/probabilities; no unattended activation or paid calls without explicit campaign authorization.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-080-escalation-stop-rules",
+        "wis-099-agent-telemetry",
+        "wis-131-ai-job-orchestrator",
+        "wis-148-avatar-failure-recovery",
+        "roadmap-2026-09-20",
+        "stage-4"
+      ]
+    },
+    {
+      "id": "WFL-019",
+      "phase": 4,
+      "rank": 51,
+      "title": "Close the evidence-to-Card-policy improvement loop",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Blue",
+      "milestone": "Stage 4 · Trustworthy measurement",
+      "lane": "Evidence flywheel",
+      "rationale": "Evidence-to-policy remains candidate-only and reversible, after validated pilot and capped campaign receipts.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Write attributable positive/negative cases and proposed applicability/recipe changes to Card Experience without rewriting source claims. Card and routing changes are explicit new candidates, frozen per campaign, evaluated on held-out data and human-promoted. Retain exploration, rollback and no-card outcomes; no autonomous model training, canon changes or silent policy replacement. Reuse/extend existing tasks (not duplicate completion): wis-017-card-governance, wis-079-team-policy-memory. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Evidence-to-policy remains candidate-only and reversible, after validated pilot and capped campaign receipts.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 51; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-016",
+        "WFL-017"
+      ],
+      "acceptance": [
+        "Write attributable positive/negative cases and proposed applicability/recipe changes to Card Experience without rewriting source claims.",
+        "Card and routing changes are explicit new candidates, frozen per campaign, evaluated on held-out data and human-promoted.",
+        "Retain exploration, rollback and no-card outcomes; no autonomous model training, canon changes or silent policy replacement.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-017-card-governance",
+        "wis-079-team-policy-memory",
+        "roadmap-2026-09-20",
+        "stage-4"
+      ]
+    },
+    {
+      "id": "WFL-025",
+      "phase": 4,
+      "rank": 52,
+      "title": "Ship the validated local lab with UI/API/CLI and recovery parity",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Overwatch",
+      "milestone": "Stage 4 · Trustworthy measurement",
+      "lane": "Agent voice applications",
+      "rationale": "Ship validated local efficacy lab with UI/API/CLI/recovery parity independently of future writing-profile deployment. Original profile-rollback acceptance is explicitly carried by WFL-024.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Verify common contracts across UI/API/CLI, schema migrations, backup/restore, privacy, injection resistance, accessibility and process cleanup. Document operator start/pause/stop, budgets, conditional ratings, provisional limitations and profile rollback; attach real local receipts. Update existing related board tasks only where their own acceptance criteria pass; do not promote full novel-scale capability from this slice. Reuse/extend existing tasks (not duplicate completion): wis-122-backup-restore, wis-126-documentation-release, wis-128-ultimate-release-gate. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Ship validated local efficacy lab with UI/API/CLI/recovery parity independently of future writing-profile deployment.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 52; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-020",
+        "WFL-017",
+        "WFL-019"
+      ],
+      "acceptance": [
+        "Verify common contracts across UI/API/CLI, schema migrations, backup/restore, privacy, injection resistance, accessibility and process cleanup.",
+        "Document local-lab operator start/pause/stop, budgets, conditional ratings and provisional limitations; attach real local receipts. Writing-profile rollback documentation and proof are owned by WFL-024.",
+        "Update existing related board tasks only where their own acceptance criteria pass; do not promote full novel-scale capability from this slice.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-122-backup-restore",
+        "wis-126-documentation-release",
+        "wis-128-ultimate-release-gate",
+        "roadmap-2026-09-20",
+        "stage-4"
+      ]
+    },
+    {
+      "id": "wis-079-team-policy-memory",
+      "phase": 4,
+      "rank": 53,
+      "title": "Learn agent calibration, author-protected patterns, routing weights, and failure modes",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Blue",
+      "milestone": "Stage 4 · Trustworthy measurement",
+      "lane": "Experience",
+      "rationale": "Learn only from attributable scoped evidence; keep author-protected patterns, resets and candidate-policy review explicit.",
+      "description": "Learn agent calibration, author-protected patterns, routing weights, and failure modes\n\n2026-09-20 development-path revision: Learn only from attributable scoped evidence; keep author-protected patterns, resets and candidate-policy review explicit.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 53; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-078-card-health"
+      ],
+      "acceptance": [
+        "Learned policy cites cases",
+        "Project/author scope is explicit",
+        "Operators can inspect and reset projections",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "experience",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-4"
+      ]
+    },
+    {
+      "id": "wis-080-escalation-stop-rules",
+      "phase": 4,
+      "rank": 54,
+      "title": "Automate escalation, rotation, and stable-at-scale recommendations",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Overwatch",
+      "milestone": "Stage 4 · Trustworthy measurement",
+      "lane": "Revision",
+      "rationale": "Recommendations need transparent reasons, stop budgets and candidate status; no automatic promotion from raw model agreement.",
+      "description": "Automate escalation, rotation, and stable-at-scale recommendations\n\n2026-09-20 development-path revision: Recommendations need transparent reasons, stop budgets and candidate status; no automatic promotion from raw model agreement.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 54; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-071-opportunity-workflow",
+        "wis-078-card-health"
+      ],
+      "acceptance": [
+        "Repeated local failure escalates",
+        "Three consecutive Primaries trigger rotation",
+        "No-card/stable outcomes are valid",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "revision",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-4"
+      ]
+    },
+    {
+      "id": "wis-018-schema-anvil-conformance",
+      "phase": 5,
+      "rank": 55,
+      "title": "Validate Wisdom envelopes through Hapa Anvil",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Blue",
+      "milestone": "Stage 5 · Ecosystem integration",
+      "lane": "Integration",
+      "rationale": "Reuse schema validation; prove actual Anvil dry-run and owner response. Keep unavailable owner explicit.",
+      "description": "Validate Wisdom envelopes through Hapa Anvil\n\n2026-09-20 development-path revision: Reuse schema validation; prove actual Anvil dry-run and owner response. Keep unavailable owner explicit.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 55; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-017-card-governance"
+      ],
+      "acceptance": [
+        "Export is reversible",
+        "Anvil dry-run never mutates the origin",
+        "Forge provenance returns to the Card revision",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "integration",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-5"
+      ]
+    },
+    {
+      "id": "wis-019-overwind-origin-outbox",
+      "phase": 5,
+      "rank": 56,
+      "title": "Publish acknowledged Card events to Overwind",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Overwatch",
+      "milestone": "Stage 5 · Ecosystem integration",
+      "lane": "Integration",
+      "rationale": "Implement acknowledged outbox only after Anvil conformance; local writing must not wait for remote acknowledgement.",
+      "description": "Publish acknowledged Card events to Overwind\n\n2026-09-20 development-path revision: Implement acknowledged outbox only after Anvil conformance; local writing must not wait for remote acknowledgement.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 56; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-020-experience-integrity",
+        "wis-018-schema-anvil-conformance"
+      ],
+      "acceptance": [
+        "Transactional origin outbox exists",
+        "Durable acknowledgement/watermark is stored",
+        "Offline/degraded state is visible",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "integration",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-5"
+      ]
+    },
+    {
+      "id": "wis-110-anvil-adapter",
+      "phase": 5,
+      "rank": 57,
+      "title": "Round-trip Card standards and forge previews with Anvil",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Blue",
+      "milestone": "Stage 5 · Ecosystem integration",
+      "lane": "Hapa",
+      "rationale": "Keep local dry-run distinct from live forge acknowledgement; no mutation of origin on preview.",
+      "description": "Round-trip Card standards and forge previews with Anvil\n\n2026-09-20 development-path revision: Keep local dry-run distinct from live forge acknowledgement; no mutation of origin on preview.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 57; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-018-schema-anvil-conformance"
+      ],
+      "acceptance": [
+        "Dry-run/apply distinction preserved",
+        "Origin remains writer",
+        "Forge artifacts return with provenance",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "hapa",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-5"
+      ]
+    },
+    {
+      "id": "wis-111-overwind-query",
+      "phase": 5,
+      "rank": 58,
+      "title": "Use Overwind for Card search, history, lineage, comments, and subscriptions",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Blue",
+      "milestone": "Stage 5 · Ecosystem integration",
+      "lane": "Hapa",
+      "rationale": "Read/search/history integration after acknowledged outbox; label local versus owner truth.",
+      "description": "Use Overwind for Card search, history, lineage, comments, and subscriptions\n\n2026-09-20 development-path revision: Read/search/history integration after acknowledged outbox; label local versus owner truth.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 58; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-019-overwind-origin-outbox"
+      ],
+      "acceptance": [
+        "Acknowledged subscriber truth shown",
+        "Stale/offline cursors are visible",
+        "Local origin can rebuild subscriber projections",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "hapa",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-5"
+      ]
+    },
+    {
+      "id": "wis-112-lore-promotion",
+      "phase": 5,
+      "rank": 59,
+      "title": "Promote approved writing lessons to Hapa Lore",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Overwatch",
+      "milestone": "Stage 5 · Ecosystem integration",
+      "lane": "Hapa",
+      "rationale": "Explicit scoped lesson promotion to Lore with approval provenance; operational proxy is not literary evidence.",
+      "description": "Promote approved writing lessons to Hapa Lore\n\n2026-09-20 development-path revision: Explicit scoped lesson promotion to Lore with approval provenance; operational proxy is not literary evidence.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nOperational ownership moved from Human to the coordinating agent; human creative authority/evidence semantics are preserved.\nDevelopment queue rank: 59; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-020-experience-integrity"
+      ],
+      "acceptance": [
+        "Opt-in approval required",
+        "Private manuscript text is excluded by default",
+        "Lore links back to cases and Cards",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence.",
+        "Operational review is coordinated by the assigned agent using Calder-authorized proxy authority; record proxy decisions as proxy. Genuine literary/canon evidence remains unmeasured when absent and is not fabricated."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "hapa",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-5"
+      ]
+    },
+    {
+      "id": "wis-113-second-brain-lance",
+      "phase": 5,
+      "rank": 60,
+      "title": "Index long-form context and lineage through Second Brain/Lance",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Blue",
+      "milestone": "Stage 5 · Ecosystem integration",
+      "lane": "Hapa",
+      "rationale": "Verify real Second Brain/Lance ownership and lifecycle instead of treating local memory receipt as remote indexing.",
+      "description": "Index long-form context and lineage through Second Brain/Lance\n\n2026-09-20 development-path revision: Verify real Second Brain/Lance ownership and lifecycle instead of treating local memory receipt as remote indexing.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 60; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-021-artifact-store"
+      ],
+      "acceptance": [
+        "Retrieval preserves project/source ownership",
+        "Evidence links return to stable units",
+        "Raw manuscript remains in the owning store",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "hapa",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-5"
+      ]
+    },
+    {
+      "id": "wis-114-quest-keeper-sync",
+      "phase": 5,
+      "rank": 61,
+      "title": "Expose roadmap, tickets, runs, and release truth in Quest Keeper",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "QuestKeeper",
+      "milestone": "Stage 5 · Ecosystem integration",
+      "lane": "Hapa",
+      "rationale": "Publish roadmap/runtime truth without conflating Kanban task counts and writing opportunities; exact source revision visible.",
+      "description": "Expose roadmap, tickets, runs, and release truth in Quest Keeper\n\n2026-09-20 development-path revision: Publish roadmap/runtime truth without conflating Kanban task counts and writing opportunities; exact source revision visible.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 61; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-009-hapa-registration",
+        "wis-071-opportunity-workflow"
+      ],
+      "acceptance": [
+        "Board and app ticket projections are distinguished",
+        "Counts reconcile",
+        "Events remain append-only",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "hapa",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-5"
+      ]
+    },
+    {
+      "id": "wis-121-private-encryption",
+      "phase": 5,
+      "rank": 62,
+      "title": "Add at-rest project encryption and scoped key integration",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Red",
+      "milestone": "Stage 5 · Ecosystem integration",
+      "lane": "Release",
+      "rationale": "Threat-model and test key-loss/recovery and plaintext indexes before encryption rollout; never silently encrypt existing projects.",
+      "description": "Add at-rest project encryption and scoped key integration\n\n2026-09-20 development-path revision: Threat-model and test key-loss/recovery and plaintext indexes before encryption rollout; never silently encrypt existing projects.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 62; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-120-web-security"
+      ],
+      "acceptance": [
+        "Key material stays in Hapa Keys/OS keychain",
+        "Recovery is documented",
+        "Search/index leakage is bounded",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "release",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-5"
+      ]
+    },
+    {
+      "id": "wis-115-overcard-composition",
+      "phase": 5,
+      "rank": 63,
+      "title": "Compose Cards, Sets, Hands, and workspace placements with Hapa Overcard",
+      "priority": "P3",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 5 · Ecosystem integration",
+      "lane": "Hapa",
+      "rationale": "Defer composition integration; local 1–3 Card workflow should stand alone.",
+      "description": "Compose Cards, Sets, Hands, and workspace placements with Hapa Overcard\n\n2026-09-20 development-path revision: Defer composition integration; local 1–3 Card workflow should stand alone.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 63; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-012-subdeck-taxonomy"
+      ],
+      "acceptance": [
+        "Placement never grants authority",
+        "Source Card IDs/revisions remain intact",
+        "Drag/drop changes are event-backed",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "hapa",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-5"
+      ]
+    },
+    {
+      "id": "wis-116-janus-world",
+      "phase": 5,
+      "rank": 64,
+      "title": "Project accepted world/story events into Janus World",
+      "priority": "P3",
+      "column": "backlog",
+      "owner": "Blue",
+      "milestone": "Stage 5 · Ecosystem integration",
+      "lane": "Hapa",
+      "rationale": "Export only accepted story events; verify receiving owner acknowledgement, never infer it from a stub.",
+      "description": "Project accepted world/story events into Janus World\n\n2026-09-20 development-path revision: Export only accepted story events; verify receiving owner acknowledgement, never infer it from a stub.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 64; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-041-world-systems",
+        "wis-100-tool-authority"
+      ],
+      "acceptance": [
+        "Proposal-only and live state are distinct",
+        "No live mutation without authorization",
+        "Round-trip lineage is preserved",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "hapa",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-5"
+      ]
+    },
+    {
+      "id": "WFL-021",
+      "phase": 6,
+      "rank": 65,
+      "title": "Apply validated Card recipes to ad-hoc writing requests",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 6 · Expansion",
+      "lane": "Agent voice applications",
+      "rationale": "Use only validated scoped recipes for ad-hoc writing; preflight scope and style protections remain visible.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Use the same bounded context, lineage, generation/review and safety contracts for new briefs. Select contextually eligible cards using utility and uncertainty; allow manual hands, no-card and insufficient-evidence results. Return alternatives with quality/voice tradeoffs within latency budgets; no automatic corpus enrollment or accepted-prose mutation. Reuse/extend existing tasks (not duplicate completion): wis-137-mode-orchestrator. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Use only validated scoped recipes for ad-hoc writing; preflight scope and style protections remain visible.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 65; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-020"
+      ],
+      "acceptance": [
+        "Use the same bounded context, lineage, generation/review and safety contracts for new briefs.",
+        "Select contextually eligible cards using utility and uncertainty; allow manual hands, no-card and insufficient-evidence results.",
+        "Return alternatives with quality/voice tradeoffs within latency budgets; no automatic corpus enrollment or accepted-prose mutation.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-137-mode-orchestrator",
+        "roadmap-2026-09-20",
+        "stage-6"
+      ]
+    },
+    {
+      "id": "WFL-022",
+      "phase": 6,
+      "rank": 66,
+      "title": "Define portable Agent Writing Configuration contracts",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Blue",
+      "milestone": "Stage 6 · Expansion",
+      "lane": "Agent voice applications",
+      "rationale": "Portable writing configuration is distinct from identity, provider/model and deployment authority.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Version identity reference, style axes, examples/anti-examples, creative freedoms, protected constraints, card policy and runtime requirements. Separate personality/style from shared quality floors, tool authority, biography, credentials and memory. Include tested domains/models, evidence provenance and compatibility declarations; define reviewable Hermes export mapping. Reuse/extend existing tasks (not duplicate completion): wis-079-team-policy-memory, wis-117-portable-export. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Portable writing configuration is distinct from identity, provider/model and deployment authority.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 66; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-020"
+      ],
+      "acceptance": [
+        "Version identity reference, style axes, examples/anti-examples, creative freedoms, protected constraints, card policy and runtime requirements.",
+        "Separate personality/style from shared quality floors, tool authority, biography, credentials and memory.",
+        "Include tested domains/models, evidence provenance and compatibility declarations; define reviewable Hermes export mapping.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-079-team-policy-memory",
+        "wis-117-portable-export",
+        "roadmap-2026-09-20",
+        "stage-6"
+      ]
+    },
+    {
+      "id": "WFL-023",
+      "phase": 6,
+      "rank": 67,
+      "title": "Prove quality gains without homogenizing agent voices",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 6 · Expansion",
+      "lane": "Agent voice applications",
+      "rationale": "Three-voice held-out quality/style-diversity evidence required for improvement claims; proxy cannot invent reader preference.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Evaluate at least three deliberately distinct style candidates on common held-out tasks with within-style baseline controls. Measure recognizability/diversity separately from quality and fidelity; retain multiple Pareto-eligible voices rather than one universal winner. Promote only configurations meeting approved shared floors and style-preservation criteria; report failures and uncertainty. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Three-voice held-out quality/style-diversity evidence required for improvement claims; proxy cannot invent reader preference.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 67; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-021",
+        "WFL-022"
+      ],
+      "acceptance": [
+        "Evaluate at least three deliberately distinct style candidates on common held-out tasks with within-style baseline controls.",
+        "Measure recognizability/diversity separately from quality and fidelity; retain multiple Pareto-eligible voices rather than one universal winner.",
+        "Promote only configurations meeting approved shared floors and style-preservation criteria; report failures and uncertainty.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "roadmap-2026-09-20",
+        "stage-6"
+      ]
+    },
+    {
+      "id": "WFL-024",
+      "phase": 6,
+      "rank": 68,
+      "title": "Export, approve and reversibly deploy agent writing profiles",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Red",
+      "milestone": "Stage 6 · Expansion",
+      "lane": "Agent voice applications",
+      "rationale": "Export, approve and reversibly deploy profiles as a separate expansion release; no automatic deployment.",
+      "description": "Proposed requirement for the Wisdom Card efficacy flywheel. Produce versioned portable configuration plus tested Hermes adapter output with evidence manifest. Require human-approved diff, scoped backup, effective-config verification and rollback; preserve existing identity/tools/memory. Revalidate on model/profile drift and prohibit unsupported claims of cross-harness compatibility. Reuse/extend existing tasks (not duplicate completion): wis-117-portable-export. See linked REQUIREMENTS.md; no implementation is dispatched by this planning record.\n\n2026-09-20 development-path revision: Export, approve and reversibly deploy profiles as a separate expansion release; no automatic deployment.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 68; dependencies take precedence over priority.",
+      "dependsOn": [
+        "WFL-023"
+      ],
+      "acceptance": [
+        "Produce versioned portable configuration plus tested Hermes adapter output with evidence manifest.",
+        "Require human-approved diff, scoped backup, effective-config verification and rollback; preserve existing identity/tools/memory.",
+        "Revalidate on model/profile drift and prohibit unsupported claims of cross-harness compatibility.",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence.",
+        "Own profile-rollback operator documentation and verified restoration receipt transferred from WFL-025; the local lab release does not imply profile deployment."
+      ],
+      "evidenceRequirements": [
+        "Versioned implementation/decision artifact and exact acceptance checks.",
+        "Truth-labeled fixture versus live evidence, private artifacts kept local.",
+        "UI/API/CLI or review-surface verification applicable to this requirement.",
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "wisdom-flywheel",
+        "wis-117-portable-export",
+        "roadmap-2026-09-20",
+        "stage-6"
+      ]
+    },
+    {
+      "id": "wis-057-world-model-ui",
+      "phase": 6,
+      "rank": 69,
+      "title": "Render world graph, causal loops, stock-flow, and mental models",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 6 · Expansion",
+      "lane": "UI",
+      "rationale": "Advanced world-system visualization follows a usable source-linked Story workspace; reuse records.",
+      "description": "Render world graph, causal loops, stock-flow, and mental models\n\n2026-09-20 development-path revision: Advanced world-system visualization follows a usable source-linked Story workspace; reuse records.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 69; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-041-world-systems"
+      ],
+      "acceptance": [
+        "One canonical model renders multiple projections",
+        "Internal/external mental models differ",
+        "Scenario outputs remain truth-labeled",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "ui",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-6"
+      ]
+    },
+    {
+      "id": "wis-098-cultural-ethics-agent",
+      "phase": 6,
+      "rank": 70,
+      "title": "Add source-aware cultural and ethical review Avatar",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Overwatch",
+      "milestone": "Stage 6 · Expansion",
+      "lane": "Governance",
+      "rationale": "Keep source-aware cultural advice advisory and attributed; no manufactured expertise or universal quality score.",
+      "description": "Add source-aware cultural and ethical review Avatar\n\n2026-09-20 development-path revision: Keep source-aware cultural advice advisory and attributed; no manufactured expertise or universal quality score.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nOperational ownership moved from Human to the coordinating agent; human creative authority/evidence semantics are preserved.\nDevelopment queue rank: 70; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-010-source-registry",
+        "wis-092-provider-contract"
+      ],
+      "acceptance": [
+        "Attribution/permission/harm assumptions are explicit",
+        "Communities are not reduced to single causes",
+        "Human authority handles tradeoffs",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence.",
+        "Operational review is coordinated by the assigned agent using Calder-authorized proxy authority; record proxy decisions as proxy. Genuine literary/canon evidence remains unmeasured when absent and is not fabricated."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "governance",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-6"
+      ]
+    },
+    {
+      "id": "wis-128-ultimate-release-gate",
+      "phase": 6,
+      "rank": 71,
+      "title": "Pass the Ultimate Writer's Studio release gate",
+      "priority": "P2",
+      "column": "backlog",
+      "owner": "Overwatch",
+      "milestone": "Stage 6 · Expansion",
+      "lane": "Release",
+      "rationale": "Broad Ultimate release remains separate from MWP engineering closure and usable-core delivery; retain full gate and actual unmeasured evidence.",
+      "description": "Pass the Ultimate Writer's Studio release gate\n\n2026-09-20 development-path revision: Broad Ultimate release remains separate from MWP engineering closure and usable-core delivery; retain full gate and actual unmeasured evidence.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nOperational ownership moved from Human to the coordinating agent; human creative authority/evidence semantics are preserved.\nDevelopment queue rank: 71; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-127-real-novel-pilot",
+        "wis-122-backup-restore",
+        "wis-125-desktop-package",
+        "wis-114-quest-keeper-sync"
+      ],
+      "acceptance": [
+        "UI/API/CLI parity is verified",
+        "Append-only lineage and recovery are proven",
+        "Human accepts creative authority, privacy, quality, and lovability",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence.",
+        "Operational review is coordinated by the assigned agent using Calder-authorized proxy authority; record proxy decisions as proxy. Genuine literary/canon evidence remains unmeasured when absent and is not fabricated."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "release",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-6"
+      ]
+    },
+    {
+      "id": "wis-058-map-travel-ui",
+      "phase": 6,
+      "rank": 72,
+      "title": "Add map, border, travel-time, resource, and pressure views",
+      "priority": "P3",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 6 · Expansion",
+      "lane": "UI",
+      "rationale": "Defer spatial maps until world records and travel constraints are proven; no new top-level screen.",
+      "description": "Add map, border, travel-time, resource, and pressure views\n\n2026-09-20 development-path revision: Defer spatial maps until world records and travel constraints are proven; no new top-level screen.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 72; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-057-world-model-ui"
+      ],
+      "acceptance": [
+        "Map facts cite sources",
+        "Travel constraints connect to events",
+        "Missing geometry does not invent certainty",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "ui",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-6"
+      ]
+    },
+    {
+      "id": "wis-118-multiwriter",
+      "phase": 6,
+      "rank": 73,
+      "title": "Design multi-human/agent branches, merge, signatures, and federation",
+      "priority": "P3",
+      "column": "backlog",
+      "owner": "Overwatch",
+      "milestone": "Stage 6 · Expansion",
+      "lane": "Hapa",
+      "rationale": "Defer multiwriter federation until single-writer review/recovery is stable; design explicit conflict and signature model.",
+      "description": "Design multi-human/agent branches, merge, signatures, and federation\n\n2026-09-20 development-path revision: Defer multiwriter federation until single-writer review/recovery is stable; design explicit conflict and signature model.\nUI contract: docs/roadmap/2026-09-20/UI_SPEC.md. Original requirements remain traceable in board-before.json and event history.\nDevelopment queue rank: 73; dependencies take precedence over priority.",
+      "dependsOn": [
+        "wis-072-branch-diff",
+        "wis-100-tool-authority"
+      ],
+      "acceptance": [
+        "Single-writer origins remain clear",
+        "Conflicts require explicit resolution",
+        "Per-actor feeds can replay deterministically",
+        "Verify the scoped residual work above; preserve original acceptance coverage or explicitly link a successor before closure.",
+        "Apply relevant UI_SPEC.md states, provenance and recovery patterns; document which acceptance has fixture, live, proxy or genuine human evidence."
+      ],
+      "evidenceRequirements": [
+        "Exact source/runtime revision and scoped verification receipt; distinguish implemented, live-executed and quality-measured."
+      ],
+      "tags": [
+        "hapa",
+        "writers-studio",
+        "roadmap-2026-09-20",
+        "stage-6"
+      ]
+    }
+  ],
+  "newCards": [
+    {
+      "id": "UX-000",
+      "phase": 0,
+      "rank": 1,
+      "title": "Define and verify the task-first Studio interaction blueprint",
+      "priority": "P1",
+      "column": "done",
+      "owner": "Overwatch",
+      "milestone": "Reconciled",
+      "lane": "Design",
+      "rationale": "Design deliverable completed in this planning pass; production UI unchanged.",
+      "description": "2026-09-20 task-first development path. See docs/roadmap/2026-09-20/UI_SPEC.md and README.md. Define and verify the task-first Studio interaction blueprint.\nDevelopment queue rank: 1; dependencies take precedence over priority.",
+      "dependsOn": [],
+      "acceptance": [
+        "Publish dated live-UI audit, five-workspace specification and navigable synthetic prototype.",
+        "Map every remaining baseline card once with priorities, dependencies and residual acceptance; preserve Done history.",
+        "Verify representative desktop/narrow detail, review and run-state interactions; label prototype and proxy evidence honestly."
+      ],
+      "evidenceRequirements": [
+        "Source-linked implementation and browser evidence against UI_SPEC; exact live/fixture/proxy labels.",
+        "Preserve existing API/CLI/data/authority tests and linked acceptance."
+      ],
+      "tags": [
+        "roadmap-2026-09-20",
+        "stage-0",
+        "shared-ui-patterns"
+      ]
+    },
+    {
+      "id": "OPS-001",
+      "phase": 1,
+      "rank": 4,
+      "title": "Reconcile authoritative source, running Studio and release lineage",
+      "priority": "P0",
+      "column": "ready",
+      "owner": "Overwatch",
+      "milestone": "Stage 1 · Usable core",
+      "lane": "Usability",
+      "rationale": "New shared enabling work; avoids repeating navigation, selection and status behavior across feature cards.",
+      "description": "2026-09-20 task-first development path. See docs/roadmap/2026-09-20/UI_SPEC.md and README.md. Reconcile authoritative source, running Studio and release lineage.\nDevelopment queue rank: 4; dependencies take precedence over priority.",
+      "dependsOn": [],
+      "acceptance": [
+        "Compare Desktop source d95c4e7 and evaluation worktree b0c22ed without overwriting either; record canonical continuation checkout and current branch.",
+        "Record live server source commit, DB path/schema and provider config digest without secret values; distinguish release artifact from development runtime.",
+        "Publish explicit next launch/resume commands and board source link; no implicit merge, migration or deployment."
+      ],
+      "evidenceRequirements": [
+        "Source-linked implementation and browser evidence against UI_SPEC; exact live/fixture/proxy labels.",
+        "Preserve existing API/CLI/data/authority tests and linked acceptance."
+      ],
+      "tags": [
+        "roadmap-2026-09-20",
+        "stage-1",
+        "shared-ui-patterns"
+      ]
+    },
+    {
+      "id": "UX-003",
+      "phase": 1,
+      "rank": 5,
+      "title": "Unify capability, run progress, partial failure and recovery UI",
+      "priority": "P0",
+      "column": "ready",
+      "owner": "Green",
+      "milestone": "Stage 1 · Usable core",
+      "lane": "Usability",
+      "rationale": "New shared enabling work; avoids repeating navigation, selection and status behavior across feature cards.",
+      "description": "2026-09-20 task-first development path. See docs/roadmap/2026-09-20/UI_SPEC.md and README.md. Unify capability, run progress, partial failure and recovery UI.\nDevelopment queue rank: 5; dependencies take precedence over priority.",
+      "dependsOn": [],
+      "acceptance": [
+        "Reuse existing run/job/provider APIs; distinguish configured/reachable/verified/quality and real Avatar binding.",
+        "Immediate visible working state; queued/running/partial/stop-requested/acknowledged/stale/offline and restart states conform to UI_SPEC.",
+        "Show persisted run ID, scope/version, known counts, elapsed/heartbeat and retry scope; navigation/reload does not duplicate work.",
+        "Writing/browsing remains usable when provider is offline but storage works; storage failure preserves unsaved edits and blocks acceptance."
+      ],
+      "evidenceRequirements": [
+        "Source-linked implementation and browser evidence against UI_SPEC; exact live/fixture/proxy labels.",
+        "Preserve existing API/CLI/data/authority tests and linked acceptance."
+      ],
+      "tags": [
+        "roadmap-2026-09-20",
+        "stage-1",
+        "shared-ui-patterns"
+      ]
+    },
+    {
+      "id": "UX-001",
+      "phase": 1,
+      "rank": 7,
+      "title": "Build five-workspace navigation and persistent source/version context",
+      "priority": "P0",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 1 · Usable core",
+      "lane": "Usability",
+      "rationale": "New shared enabling work; avoids repeating navigation, selection and status behavior across feature cards.",
+      "description": "2026-09-20 task-first development path. See docs/roadmap/2026-09-20/UI_SPEC.md and README.md. Build five-workspace navigation and persistent source/version context.\nDevelopment queue rank: 7; dependencies take precedence over priority.",
+      "dependsOn": [
+        "OPS-001"
+      ],
+      "acceptance": [
+        "Implement Write, Story, Cards, Review, Learn plus utility Settings/Activity; map all twelve old surfaces and deep links.",
+        "Keep project/document/scene/branch/version/save state visible; preserve route IDs/hooks and unsaved-draft decisions.",
+        "First useful work visible without a hero or diagnostic preamble; labeled navigation at narrow widths and 200% zoom."
+      ],
+      "evidenceRequirements": [
+        "Source-linked implementation and browser evidence against UI_SPEC; exact live/fixture/proxy labels.",
+        "Preserve existing API/CLI/data/authority tests and linked acceptance."
+      ],
+      "tags": [
+        "roadmap-2026-09-20",
+        "stage-1",
+        "shared-ui-patterns"
+      ]
+    },
+    {
+      "id": "UX-002",
+      "phase": 1,
+      "rank": 8,
+      "title": "Create reusable visible-selection and evidence-inspector patterns",
+      "priority": "P0",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 1 · Usable core",
+      "lane": "Usability",
+      "rationale": "New shared enabling work; avoids repeating navigation, selection and status behavior across feature cards.",
+      "description": "2026-09-20 task-first development path. See docs/roadmap/2026-09-20/UI_SPEC.md and README.md. Create reusable visible-selection and evidence-inspector patterns.\nDevelopment queue rank: 8; dependencies take precedence over priority.",
+      "dependsOn": [
+        "UX-001"
+      ],
+      "acceptance": [
+        "Viewport-contained desktop list/work/inspector; selected record and detail visible together even at deepest list scroll.",
+        "Narrow selection opens accessible sheet with focus restore; request-generation guards prevent stale detail replacement.",
+        "Show practical meaning first, source/inference/proposal/accepted types, exact anchor and provenance receipt on demand; migrate Cards first, then shared Story/review views."
+      ],
+      "evidenceRequirements": [
+        "Source-linked implementation and browser evidence against UI_SPEC; exact live/fixture/proxy labels.",
+        "Preserve existing API/CLI/data/authority tests and linked acceptance."
+      ],
+      "tags": [
+        "roadmap-2026-09-20",
+        "stage-1",
+        "shared-ui-patterns"
+      ]
+    },
+    {
+      "id": "UX-004",
+      "phase": 1,
+      "rank": 11,
+      "title": "Connect one selected passage to a reviewed recoverable change",
+      "priority": "P0",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 1 · Usable core",
+      "lane": "Usability",
+      "rationale": "New shared enabling work; avoids repeating navigation, selection and status behavior across feature cards.",
+      "description": "2026-09-20 task-first development path. See docs/roadmap/2026-09-20/UI_SPEC.md and README.md. Connect one selected passage to a reviewed recoverable change.\nDevelopment queue rank: 11; dependencies take precedence over priority.",
+      "dependsOn": [
+        "UX-002",
+        "UX-003",
+        "wis-143-rewrite-review-merge-ui",
+        "wis-071-opportunity-workflow",
+        "wis-122-backup-restore"
+      ],
+      "acceptance": [
+        "User can select passage, choose NAR-007, inspect budget/capability preflight, start bounded run and review exact resulting proposal.",
+        "Reuse authoritative endpoints, three-Card capacity and accepted-head gates; no new job/variant truth store.",
+        "One partial acceptance creates exact new version; rejection, defer and rollback preserve source/provenance.",
+        "Single-provider qualified oMLX route can complete while optional Hermes/Avatar/media owners are unavailable."
+      ],
+      "evidenceRequirements": [
+        "Source-linked implementation and browser evidence against UI_SPEC; exact live/fixture/proxy labels.",
+        "Preserve existing API/CLI/data/authority tests and linked acceptance."
+      ],
+      "tags": [
+        "roadmap-2026-09-20",
+        "stage-1",
+        "shared-ui-patterns"
+      ]
+    },
+    {
+      "id": "UX-005",
+      "phase": 1,
+      "rank": 12,
+      "title": "Verify core usability, responsive layout and keyboard recovery",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 1 · Usable core",
+      "lane": "Usability",
+      "rationale": "New shared enabling work; avoids repeating navigation, selection and status behavior across feature cards.",
+      "description": "2026-09-20 task-first development path. See docs/roadmap/2026-09-20/UI_SPEC.md and README.md. Verify core usability, responsive layout and keyboard recovery.\nDevelopment queue rank: 12; dependencies take precedence over priority.",
+      "dependsOn": [
+        "UX-004"
+      ],
+      "acceptance": [
+        "Execute all ten UI_SPEC acceptance walkthroughs on actual integration; record automated proxy versus real user feedback separately.",
+        "Desktop/deep-scroll, 390x844, 200% zoom, focus restore, reduced motion, contrast, no overflow and >=44px control targets verified.",
+        "Current regression and UI/API/CLI authority/parity guards pass; record defect followups and no unsupported usability/quality claims."
+      ],
+      "evidenceRequirements": [
+        "Source-linked implementation and browser evidence against UI_SPEC; exact live/fixture/proxy labels.",
+        "Preserve existing API/CLI/data/authority tests and linked acceptance."
+      ],
+      "tags": [
+        "roadmap-2026-09-20",
+        "stage-1",
+        "shared-ui-patterns"
+      ]
+    },
+    {
+      "id": "UX-006",
+      "phase": 3,
+      "rank": 40,
+      "title": "Deliver early experiment setup, compare and receipt flow",
+      "priority": "P1",
+      "column": "backlog",
+      "owner": "Green",
+      "milestone": "Stage 3 · Bounded experiment",
+      "lane": "Usability",
+      "rationale": "New shared enabling work; avoids repeating navigation, selection and status behavior across feature cards.",
+      "description": "2026-09-20 task-first development path. See docs/roadmap/2026-09-20/UI_SPEC.md and README.md. Deliver early experiment setup, compare and receipt flow.\nDevelopment queue rank: 40; dependencies take precedence over priority.",
+      "dependsOn": [
+        "UX-002",
+        "UX-003",
+        "WFL-004",
+        "WFL-007",
+        "WFL-012"
+      ],
+      "acceptance": [
+        "One scene + explicit Card set + matched control + bounded budget can be configured and inspected in one Learn flow.",
+        "Compare baseline/variants, seal judgment before reveal, allow tie/abstain and show evidence type/limitations.",
+        "No ratings or automated campaigns prerequisite; later WFL-018 utility dashboard reuses this surface.",
+        "Use existing exact run/treatment/source identifiers with truthful fixture/live/proxy/genuine-human labels."
+      ],
+      "evidenceRequirements": [
+        "Source-linked implementation and browser evidence against UI_SPEC; exact live/fixture/proxy labels.",
+        "Preserve existing API/CLI/data/authority tests and linked acceptance."
+      ],
+      "tags": [
+        "roadmap-2026-09-20",
+        "stage-3",
+        "shared-ui-patterns"
+      ]
+    }
+  ]
+}
