@@ -1529,14 +1529,42 @@ function causalityTargetButton(kind, item, lane = '') {
   if (kind === 'node') return `<button class="causality-target is-node ${selected ? 'selected' : ''}" type="button" data-causality-kind="node" data-causality-target="${esc(id)}" aria-pressed="${selected}"><span>${esc(item.nodeType)} · ${esc(item.truthStatus)}</span><strong>${esc(item.stableKey)}</strong><small>${esc(id)}</small></button>`;
   return `<button class="causality-target is-edge ${esc(lane)} ${selected ? 'selected' : ''}" type="button" data-causality-kind="edge" data-causality-target="${esc(id)}" aria-pressed="${selected}"><span>${esc(item.strength)} · ${esc(item.supportStatus)}</span><strong>${esc(item.sourceNodeId)} <b>${esc(item.relationType)}</b> ${esc(item.targetNodeId)}</strong><small>${esc(item.truthStatus)} · ${esc(id)}</small></button>`;
 }
+function causalityLinkedStoryCards(selection) {
+  const hierarchyIds = new Set(selection?.hierarchyUnitIds || []); const storyIds = new Set(selection?.storyObjectIds || []);
+  return state.storyArtifactCatalog.filter(item => {
+    const revision = item.revision || {}; const sourceIds = revision.links?.hierarchy?.sourceUnitIds || []; const linkedStoryIds = revision.links?.storyObjectIds || [];
+    return sourceIds.some(id => hierarchyIds.has(id)) || linkedStoryIds.some(id => storyIds.has(id));
+  });
+}
+function bindCausalityDetailActions() {
+  $$('[data-causality-source]', $('#causality-detail')).forEach(button => button.addEventListener('click', () => openCausalitySource(button.dataset.causalitySource)));
+  $$('[data-causality-card]', $('#causality-detail')).forEach(button => button.addEventListener('click', async () => {
+    activateView('storyboard'); await showStoryArtifact(button.dataset.causalityCard, true, {focusDetail:true});
+  }));
+}
+async function openCausalitySource(unitId) {
+  const graph = state.causalityGraph; if (!graph || !unitId) return;
+  if (!state.hierarchy || state.manuscriptVersion?.id !== graph.manuscriptVersionId) await loadManuscript();
+  const unit = (state.hierarchy?.units || []).find(item => item.unitId === unitId);
+  if (!unit || state.manuscriptVersion?.id !== graph.manuscriptVersionId || state.hierarchy?.manifestId !== graph.hierarchyManifestId || state.hierarchy?.projectionDigest !== graph.hierarchyProjectionDigest) return toast('Exact source binding no longer matches the loaded graph; refresh both projections.');
+  const content = sliceUnicodeOffsets(state.manuscriptVersion.content, unit.startOffset, unit.endOffset);
+  if (await sha256Text(content) !== unit.contentDigest) return toast('Exact source span digest does not match; no source was opened.');
+  activateView('manuscript'); state.selectedHierarchyUnitId = unitId;
+  $$('.chapter-button').forEach(button => { const selected = button.dataset.unit === unitId; button.classList.toggle('active', selected); if (selected) button.setAttribute('aria-current','page'); else button.removeAttribute('aria-current'); });
+  $('#reader').innerHTML = `<div class="reader-title-row"><div><h3>${esc(unit.title)}</h3><span class="truth-label">${esc(unit.type)} · exact causal source · ${formatNumber(unit.startOffset)}–${formatNumber(unit.endOffset)}</span></div><button class="primary compact" id="guided-change-open" type="button">Guide selected passage</button></div><p class="reader-selection-help">This is the exact source span bound by the sealed causality graph. Selecting text can start a separate Card-guided proposal; opening this view changes nothing.</p><pre id="manuscript-reader-content" tabindex="0">${esc(content)}</pre><p class="fine-print route-digest">Stable unit ${esc(unitId)} · graph ${esc(graph.graphId)} · revision ${esc(graph.revisionId)} · content ${esc(unit.contentDigest)}</p>`;
+  $('#guided-change-open').addEventListener('click', event => openGuidedChange(event.currentTarget)); focusSoon($('#reader'));
+}
 function renderCausalitySelectionDetail() {
   const selected = state.selectedCausalityTarget; const graph = state.causalityGraph; const node = $('#causality-detail');
   if (!selected || !graph || !node) { if (node) node.innerHTML = '<div class="empty-state">Select a stable node or edge.</div>'; return; }
   const item = causalityTargetRecord(selected.kind, selected.id); const selection = causalitySelectionForTarget(selected.kind, selected.id);
   if (!item || !selection) { node.innerHTML = '<div class="empty-state">The selected graph reference is unavailable.</div>'; return; }
   const anchors = (item.evidenceAnchors || []).map(anchor => `<li><strong>${esc(anchor.anchorId)}</strong><span>${esc(anchor.role)} · ${esc(anchor.anchorOrigin)} · ${esc(anchor.truthStatus)} · ${esc(anchor.sealStatus)}</span><small>unit ${esc(anchor.hierarchyUnitId)} · ${esc(String(anchor.anchorRefDigest || '').slice(0,16))}…</small></li>`).join('');
+  const sourceActions = (selection.hierarchyUnitIds || []).map(id => `<button type="button" data-causality-source="${esc(id)}">Open exact source span · ${esc(id)}</button>`).join('');
+  const storyCards = causalityLinkedStoryCards(selection); const cardActions = storyCards.map(card => `<button type="button" data-causality-card="${esc(card.artifactId)}"><span>${esc(card.artifactType.replace('-', ' '))} · ${esc(card.revision?.decisionState || 'state unknown')}</span><small>${esc(card.revision?.payload?.title || card.stableKey)} · revision ${formatNumber(card.revision?.revisionNumber)}</small></button>`).join('');
   const endpointHtml = selected.kind === 'edge' ? `<div><dt>Endpoints</dt><dd>${esc(item.sourceNodeId)} → ${esc(item.targetNodeId)}</dd></div><div><dt>Relation</dt><dd>${esc(item.relationType)} · ${esc(item.strength)} · ${esc(item.supportStatus)}</dd></div>` : `<div><dt>Object type</dt><dd>${esc(item.nodeType)}</dd></div>`;
-  node.innerHTML = `<span class="truth-label">${esc(selected.kind)} · ${esc(item.truthStatus)}</span><h4>${esc(item.stableKey)}</h4><p class="mono">${esc(selected.id)}</p><dl class="causality-detail-facts">${endpointHtml}<div><dt>Source bindings</dt><dd>${causalityReferenceChips(item.sourceBindingIds, 'No source bindings')}</dd></div><div><dt>Hierarchy selections</dt><dd>${causalityReferenceChips(selection.hierarchyUnitIds, 'No hierarchy selection')}</dd></div><div><dt>Story-object selections</dt><dd>${causalityReferenceChips(selection.storyObjectIds, 'No story-object selection')}</dd></div></dl><section class="causality-evidence"><h5>Sealed evidence references</h5><ul>${anchors || '<li>No sealed evidence reference was returned.</li>'}</ul></section><section class="causality-authority"><span>TRUTH / AUTHORITY</span><strong>NOT CANON · READ ONLY</strong><small>${esc(graph.authority.layer)} · canon mutation NO · accepted-head mutation NO · promotion allowed NO</small></section>`;
+  node.innerHTML = `<span class="truth-label">${esc(selected.kind)} · ${esc(item.truthStatus)}</span><h4>${esc(item.stableKey)}</h4><p class="mono">${esc(selected.id)}</p><dl class="causality-detail-facts">${endpointHtml}<div><dt>Source bindings</dt><dd>${causalityReferenceChips(item.sourceBindingIds, 'No source bindings')}</dd></div><div><dt>Hierarchy selections</dt><dd>${causalityReferenceChips(selection.hierarchyUnitIds, 'No hierarchy selection')}</dd></div><div><dt>Story-object selections</dt><dd>${causalityReferenceChips(selection.storyObjectIds, 'No story-object selection')}</dd></div></dl><section class="causality-evidence"><h5>Exact source jumps</h5><div class="causality-source-actions">${sourceActions || '<span class="causality-reference-empty">No exact source span is linked.</span>'}</div></section><section class="causality-evidence"><h5>Linked Story Cards</h5><div class="causality-card-links">${cardActions || '<span class="causality-reference-empty">No exact Storyboard, Scene Card, or Beat revision is linked to this selection.</span>'}</div></section><section class="causality-evidence"><h5>Sealed evidence references</h5><ul>${anchors || '<li>No sealed evidence reference was returned.</li>'}</ul></section><section class="causality-authority"><span>TRUTH / AUTHORITY</span><strong>NOT CANON · READ ONLY</strong><small>${esc(graph.authority.layer)} · canon mutation NO · accepted-head mutation NO · promotion allowed NO</small></section>`;
+  bindCausalityDetailActions();
 }
 function causalityDiagnosticList(items, renderItem, empty) {
   return items.length ? `<ul>${items.slice(0, 10).map(renderItem).join('')}</ul>${items.length > 10 ? `<small>${formatNumber(items.length - 10)} additional body-free records remain available through the authenticated API.</small>` : ''}` : `<p>${esc(empty)}</p>`;
@@ -1565,6 +1593,7 @@ function renderCausalityGraph() {
   $('#causality-causal-edges').innerHTML = strong.map(item => causalityTargetButton('edge', item, 'is-causal')).join('') || '<p class="causality-lane-empty">No strong or qualified causal edge.</p>';
   $('#causality-weak-edges').innerHTML = weak.map(item => causalityTargetButton('edge', item, 'is-weak')).join('') || '<p class="causality-lane-empty">No weak or unsupported causal hypothesis.</p>';
   $('#causality-adjacency-edges').innerHTML = adjacency.map(item => causalityTargetButton('edge', item, 'is-adjacency')).join('') || '<p class="causality-lane-empty">No <code>and-then</code> adjacency record.</p>';
+  if (typeof window.renderCausalVisuals === 'function') window.renderCausalVisuals();
   renderCausalitySelectionDetail(); renderCausalityDiagnostics(); wireCausalityTargets();
   $('#causality-result').setAttribute('aria-busy', 'false'); $('#causality-panel').removeAttribute('aria-busy');
   $('#causality-status').textContent = 'SEALED · candidate analysis'; $('#causality-status').className = 'status-dot causality-status is-ready';
@@ -1579,6 +1608,7 @@ function renderCausalityLoading() {
   $('#causality-node-list').innerHTML = '<div class="causality-loading" role="status"><span aria-hidden="true"></span><strong>Loading sealed graph references…</strong><small>No inferred or prose-derived fallback is shown.</small></div>';
   $('#causality-causal-edges').innerHTML = ''; $('#causality-weak-edges').innerHTML = ''; $('#causality-adjacency-edges').innerHTML = '';
   $('#causality-detail').innerHTML = '<div class="empty-state">Waiting for a validated graph.</div>'; $('#causality-diagnostics').innerHTML = '';
+  if (typeof window.renderCausalVisualState === 'function') window.renderCausalVisualState('loading');
 }
 function renderCausalityUnavailable(error) {
   state.causalityGraph = null; state.causalitySync = {hierarchyUnitIds:[], storyObjectIds:[]};
@@ -1590,6 +1620,7 @@ function renderCausalityUnavailable(error) {
   $('#causality-causal-edges').innerHTML = ''; $('#causality-weak-edges').innerHTML = ''; $('#causality-adjacency-edges').innerHTML = '';
   $('#causality-detail').innerHTML = '<div class="empty-state">No validated graph selection.</div>'; $('#causality-diagnostics').innerHTML = '';
   $('#causality-replay-status').className = 'causality-replay-status'; $('#causality-replay-status').textContent = 'Replay is unavailable until a validated graph loads.';
+  if (typeof window.renderCausalVisualState === 'function') window.renderCausalVisualState('unavailable');
   $('[data-causality-retry]', $('#causality-node-list'))?.addEventListener('click', () => loadCausalityGraphs(true));
   applyCausalitySynchronizedSelection();
 }
@@ -2640,6 +2671,10 @@ async function loadStoryboards() {
     const selected = items.find(item => item.artifactId === state.selectedStoryArtifactId) || items[0];
     if (selected) await showStoryArtifact(selected.artifactId, false);
     else $('#storyboard-detail').innerHTML = '<div class="empty-state">Select an artifact to inspect its current revision and lineage.</div>';
+    if (state.causalityGraph) {
+      renderCausalitySelectionDetail();
+      if (typeof window.renderCausalVisuals === 'function') window.renderCausalVisuals();
+    }
   } catch(error) { $('#storyboard-list').innerHTML = `<div class="empty-state">${esc(error.message)}</div>`; }
 }
 function humanizeField(key) { return key.replace(/([A-Z])/g, ' $1').replace(/^./, letter => letter.toUpperCase()); }

@@ -152,6 +152,24 @@ Storyboard keyboard move/split/merge with proposal preview and undo; drag option
 All views reuse the inspector/context contract. Filter chips are removable and
 counts remain visible. A graph selection cross-highlights source and evidence.
 
+### Causality plot, arc, and braid views (wis-053)
+
+Evidence Class: sealed candidate causal analysis. Plot chain, Character arcs,
+Subplot braid, and Records are alternate projections of one validated body-free
+graph revision. Solid causal, double qualified, amber weak/unsupported, and
+dashed `SEQUENCE ONLY` edges also carry text labels; hue is never the only cue.
+Character lanes require exact Character Story Object bindings. Braid lanes show
+exact shared Story Object references and never infer subplot identity.
+
+Loading disables controls; success restores them; unavailable state keeps retry
+and graph-head refresh without inventing a fallback. Search and deterministic
+one-hop focus preserve shown/matching/total counts. Initial rendering is bounded
+to 32 stable objects with focus-safe incremental reveal. Selection exposes exact
+source spans, sealed anchors, and exact linked Storyboard/Scene Card/Beat records.
+Source open revalidates version, hierarchy, offsets, and digest before navigation.
+Replay verifies the stored revision chain; stale bindings fail closed. All views
+remain candidate-only, read-only, narrow-screen usable, and keyboard operable.
+
 ## Learn: experimentation without statistical theater
 First screen: recent experiment + "Try a bounded comparison". Setup, run,
 compare, decide, receipt is one flow (UX-006); no conditional-Elo prerequisite.
@@ -231,4 +249,3 @@ Targets are product goals, not claimed test results:
 10. Ask the user to explain "proposal", "accepted", "verified capability" and
     "unmeasured quality". Log confusion as a defect. Automated proxy walkthrough
     can unblock engineering; genuine usability/literary feedback remains separate.
-

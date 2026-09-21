@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="/m6-status.css">
   <link rel="stylesheet" href="/public-docs.css">
   <link rel="stylesheet" href="/character-engine.css">
+  <link rel="stylesheet" href="/causality-map.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to studio workspace</a>
@@ -195,6 +196,12 @@
           <p class="causality-scope" id="causality-scope"><strong>Candidate analysis, not canon.</strong> Strong and qualified causal claims stay separate from weak <code>and-then</code> adjacency. This view exposes only sealed IDs, truth states, authority, digests, and references—never raw manuscript prose.</p>
           <div class="causality-result" id="causality-result" aria-live="polite" aria-busy="true">
             <div class="causality-summary" id="causality-summary"></div>
+            <div class="causal-map-toolbar" id="causal-map-toolbar">
+              <div class="segmented causal-view-tabs" id="causal-view-tabs" role="group" aria-label="Causal visualization"><button class="active" type="button" data-causal-view="plot" aria-pressed="true">Plot chain</button><button type="button" data-causal-view="arc" aria-pressed="false">Character arcs</button><button type="button" data-causal-view="braid" aria-pressed="false">Subplot braid</button><button type="button" data-causal-view="records" aria-pressed="false">Records</button></div>
+              <label><span>Find stable object</span><input id="causal-map-search" type="search" autocomplete="off" placeholder="ID, stable key, type, or relation"></label>
+              <label><span>Focus</span><select id="causal-map-focus"><option value="all">All matching</option><option value="selected">Selected neighborhood</option><option value="attention">Attention / sequence-only</option></select></label>
+              <span class="causal-map-count" id="causal-map-count" role="status" aria-live="polite">Waiting for a sealed graph</span>
+            </div>
             <div class="causality-workspace" id="causality-workspace">
               <div class="causality-explorer">
                 <section class="causality-nodes"><h4>Stable causal objects</h4><div id="causality-node-list"><div class="causality-loading">Loading body-free graph references…</div></div></section>
@@ -204,6 +211,7 @@
                   <section class="causality-lane is-adjacency"><h4>Adjacency only · not causal</h4><div id="causality-adjacency-edges"></div></section>
                 </div>
               </div>
+              <section class="causal-visual-content" id="causal-visual-content" aria-labelledby="causal-visual-title" hidden><div class="causal-visual-heading"><div><p class="kicker" id="causal-visual-kicker">SEALED GRAPH PROJECTION</p><h4 id="causal-visual-title">Plot chain</h4></div><p id="causal-visual-boundary">Because, choice, and consequence edges are shown without upgrading candidate analysis to canon.</p></div><div class="causal-visual-canvas" id="causal-visual-canvas"></div><div class="causal-visual-footer"><button class="ghost compact" id="causal-map-show-more" type="button" hidden>Show more stable objects</button><button class="ghost compact" id="causal-map-reset" type="button" hidden>Reset view</button></div></section>
               <aside class="causality-detail" id="causality-detail" tabindex="-1" aria-live="polite"><div class="empty-state">Select a stable node or edge to inspect its references and synchronized story selection.</div></aside>
             </div>
             <div class="causality-diagnostics" id="causality-diagnostics"></div>
@@ -1023,5 +1031,6 @@
   <script src="/m6-status.js" defer></script>
   <script src="/public-docs.js" defer></script>
   <script src="/character-engine.js" defer></script>
+  <script src="/causality-map.js" defer></script>
 </body>
 </html>
