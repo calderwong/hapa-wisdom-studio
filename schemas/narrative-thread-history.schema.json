@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/narrative-thread-history.schema.json",
+  "title": "Hapa Narrative Thread History v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "projectId", "recordCount", "records", "authority", "truthBoundary", "historyDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.narrative-thread-history.v1"},
+    "projectId": {"type": "string"},
+    "recordCount": {"type": "integer", "minimum": 0},
+    "records": {"type": "array", "items": {"$ref": "narrative-thread-record.schema.json"}},
+    "authority": {"$ref": "narrative-thread-record.schema.json#/$defs/authority"},
+    "truthBoundary": {"type": "string"},
+    "historyDigest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

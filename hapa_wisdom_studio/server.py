@@ -127,6 +127,7 @@ from .mode_orchestrator import (
     mode_orchestration_readiness,
 )
 from .mode_surfaces import handle_mode_get, handle_mode_post
+from .narrative_threads import NarrativeThreadError, NarrativeThreadStore
 from .opportunity_workflow import OpportunityWorkflowError, OpportunityWorkflowStore
 from .readiness import ALL_MODES, UnavailableModeError, current_readiness
 from .reverse_outline import (
@@ -280,6 +281,8 @@ CAPABILITIES = {
         "deterministic-causality-graph-replay-and-recovery", "body-free-causality-selection-sync",
         "append-only-story-discourse-temporal-models", "body-free-temporal-workspace",
         "deterministic-temporal-model-replay", "inspectable-temporal-conflict-tickets",
+        "append-only-narrative-thread-ledger", "source-linked-promise-thread-workspace",
+        "deterministic-narrative-thread-replay", "inspectable-narrative-thread-alerts",
         "body-free-project-agent-telemetry", "project-scoped-cost-to-gain-observability",
         "agent-runtime-degraded-state-visibility",
         "applicable-stack-parity-audit", "standard-smoke-receipt",
@@ -324,6 +327,7 @@ CAPABILITIES = {
         "semanticQuality": "The gate evaluates caller-supplied synthetic public semantic extraction suites and publishes one digest-pinned repository self-check. A passing reference certifies only deterministic harness replay; it never certifies the selected provider, active model, a manuscript, or Avatar participation.",
         "causalityGraphs": "Typed causal nodes and edges are candidate analysis over sealed semantic or explicit inputs. Every link remains evidence-, manuscript-, hierarchy-, and story-object-bound; weak and-then adjacency is never promoted to causation. Append, replay, and recovery never mutate canon, the accepted manuscript head, source prose, or Avatar participation.",
         "temporalModels": "Story chronology and manuscript/discourse order remain separate sealed projections. Character and world overlays use exact Story Object IDs; conflict tickets are inspectable candidate-analysis records. Reads and replay never resolve tickets, mutate canon, move the accepted manuscript head, expose raw prose, or claim human or Avatar judgment.",
+        "narrativeThreads": "Promise, question, and M.I.C.E. states are evidence-bound interpretations with explicit human or provider provenance. Dormancy, false-promise, and scale alerts are deterministic consequences of recorded metadata, not literary judgments. Studio reads and replay never alter source, Story state, canon, or the accepted manuscript head.",
         "agentTelemetry": "Read-only project aggregates expose sealed provider/model identities, elapsed-time availability, Experience-recorded cost-to-gain, calibration, regression, and explicit runtime slow/degraded/offline states. Prompt bodies, source prose, provider responses, credentials, absolute custody paths, and inferred token counts remain absent. Hapa Wisdom Studio owns its record projection; Hapa Telemetry Node is an optional ecosystem subscriber, never a runtime dependency.",
         "stackParity": "Python core, loopback API, JSON CLI, browser UI, SQLite, macOS desktop lifecycle, tests, the optional oMLX adapter, the bounded in-app documentation viewer, and the canonical structured smoke receipt are shipped applicable surfaces. Unity is absent and non-applicable.",
         "publicDocs": "Authenticated, same-origin reads expose only an explicit packaged allowlist of repository documentation. Callers cannot submit paths, render document HTML, reach private custody, obtain credentials or absolute filesystem locations, or gain mutation authority.",
@@ -2080,6 +2084,31 @@ class WisdomHandler(BaseHTTPRequestHandler):
             )
 
     @staticmethod
+    def _narrative_thread_query(query: dict[str, list[str]], label: str) -> None:
+        if query:
+            raise NarrativeThreadError(
+                "narrative_thread_input_invalid",
+                f"{label} does not accept query fields",
+                status=400,
+            )
+
+    def _require_empty_narrative_thread_get_body(self) -> None:
+        try:
+            length = int(self.headers.get("Content-Length", "0") or "0")
+        except ValueError as error:
+            raise NarrativeThreadError(
+                "narrative_thread_input_invalid",
+                "narrative thread reads require an empty request body",
+                status=400,
+            ) from error
+        if length != 0:
+            raise NarrativeThreadError(
+                "narrative_thread_input_invalid",
+                "narrative thread reads require an empty request body",
+                status=400,
+            )
+
+    @staticmethod
     def _blind_evaluation_query(
         query: dict[str, list[str]],
         label: str,
@@ -2252,6 +2281,7 @@ class WisdomHandler(BaseHTTPRequestHandler):
                 or "/evidence-anchors" in path
                 or "/causality-graphs" in path
                 or "/temporal-models" in path
+                or "/narrative-threads" in path
                 or "/blind-evaluations" in path
                 or "/reader-profiles" in path
                 or "/subdeck-taxonomy" in path
@@ -2799,6 +2829,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
             self._json(error.status, error.document())
         except TemporalModelError as error:
             self._json(error.status, error.document())
+        except NarrativeThreadError as error:
+            self._json(error.status, error.document())
         except BlindEvaluationError as error:
             self._json(error.status, error.document())
         except ArtifactStoreError as error:
@@ -3083,6 +3115,22 @@ class WisdomHandler(BaseHTTPRequestHandler):
                 raise TemporalModelError(
                     "temporal_model_route_unknown",
                     "temporal model read route does not exist",
+                    status=404,
+                )
+        elif suffix == "narrative-threads":
+            self._require_empty_narrative_thread_get_body()
+            self._narrative_thread_query(query, "narrative thread read")
+            store = NarrativeThreadStore(studio.db)
+            if len(parts) == 4:
+                item = store.projection(project_id)
+            elif len(parts) == 5 and parts[4] == "history":
+                item = store.history(project_id)
+            elif len(parts) == 5 and parts[4] == "replay":
+                item = store.replay(project_id)
+            else:
+                raise NarrativeThreadError(
+                    "narrative_thread_route_unknown",
+                    "narrative thread read route does not exist",
                     status=404,
                 )
         elif suffix == "reader-profiles":
@@ -3832,6 +3880,11 @@ class WisdomHandler(BaseHTTPRequestHandler):
                     set(),
                     "temporal model mutation",
                 )
+            if "/narrative-threads" in path and parsed.query:
+                self._narrative_thread_query(
+                    urllib.parse.parse_qs(parsed.query, keep_blank_values=True),
+                    "narrative thread mutation",
+                )
             if (
                 "/blind-evaluations" in path or "/reader-profiles" in path
             ) and parsed.query:
@@ -3897,6 +3950,12 @@ class WisdomHandler(BaseHTTPRequestHandler):
                     raise TemporalModelError(
                         "temporal_model_input_invalid",
                         "temporal model mutation requires one valid JSON object",
+                        status=400,
+                    ) from error
+                if "/narrative-threads" in path:
+                    raise NarrativeThreadError(
+                        "narrative_thread_input_invalid",
+                        "narrative thread mutation requires one valid JSON object",
                         status=400,
                     ) from error
                 if "/blind-evaluations" in path or "/reader-profiles" in path:
@@ -4367,6 +4426,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
             self._json(error.status, error.document())
         except TemporalModelError as error:
             self._json(error.status, error.document())
+        except NarrativeThreadError as error:
+            self._json(error.status, error.document())
         except BlindEvaluationError as error:
             self._json(error.status, error.document())
         except ArtifactStoreError as error:
@@ -4672,6 +4733,12 @@ class WisdomHandler(BaseHTTPRequestHandler):
             raise TemporalModelError(
                 "temporal_model_route_unknown",
                 "temporal model Studio API is read-only; mutation route does not exist",
+                status=404,
+            )
+        if len(parts) >= 4 and parts[3] == "narrative-threads":
+            raise NarrativeThreadError(
+                "narrative_thread_route_unknown",
+                "narrative thread Studio API is read-only; mutation route does not exist",
                 status=404,
             )
         if len(parts) >= 4 and parts[3] == "evidence-anchors":

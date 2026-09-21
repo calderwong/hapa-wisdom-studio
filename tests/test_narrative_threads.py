@@ -74,7 +74,7 @@ class NarrativeThreadTests(unittest.TestCase):
         self.db.connection.execute("UPDATE narrative_thread_streams SET head_projection_digest=? WHERE project_id=?",("f"*64,self.pid)); self.db.connection.commit(); self.assertFalse(self.store.replay(self.pid)["healthy"])
 
     def test_closed_schemas_parse(self):
-        for name in ("narrative-thread-command.schema.json","narrative-thread-record.schema.json","narrative-thread-projection.schema.json","narrative-thread-replay.schema.json"):
+        for name in ("narrative-thread-command.schema.json","narrative-thread-record.schema.json","narrative-thread-projection.schema.json","narrative-thread-history.schema.json","narrative-thread-replay.schema.json"):
             schema=json.loads((ROOT/"schemas"/name).read_text()); self.assertFalse(schema["additionalProperties"])
 
 if __name__=="__main__":unittest.main()

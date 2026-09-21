@@ -1267,6 +1267,25 @@ positions, durations, frequencies, references, truth states, provenance, and
 authority—never manuscript prose. See `docs/TIMELINE_WORKSPACE.md` for the UI,
 state, source-navigation, and evidence-class contract.
 
+## Narrative promise and M.I.C.E. thread reads
+
+The authenticated Story World → Promise threads surface reads the existing
+append-only narrative-thread ledger without exposing a browser mutation route.
+It preserves human-confirmed interpretation versus provider hypothesis and keeps
+source-text evidence separate from the interpretive state it supports.
+
+| Purpose | Authenticated API |
+| --- | --- |
+| Read current thread projection and deterministic alerts | `GET /v1/projects/{projectId}/narrative-threads` |
+| Read the immutable global/thread history and exact evidence | `GET /v1/projects/{projectId}/narrative-threads/history` |
+| Replay source bindings, closure order, and projection head | `GET /v1/projects/{projectId}/narrative-threads/replay` |
+
+All three routes require an empty body and reject every query field. Unknown
+projects and paths fail closed; POST is intentionally unavailable. Projection,
+history, and replay never update source, Story Objects, canon, an accepted head,
+or an external system. See `docs/PROMISE_THREAD_WORKSPACE.md` for status language,
+nested/braid rules, alert meaning, exact-source navigation, and recovery states.
+
 ## All-Card answer coverage
 
 The Card Reasoning Lab includes a separate all-Card coverage dashboard. Its v2

@@ -1307,6 +1307,9 @@ Authenticated:
 - `GET /v1/projects/{id}/temporal-models/{modelId}/history`
 - `GET /v1/projects/{id}/temporal-models/{modelId}/tickets`
 - `GET /v1/projects/{id}/temporal-models/{modelId}/replay`
+- `GET /v1/projects/{id}/narrative-threads`
+- `GET /v1/projects/{id}/narrative-threads/history`
+- `GET /v1/projects/{id}/narrative-threads/replay`
 - `GET|POST /v1/projects/{id}/reader-profiles`
 - `GET /v1/projects/{id}/reader-profiles/{profileId}`
 - `POST /v1/projects/{id}/reader-profiles/{profileId}/revisions`

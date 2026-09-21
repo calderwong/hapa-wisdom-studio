@@ -194,6 +194,33 @@ determinism, zero ledger writes, and no canon or accepted-head mutation. The
 surface remains usable at narrow viewport sizes and documents its full evidence
 and recovery contract in `docs/TIMELINE_WORKSPACE.md`.
 
+### Promise and M.I.C.E. thread ledger (wis-055)
+
+Evidence Class: exact source-text spans supporting a human-confirmed
+interpretation or provider hypothesis in an immutable narrative-thread record.
+Source evidence does not itself prove that a promise exists, succeeds, or fails.
+Open and progress are labeled as recorded unresolved states; a missing row is
+“no evidence,” never an inferred resolution. Payoff remains terminal while
+fulfilled, partial, false-promise, and uncertain assessments remain distinct.
+
+The primary table keeps status, identity/statement, hybrid type and parent link,
+current scene, evidence count, and alert links visible. Search and type/state
+filters preserve matching/recorded counts. The alternate braid uses only exact
+parent IDs and shared scene/evidence identities. Parent/child navigation and the
+open → progress → payoff history expose the current residual, predecessor, and
+successor for every state; no layout invents a missing transition.
+
+Dormant, false-promise, and scale-mismatch tickets link exact thread, scene,
+record, and evidence digests and state that they are deterministic metadata
+conclusions rather than literary verdicts. Evidence buttons re-fetch and
+revalidate project, manuscript version/digest, chunk/digest, offsets, quote, and
+hierarchy before opening source. Loading, empty, no-match, unavailable/no-
+fallback, stale-source, selected, retry, replay-pending/pass/failure states are
+explicit. Replay must preserve the visible projection digest and record count,
+proving no ledger write while confirming source bindings, closure order, and
+no canon or accepted-head mutation. Controls are keyboard operable, targets are
+at least 44px, content scrollers are contained, and the narrow layout stacks.
+
 ## Learn: experimentation without statistical theater
 First screen: recent experiment + "Try a bounded comparison". Setup, run,
 compare, decide, receipt is one flow (UX-006); no conditional-Elo prerequisite.

@@ -13,6 +13,7 @@ COMMAND_VERSION = "hapa.narrative-thread-command.v1"
 RECORD_VERSION = "hapa.narrative-thread-record.v1"
 PROJECTION_VERSION = "hapa.narrative-thread-projection.v1"
 REPLAY_VERSION = "hapa.narrative-thread-replay.v1"
+HISTORY_VERSION = "hapa.narrative-thread-history.v1"
 THREAD_TYPES = {"milieu", "inquiry", "character", "event", "promise", "question"}
 
 AUTHORITY = {
@@ -276,11 +277,23 @@ class NarrativeThreadStore:
         return {"record":record,"projection":after,"idempotent":False}
 
     def projection(self,project_id:str)->dict[str,Any]:
+        if self.db.one("SELECT 1 FROM projects WHERE id=?",(project_id,)) is None:
+            raise NarrativeThreadError("narrative_thread_project_unknown","project does not exist",status=404)
         records=self._records(project_id); projection=self._projection(project_id,records); stream=self.db.one("SELECT * FROM narrative_thread_streams WHERE project_id=?",(project_id,))
         if records and (stream is None or stream["head_record_id"]!=projection["headRecordId"] or stream["head_record_digest"]!=projection["headRecordDigest"] or stream["head_projection_digest"]!=projection["projectionDigest"]): raise NarrativeThreadError("narrative_thread_projection_drift","thread projection head drifted")
         return projection
 
+    def history(self,project_id:str)->dict[str,Any]:
+        records=self._records(project_id) if self.db.one("SELECT 1 FROM projects WHERE id=?",(project_id,)) is not None else None
+        if records is None:
+            raise NarrativeThreadError("narrative_thread_project_unknown","project does not exist",status=404)
+        history={"schemaVersion":HISTORY_VERSION,"projectId":project_id,"recordCount":len(records),"records":records,"authority":copy.deepcopy(AUTHORITY),"truthBoundary":TRUTH_BOUNDARY}
+        history["historyDigest"]=_digest(history)
+        return history
+
     def replay(self,project_id:str)->dict[str,Any]:
+        if self.db.one("SELECT 1 FROM projects WHERE id=?",(project_id,)) is None:
+            raise NarrativeThreadError("narrative_thread_project_unknown","project does not exist",status=404)
         try:
             projection=self.projection(project_id); healthy=True; observations=[{"code":"history-source-bindings","passed":True,"detail":"Record, scene, source, semantic, and temporal bindings replayed."},{"code":"closure-order","passed":True,"detail":"Nested thread closure order replayed."},{"code":"projection-head","passed":True,"detail":"Projection head matches immutable history."}]
         except NarrativeThreadError as error:
@@ -288,4 +301,4 @@ class NarrativeThreadStore:
         replay={"schemaVersion":REPLAY_VERSION,"projectId":project_id,"healthy":healthy,"projection":projection,"observations":observations,"authority":copy.deepcopy(AUTHORITY),"truthBoundary":TRUTH_BOUNDARY}; replay["replayDigest"]=_digest(replay); return replay
 
 
-__all__=["AUTHORITY","COMMAND_VERSION","NarrativeThreadError","NarrativeThreadStore","PROJECTION_VERSION","RECORD_VERSION","REPLAY_VERSION","validate_narrative_thread_command"]
+__all__=["AUTHORITY","COMMAND_VERSION","HISTORY_VERSION","NarrativeThreadError","NarrativeThreadStore","PROJECTION_VERSION","RECORD_VERSION","REPLAY_VERSION","validate_narrative_thread_command"]

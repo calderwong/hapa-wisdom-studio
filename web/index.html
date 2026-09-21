@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="/character-engine.css">
   <link rel="stylesheet" href="/causality-map.css">
   <link rel="stylesheet" href="/timeline-workspace.css">
+  <link rel="stylesheet" href="/promise-threads.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to studio workspace</a>
@@ -155,7 +156,7 @@
       </section>
 
       <section class="view" id="view-story" aria-labelledby="view-story-title" hidden>
-        <div class="section-header"><div><p class="eyebrow">ONE SOURCE · MANY PROJECTIONS</p><h2 id="view-story-title" tabindex="-1">Story World</h2></div><div class="segmented" id="story-tabs" role="group" aria-label="Story World projection"><button class="active" type="button" data-type="scene" aria-pressed="true">Scenes</button><button type="button" data-type="character" aria-pressed="false">Characters</button><button type="button" data-type="plot_point" aria-pressed="false">Plot</button><button type="button" data-type="timeline_event" aria-pressed="false">Timeline</button></div></div>
+        <div class="section-header"><div><p class="eyebrow">ONE SOURCE · MANY PROJECTIONS</p><h2 id="view-story-title" tabindex="-1">Story World</h2></div><div class="segmented" id="story-tabs" role="group" aria-label="Story World projection"><button class="active" type="button" data-type="scene" aria-pressed="true">Scenes</button><button type="button" data-type="character" aria-pressed="false">Characters</button><button type="button" data-type="plot_point" aria-pressed="false">Plot</button><button type="button" data-type="timeline_event" aria-pressed="false">Timeline</button><button type="button" data-type="promise_thread" aria-pressed="false">Promise threads</button></div></div>
         <section class="character-engine panel" id="character-engine" aria-labelledby="character-engine-title" hidden>
           <header class="character-engine-header">
             <div><p class="kicker">CHARACTER ENGINE · APPEND-ONLY PROFILE</p><h3 id="character-engine-title" tabindex="-1">Character workspace</h3></div>
@@ -195,6 +196,28 @@
           </div>
           <section class="timeline-conflicts" aria-labelledby="timeline-conflicts-title"><div class="timeline-section-head"><div><p class="kicker">DETERMINISTIC DIAGNOSTICS · REVIEW-ONLY</p><h4 id="timeline-conflicts-title">Contradiction tickets</h4></div><label for="timeline-ticket-status"><span>Status</span><select id="timeline-ticket-status"><option value="">All statuses</option><option value="open">Open</option><option value="acknowledged">Acknowledged</option><option value="resolved">Resolved</option><option value="dismissed">Dismissed</option></select></label></div><div class="timeline-conflict-layout"><nav id="timeline-ticket-list" aria-label="Temporal contradiction tickets"><div class="empty-state">No temporal model loaded.</div></nav><article id="timeline-ticket-detail" tabindex="-1" aria-live="polite"><div class="empty-state">Select a ticket to inspect exact affected IDs, observation codes, sources, review history, and authority.</div></article></div></section>
           <p class="timeline-replay-status" id="timeline-replay-status" role="status" aria-live="polite">Replay has not been verified in this session.</p>
+        </section>
+        <section class="panel promise-thread-panel" id="promise-thread-panel" aria-labelledby="promise-thread-title" aria-describedby="promise-thread-boundary" hidden>
+          <header class="panel-heading promise-thread-heading">
+            <div><p class="kicker">PROMISES · QUESTIONS · M.I.C.E. · READ ONLY</p><h3 id="promise-thread-title">Promise thread ledger</h3></div>
+            <div class="promise-thread-actions"><span class="status-dot amber" id="promise-thread-status" role="status" aria-live="polite">Choose Promise threads to load the ledger.</span><button class="ghost compact" id="promise-thread-refresh" type="button">Refresh</button><button class="secondary compact" id="promise-thread-replay" type="button" disabled>Verify replay</button></div>
+          </header>
+          <p class="promise-thread-boundary" id="promise-thread-boundary"><strong>Recorded interpretation, not automatic literary truth.</strong> Open and progress mean an evidence-backed thread remains unresolved. Payoff is terminal, but fulfilled, partial, false-promise, and uncertain assessments stay distinct. Missing records remain “no evidence,” never silently “resolved.”</p>
+          <div class="promise-thread-toolbar">
+            <div class="segmented promise-thread-view-tabs" role="group" aria-label="Promise thread view"><button class="active" type="button" data-promise-thread-view="ledger" aria-pressed="true">Ledger</button><button type="button" data-promise-thread-view="braid" aria-pressed="false">Nested braid</button></div>
+            <label><span>Find thread</span><input id="promise-thread-search" type="search" autocomplete="off" placeholder="Title, statement, ID, scene, or type"></label>
+            <label><span>Thread type</span><select id="promise-thread-type-filter"><option value="all">All types</option><option value="promise">Promise</option><option value="question">Question</option><option value="milieu">Milieu</option><option value="inquiry">Inquiry</option><option value="character">Character</option><option value="event">Event</option></select></label>
+            <label><span>Resolution state</span><select id="promise-thread-state-filter"><option value="all">All states</option><option value="unresolved">Unresolved · open/progress</option><option value="payoff">Payoff recorded</option><option value="attention">Has deterministic alert</option></select></label>
+            <span class="promise-thread-count" id="promise-thread-count" role="status" aria-live="polite">Waiting for an evidence ledger</span>
+          </div>
+          <div class="promise-thread-summary" id="promise-thread-summary"></div>
+          <div class="promise-thread-main" id="promise-thread-main" aria-live="polite" aria-busy="false">
+            <section class="promise-thread-ledger" id="promise-thread-ledger" aria-labelledby="promise-thread-ledger-title"><div class="promise-thread-section-head"><div><p class="kicker">TABLE FIRST · SOURCE LINKED</p><h4 id="promise-thread-ledger-title">Thread status ledger</h4></div><span>State order is explicit; absence of a row is missing evidence.</span></div><div class="promise-thread-table-wrap"><table><thead><tr><th scope="col">State</th><th scope="col">Thread</th><th scope="col">Types / nesting</th><th scope="col">Current scene</th><th scope="col">Evidence / attention</th></tr></thead><tbody id="promise-thread-rows"><tr><td colspan="5"><div class="empty-state">Choose Promise threads to load exact ledger records.</div></td></tr></tbody></table></div></section>
+            <section class="promise-thread-braid" id="promise-thread-braid" aria-labelledby="promise-thread-braid-title" hidden><div class="promise-thread-section-head"><div><p class="kicker">EXPLICIT PARENT LINKS · SHARED SCENES</p><h4 id="promise-thread-braid-title">Nested and braided threads</h4></div><span>Nesting uses parent IDs. A braid appears only when exact scene or evidence identities overlap.</span></div><div class="promise-thread-braid-list" id="promise-thread-braid-list"></div></section>
+            <aside class="promise-thread-detail" id="promise-thread-detail" tabindex="-1" aria-live="polite"><div class="empty-state">Select a thread to inspect its open/progress/payoff history, exact evidence, provenance, parent/child links, and successor state.</div></aside>
+          </div>
+          <section class="promise-thread-alerts" aria-labelledby="promise-thread-alerts-title"><div class="promise-thread-section-head"><div><p class="kicker">DETERMINISTIC SIGNALS · NOT LITERARY VERDICTS</p><h4 id="promise-thread-alerts-title">Dormancy and payoff tickets</h4></div><span>Every ticket links its exact thread, scene, record, and evidence digest.</span></div><div class="promise-thread-alert-layout"><nav id="promise-thread-alert-list" aria-label="Narrative thread alerts"><div class="empty-state">No ledger loaded.</div></nav><article id="promise-thread-alert-detail" tabindex="-1" aria-live="polite"><div class="empty-state">Select a ticket to inspect the recorded inputs and bounded deterministic conclusion.</div></article></div></section>
+          <p class="promise-thread-replay-status" id="promise-thread-replay-status" role="status" aria-live="polite">Replay has not been verified in this session.</p>
         </section>
         <section class="panel memory-inspector-panel" id="memory-inspector" aria-labelledby="memory-inspector-title">
           <div class="panel-heading memory-inspector-heading"><div><p class="kicker">ACTUAL · RED · BLUE · GREEN · PERSPECTIVE</p><h3 id="memory-inspector-title">Memory Inspector</h3></div><div class="button-row"><span class="status-dot amber" id="memory-inspector-status" role="status" aria-live="polite">Loading authoritative stores…</span><button class="ghost compact" id="memory-inspector-refresh" type="button">Refresh inspector</button></div></div>
@@ -1057,5 +1080,6 @@
   <script src="/character-engine.js" defer></script>
   <script src="/causality-map.js" defer></script>
   <script src="/timeline-workspace.js" defer></script>
+  <script src="/promise-threads.js" defer></script>
 </body>
 </html>

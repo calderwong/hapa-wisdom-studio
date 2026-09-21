@@ -39,6 +39,13 @@ Closed contracts:
 
 Focused verification is in `tests/test_narrative_threads.py`.
 
-## Integration hooks still required
+## Studio integration
 
-The shared service surfaces were intentionally untouched. Integration should instantiate the store; add authenticated append/projection/replay/history API and CLI parity; construct provider provenance from trusted executor context; register schemas and tables in node metadata and backup/recovery; and add a scene-linked UI for thread lanes, hybrid filters, nested closure order, uncertainty, and evidence-backed alerts. Semantic distillation may propose hypotheses, but no automated route may confirm a thread, judge a payoff, mutate a Scene, or promote canon.
+The Studio now exposes authenticated, body-free, project-scoped read routes for
+projection, history, and replay, plus a scene/source-linked Promise thread
+workspace with hybrid filters, nested closure order, exact braid overlaps,
+uncertainty, provenance, residual/successor links, and evidence-backed alerts.
+The browser routes are deliberately read-only. Core/store append remains the
+mutation boundary so provider provenance must still come from trusted executor
+context; no automated route may confirm a thread, judge a payoff, mutate a
+Scene, or promote canon. See `docs/PROMISE_THREAD_WORKSPACE.md`.
