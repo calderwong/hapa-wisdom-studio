@@ -1,4 +1,4 @@
-const state = { projects: [], projectId: localStorage.getItem('hapa-wisdom-project') || null, cards: [], decks: [], selectedCardId: localStorage.getItem('hapa-wisdom-card') || 'NAR-007', workspace: null, hierarchy: null, manuscriptVersion: null, manuscriptUnits: [], selectedHierarchyUnitId: null, storyType: 'scene', storyObjects: [], storyObjectIndex: [], selectedStoryObjectId: null, capabilities: null, readiness: null, providers: null, providerBusy: false, activationBundles: null, cardRelationships: null, tagRegistry: null, subdeckTaxonomy: null, cardQuality: null, semanticQualityReport: null, semanticQualityLoading: false, causalityGraphs: [], causalityGraph: null, selectedCausalityGraphId: null, selectedCausalityTarget: null, causalityBusy: false, causalitySync: {hierarchyUnitIds:[], storyObjectIds:[]}, cardAnswerCoverage: null, agentRegistry: null, agentResolutions: [], avatarExecutor: null, storyArtifacts: null, storyArtifactCatalog: [], selectedStoryArtifactId: null, selectedStoryArtifactDetail: null, storyboardGenerationInputs: null, storyboardFocusSemanticQueue: null, storyboardWorkbenchTemplate: null, storyboardWorkbenchCommands: null, storyboardWorkbenchOperation: 'edit', storyboardWorkbenchDraft: null, storyboardWorkbenchStagedHistory: [], reverseOutline: null, reverseOutlinePlans: null, reverseOutlineGroupId: null, reverseOutlineOriginalOrder: [], reverseOutlineOrder: [], reverseOutlineMoveHistory: [], selectedReverseOutlineCardId: null, draggedReverseOutlineUnitId: null, distillationPlan: null, semanticQueue: null, semanticReviewProjection: null, semanticReviewSelection: [], semanticReviewTypeOptions: {storyObjectTypes:[], relationshipTypes:[]}, incrementalDistillationPlan: null, incrementalDistillationRun: null, incrementalDistillationRunId: null, incrementalDistillationBusy: false, revisionPass: null, revisionPassTargets: null, revisionPassHistory: null, revisionHead: null, revisionBranches: null, revisionBranch: null, revisionHeadHistory: null, selectedRevisionBranchId: null, revisionDiffContents: {}, patchPreviews: null, selectedPatchPreviewId: null, patchPreview: null, patchPreviewTemplate: null, patchPreviewDraftMode: null, patchPreviewDraftDiffId: null, partialMerges: null, selectedPartialMergeId: null, partialMerge: null, partialMergeTemplate: null, partialMergeDraftMode: null, writerAcceptedPlans: [], writerPlanId: null, writerPreviewId: null, writerTemplate: null, writerGenerations: null, continuitySentinels: null, continuitySentinelTemplate: null, continuitySentinelVariant: null, continuitySentinelCandidateText: null, readerProfiles: [], blindSessions: [], selectedBlindSessionId: null, blindSession: null, blindPacket: null, blindVersionOptions: [] };
+const state = { projects: [], projectId: localStorage.getItem('hapa-wisdom-project') || null, cards: [], decks: [], selectedCardId: localStorage.getItem('hapa-wisdom-card') || 'NAR-007', workspace: null, opportunities: null, selectedOpportunityId: null, hierarchy: null, manuscriptVersion: null, manuscriptUnits: [], selectedHierarchyUnitId: null, storyType: 'scene', storyObjects: [], storyObjectIndex: [], selectedStoryObjectId: null, capabilities: null, readiness: null, providers: null, providerBusy: false, activationBundles: null, cardRelationships: null, tagRegistry: null, subdeckTaxonomy: null, cardQuality: null, semanticQualityReport: null, semanticQualityLoading: false, causalityGraphs: [], causalityGraph: null, selectedCausalityGraphId: null, selectedCausalityTarget: null, causalityBusy: false, causalitySync: {hierarchyUnitIds:[], storyObjectIds:[]}, cardAnswerCoverage: null, agentRegistry: null, agentResolutions: [], avatarExecutor: null, storyArtifacts: null, storyArtifactCatalog: [], selectedStoryArtifactId: null, selectedStoryArtifactDetail: null, storyboardGenerationInputs: null, storyboardFocusSemanticQueue: null, storyboardWorkbenchTemplate: null, storyboardWorkbenchCommands: null, storyboardWorkbenchOperation: 'edit', storyboardWorkbenchDraft: null, storyboardWorkbenchStagedHistory: [], reverseOutline: null, reverseOutlinePlans: null, reverseOutlineGroupId: null, reverseOutlineOriginalOrder: [], reverseOutlineOrder: [], reverseOutlineMoveHistory: [], selectedReverseOutlineCardId: null, draggedReverseOutlineUnitId: null, distillationPlan: null, semanticQueue: null, semanticReviewProjection: null, semanticReviewSelection: [], semanticReviewTypeOptions: {storyObjectTypes:[], relationshipTypes:[]}, incrementalDistillationPlan: null, incrementalDistillationRun: null, incrementalDistillationRunId: null, incrementalDistillationBusy: false, revisionPass: null, revisionPassTargets: null, revisionPassHistory: null, revisionHead: null, revisionBranches: null, revisionBranch: null, revisionHeadHistory: null, selectedRevisionBranchId: null, revisionDiffContents: {}, patchPreviews: null, selectedPatchPreviewId: null, patchPreview: null, patchPreviewTemplate: null, patchPreviewDraftMode: null, patchPreviewDraftDiffId: null, partialMerges: null, selectedPartialMergeId: null, partialMerge: null, partialMergeTemplate: null, partialMergeDraftMode: null, writerAcceptedPlans: [], writerPlanId: null, writerPreviewId: null, writerTemplate: null, writerGenerations: null, continuitySentinels: null, continuitySentinelTemplate: null, continuitySentinelVariant: null, continuitySentinelCandidateText: null, readerProfiles: [], blindSessions: [], selectedBlindSessionId: null, blindSession: null, blindPacket: null, blindVersionOptions: [] };
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const esc = (value = '') => String(value).replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
@@ -20,6 +20,7 @@ let pendingGuardAction = null;
 const selectionRequestGenerations = new Map();
 let cardSelectionTrigger = null;
 let storySelectionTrigger = null;
+let opportunitySelectionTrigger = null;
 function beginSelectionRequest(surface, recordId) {
   const generation = (selectionRequestGenerations.get(surface)?.generation || 0) + 1;
   const request = {generation, recordId}; selectionRequestGenerations.set(surface, request); return request;
@@ -39,6 +40,7 @@ function openSelectionSheet(dialogSelector, trigger, titleSelector = '[data-insp
   focusSoon($(titleSelector, dialog) || $('button', dialog));
   if (dialogSelector === '#card-inspector-dialog') cardSelectionTrigger = trigger || document.activeElement;
   if (dialogSelector === '#story-inspector-dialog') storySelectionTrigger = trigger || document.activeElement;
+  if (dialogSelector === '#opportunity-inspector-dialog') opportunitySelectionTrigger = trigger || document.activeElement;
 }
 function unicodeOffsetToCodeUnit(value, codePointOffset) {
   let codePoints = 0; let codeUnits = 0;
@@ -795,10 +797,13 @@ function bindNavigation() {
   });
   $('#card-inspector-close').addEventListener('click', () => $('#card-inspector-dialog').close());
   $('#story-inspector-close').addEventListener('click', () => $('#story-inspector-dialog').close());
+  $('#opportunity-inspector-close').addEventListener('click', () => $('#opportunity-inspector-dialog').close());
   $('#card-inspector-dialog').addEventListener('close', () => focusSoon(cardSelectionTrigger));
   $('#story-inspector-dialog').addEventListener('close', () => focusSoon(storySelectionTrigger));
+  $('#opportunity-inspector-dialog').addEventListener('close', () => focusSoon(opportunitySelectionTrigger));
   activateView(hashView() || localStorage.getItem(navigationStorageKey()) || 'studio', {focus:false,writeHash:false});
   $('#refresh-button').addEventListener('click', refreshAll);
+  $('#opportunity-recover').addEventListener('click', recoverOpportunities);
   $$('#story-tabs button').forEach(button => button.addEventListener('click', async () => {
     $$('#story-tabs button').forEach(item => { const selected = item === button; item.classList.toggle('active', selected); item.setAttribute('aria-pressed', String(selected)); }); state.storyType = button.dataset.type; await loadStory();
   }));
@@ -4903,7 +4908,71 @@ async function replayBlindEvaluation() {
   catch (error) { toast(error.message); }
 }
 
-async function loadChanges(){ if(!state.projectId)return; try { state.workspace=await api(`/v1/projects/${state.projectId}/workspace`); const groups={observed:[],queued:[],active:[],validated:[]}; (state.workspace.tickets||[]).forEach(ticket=>{const key=groups[ticket.status]?ticket.status:'observed';groups[key].push(ticket);}); const labels={observed:'Observed',queued:'Queued',active:'Active / Trial',validated:'Validated'}; $('#change-board').innerHTML=Object.entries(groups).map(([key,items])=>`<section class="lane"><h3>${labels[key]} · ${items.length}</h3>${items.map(ticket=>`<article class="ticket"><span class="priority">P${Math.round(ticket.priority)}</span><br><b>${esc(ticket.title)}</b><p>${esc(ticket.scope)} · ${esc(ticket.dependency_status)}</p></article>`).join('')}</section>`).join(''); } catch(error){toast(error.message);} }
+const opportunityLabels = {observed:'Observed',eligible:'Eligible',queued:'Queued',active:'Active',trial:'Trial',validated:'Validated',blocked:'Blocked',deferred:'Deferred',rejected:'Rejected'};
+const opportunityNextState = {observed:'eligible',eligible:'queued',queued:'active',active:'trial',trial:'validated',blocked:'eligible',deferred:'eligible'};
+const opportunityNextLabel = {observed:'Mark eligible',eligible:'Queue next',queued:'Start work',active:'Open bounded trial',trial:'Validate outcome',blocked:'Reopen as eligible',deferred:'Return to eligible'};
+
+function opportunityCardMarkup(item, selectedId) {
+  const selected = item.ticketId === selectedId;
+  const next = state.opportunities?.nextAction?.ticketId === item.ticketId;
+  return `<button class="opportunity-card ${selected?'selected':''} ${next?'is-next':''}" type="button" data-opportunity-id="${esc(item.ticketId)}" aria-current="${selected?'true':'false'}"><span><b>${esc(item.title)}</b><em>${next?'NEXT ACTION':esc(opportunityLabels[item.status])}</em></span><small>${esc(item.scope)} · ${esc(item.unitId)}</small><span class="opportunity-card-facts"><i>AUTHOR ${formatNumber(item.authorPriority)}</i><i>${item.dependencyBlocked?'BLOCKED':esc(item.dependencyStatus)}</i><i>${formatNumber(item.eventCount)} EVENTS</i></span></button>`;
+}
+
+function opportunityLaneMarkup(stateId, items) {
+  return `<section class="opportunity-lane" data-state="${esc(stateId)}"><header><span>${esc(opportunityLabels[stateId])}</span><b>${formatNumber(items.length)}</b></header><div>${items.map(item=>opportunityCardMarkup(item,state.selectedOpportunityId)).join('')||'<p>None</p>'}</div></section>`;
+}
+
+function opportunityDetailMarkup(item) {
+  const nextAction = state.opportunities?.nextAction;
+  const isNext = nextAction?.ticketId === item.ticketId;
+  const nextState = opportunityNextState[item.status];
+  const history = item.history.length ? item.history.map(event=>`<li><strong>${esc(opportunityLabels[event.toState])}</strong><span>${esc(event.reason)}</span><small>${esc(event.actorId)} · ${esc(event.createdAt)} · ${esc(String(event.recordDigest).slice(0,18))}…</small></li>`).join('') : '<li>No workflow decisions yet. The observed source record remains intact.</li>';
+  const actions = [];
+  if (nextState) actions.push(`<button class="primary compact" type="button" data-opportunity-transition="${esc(nextState)}" ${nextState==='active'&&!isNext?'disabled':''}>${esc(opportunityNextLabel[item.status])}</button>`);
+  if (!['validated','rejected','blocked'].includes(item.status)) actions.push('<button class="secondary compact" type="button" data-opportunity-transition="blocked">Block with evidence</button>');
+  if (!['validated','rejected','deferred'].includes(item.status)) actions.push('<button class="ghost compact" type="button" data-opportunity-transition="deferred">Defer visibly</button>');
+  if (!['validated','rejected'].includes(item.status)) actions.push('<button class="ghost compact" type="button" data-opportunity-transition="rejected">Reject and preserve</button>');
+  return `<span class="truth-label">${isNext?'DETERMINISTIC NEXT ACTION':esc(opportunityLabels[item.status])} · APPEND-ONLY</span><h2 data-inspector-title tabindex="-1">${esc(item.title)}</h2><div class="selection-meaning"><span>Practical meaning</span><p>${esc(isNext?nextAction.reason:`This item remains ${opportunityLabels[item.status].toLowerCase()}. Its history and evidence stay visible even if it is blocked, deferred, or rejected.`)}</p></div><dl class="selection-facts"><div><dt>Narrative unit</dt><dd>${esc(item.scope)} · ${esc(item.unitId)}</dd></div><div><dt>Dependency gate</dt><dd>${item.dependencyBlocked?'Blocked':esc(item.dependencyStatus)}</dd></div><div><dt>Author priority</dt><dd>${formatNumber(item.authorPriority)} · system ${formatNumber(item.systemPriority)}</dd></div><div><dt>Risk / expected gain</dt><dd>${item.regressionRisk??'unknown'} / ${item.expectedGain??'unknown'}</dd></div></dl><section class="selection-next"><h3>One safe next action</h3><label class="opportunity-reason"><span>Decision reason</span><input data-opportunity-reason value="" placeholder="What evidence justifies this workflow decision?"></label><label class="opportunity-priority"><span>Author priority</span><input data-opportunity-priority type="number" min="0" max="100" step="1" value="${esc(item.authorPriority)}"></label><div class="button-row">${actions.join('')}<button class="secondary compact" type="button" data-opportunity-prioritize>Save priority</button></div></section><section class="selection-evidence"><h3>Recorded evidence</h3><pre>${esc(JSON.stringify(item.evidence,null,2))}</pre></section><section class="opportunity-history"><h3>Persistent workflow history</h3><ol>${history}</ol></section><details class="selection-receipt"><summary>Technical receipt</summary><dl><div><dt>Ticket</dt><dd>${esc(item.ticketId)}</dd></div><div><dt>Unit key</dt><dd>${esc(item.unitKey)}</dd></div><div><dt>Tail event</dt><dd>${esc(item.tailEventDigest||'no transition yet')}</dd></div><div><dt>Projection</dt><dd>${esc(item.projectionDigest)}</dd></div><div><dt>Replay</dt><dd>${item.replay.healthy?'HEALTHY':`FAILED · ${esc(item.replay.failures.join(', '))}`}</dd></div></dl></details>`;
+}
+
+function bindOpportunityDetail(root) {
+  if (!root) return;
+  root.querySelectorAll('[data-opportunity-transition]').forEach(button=>button.addEventListener('click',()=>transitionOpportunity(button.dataset.opportunityTransition,root)));
+  root.querySelector('[data-opportunity-prioritize]')?.addEventListener('click',()=>transitionOpportunity(state.opportunities.items.find(item=>item.ticketId===state.selectedOpportunityId)?.status,root,true));
+}
+
+function selectOpportunity(ticketId,{openSheet=false,trigger=null}={}) {
+  const item=state.opportunities?.items.find(value=>value.ticketId===ticketId); if(!item)return;
+  state.selectedOpportunityId=ticketId;
+  $$('.opportunity-card').forEach(card=>{const selected=card.dataset.opportunityId===ticketId;card.classList.toggle('selected',selected);card.setAttribute('aria-current',String(selected));});
+  const html=opportunityDetailMarkup(item);setInspectorHtml(['#opportunity-detail','#opportunity-inspector-dialog-content'],html);
+  bindOpportunityDetail($('#opportunity-detail'));bindOpportunityDetail($('#opportunity-inspector-dialog-content'));
+  if(openSheet)openSelectionSheet('#opportunity-inspector-dialog',trigger);
+}
+
+function renderOpportunityBoard() {
+  const data=state.opportunities; if(!data)return;
+  const primary=['observed','eligible','queued','active','trial','validated'];const attention=['blocked','deferred','rejected'];
+  $('#opportunity-count').textContent=`${formatNumber(data.items.length)} opportunities · ${formatNumber(data.recovery.eventCount)} append-only decisions · WIP ${formatNumber(data.wip.activeUnitCount)}`;
+  const next=data.nextAction;$('#opportunity-next').innerHTML=next?`<span>NEXT</span><strong>${esc(data.items.find(item=>item.ticketId===next.ticketId)?.title||next.ticketId)}</strong><p>${esc(next.reason)}</p><button class="primary compact" type="button" data-open-next>Inspect next action</button>`:'<span>CLEAR</span><strong>No eligible or observed opportunity is waiting</strong><p>Validated and preserved histories remain below.</p>';
+  $('#change-board').innerHTML=`<div class="opportunity-flow">${primary.map(key=>opportunityLaneMarkup(key,data.items.filter(item=>item.status===key))).join('')}</div><details class="opportunity-attention" ${attention.some(key=>data.lanes[key].length)?'open':''}><summary>Blocked, deferred, and rejected · ${formatNumber(attention.reduce((total,key)=>total+data.lanes[key].length,0))}</summary><div>${attention.map(key=>opportunityLaneMarkup(key,data.items.filter(item=>item.status===key))).join('')}</div></details>`;
+  $$('.opportunity-card').forEach(card=>{card.addEventListener('click',()=>selectOpportunity(card.dataset.opportunityId,{openSheet:true,trigger:card}));});
+  $('[data-open-next]')?.addEventListener('click',()=>{const card=$(`.opportunity-card[data-opportunity-id="${CSS.escape(next.ticketId)}"]`);selectOpportunity(next.ticketId,{openSheet:true,trigger:card});});
+  if(!data.items.some(item=>item.ticketId===state.selectedOpportunityId))state.selectedOpportunityId=next?.ticketId||data.items[0]?.ticketId||null;
+  if(state.selectedOpportunityId)selectOpportunity(state.selectedOpportunityId);else setInspectorHtml(['#opportunity-detail','#opportunity-inspector-dialog-content'],'<div class="empty-state">No opportunity records yet. Run a bounded Card evaluation to observe one.</div>');
+}
+
+async function transitionOpportunity(toState,root,priorityOnly=false) {
+  const item=state.opportunities?.items.find(value=>value.ticketId===state.selectedOpportunityId);if(!item)return;
+  const reason=String(root.querySelector('[data-opportunity-reason]')?.value||'').trim();if(!reason)return toast('Record the evidence or reason for this append-only decision.',{assertive:true});
+  const authorPriority=Number(root.querySelector('[data-opportunity-priority]')?.value);
+  try{await api(`/v1/projects/${state.projectId}/opportunities/${encodeURIComponent(item.ticketId)}/transitions`,{method:'POST',body:JSON.stringify({toState:priorityOnly?item.status:toState,reason,authorPriority,expectedTailEventDigest:item.tailEventDigest})});toast(priorityOnly?'Author priority appended':'Workflow decision appended');await loadChanges();}
+  catch(error){toast(error.message,{assertive:true});await loadChanges();}
+}
+
+async function recoverOpportunities(){if(!state.projectId)return;try{const result=await api(`/v1/projects/${state.projectId}/opportunities/recover`,{cache:'no-store'});toast(result.healthy?`Workflow lineage verified · ${formatNumber(result.eventCount)} events`:'Workflow lineage requires attention',{assertive:!result.healthy});await loadChanges();}catch(error){toast(error.message,{assertive:true});}}
+
+async function loadChanges(){if(!state.projectId)return;const panel=$('.opportunity-panel');panel?.setAttribute('aria-busy','true');try{state.opportunities=await api(`/v1/projects/${state.projectId}/opportunities`,{cache:'no-store'});renderOpportunityBoard();}catch(error){state.opportunities=null;$('#change-board').innerHTML=`<div class="empty-state">${esc(error.message)}</div>`;toast(error.message);}finally{panel?.setAttribute('aria-busy','false');}}
 
 async function loadRevisionPass(){
   if(!state.projectId)return;

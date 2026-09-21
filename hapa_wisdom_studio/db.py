@@ -511,6 +511,33 @@ class Database:
               updated_at TEXT NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS opportunity_ticket_events (
+              id TEXT PRIMARY KEY,
+              ticket_id TEXT NOT NULL REFERENCES opportunity_tickets(id),
+              project_id TEXT NOT NULL REFERENCES projects(id),
+              sequence INTEGER NOT NULL,
+              event_type TEXT NOT NULL,
+              from_state TEXT NOT NULL,
+              to_state TEXT NOT NULL,
+              reason TEXT NOT NULL,
+              actor_id TEXT NOT NULL,
+              author_priority REAL NOT NULL,
+              dependency_status TEXT NOT NULL,
+              unit_key TEXT NOT NULL,
+              previous_record_digest TEXT,
+              record_digest TEXT NOT NULL,
+              created_at TEXT NOT NULL,
+              UNIQUE(ticket_id, sequence)
+            );
+            CREATE INDEX IF NOT EXISTS idx_opportunity_ticket_events_project
+              ON opportunity_ticket_events(project_id, created_at, id);
+            CREATE TRIGGER IF NOT EXISTS opportunity_ticket_events_no_update
+            BEFORE UPDATE ON opportunity_ticket_events
+            BEGIN SELECT RAISE(ABORT, 'opportunity workflow events are append-only'); END;
+            CREATE TRIGGER IF NOT EXISTS opportunity_ticket_events_no_delete
+            BEFORE DELETE ON opportunity_ticket_events
+            BEGIN SELECT RAISE(ABORT, 'opportunity workflow events are append-only'); END;
+
             CREATE TABLE IF NOT EXISTS semantic_batches (
               id TEXT PRIMARY KEY,
               project_id TEXT NOT NULL REFERENCES projects(id),
@@ -846,7 +873,7 @@ class Database:
             "source_documents", "manuscript_versions", "chunks", "story_objects",
             "hierarchy_manifests", "hierarchy_corrections",
             "story_object_revisions", "wisdom_answers", "analysis_runs", "card_run_records",
-            "revision_transactions", "proposals", "opportunity_tickets",
+            "revision_transactions", "proposals", "opportunity_tickets", "opportunity_ticket_events",
             "semantic_batches", "semantic_assertions", "semantic_assertion_revisions", "events",
             "story_artifacts", "story_artifact_revisions",
             "semantic_distillation_batches", "semantic_distillation_candidates",

@@ -674,7 +674,21 @@
           </div>
           <p class="fine-print">Creating a branch or diff never changes the accepted manuscript. Only a fresh, explicit human accept decision can append a new accepted version; rejection preserves the complete proposal lineage.</p>
         </section>
-        <div class="kanban" id="change-board"></div>
+        <section class="panel opportunity-panel" aria-labelledby="opportunity-title" aria-busy="false">
+          <div class="panel-heading opportunity-heading">
+            <div><p class="kicker">ONE SAFE NEXT ACTION · APPEND-ONLY HISTORY</p><h3 id="opportunity-title">Move evidence into one bounded trial</h3></div>
+            <button class="secondary compact" id="opportunity-recover" type="button">Verify workflow lineage</button>
+          </div>
+          <div class="opportunity-next" id="opportunity-next" role="status" aria-live="polite">Loading the exact next action…</div>
+          <div class="opportunity-workspace selection-workspace">
+            <div class="selection-list-pane">
+              <p class="selection-count" id="opportunity-count">0 opportunities</p>
+              <div class="opportunity-board" id="change-board" aria-label="Opportunity workflow lanes"></div>
+            </div>
+            <aside class="opportunity-detail selection-inspector" id="opportunity-detail" aria-live="polite"><div class="empty-state">Select an opportunity to understand why it is here, what blocks it, and the one safe next action.</div></aside>
+          </div>
+          <p class="fine-print"><strong>Authority boundary:</strong> workflow decisions are append-only ordering evidence. They do not edit prose, move the accepted manuscript head, mutate canon, certify quality, or turn a provider result into genuine human judgment.</p>
+        </section>
       </section>
 
       <section class="view" id="view-blind-review" aria-labelledby="view-blind-review-title" hidden>
@@ -924,6 +938,13 @@
       <div class="selection-sheet-heading"><p class="kicker">SELECTED STORY RECORD</p><button class="ghost compact" id="story-inspector-close" type="button">Close Story detail</button></div>
       <h2 class="visually-hidden" id="story-inspector-dialog-title">Selected Story record detail</h2>
       <div class="selection-sheet-content" id="story-inspector-dialog-content"></div>
+    </div>
+  </dialog>
+  <dialog class="selection-sheet" id="opportunity-inspector-dialog" aria-labelledby="opportunity-inspector-dialog-title">
+    <div class="selection-sheet-card">
+      <div class="selection-sheet-heading"><p class="kicker">SELECTED OPPORTUNITY</p><button class="ghost compact" id="opportunity-inspector-close" type="button">Close opportunity detail</button></div>
+      <h2 class="visually-hidden" id="opportunity-inspector-dialog-title">Selected opportunity detail</h2>
+      <div class="selection-sheet-content" id="opportunity-inspector-dialog-content"></div>
     </div>
   </dialog>
   <script src="/app.js" defer></script>

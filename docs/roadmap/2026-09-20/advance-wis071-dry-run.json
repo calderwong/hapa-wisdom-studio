@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "apply": false,
+  "reportSha256": "ac66d5a2fd95744e8d6afe91504358d2cc73a85eefaa03a57ff62232692dc5e0",
+  "eventsAppended": 0,
+  "pendingEvents": 4,
+  "totalTasks": 193,
+  "columns": {
+    "backlog": 62,
+    "in_progress": 1,
+    "done": 130
+  },
+  "active": [
+    "UX-004"
+  ],
+  "ready": [],
+  "dependencyHealth": {
+    "ok": true,
+    "totalEdges": 367,
+    "unknown": [],
+    "cycles": [],
+    "readyViolations": [],
+    "milestoneInversions": [],
+    "proseDependencyGaps": [],
+    "unrootedGates": [],
+    "criticalPathInversions": []
+  }
+}

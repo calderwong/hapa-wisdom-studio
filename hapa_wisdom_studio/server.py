@@ -124,6 +124,7 @@ from .mode_orchestrator import (
     mode_orchestration_readiness,
 )
 from .mode_surfaces import handle_mode_get, handle_mode_post
+from .opportunity_workflow import OpportunityWorkflowError, OpportunityWorkflowStore
 from .readiness import ALL_MODES, UnavailableModeError, current_readiness
 from .reverse_outline import (
     ReverseOutlineError,
@@ -214,6 +215,7 @@ CAPABILITIES = {
         "faceted-card-answer-exploration", "urgent-defect-first-card-answer-priority",
         "card-guided-storyboard-generation",
         "macro-to-micro-revision-pass-gates", "append-only-revision-pass-ledger",
+        "append-only-opportunity-workflow", "one-active-transaction-per-narrative-unit",
         "content-addressed-artifact-store", "explicit-verified-artifact-reads",
         "portable-artifact-bundle-export-restore",
         "append-only-revision-branch-control", "explicit-human-accepted-head-decisions",
@@ -2709,6 +2711,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
             self._json(error.status, error.document())
         except RewriteVariantError as error:
             self._json(error.status, error.document())
+        except OpportunityWorkflowError as error:
+            self._json(error.status, {"ok": False, **error.to_dict()})
         except ContinuitySentinelError as error:
             self._json(error.status, error.document())
         except SemanticReviewError as error:
@@ -3383,6 +3387,15 @@ class WisdomHandler(BaseHTTPRequestHandler):
                 studio.db,
                 ContentArtifactStore(studio.db),
             ).recover(project_id)
+        elif suffix == "opportunities" and len(parts) == 4:
+            item = OpportunityWorkflowStore(studio.db).projection(project_id)
+        elif suffix == "opportunities" and len(parts) == 5 and parts[4] == "recover":
+            item = OpportunityWorkflowStore(studio.db).recover(project_id)
+        elif suffix == "opportunities" and len(parts) == 5:
+            item = OpportunityWorkflowStore(studio.db).get(
+                project_id,
+                urllib.parse.unquote(parts[4]),
+            )
         elif suffix == "workspace":
             item = studio.workspace(project_id)
         elif suffix == "manuscript":
@@ -4188,6 +4201,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
             self._json(error.status, error.document())
         except RewriteVariantError as error:
             self._json(error.status, error.document())
+        except OpportunityWorkflowError as error:
+            self._json(error.status, {"ok": False, **error.to_dict()})
         except ContinuitySentinelError as error:
             self._json(error.status, error.document())
         except SemanticReviewError as error:
@@ -4306,6 +4321,23 @@ class WisdomHandler(BaseHTTPRequestHandler):
             return handle_media_handoff_post(
                 studio.db,
                 parts,
+                body,
+                actor_id="requester:authenticated-api",
+            )
+        if (
+            len(parts) == 6
+            and parts[3] == "opportunities"
+            and parts[5] == "transitions"
+        ):
+            if "actorId" in body:
+                raise OpportunityWorkflowError(
+                    "opportunity_workflow_authority_invalid",
+                    "opportunity actor identity is derived from authenticated API authority",
+                    status=403,
+                )
+            return OpportunityWorkflowStore(studio.db).transition(
+                parts[2],
+                urllib.parse.unquote(parts[4]),
                 body,
                 actor_id="requester:authenticated-api",
             )

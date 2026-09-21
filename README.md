@@ -618,6 +618,24 @@ verifies every digest-linked chain read-only. The entire subsystem is
 deterministic and proposal-only: it invokes no provider or Avatar and performs
 no manuscript, accepted-head, canon, or external mutation.
 
+## Opportunity workflow
+
+The Changes view projects each Card-created opportunity through `observed →
+eligible → queued → active → trial → validated`. `blocked`, `deferred`, and
+`rejected` are persistent visible states, not deleted rows or hidden failures.
+Every transition or author-priority change is a hash-linked append-only event;
+the original observed ticket remains unchanged.
+
+The server derives an exact narrative-unit key from the originating analysis
+context and permits at most one `active` or `trial` ticket per unit. The next
+action is selected deterministically from dependency-ready work: queued work
+first, then author priority descending, then creation time. Starting a lower
+ranked ticket or a second ticket for the same unit fails closed. Every mutation
+requires the current tail-event digest, while read-only recovery replays all
+event chains and reports WIP violations without repairing or deleting history.
+This ordering workflow does not edit prose, move the accepted manuscript head,
+mutate canon, certify literary quality, or claim genuine human review.
+
 ## Content-addressed artifacts and revision branches
 
 Large manuscript snapshots and unified diffs can be stored as immutable,
@@ -1045,6 +1063,11 @@ python3 -m hapa_wisdom_studio revision-pass transition <project-id> scene-design
 python3 -m hapa_wisdom_studio revision-pass history <project-id>
 python3 -m hapa_wisdom_studio revision-pass replay <project-id> <evaluation-id>
 python3 -m hapa_wisdom_studio revision-pass recover <project-id>
+python3 -m hapa_wisdom_studio opportunity status <project-id>
+python3 -m hapa_wisdom_studio opportunity show <project-id> <ticket-id>
+python3 -m hapa_wisdom_studio opportunity transition <project-id> <ticket-id> eligible \
+  --reason "Exact source evidence and required dependencies are present"
+python3 -m hapa_wisdom_studio opportunity recover <project-id>
 python3 -m hapa_wisdom_studio patch-preview template <project-id> <diff-id>
 python3 -m hapa_wisdom_studio patch-preview create <project-id> patch-preview-create.json
 python3 -m hapa_wisdom_studio patch-preview list <project-id>
@@ -1286,6 +1309,9 @@ Authenticated:
 - `GET /v1/projects/{id}/revision-passes/targets|history`
 - `POST /v1/projects/{id}/revision-passes/start|transition|evaluations|recover`
 - `POST /v1/projects/{id}/revision-passes/evaluations/{evaluationId}/replay`
+- `GET /v1/projects/{id}/opportunities`
+- `GET /v1/projects/{id}/opportunities/{ticketId}|recover`
+- `POST /v1/projects/{id}/opportunities/{ticketId}/transitions`
 - `GET /v1/projects/{id}/content-artifacts`
 - `POST /v1/projects/{id}/content-artifacts/snapshots|diffs`
 - `GET /v1/projects/{id}/content-artifacts/{referenceId}[/content|/replay]`

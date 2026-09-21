@@ -22,6 +22,7 @@ from .heuristic_semantic_migration_cli import (
     execute_heuristic_semantic_migration_command,
 )
 from .mode_orchestrator import ModeOrchestrationError
+from .opportunity_workflow import OpportunityWorkflowError, OpportunityWorkflowStore, STATES as OPPORTUNITY_STATES
 from .tool_authority import ToolAuthorityError
 from .tool_authority_cli import (
     add_tool_authority_parser,
@@ -1131,6 +1132,27 @@ def parser() -> argparse.ArgumentParser:
     revision_replay.add_argument("evaluation_id")
     revision_recover = revision_pass_sub.add_parser("recover")
     revision_recover.add_argument("project_id")
+
+    opportunity = commands.add_parser(
+        "opportunity",
+        help="Inspect and append Observed-to-Validated opportunity workflow decisions",
+    )
+    opportunity_sub = opportunity.add_subparsers(dest="opportunity_command", required=True)
+    opportunity_status = opportunity_sub.add_parser("status")
+    opportunity_status.add_argument("project_id")
+    opportunity_show = opportunity_sub.add_parser("show")
+    opportunity_show.add_argument("project_id")
+    opportunity_show.add_argument("ticket_id")
+    opportunity_transition = opportunity_sub.add_parser("transition")
+    opportunity_transition.add_argument("project_id")
+    opportunity_transition.add_argument("ticket_id")
+    opportunity_transition.add_argument("to_state", choices=OPPORTUNITY_STATES)
+    opportunity_transition.add_argument("--reason", required=True)
+    opportunity_transition.add_argument("--priority", type=float)
+    opportunity_transition.add_argument("--expected-tail")
+    opportunity_transition.add_argument("--actor", default="human:operator")
+    opportunity_recover = opportunity_sub.add_parser("recover")
+    opportunity_recover.add_argument("project_id")
 
     revision_control = commands.add_parser(
         "revision-control",
@@ -2727,6 +2749,45 @@ def main(argv: list[str] | None = None) -> int:
                 result = service.replay(args.project_id, args.evaluation_id)
             else:
                 result = service.recover(args.project_id)
+        elif command == "opportunity":
+            store = OpportunityWorkflowStore(db)
+            subcommand = args.opportunity_command
+            if subcommand == "status":
+                result = store.projection(args.project_id)
+            elif subcommand == "show":
+                result = store.get(args.project_id, args.ticket_id)
+                if result is None:
+                    raise OpportunityWorkflowError(
+                        "opportunity_workflow_ticket_unknown",
+                        "opportunity ticket does not belong to this project",
+                        status=404,
+                    )
+            elif subcommand == "recover":
+                result = store.recover(args.project_id)
+            else:
+                current = store.get(args.project_id, args.ticket_id)
+                if current is None:
+                    raise OpportunityWorkflowError(
+                        "opportunity_workflow_ticket_unknown",
+                        "opportunity ticket does not belong to this project",
+                        status=404,
+                    )
+                expected_tail = args.expected_tail
+                if expected_tail in {None, "none", "null"}:
+                    expected_tail = current["tailEventDigest"]
+                request = {
+                    "toState": args.to_state,
+                    "reason": args.reason,
+                    "expectedTailEventDigest": expected_tail,
+                }
+                if args.priority is not None:
+                    request["authorPriority"] = args.priority
+                result = store.transition(
+                    args.project_id,
+                    args.ticket_id,
+                    request,
+                    actor_id=args.actor,
+                )
         elif command == "revision-control":
             store = BranchDiffStore(db, ContentArtifactStore(db))
             subcommand = args.revision_control_command
@@ -3360,6 +3421,9 @@ if __name__ == "__main__":
         raise SystemExit(2)
     except HeuristicSemanticMigrationError as error:
         emit(error.document())
+        raise SystemExit(2)
+    except OpportunityWorkflowError as error:
+        emit({"ok": False, **error.to_dict()})
         raise SystemExit(2)
     except RewriteVariantError as error:
         emit(error.document())
