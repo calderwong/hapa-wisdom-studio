@@ -48,6 +48,37 @@ class DurableAIJobUITests(unittest.TestCase):
         )
         self.assertNotIn("Avatar participated", self.javascript)
 
+    def test_global_activity_surface_distinguishes_capability_and_recovery_states(self) -> None:
+        for marker in (
+            'id="studio-activity-button"',
+            'id="studio-activity-dialog"',
+            'id="studio-runtime-summary"',
+            'aria-label="Close activity and recovery"',
+        ):
+            self.assertIn(marker, self.html)
+        for copy in (
+            "Local AI ready for verified capabilities",
+            "Avatar execution",
+            "Stop requested",
+            "Waiting for the local worker to acknowledge",
+            "Partial ·",
+            "Successful checkpoints are preserved",
+            "Stopped · saved work preserved",
+            "Proposal ready",
+            "Generation completed. No prose",
+            "lastHeartbeat",
+            "updated ${seconds}s ago",
+            "Literary quality · not measured by readiness",
+            "Source changed · ${title(job.state)}",
+            "current acceptance is blocked",
+            "Restarted · Running",
+            "Run ID",
+            "Scope / version",
+            "elapsedTime",
+        ):
+            self.assertIn(copy, self.javascript)
+        self.assertNotIn("Cancellation requested</h4>", self.javascript)
+
     def test_job_panel_is_responsive_and_javascript_is_valid(self) -> None:
         for selector in (
             ".ai-job-panel",
@@ -55,6 +86,9 @@ class DurableAIJobUITests(unittest.TestCase):
             ".ai-job-card",
             ".ai-job-progress-line",
             ".ai-job-lineage",
+            ".studio-activity-dialog",
+            ".studio-runtime-stages",
+            ".ai-job-scope",
         ):
             self.assertIn(selector, self.styles)
         self.assertRegex(

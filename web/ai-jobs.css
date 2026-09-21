@@ -14,14 +14,45 @@
 .ai-job-progress-line { margin: .75rem 0 .35rem; }
 .ai-job-progress-line progress { flex: 1; height: .65rem; accent-color: #7560df; }
 .ai-job-card p { margin: .35rem 0; }
+.ai-job-guidance { color: var(--text, #eef3ff); }
 .ai-job-next { color: var(--muted, #687083); }
+.ai-job-stale { padding: .65rem .75rem; border: 1px solid color-mix(in srgb, var(--danger) 58%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger); font-weight: 650; }
 .ai-job-card small { display: block; margin-top: .6rem; color: var(--muted, #687083); }
 .ai-job-card details { margin-top: .65rem; }
 .ai-job-card summary { cursor: pointer; font-weight: 650; }
 .ai-job-lineage { display: grid; gap: .3rem; margin-top: .5rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .72rem; overflow-wrap: anywhere; }
+.studio-activity-button { display: inline-flex; align-items: center; gap: .55rem; white-space: nowrap; }
+.studio-activity-count { min-width: 1.65rem; padding: .2rem .4rem; border: 1px solid var(--line); border-radius: .35rem; color: var(--cyan); font: 700 .7rem ui-monospace, SFMono-Regular, Menlo, monospace; text-align: center; }
+.studio-activity-dialog { width: min(46rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; border: 1px solid var(--line-bright); border-radius: .75rem; background: var(--bg); color: var(--text); box-shadow: 0 2rem 6rem rgba(0,0,0,.65); }
+.studio-activity-dialog::backdrop { background: rgba(2,4,10,.76); backdrop-filter: blur(5px); }
+.studio-activity-dialog-head, .studio-activity-section-head, .studio-runtime-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.studio-activity-dialog-head { position: sticky; z-index: 2; top: 0; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); background: var(--bg); }
+.studio-activity-dialog-head h2, .studio-activity-section-head h3 { margin: .15rem 0 0; }
+.studio-activity-dialog-body { display: grid; gap: 1.25rem; padding: 1.25rem; }
+.studio-runtime-summary { padding: 1rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--panel); }
+.studio-runtime-heading > div { display: grid; gap: .2rem; }
+.studio-runtime-heading span, .studio-runtime-stage span, .ai-job-scope span { color: var(--muted); font: 700 .67rem ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.studio-runtime-heading small { color: var(--muted); }
+.studio-runtime-state[data-intent="success"] { color: var(--green); }
+.studio-runtime-state[data-intent="warning"] { color: var(--amber); }
+.studio-runtime-state[data-intent="danger"] { color: var(--danger); }
+.studio-runtime-stages { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .5rem; margin-top: 1rem; }
+.studio-runtime-stage { display: grid; gap: .2rem; min-width: 0; padding: .65rem; border: 1px solid var(--line); border-radius: .5rem; }
+.studio-runtime-stage strong { overflow: hidden; font-size: .72rem; text-overflow: ellipsis; white-space: nowrap; }
+.studio-runtime-stage.is-yes { border-color: rgba(103,230,173,.35); }
+.studio-runtime-stage.is-no { border-color: rgba(255,107,124,.38); }
+.studio-runtime-summary > p, .studio-activity-boundary { margin: .85rem 0 0; color: var(--muted); font-size: .78rem; }
+.studio-activity-list { display: grid; gap: .75rem; margin-top: .75rem; }
+.studio-activity-list .ai-job-card { background: var(--panel); }
+.ai-job-scope { display: grid; grid-template-columns: auto minmax(0,1fr); gap: .25rem .75rem; padding-top: .45rem; border-top: 1px solid var(--line); }
+.ai-job-scope strong { min-width: 0; overflow-wrap: anywhere; font-size: .75rem; }
 @media (max-width: 720px) {
   .ai-job-heading, .ai-job-card-head { align-items: flex-start; flex-direction: column; }
   .ai-job-actions { width: 100%; justify-content: space-between; }
+  .studio-activity-dialog { width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); }
+  .studio-runtime-heading, .studio-activity-section-head { align-items: flex-start; flex-direction: column; }
+  .studio-runtime-stages { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .studio-activity-button-state { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ai-job-progress-line progress { scroll-behavior: auto; }

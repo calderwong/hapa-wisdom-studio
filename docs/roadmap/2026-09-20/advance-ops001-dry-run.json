@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "apply": false,
+  "reportSha256": "6823ebfa1877ff3b498bcfaf5b5531911ad550a9a93e6efc7d395dc4e62b6475",
+  "eventsAppended": 0,
+  "pendingEvents": 5,
+  "totalTasks": 193,
+  "columns": {
+    "backlog": 66,
+    "ready": 3,
+    "done": 124
+  },
+  "ready": [
+    "wis-122-backup-restore",
+    "UX-003",
+    "UX-001"
+  ],
+  "dependencyHealth": {
+    "ok": true,
+    "totalEdges": 367,
+    "unknown": [],
+    "cycles": [],
+    "readyViolations": [],
+    "milestoneInversions": [],
+    "proseDependencyGaps": [],
+    "unrootedGates": [],
+    "criticalPathInversions": []
+  }
+}
