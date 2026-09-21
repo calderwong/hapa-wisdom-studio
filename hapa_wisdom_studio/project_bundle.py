@@ -202,6 +202,24 @@ class ProjectBundle:
                 for row in source.execute(f'PRAGMA foreign_key_list("{table}")')
             ]
 
+        # Some project-owned tables (for example card_run_records and
+        # proposals) carry ownership only through a foreign-key chain. Other
+        # tables (Cards and content-addressed blobs) are intentionally shared.
+        # Downward traversal from a shared parent must never pull every
+        # projectless child that happens to reference the same Card/blob.
+        project_owned_tables = {
+            table for table in tables if table == "projects" or "project_id" in columns[table]
+        }
+        changed_ownership = True
+        while changed_ownership:
+            changed_ownership = False
+            for child, specs in foreign_keys.items():
+                if child in project_owned_tables:
+                    continue
+                if any(spec["parent"] in project_owned_tables for spec in specs):
+                    project_owned_tables.add(child)
+                    changed_ownership = True
+
         included: dict[str, set[int]] = {table: set() for table in tables}
         for table in tables:
             for row in rows[table]:
@@ -241,6 +259,11 @@ class ProjectBundle:
                         if item.get(spec["from"]) not in selected_parent_values:
                             continue
                         if "project_id" in columns[child] and item.get("project_id") != project_id:
+                            continue
+                        if "project_id" not in columns[child] and parent not in project_owned_tables:
+                            # A global parent may be included because this
+                            # project references it, but that does not confer
+                            # project custody on all of its projectless children.
                             continue
                         if item["__hapa_rowid__"] not in included[child]:
                             included[child].add(item["__hapa_rowid__"])

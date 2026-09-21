@@ -160,6 +160,41 @@ class ProjectBundleTests(unittest.TestCase):
             ProjectBundle.restore(archive, self.root / "no" / "studio.sqlite3")
         self.assertEqual("project_bundle_restore_forbidden", caught.exception.code)
 
+    def test_shared_card_does_not_pull_another_projects_projectless_run(self) -> None:
+        with self.db.transaction() as cx:
+            cx.execute(
+                """INSERT INTO analysis_runs(
+                   id,project_id,mode,status,context_packet_json,selected_cards_json,
+                   agent_roster_json,output_json,created_by,created_at,completed_at)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+                (
+                    "run-other-shared-card", self.other["id"], "evaluate", "proposed",
+                    "{}", "[]", "[]", "{}", "test", NOW, NOW,
+                ),
+            )
+            cx.execute(
+                """INSERT INTO card_run_records(
+                   id,run_id,card_id,card_revision_id,role,advocate_id,record_json,sealed_at)
+                   VALUES(?,?,?,?,?,?,?,?)""",
+                (
+                    "cardrun-other-shared-card", "run-other-shared-card", "NAR-007",
+                    "card-rev-portable", "primary", "test", "{}", NOW,
+                ),
+            )
+
+        archive = self.root / "shared-card.private.hapa.zip"
+        created = self.bundle.create(self.project["id"], archive, scope="private")
+        self.assertTrue(created["verified"])
+        restored = self.root / "shared-card-restored.sqlite3"
+        ProjectBundle.restore(archive, restored)
+        db = sqlite3.connect(restored)
+        try:
+            self.assertEqual([], db.execute("SELECT id FROM analysis_runs").fetchall())
+            self.assertEqual([], db.execute("SELECT id FROM card_run_records").fetchall())
+            self.assertEqual([("NAR-007",)], db.execute("SELECT id FROM cards").fetchall())
+        finally:
+            db.close()
+
     def test_tamper_and_non_fresh_restore_fail_closed(self) -> None:
         archive = self.root / "portable.private.hapa.zip"
         self.bundle.create(self.project["id"], archive)
