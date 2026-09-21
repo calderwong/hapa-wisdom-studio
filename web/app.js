@@ -4,6 +4,19 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const esc = (value = '') => String(value).replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
 const deckClasses = {'Narrative':'deck-narrative','Character & Reader Psychology':'deck-character-reader','Worldbuilding as Systems Thinking':'deck-worldbuilding','Genre Logic':'deck-genre','Revision & Diagnostics':'deck-revision'};
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const workspaceViews = {
+  write: ['studio', 'manuscript'],
+  story: ['story', 'storyboard', 'distillation'],
+  cards: ['cards', 'council'],
+  review: ['changes', 'blind-review'],
+  learn: ['lineage', 'inheritance-lab'],
+  settings: ['mode-studio'],
+};
+const viewWorkspace = Object.fromEntries(Object.entries(workspaceViews).flatMap(([workspace, views]) => views.map(view => [view, workspace])));
+let currentView = 'studio';
+let draftDirty = false;
+let locallySavedDraft = false;
+let pendingGuardAction = null;
 function unicodeOffsetToCodeUnit(value, codePointOffset) {
   let codePoints = 0; let codeUnits = 0;
   for (const character of String(value || '')) {
@@ -53,6 +66,109 @@ function toast(message, options = {}) { const node = $('#toast'); node.textConte
 function formatNumber(value) { return new Intl.NumberFormat().format(Number(value || 0)); }
 function currentProject() { return state.projects.find(project => project.id === state.projectId); }
 
+function navigationStorageKey(projectId = state.projectId) { return `hapa-wisdom-view:${projectId || 'none'}`; }
+function draftStorageKey(projectId = state.projectId) { return `hapa-wisdom-source-draft:${projectId || 'none'}`; }
+function hashView() {
+  const match = window.location.hash.match(/^#(?:view-)?([a-z0-9-]+)$/);
+  return match && viewWorkspace[match[1]] ? match[1] : null;
+}
+function renderWorkspaceNavigation(workspace, view) {
+  $$('.workspace-nav-item').forEach(button => {
+    const selected = button.dataset.workspace === workspace;
+    button.classList.toggle('active', selected);
+    if (selected) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
+  });
+  $$('.nav-item').forEach(button => {
+    const visible = button.dataset.workspace === workspace;
+    const selected = button.dataset.view === view;
+    button.hidden = !visible;
+    button.classList.toggle('active', selected);
+    if (selected) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
+  });
+  const settings = $('#studio-settings-button');
+  if (settings) {
+    if (workspace === 'settings') settings.setAttribute('aria-current', 'page');
+    else settings.removeAttribute('aria-current');
+  }
+}
+function activateView(view, {focus = true, writeHash = true} = {}) {
+  if (!viewWorkspace[view] || !$(`#view-${view}`)) return false;
+  currentView = view;
+  const workspace = viewWorkspace[view];
+  renderWorkspaceNavigation(workspace, view);
+  $$('.view').forEach(node => {
+    const selected = node.id === `view-${view}`;
+    node.classList.toggle('active', selected);
+    node.hidden = !selected;
+  });
+  localStorage.setItem(navigationStorageKey(), view);
+  if (writeHash && window.location.hash !== `#view-${view}`) history.replaceState(null, '', `#view-${view}`);
+  if (focus) focusSoon($(`#view-${view} h2`));
+  return true;
+}
+function activateWorkspace(workspace) {
+  const views = workspaceViews[workspace] || [];
+  const saved = localStorage.getItem(navigationStorageKey());
+  activateView(views.includes(saved) ? saved : views[0]);
+}
+function renderContextBar() {
+  const project = currentProject();
+  const version = state.manuscriptVersion;
+  const selectedUnit = state.manuscriptUnits.find(item => item.unitId === state.selectedHierarchyUnitId);
+  const head = state.revisionHead?.acceptedHead;
+  const titleParts = String(selectedUnit?.title || '').split(' · ');
+  const documentLabel = titleParts.length > 1 ? titleParts[0] : version?.source_document_id;
+  const sceneLabel = titleParts.length > 1 ? titleParts.slice(1).join(' · ') : selectedUnit?.title;
+  $('#context-project').textContent = project?.name || 'No project';
+  $('#context-document').textContent = documentLabel || 'No source';
+  $('#context-scene').textContent = sceneLabel || 'No scene';
+  $('#context-branch').textContent = head?.branchName || version?.branch_name || 'No accepted head';
+  $('#context-version').textContent = head?.manuscriptVersionId || version?.id || 'No version';
+  const save = $('#context-save-state');
+  const saveState = draftDirty ? ['Draft not saved','unsaved'] : locallySavedDraft ? ['Draft saved locally','saved-local'] : ['Stored','stored'];
+  save.textContent = saveState[0]; save.dataset.state = saveState[1];
+  const next = $('#write-next-action'); const copy = $('#write-next-action-copy');
+  if (next && copy) {
+    if (version) {
+      next.textContent = selectedUnit ? `Resume ${selectedUnit.title}` : 'Open manuscript';
+      next.dataset.openView = 'manuscript';
+      copy.textContent = `Continue from ${selectedUnit?.title || 'the accepted source'}. Generated text remains a proposal until an explicit review decision.`;
+    } else if (project) {
+      next.textContent = 'Import source below'; next.dataset.openView = 'studio';
+      copy.textContent = 'This project has no accepted source yet. Import writing to create a stable version and scene hierarchy.';
+    } else {
+      next.textContent = 'Create a project below'; next.dataset.openView = 'studio';
+      copy.textContent = 'Create a writing project, then import source text. Nothing is sent to a model during setup.';
+    }
+  }
+}
+function setDraftDirty(value) { draftDirty = Boolean(value); if (draftDirty) locallySavedDraft = false; renderContextBar(); }
+function saveLocalSourceDraft() {
+  const form = $('#ingest-form'); if (!form || !state.projectId) return;
+  const values = new FormData(form);
+  localStorage.setItem(draftStorageKey(), JSON.stringify({sourceName:values.get('sourceName') || '',content:values.get('content') || '',savedAt:new Date().toISOString()}));
+  draftDirty = false; locallySavedDraft = true; renderContextBar();
+}
+function clearSourceDraftFields() {
+  const form = $('#ingest-form'); if (!form) return;
+  form.elements.sourceName.value = 'manuscript.md'; form.elements.content.value = '';
+  draftDirty = false; locallySavedDraft = false;
+}
+function restoreLocalSourceDraft() {
+  if (draftDirty || !state.projectId) return;
+  const raw = localStorage.getItem(draftStorageKey()); if (!raw) { locallySavedDraft = false; renderContextBar(); return; }
+  try {
+    const item = JSON.parse(raw); const form = $('#ingest-form');
+    form.elements.sourceName.value = item.sourceName || 'manuscript.md'; form.elements.content.value = item.content || '';
+    locallySavedDraft = Boolean(item.content); renderContextBar();
+  } catch { localStorage.removeItem(draftStorageKey()); }
+}
+function guardUnsavedDraft(action) {
+  if (!draftDirty) { action(); return; }
+  pendingGuardAction = action;
+  const dialog = $('#draft-guard-dialog'); if (!dialog.open) dialog.showModal();
+}
+
 async function boot() {
   bindNavigation(); bindForms();
   await refreshAll();
@@ -68,7 +184,7 @@ async function refreshAll() {
     state.agentResolutions = await resolveDiscoveredAgents(agentRegistry);
     if (!state.projects.some(project => project.id === state.projectId)) state.projectId = state.projects[0]?.id || null;
     if (state.projectId) { localStorage.setItem('hapa-wisdom-project', state.projectId); state.workspace = await api(`/v1/projects/${state.projectId}/workspace`); }
-    renderReadiness(); renderAvatars(); renderStudio(health); renderProjectList(); renderTagRegistry(); renderLearningPaths(); renderCards(); renderCardTopology(); updateActiveProject();
+    renderReadiness(); renderAvatars(); renderStudio(health); renderProjectList(); renderTagRegistry(); renderLearningPaths(); renderCards(); renderCardTopology(); updateActiveProject(); restoreLocalSourceDraft();
     if (state.cards.length) await showCard(state.cards.some(card => card.cardId === state.selectedCardId) ? state.selectedCardId : state.cards[0].cardId);
     await loadProviders();
     if (state.projectId) {
@@ -615,29 +731,46 @@ async function probeProvider(depth) {
 }
 function bindNavigation() {
   const navItems = $$('.nav-item');
-  navItems.forEach((button, index) => {
-    button.addEventListener('click', () => {
-      const targetId = `view-${button.dataset.view}`;
-      navItems.forEach(item => {
-        const selected = item === button;
-        item.classList.toggle('active', selected);
-        if (selected) item.setAttribute('aria-current', 'page'); else item.removeAttribute('aria-current');
-      });
-      $$('.view').forEach(view => {
-        const selected = view.id === targetId;
-        view.classList.toggle('active', selected);
-        view.hidden = !selected;
-      });
-      focusSoon($(`#${targetId} > .section-header h2, #${targetId} .hero h2`));
+  navItems.forEach(button => {
+    button.addEventListener('click', () => activateView(button.dataset.view));
+    button.addEventListener('keydown', event => {
+      const visibleItems = navItems.filter(item => !item.hidden);
+      const index = visibleItems.indexOf(button);
+      const direction = ['ArrowDown','ArrowRight'].includes(event.key) ? 1 : ['ArrowUp','ArrowLeft'].includes(event.key) ? -1 : 0;
+      if (!direction && !['Home','End'].includes(event.key)) return;
+      event.preventDefault();
+      const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? visibleItems.length - 1 : (index + direction + visibleItems.length) % visibleItems.length;
+      visibleItems[nextIndex]?.focus();
     });
+  });
+  const workspaceItems = $$('.workspace-nav-item');
+  workspaceItems.forEach((button, index) => {
+    button.addEventListener('click', () => activateWorkspace(button.dataset.workspace));
     button.addEventListener('keydown', event => {
       const direction = ['ArrowDown','ArrowRight'].includes(event.key) ? 1 : ['ArrowUp','ArrowLeft'].includes(event.key) ? -1 : 0;
       if (!direction && !['Home','End'].includes(event.key)) return;
       event.preventDefault();
-      const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? navItems.length - 1 : (index + direction + navItems.length) % navItems.length;
-      navItems[nextIndex].focus();
+      const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? workspaceItems.length - 1 : (index + direction + workspaceItems.length) % workspaceItems.length;
+      workspaceItems[nextIndex].focus();
     });
   });
+  $$('[data-open-view]').forEach(button => button.addEventListener('click', () => {
+    const view = button.dataset.openView;
+    activateView(view);
+    if (button.id === 'write-next-action' && view === 'studio' && !state.manuscriptVersion) {
+      scrollToElement($('#ingest-form'), 'center'); focusSoon($('#ingest-form textarea'));
+    }
+  }));
+  window.addEventListener('hashchange', () => { const view = hashView(); if (view && view !== currentView) activateView(view, {writeHash:false}); });
+  document.addEventListener('input', event => { if (event.target.matches('[data-draft-source]')) setDraftDirty(true); });
+  $('#draft-guard-dialog').addEventListener('close', () => {
+    const choice = $('#draft-guard-dialog').returnValue;
+    const action = pendingGuardAction; pendingGuardAction = null;
+    if (choice === 'save') saveLocalSourceDraft();
+    if (choice === 'discard') clearSourceDraftFields();
+    if (choice !== 'stay' && action) action();
+  });
+  activateView(hashView() || localStorage.getItem(navigationStorageKey()) || 'studio', {focus:false,writeHash:false});
   $('#refresh-button').addEventListener('click', refreshAll);
   $$('#story-tabs button').forEach(button => button.addEventListener('click', async () => {
     $$('#story-tabs button').forEach(item => { const selected = item === button; item.classList.toggle('active', selected); item.setAttribute('aria-pressed', String(selected)); }); state.storyType = button.dataset.type; await loadStory();
@@ -743,30 +876,12 @@ function bindNavigation() {
 }
 function bindForms() {
   $('#provider-form').addEventListener('submit', saveProviderSelection);
-  $('#project-form').addEventListener('submit', async event => {
+  $('#project-form').addEventListener('submit', event => {
     event.preventDefault();
-    const formNode = event.currentTarget;
-    const submit = $('button[type="submit"]', formNode);
-    if (submit.disabled) return;
-    const form = new FormData(formNode);
-    const label = submit.textContent;
-    submit.disabled = true;
-    submit.textContent = 'Creating…';
-    try {
-      const project = await api('/v1/projects',{method:'POST',body:JSON.stringify({name:form.get('name'),kind:form.get('kind')})});
-      state.projectId = project.id;
-      formNode.reset();
-      toast('Studio created and selected');
-      await refreshAll();
-    } catch(error) {
-      toast(error.message);
-    } finally {
-      submit.disabled = false;
-      submit.textContent = label;
-    }
+    guardUnsavedDraft(() => createProjectFromForm(event.currentTarget));
   });
   $('#seed-cards-button').addEventListener('click', async () => { try { const result = await api('/v1/cards/import',{method:'POST',body:JSON.stringify({catalogId:'hapa-wisdom-card-catalog'})}); toast(`${result.imported} cards added · ${result.unchanged} already current`); await refreshAll(); } catch(error){toast(error.message);} });
-  $('#ingest-form').addEventListener('submit', async event => { event.preventDefault(); if(!state.projectId) return toast('Choose a project first'); const form=new FormData(event.currentTarget); const content=form.get('content'); if(!content.trim()) return toast('Paste writing to import'); try { const result=await api(`/v1/projects/${state.projectId}/ingest`,{method:'POST',body:JSON.stringify({content,sourceName:form.get('sourceName')})}); toast(`${formatNumber(result.wordCount)} words imported into ${result.chunkCount} stable units`); await refreshAll(); } catch(error){toast(error.message);} });
+  $('#ingest-form').addEventListener('submit', async event => { event.preventDefault(); if(!state.projectId) return toast('Choose a project first'); const form=new FormData(event.currentTarget); const content=form.get('content'); if(!content.trim()) return toast('Paste writing to import'); try { const result=await api(`/v1/projects/${state.projectId}/ingest`,{method:'POST',body:JSON.stringify({content,sourceName:form.get('sourceName')})}); localStorage.removeItem(draftStorageKey()); clearSourceDraftFields(); toast(`${formatNumber(result.wordCount)} words imported into ${result.chunkCount} stable units`); await refreshAll(); } catch(error){toast(error.message);} });
   $('#distill-button').addEventListener('click', async () => { if(!state.projectId) return toast('Choose a project first'); try { toast('Extracting source-labeled heuristic candidates…'); const result=await api(`/v1/projects/${state.projectId}/distill`,{method:'POST',body:'{}'}); toast(`${result.created.wisdomAnswers || 0} Card candidate records · ${result.created.characters || 0} character candidates · review required`); await refreshAll(); } catch(error){toast(error.message);} });
   $('#route-preview-button').addEventListener('click', previewCardRoute);
   $('#council-form').addEventListener('submit', runCouncil);
@@ -778,14 +893,45 @@ function bindForms() {
   $('#blind-session-form').addEventListener('submit', createBlindEvaluation);
   $('#blind-result-form').addEventListener('submit', submitBlindEvaluationResult);
 }
+async function createProjectFromForm(formNode) {
+  const submit = $('button[type="submit"]', formNode);
+  if (submit.disabled) return;
+  const form = new FormData(formNode);
+  const label = submit.textContent;
+  submit.disabled = true;
+  submit.textContent = 'Creating…';
+  try {
+    const project = await api('/v1/projects',{method:'POST',body:JSON.stringify({name:form.get('name'),kind:form.get('kind')})});
+    clearSourceDraftFields();
+    state.projectId = project.id;
+    formNode.reset();
+    toast('Studio created and selected');
+    await refreshAll();
+  } catch(error) {
+    toast(error.message);
+  } finally {
+    submit.disabled = false;
+    submit.textContent = label;
+  }
+}
 function renderStudio(health) {
   const counts=health.counts; const objects=state.workspace?.objectCounts || {};
   $('#studio-metrics').innerHTML = [
     [counts.cards,'Wisdom Cards'],[state.projects.length,'Writing Projects'],[Object.values(objects).reduce((a,b)=>a+b,0),'Story Objects'],[counts.card_experiences,'Experience Events']
   ].map(([value,label])=>`<div class="metric" role="listitem"><b>${formatNumber(value)}</b><span>${esc(label)}</span></div>`).join('');
 }
-function updateActiveProject(){ const project=currentProject(); $('#active-project-name').textContent=project?.name || 'No project selected'; $('#active-project-kind').textContent=project ? `${project.kind} · ${project.version_count} manuscript version${project.version_count===1?'':'s'}` : 'Create or choose a writing project'; }
-function renderProjectList(){ $('#project-list').innerHTML = state.projects.length ? state.projects.map(project=>`<button class="project-row ${project.id===state.projectId?'selected':''}" type="button" data-project="${esc(project.id)}" aria-pressed="${project.id===state.projectId}"><b>${esc(project.name)}</b><small>${esc(project.kind)}</small><span>${project.object_count} objects</span></button>`).join('') : '<div class="empty-state">No writing worlds yet.</div>'; $$('.project-row').forEach(row=>row.addEventListener('click',async()=>{state.projectId=row.dataset.project;localStorage.setItem('hapa-wisdom-project',state.projectId);await refreshAll();focusSoon($$('.project-row').find(item=>item.dataset.project===state.projectId));})); }
+function updateActiveProject(){ const project=currentProject(); $('#active-project-name').textContent=project?.name || 'No project selected'; $('#active-project-kind').textContent=project ? `${project.kind} · ${project.version_count} manuscript version${project.version_count===1?'':'s'}` : 'Create or choose a writing project'; renderContextBar(); }
+function renderProjectList(){
+  $('#project-list').innerHTML = state.projects.length ? state.projects.map(project=>`<button class="project-row ${project.id===state.projectId?'selected':''}" type="button" data-project="${esc(project.id)}" ${project.id===state.projectId?'aria-current="true"':''}><b>${esc(project.name)}</b><small>${esc(project.kind)}</small><span>${project.object_count} objects</span></button>`).join('') : '<div class="empty-state">No writing worlds yet.</div>';
+  $$('.project-row').forEach(row=>row.addEventListener('click',()=>{
+    if (row.dataset.project === state.projectId) { focusSoon(row); return; }
+    guardUnsavedDraft(async()=>{
+    clearSourceDraftFields(); state.projectId=row.dataset.project; localStorage.setItem('hapa-wisdom-project',state.projectId);
+    const savedView=localStorage.getItem(navigationStorageKey()); if(savedView)activateView(savedView,{focus:false});
+    await refreshAll(); restoreLocalSourceDraft(); focusSoon($$('.project-row').find(item=>item.dataset.project===state.projectId));
+    });
+  }));
+}
 function sortedTagRegistryItems(items, label = 'label') { return [...(items || [])].sort((left, right) => String(left[label] || '').localeCompare(String(right[label] || ''))); }
 function tagRegistryEntry(collection, id, key) { return (state.tagRegistry?.[collection] || []).find(item => item[key] === id); }
 function setTagFacetOptions(select, placeholder, items, key, label) {
@@ -1074,6 +1220,7 @@ function renderSelectedManuscriptUnit(unitId) {
   const content = unit.content ?? sliceUnicodeOffsets(state.manuscriptVersion.content, unit.startOffset, unit.endOffset);
   const boundaryKind = unit.boundarySource?.kind || 'stored-boundary';
   $('#reader').innerHTML = `<h3>${esc(unit.title)}</h3><span class="truth-label">${esc(unit.type)} · ${esc(boundaryKind)} · ${unit.startOffset}–${unit.endOffset} · ${esc(String(unit.contentDigest || '').slice(0,12))}</span><pre>${esc(content)}</pre><p class="fine-print route-digest">Stable unit ${esc(unit.unitId)}${state.hierarchy ? ` · hierarchy ${esc(state.hierarchy.projectionDigest)}` : ' · legacy chunk fallback'}</p>`;
+  renderContextBar();
 }
 function selectManuscriptUnit(unitId, {syncGraph = true} = {}) {
   if (!state.manuscriptUnits.some(item => item.unitId === unitId)) return;
@@ -1092,6 +1239,7 @@ async function loadManuscript(){
       $('#manuscript-meta').textContent = '';
       $('#chapter-list').innerHTML = '';
       $('#reader').innerHTML = '<div class="empty-state">Import writing to create a stable manuscript hierarchy.</div>';
+      renderContextBar();
       return;
     }
     const structural = (hierarchy?.units || []).filter(unit => ['part','chapter','scene'].includes(unit.type));
@@ -1114,6 +1262,7 @@ async function loadManuscript(){
     state.hierarchy = null; state.manuscriptVersion = null; state.manuscriptUnits = [];
     $('#chapter-list').innerHTML = '';
     $('#reader').innerHTML = `<div class="empty-state">${esc(error.message)}</div>`;
+    renderContextBar();
   }
 }
 function renderStoryObjects() {
@@ -3452,11 +3601,13 @@ async function loadRevisionControl() {
     state.revisionBranch = state.selectedRevisionBranchId ? await api(`/v1/projects/${state.projectId}/revision-branches/${encodeURIComponent(state.selectedRevisionBranchId)}?includeDiffs=true`) : null;
     state.revisionDiffContents = {};
     renderRevisionControl();
+    renderContextBar();
   } catch (error) {
     state.revisionHead = null; state.revisionBranches = null; state.revisionBranch = null; state.revisionHeadHistory = null; state.revisionDiffContents = {};
     $('#revision-head-summary').textContent = error.message;
     $('#revision-branch-list').innerHTML = '<div class="empty-state">Revision controls are unavailable for this project.</div>';
     $('#revision-branch-detail').innerHTML = `<div class="empty-state">${esc(error.message)}</div>`;
+    renderContextBar();
   }
 }
 
@@ -3496,8 +3647,9 @@ function renderRevisionControl() {
   $$('[data-revision-decision]', $('#revision-branch-detail')).forEach(button => button.addEventListener('click', () => decideRevisionHead(button.dataset.revisionDiff, button.dataset.revisionDecision, button)));
 }
 
-async function selectRevisionBranch(branchId) {
+async function selectRevisionBranch(branchId, {unguarded = false} = {}) {
   if (!state.projectId || branchId === state.selectedRevisionBranchId) return;
+  if (draftDirty && !unguarded) { guardUnsavedDraft(() => selectRevisionBranch(branchId, {unguarded:true})); return; }
   state.selectedRevisionBranchId = branchId;
   state.revisionDiffContents = {};
   try {

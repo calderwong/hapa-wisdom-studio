@@ -37,22 +37,32 @@
         <span class="studio-activity-button-state" id="studio-activity-button-state">Activity</span>
         <span class="studio-activity-count" id="studio-activity-count" aria-label="No active or attention-needed jobs">0</span>
       </button>
+      <button class="ghost compact" id="studio-settings-button" type="button" data-open-view="mode-studio">Settings</button>
       <button class="ghost compact" id="refresh-button" type="button">Refresh</button>
     </header>
 
-    <nav class="rail" aria-label="Studio spaces">
-      <button class="nav-item active" type="button" data-view="studio" aria-controls="view-studio" aria-current="page"><span aria-hidden="true">01</span>Studio</button>
-      <button class="nav-item" type="button" data-view="manuscript" aria-controls="view-manuscript"><span aria-hidden="true">02</span>Manuscript</button>
-      <button class="nav-item" type="button" data-view="story" aria-controls="view-story"><span aria-hidden="true">03</span>Story World</button>
-      <button class="nav-item" type="button" data-view="storyboard" aria-controls="view-storyboard"><span aria-hidden="true">04</span>Storyboard</button>
-      <button class="nav-item" type="button" data-view="cards" aria-controls="view-cards"><span aria-hidden="true">05</span>Wisdom Cards</button>
-      <button class="nav-item" type="button" data-view="distillation" aria-controls="view-distillation"><span aria-hidden="true">06</span>Distill</button>
-      <button class="nav-item" type="button" data-view="council" aria-controls="view-council"><span aria-hidden="true">07</span>Card Lab</button>
-      <button class="nav-item" type="button" data-view="changes" aria-controls="view-changes"><span aria-hidden="true">08</span>Changes</button>
-      <button class="nav-item" type="button" data-view="blind-review" aria-controls="view-blind-review"><span aria-hidden="true">09</span>Blind Review</button>
-      <button class="nav-item" type="button" data-view="mode-studio" aria-controls="view-mode-studio"><span aria-hidden="true">10</span>Mode Studio</button>
-      <button class="nav-item" type="button" data-view="lineage" aria-controls="view-lineage"><span aria-hidden="true">11</span>Experience</button>
-      <button class="nav-item" type="button" data-view="inheritance-lab" aria-controls="view-inheritance-lab"><span aria-hidden="true">12</span>Inheritance Lab</button>
+    <nav class="rail" aria-label="Primary Studio workspaces">
+      <div class="workspace-nav" role="list" aria-label="Five writing workspaces">
+        <button class="workspace-nav-item active" type="button" data-workspace="write" aria-current="page"><span aria-hidden="true">W</span><strong>Write</strong><small>Draft and source</small></button>
+        <button class="workspace-nav-item" type="button" data-workspace="story"><span aria-hidden="true">S</span><strong>Story</strong><small>World and structure</small></button>
+        <button class="workspace-nav-item" type="button" data-workspace="cards"><span aria-hidden="true">C</span><strong>Cards</strong><small>Technique and evidence</small></button>
+        <button class="workspace-nav-item" type="button" data-workspace="review"><span aria-hidden="true">R</span><strong>Review</strong><small>Changes and decisions</small></button>
+        <button class="workspace-nav-item" type="button" data-workspace="learn"><span aria-hidden="true">L</span><strong>Learn</strong><small>Results and memory</small></button>
+      </div>
+      <div class="workspace-subnav" aria-label="Current workspace views">
+        <button class="nav-item active" type="button" data-workspace="write" data-view="studio" aria-controls="view-studio" aria-current="page">Projects</button>
+        <button class="nav-item" type="button" data-workspace="write" data-view="manuscript" aria-controls="view-manuscript">Manuscript</button>
+        <button class="nav-item" type="button" data-workspace="story" data-view="story" aria-controls="view-story" hidden>Story World</button>
+        <button class="nav-item" type="button" data-workspace="story" data-view="storyboard" aria-controls="view-storyboard" hidden>Storyboard</button>
+        <button class="nav-item" type="button" data-workspace="story" data-view="distillation" aria-controls="view-distillation" hidden>Distill</button>
+        <button class="nav-item" type="button" data-workspace="cards" data-view="cards" aria-controls="view-cards" hidden>Wisdom Cards</button>
+        <button class="nav-item" type="button" data-workspace="cards" data-view="council" aria-controls="view-council" hidden>Card Lab</button>
+        <button class="nav-item" type="button" data-workspace="review" data-view="changes" aria-controls="view-changes" hidden>Changes</button>
+        <button class="nav-item" type="button" data-workspace="review" data-view="blind-review" aria-controls="view-blind-review" hidden>Blind Review</button>
+        <button class="nav-item" type="button" data-workspace="learn" data-view="lineage" aria-controls="view-lineage" hidden>Experience</button>
+        <button class="nav-item" type="button" data-workspace="learn" data-view="inheritance-lab" aria-controls="view-inheritance-lab" hidden>Inheritance Lab</button>
+        <button class="nav-item utility-view" type="button" data-workspace="settings" data-view="mode-studio" aria-controls="view-mode-studio" hidden>Mode Studio</button>
+      </div>
       <div class="rail-note">
         <span class="kicker">ACTIVE PROJECT</span>
         <strong id="active-project-name">No project selected</strong>
@@ -60,19 +70,28 @@
       </div>
     </nav>
 
+    <section class="studio-context" id="studio-context" aria-label="Current project and source context">
+      <div><span>Project</span><strong id="context-project">No project</strong></div>
+      <div><span>Document</span><strong id="context-document">No source</strong></div>
+      <div><span>Scene</span><strong id="context-scene">No scene</strong></div>
+      <div><span>Branch</span><strong id="context-branch">No accepted head</strong></div>
+      <div><span>Source version</span><strong id="context-version">No version</strong></div>
+      <div class="context-save"><span>Save state</span><strong id="context-save-state">Stored</strong></div>
+    </section>
+
     <main class="workspace" id="main-content" tabindex="-1">
       <section class="readiness-banner is-loading" id="ai-readiness" role="status" aria-live="polite" aria-atomic="true">
         <div><span class="readiness-state" id="readiness-state">CHECKING AI READINESS</span><strong id="readiness-title">Checking available execution modes…</strong></div>
         <p id="readiness-message">The Studio is asking the server which work is deterministic and which work has a verified provider.</p>
       </section>
       <section class="view active" id="view-studio" aria-labelledby="view-studio-title">
-        <div class="hero">
+        <div class="hero resume-hero">
           <div>
-            <p class="eyebrow">HOLD · ACTIVATE · PATCH · ASSESS</p>
-            <h2 id="view-studio-title" tabindex="-1">A living narrative system,<br>guided by 160 Wisdom Cards.</h2>
-            <p class="hero-copy">Import a novel, extract source-labeled story candidates, route bounded passages through Wisdom Card evidence protocols, and preserve every proposal and decision in append-only lineage. Provider-backed reasoning and Avatars activate only after verification.</p>
+            <p class="eyebrow">WRITE · SOURCE PRESERVED</p>
+            <h2 id="view-studio-title" tabindex="-1">Continue your writing</h2>
+            <p class="hero-copy" id="write-next-action-copy">Choose a project or import source text. Suggestions and generated prose remain proposals until you review them.</p>
           </div>
-          <div class="orbit" aria-hidden="true"><span></span><span></span><span></span><b>W</b></div>
+          <button class="primary" id="write-next-action" type="button" data-open-view="manuscript">Open manuscript</button>
         </div>
         <article class="provider-panel" aria-labelledby="provider-panel-title">
           <div class="provider-heading">
@@ -116,8 +135,8 @@
           <article class="panel accent-panel">
             <div class="panel-heading"><div><p class="kicker">FIRST PASS</p><h3>Ingest and extract candidates</h3></div><span class="status-dot amber">Heuristic · review required</span></div>
             <form id="ingest-form" class="stack-form">
-              <label><span>Source name</span><input name="sourceName" value="manuscript.md"></label>
-              <label><span>Paste writing</span><textarea name="content" rows="8" placeholder="Paste a chapter, outline, scene, or complete Markdown manuscript…"></textarea></label>
+              <label><span>Source name</span><input name="sourceName" value="manuscript.md" data-draft-source></label>
+              <label><span>Paste writing</span><textarea name="content" rows="8" data-draft-source placeholder="Paste a chapter, outline, scene, or complete Markdown manuscript…"></textarea></label>
               <div class="button-row"><button class="primary" type="submit">Import writing</button><button class="secondary" id="distill-button" type="button">Extract heuristic baseline</button></div>
             </form>
             <p class="fine-print">Deterministic extraction creates source-labeled candidates. It never promotes an inference to canon without review.</p>
@@ -868,6 +887,18 @@
       </section>
       <p class="studio-activity-boundary"><strong>Generation is not acceptance.</strong> Completed work remains a proposal. Stop requested is shown separately from stopped; partial results and prior attempts stay visible.</p>
     </div>
+  </dialog>
+  <dialog class="draft-guard-dialog" id="draft-guard-dialog" aria-labelledby="draft-guard-title">
+    <form method="dialog" class="draft-guard-card">
+      <p class="kicker">UNSAVED WRITING</p>
+      <h2 id="draft-guard-title">Keep this draft before changing context?</h2>
+      <p>Your source draft has not been imported. Save it locally for this project, discard it, or stay here.</p>
+      <div class="button-row">
+        <button class="primary" id="draft-guard-save" value="save" type="submit">Save draft locally</button>
+        <button class="secondary" id="draft-guard-discard" value="discard" type="submit">Discard draft</button>
+        <button class="ghost" id="draft-guard-stay" value="stay" type="submit">Stay</button>
+      </div>
+    </form>
   </dialog>
   <script src="/app.js" defer></script>
   <script src="/ai-jobs.js" defer></script>

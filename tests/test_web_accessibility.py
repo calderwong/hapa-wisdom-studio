@@ -74,7 +74,7 @@ class WebAccessibilityTests(unittest.TestCase):
         main_tag, main_attrs = self.parser.by_id["main-content"]
         self.assertEqual("main", main_tag)
         self.assertEqual("-1", main_attrs.get("tabindex"))
-        self.assertRegex(self.html, r'<nav class="rail" aria-label="Studio spaces">')
+        self.assertRegex(self.html, r'<nav class="rail" aria-label="Primary Studio workspaces">')
         self.assertRegex(self.html, r'<header class="topbar">')
 
     def test_views_and_navigation_publish_their_relationship_and_hidden_state(self) -> None:
@@ -82,6 +82,8 @@ class WebAccessibilityTests(unittest.TestCase):
         views = [(attrs.get("id"), attrs) for tag, attrs, _ in self.parser.elements if tag == "section" and "view" in str(attrs.get("class", "")).split()]
         self.assertEqual(12, len(nav_buttons))
         self.assertEqual(12, len(views))
+        workspace_buttons = [attrs for tag, attrs, _ in self.parser.elements if tag == "button" and "workspace-nav-item" in str(attrs.get("class", "")).split()]
+        self.assertEqual(["write", "story", "cards", "review", "learn"], [attrs.get("data-workspace") for attrs in workspace_buttons])
         controlled = {attrs.get("aria-controls") for attrs in nav_buttons}
         self.assertEqual({identifier for identifier, _ in views}, controlled)
         for attrs in nav_buttons:
@@ -90,8 +92,8 @@ class WebAccessibilityTests(unittest.TestCase):
             labelled_by = attrs.get("aria-labelledby")
             self.assertIn(labelled_by, self.parser.by_id, identifier)
             self.assertEqual(identifier != "view-studio", "hidden" in attrs)
-        self.assertIn("view.hidden = !selected", self.javascript)
-        self.assertIn("item.setAttribute('aria-current', 'page')", self.javascript)
+        self.assertIn("node.hidden = !selected", self.javascript)
+        self.assertIn("button.setAttribute('aria-current', 'page')", self.javascript)
 
     def test_every_static_form_control_has_an_accessible_name(self) -> None:
         missing: list[str] = []
@@ -165,8 +167,8 @@ class WebAccessibilityTests(unittest.TestCase):
         self.assertIsNotNone(mobile)
         mobile_body = mobile.group("body")
         self.assertIn(".rail{position:sticky", mobile_body)
-        self.assertIn(".nav-item{flex:0 0 auto;min-height:44px", mobile_body)
-        self.assertIn("font-size:9px", mobile_body)
+        self.assertIn(".nav-item{flex:0 0 auto;width:auto;min-height:44px", mobile_body)
+        self.assertIn("font-size:10px", mobile_body)
         self.assertNotIn(".rail{position:fixed", mobile_body)
         self.assertIn(".avatar-roster{grid-template-columns:1fr}", mobile_body)
 
