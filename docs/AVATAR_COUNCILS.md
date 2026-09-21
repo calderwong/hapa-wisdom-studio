@@ -110,3 +110,9 @@ it does not prove that a real Avatar participated. Production verification
 still requires explicit operator authorization for a dedicated
 bearer-authenticated, no-MCP, plugin-suppressed Hermes profile and active
 Registry writing identity, followed by an approved live binding and probe.
+
+WIS-138 closes the observable-roster and fail-closed Council contract with the
+exact synthetic lifecycle, API/CLI parity, browser, and recovery evidence in
+`docs/roadmap/2026-09-20/WIS-138-OBSERVABLE-AVATAR-COUNCIL.md`. The later
+`WFL-002` card owns the distinct live Registry/Hermes/oMLX deployment claim;
+fixture verification here must never be relabeled as that live execution.

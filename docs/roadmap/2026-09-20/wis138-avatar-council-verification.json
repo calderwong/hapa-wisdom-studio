@@ -1,0 +1,107 @@
+{
+  "authority": {
+    "acceptedHeadMutation": false,
+    "canonMutation": false,
+    "cardExperienceMutation": false,
+    "externalWriteback": false,
+    "storyObjectMutation": false
+  },
+  "contractChecks": {
+    "apiCliRosterEqual": true,
+    "apiRosterDigest": "aab0a9ea855ad835df3aa3db8b1e3f21b10ff458448a233f8f7f919af0635055",
+    "authorityAuditCount": 11,
+    "cliRosterDigest": "aab0a9ea855ad835df3aa3db8b1e3f21b10ff458448a233f8f7f919af0635055",
+    "credentialOrTokenUsed": false,
+    "externalCallsPerformed": false,
+    "fourCardCouncilRefused": true,
+    "providerListenersOpened": 0
+  },
+  "failureCouncil": {
+    "councilId": "avatarcouncil-600136013bda248d30e91561",
+    "dissentState": "partial-visible-no-verdict",
+    "failed": 1,
+    "failedSeatIds": [
+      "avatar-seat-1feb5387c5f404adde554c3d"
+    ],
+    "failureSealRefused": true,
+    "failureVisible": true,
+    "partialResultsAccepted": false,
+    "projectionDigest": "c52a94496f5475495515f93bbdf081cd96c2d49363c07c9d4be711fc33fe60a8",
+    "sealPresent": false,
+    "seatCount": 3,
+    "state": "failed",
+    "terminal": true,
+    "verifiedExecuted": 2
+  },
+  "fixtureClass": "synthetic-in-memory-hermes-lifecycle-no-listener-no-token",
+  "quality": {
+    "avatarParticipationLive": false,
+    "genuineHumanReview": false,
+    "literaryQualityMeasured": false
+  },
+  "schemaVersion": "hapa.wis-138-avatar-council-verification.v1",
+  "sourceRevision": "cc716614c192ea60b9412ba51e58a78edbb14b27",
+  "successCouncil": {
+    "allVerifiedExecuted": true,
+    "councilId": "avatarcouncil-2f47224ecfdebe293b2d5c79",
+    "dissentDimensions": [
+      "score",
+      "action-kind",
+      "guardrail-risk"
+    ],
+    "dissentPresent": true,
+    "independentOutputSeals": true,
+    "projectionDigest": "0e2d9eedcc1c4d1ecec301e8491e5b1808a7b1d32caebbb16c5fc7c138d42521",
+    "replayValid": true,
+    "sealDigest": "987e65736bcca7038bca0747ee839a65f5135f15c58014fb3fbed2df05fb77f7",
+    "sealed": true,
+    "seatCount": 3,
+    "seatSummaries": [
+      {
+        "actorId": "agent-wisdom-editor-1",
+        "avatarParticipation": "verified-executed",
+        "capabilityId": "story.evaluate",
+        "cardRole": "primary",
+        "durationMs": 8,
+        "independentSealValid": true,
+        "logicalRole": "card-advocate",
+        "modelId": "wisdom-profile-1",
+        "providerId": "hermes-agent",
+        "resultDigest": "a491ad662c14579d938527d18ea28bd521f516ca19d1a170eb1846415af31ad3",
+        "status": "completed",
+        "toolAuthorityValid": true
+      },
+      {
+        "actorId": "agent-wisdom-editor-2",
+        "avatarParticipation": "verified-executed",
+        "capabilityId": "story.evaluate",
+        "cardRole": "companion",
+        "durationMs": 1,
+        "independentSealValid": true,
+        "logicalRole": "card-advocate",
+        "modelId": "wisdom-profile-2",
+        "providerId": "hermes-agent",
+        "resultDigest": "0b9363d740d61bce97d289d8d148e4afa0325f94661f1cad1c8d74c23338ca4e",
+        "status": "completed",
+        "toolAuthorityValid": true
+      },
+      {
+        "actorId": "agent-wisdom-editor-3",
+        "avatarParticipation": "verified-executed",
+        "capabilityId": "story.evaluate",
+        "cardRole": "sentinel",
+        "durationMs": 2,
+        "independentSealValid": true,
+        "logicalRole": "card-advocate",
+        "modelId": "wisdom-profile-3",
+        "providerId": "hermes-agent",
+        "resultDigest": "865513f49033f1086e6a4cd5a2750b1276317a35741946dcd6a272acb029b58a",
+        "status": "completed",
+        "toolAuthorityValid": true
+      }
+    ],
+    "state": "completed",
+    "uniqueRegistryActors": true,
+    "verifiedExecuted": 3
+  }
+}
