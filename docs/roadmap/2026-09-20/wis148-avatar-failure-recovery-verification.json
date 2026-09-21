@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "hapa.wis148.avatar-failure-recovery-verification.v1",
+  "cardId": "wis-148-avatar-failure-recovery",
+  "verifiedAt": "2026-09-21T06:03:16Z",
+  "implementationRevision": "8348e39f913ad27af2a8eeef58d6226a0c733243",
+  "implementationFiles": [
+    {
+      "path": "web/ai-jobs.js",
+      "sha256": "1e8c2eb3b38bcf6f8073ada85e2677480c949957d6d1aee48ff8ab9cddb16406"
+    },
+    {
+      "path": "web/ai-jobs.css",
+      "sha256": "fbd7451991f3dda895f1ecebaa285b944396b20ce0080a15824c845d6ec07db4"
+    },
+    {
+      "path": "web/index.html",
+      "sha256": "4a9ed37a9dbc81aef8a395be51adb4403ca4b3904d11336bbe38842096002c30"
+    },
+    {
+      "path": "tests/test_ai_job_ui.py",
+      "sha256": "54e799b60dc44cf294af348c6cba5c5e65d5ce606a23d88cb9aa7254deaec1e3"
+    }
+  ],
+  "runtimeEvidence": {
+    "command": "python3 -m hapa_wisdom_studio --db /tmp/wis138-council.VL83hp/studio-v2.sqlite3 serve --host 127.0.0.1 --port 8829",
+    "url": "http://127.0.0.1:8829/#view-council",
+    "browserTab": 22,
+    "councilListCliSha256": "111de2b4e6376d4878c98fc75c2648d7e856c6eb214d6dccf9c5cd8a57cc210f",
+    "databaseIntegrityCheck": "ok",
+    "foreignKeyFindingCount": 0,
+    "councilCount": 2,
+    "sealedCouncilCount": 1,
+    "failedCouncilId": "avatarcouncil-600136013bda248d30e91561",
+    "failedCouncilVerifiedSeats": 2,
+    "failedCouncilRequestedSeats": 3,
+    "failedCouncilSealPresent": false,
+    "failedCouncilRecoveryState": "retry-eligible",
+    "failedSeatCount": 1,
+    "activityAttentionCount": 1,
+    "navigationFocusedExactRecoveryCard": true,
+    "remoteCancellationConfirmed": false,
+    "productionAvatarParticipationClaimed": false
+  },
+  "verification": {
+    "command": "python3 -m unittest tests.test_ai_job_ui tests.test_avatar_councils tests.test_avatar_council_surfaces tests.test_avatar_council_ui tests.test_avatar_council_recovery tests.test_avatar_council_recovery_surfaces tests.test_avatar_council_recovery_ui",
+    "testCount": 38,
+    "result": "passed",
+    "elapsedSeconds": 2.369,
+    "javascriptSyntaxCheck": "passed",
+    "gitDiffCheck": "passed",
+    "partialCouncilTest": "passed",
+    "retryIdempotencyTest": "passed",
+    "timeoutRecoveryTest": "passed",
+    "restartRecoveryTest": "passed",
+    "apiCliParityTest": "passed",
+    "appendOnlyTamperTest": "passed"
+  },
+  "authority": {
+    "acceptedHeadMutationPerformed": false,
+    "canonMutationPerformed": false,
+    "storyStateMutationPerformed": false,
+    "cardExperienceMutationPerformed": false,
+    "externalMutationPerformedByRecovery": false,
+    "humanLiteraryEvidenceClaimed": false,
+    "qualityClaimed": false
+  },
+  "residual": {
+    "productionRegistryHermesOmlxRecovery": "not executed; owned by WFL-002",
+    "remoteProviderCancellation": "not inferred from a local cancellation request",
+    "genuineHumanLiteraryReview": "not present and not required for this engineering recovery card"
+  }
+}
