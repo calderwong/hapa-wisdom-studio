@@ -4,6 +4,11 @@ Run from the repository root. Keep database, export, and token paths outside
 the repository and do not place credentials in URLs, arguments, reports, or
 portable manifests.
 
+Use an operator-owned private directory for the placeholders below. For a safe
+fixture, use a disposable database, synthetic prose, and a disposable artifact
+root; a fixture drill proves mechanics only, not literary quality or real-data
+recovery. See `docs/RECOVERY_GUIDE.md` for custody and cutover details.
+
 ## Launch and readiness
 
 ```sh
@@ -71,13 +76,35 @@ verification envelope, not a raw-data backup or external-publication receipt.
 
 ## Backup and restore verification
 
-Before deployment, upgrade, or a recovery experiment, stop or quiesce writers
-and use the SQLite Online Backup API; never copy only an active WAL main file.
-The desktop `upgrade` and `rollback` commands create and integrity-check this
-backup automatically. For a manual recovery drill, restore to a new private
-path first, run `PRAGMA integrity_check`, then run memory doctor/audit/replay
-against the restored copy. Do not replace the live database until the restored
-copy passes and the operator has selected the exact backup.
+Before deployment, upgrade, or a recovery experiment, stop or quiesce writers.
+Never copy only an active WAL main file. The following commands use a consistent
+SQLite snapshot, close and hash the archive inventory, and refuse a non-fresh
+restore target:
+
+```sh
+python3 -m hapa_wisdom_studio --db STUDIO_DB workspace-backup create BACKUP.hapa.zip --artifact-root ARTIFACT_ROOT
+python3 -m hapa_wisdom_studio --db STUDIO_DB workspace-backup verify BACKUP.hapa.zip
+python3 -m hapa_wisdom_studio --db UNUSED.sqlite3 workspace-backup restore BACKUP.hapa.zip RESTORED.sqlite3 --target-artifact-root RESTORED_ARTIFACTS
+python3 -m hapa_wisdom_studio --db STUDIO_DB workspace-backup drill DRILL_DIRECTORY --artifact-root ARTIFACT_ROOT
+```
+
+For one writing project, preview custody in Settings or use:
+
+```sh
+python3 -m hapa_wisdom_studio --db STUDIO_DB project-bundle create PROJECT_ID PROJECT.private.hapa.zip --scope private --artifact-root ARTIFACT_ROOT
+python3 -m hapa_wisdom_studio --db STUDIO_DB project-bundle verify PROJECT.private.hapa.zip
+python3 -m hapa_wisdom_studio --db UNUSED.sqlite3 project-bundle restore PROJECT.private.hapa.zip RESTORED.sqlite3 --target-artifact-root RESTORED_ARTIFACTS
+python3 -m hapa_wisdom_studio --db STUDIO_DB project-bundle drill PROJECT_ID DRILL_DIRECTORY --artifact-root ARTIFACT_ROOT
+```
+
+A private project bundle is restorable and contains project bodies plus any
+included artifact bytes and source pointers; it is sensitive. Public scope is
+redacted metadata, omits bodies and absolute paths, and cannot be restored.
+Changing preview scope invalidates the earlier preview. The desktop `upgrade`
+and `rollback` commands also create and integrity-check a whole-workspace backup
+automatically. Do not replace live data until the fresh restore passes integrity,
+doctor, audit, replay, expected-count, and artifact-reference checks and an
+operator explicitly selects that exact archive.
 
 ## Release, rollback, and cleanup
 

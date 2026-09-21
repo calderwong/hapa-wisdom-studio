@@ -28,3 +28,10 @@ motion rule. It grants no write, publication, canon, manuscript, credential,
 private-custody, or arbitrary filesystem authority.
 
 Portable detail payloads conform to `schemas/public-doc.schema.json`.
+
+The public allowlist includes the release index plus operator, author, agent,
+schema, API/CLI/UI, recovery, and contributor guides. These are documentation
+only: the reader grants no command execution or filesystem access. The release
+map and its known gaps are machine-checked by
+`scripts/verify_release_documentation.py` against the CLI parser,
+`hapa-node.json`, JSON schemas, and this exact allowlist.

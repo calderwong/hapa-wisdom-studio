@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "hapa.release-surface-contract.v1",
+  "documents": [
+    {"role": "index", "path": "docs/RELEASE_DOCUMENTATION_INDEX.md", "publicDocumentId": "release-index", "safeFixtureRequired": false},
+    {"role": "operator", "path": "RUNBOOK.md", "publicDocumentId": "operator-runbook", "safeFixtureRequired": true},
+    {"role": "author", "path": "docs/AUTHOR_GUIDE.md", "publicDocumentId": "author-guide", "safeFixtureRequired": true},
+    {"role": "agent", "path": "docs/AGENT_INTEGRATION_GUIDE.md", "publicDocumentId": "agent-guide", "safeFixtureRequired": true},
+    {"role": "schema", "path": "docs/SCHEMA_CATALOG.md", "publicDocumentId": "schema-catalog", "safeFixtureRequired": true},
+    {"role": "api", "path": "docs/API_CLI_UI.md", "publicDocumentId": "api-cli-ui", "safeFixtureRequired": false},
+    {"role": "recovery", "path": "docs/RECOVERY_GUIDE.md", "publicDocumentId": "recovery-guide", "safeFixtureRequired": true},
+    {"role": "contributor", "path": "CONTRIBUTING.md", "publicDocumentId": "contributing", "safeFixtureRequired": true}
+  ],
+  "cliCommands": [
+    "health", "readiness", "capabilities", "providers", "workspace-backup",
+    "project-bundle", "agent-registry", "ai-job", "memory", "serve"
+  ],
+  "interfaceKeys": [
+    "health", "readiness", "capabilities", "publicDocs", "publicDoc",
+    "projectBundlePreview", "projectBundleExport", "memoryDoctor",
+    "memoryAudit", "memoryReplay", "apiBase", "cli"
+  ],
+  "schemas": [
+    "schemas/public-doc.schema.json",
+    "schemas/release-documentation.schema.json",
+    "schemas/smoke-receipt.schema.json",
+    "schemas/workspace-backup-manifest.schema.json",
+    "schemas/project-bundle-manifest.schema.json",
+    "schemas/memory-portable-manifest.schema.json",
+    "schemas/ai-job.schema.json",
+    "schemas/resolved-actor.schema.json"
+  ],
+  "requiredTruthLabels": [
+    "implemented", "fixture verified", "live executed", "proxy reviewed",
+    "genuine human reviewed", "quality measured"
+  ],
+  "knownGaps": [
+    "The full development board and attached prompt are not complete at this documentation revision.",
+    "Genuine author literary acceptance, reader-effect quality, and canon judgment remain unmeasured unless separately evidenced.",
+    "Unavailable external owners and remote subscriber acknowledgements cannot be satisfied by a local fixture or operational proxy.",
+    "Public project bundles are metadata-only and deliberately non-restorable."
+  ]
+}

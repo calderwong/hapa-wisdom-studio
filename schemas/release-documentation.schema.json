@@ -10,7 +10,7 @@
     "owner": {"const": "hapa-wisdom-studio"},
     "cardId": {"const": "MWP-072"},
     "publishedAt": {"type": "string", "minLength": 1},
-    "documents": {"type": "array", "minItems": 13, "maxItems": 13},
+    "documents": {"type": "array", "minItems": 20, "maxItems": 20},
     "manifest": {"type": "object"},
     "memoryVerification": {"type": "object"},
     "liveEvaluation": {"type": "object"},

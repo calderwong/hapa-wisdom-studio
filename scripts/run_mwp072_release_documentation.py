@@ -32,6 +32,13 @@ REQUIRED_DOCUMENTS = (
     "RUNBOOK.md",
     "ROLLBACK.md",
     "IMPLEMENTATION_STATUS.md",
+    "docs/RELEASE_DOCUMENTATION_INDEX.md",
+    "docs/AUTHOR_GUIDE.md",
+    "docs/AGENT_INTEGRATION_GUIDE.md",
+    "docs/SCHEMA_CATALOG.md",
+    "docs/API_CLI_UI.md",
+    "docs/RECOVERY_GUIDE.md",
+    "CONTRIBUTING.md",
 )
 
 

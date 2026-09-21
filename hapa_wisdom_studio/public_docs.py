@@ -22,6 +22,14 @@ class PublicDocument:
 
 PUBLIC_DOCUMENTS = (
     PublicDocument("studio-overview", "Studio overview", "What Wisdom Studio does, owns, and deliberately does not claim.", "README.md"),
+    PublicDocument("release-index", "Release documentation", "Audience map, evidence vocabulary, UI state contract, and known gaps.", "docs/RELEASE_DOCUMENTATION_INDEX.md"),
+    PublicDocument("operator-runbook", "Operator runbook", "Launch, inspect, recover, release, rollback, and clean up safely.", "RUNBOOK.md"),
+    PublicDocument("author-guide", "Author guide", "Use Cards and proposals without confusing generated work with accepted prose.", "docs/AUTHOR_GUIDE.md"),
+    PublicDocument("agent-guide", "Agent integration", "Authentication, contract, durable-job, provenance, and authority boundaries.", "docs/AGENT_INTEGRATION_GUIDE.md"),
+    PublicDocument("schema-catalog", "Schema catalog", "Find and interpret the repository's JSON contracts.", "docs/SCHEMA_CATALOG.md"),
+    PublicDocument("api-cli-ui", "API, CLI, and UI contract", "Executable surface parity, authentication, and subsystem route tables.", "docs/API_CLI_UI.md"),
+    PublicDocument("recovery-guide", "Recovery guide", "Choose and verify job, project, workspace, projection, or code recovery.", "docs/RECOVERY_GUIDE.md"),
+    PublicDocument("contributing", "Contributing", "Repository change, verification, evidence, and safety contract.", "CONTRIBUTING.md"),
     PublicDocument("product-design", "Product design", "Workspaces, user journeys, and interaction truth boundaries.", "docs/PRODUCT_DESIGN.md"),
     PublicDocument("character-engine", "Character engine", "Editable character profiles, linked evidence, and append-only authority boundaries.", "docs/CHARACTER_ENGINE.md"),
     PublicDocument("security-publication", "Security and publication", "Authentication, local custody, and publication boundaries.", "docs/SECURITY_AND_PUBLICATION.md"),

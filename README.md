@@ -57,6 +57,18 @@ This repository is a working MVP and the canonical origin writer for its
 project, manuscript, story-state, card-run, revision, evidence-anchor, and
 experience records.
 
+## Documentation by audience
+
+Start with the [release documentation index](docs/RELEASE_DOCUMENTATION_INDEX.md).
+Operators use [RUNBOOK.md](RUNBOOK.md); authors use
+[AUTHOR_GUIDE.md](docs/AUTHOR_GUIDE.md); agent integrators use
+[AGENT_INTEGRATION_GUIDE.md](docs/AGENT_INTEGRATION_GUIDE.md); API/CLI/UI and
+schema consumers use [API_CLI_UI.md](docs/API_CLI_UI.md) and
+[SCHEMA_CATALOG.md](docs/SCHEMA_CATALOG.md); recovery work uses
+[RECOVERY_GUIDE.md](docs/RECOVERY_GUIDE.md); contributors use
+[CONTRIBUTING.md](CONTRIBUTING.md). The in-app **Guide** exposes this public
+allowlist read-only with source-relative provenance and SHA-256 digests.
+
 ## What works now
 
 - Imports all 160 cards from `hapa_card_catalog.csv` without rewriting the

@@ -9,6 +9,11 @@ facts.
 
 ## Current milestone state
 
+As of the WIS-126 implementation revision, the revised development board is
+still active: 143 cards are Done, 51 are Backlog, and WIS-126 is the single
+In Progress card. These counts are a point-in-time board projection, not a
+quality score. The full attached prompt and board-drain goal are **not complete**.
+
 - M0 through M5 are implemented and closed on the Hapa board with versioned
   evidence: audit and safe integration, append-only memory and exact evidence,
   ownership and identity boundaries, local-model qualification and creative
@@ -27,13 +32,30 @@ facts.
   unavailable. Stub output is not model generation.
 - The proposed consolidated Media Generation Node is a future proposal, not an
   implemented owner.
-- Security/privacy gates and runtime-integrity gates are closed. MWP-072
+- The earlier M0–M6/MWP release slice closed its declared engineering scope;
+  that closure did not close the later expanded board. Security/privacy gates
+  and runtime-integrity gates in that slice are closed. MWP-072
   reconciles the consolidated documentation, node manifest, path-safe portable
   export, and recovery procedures. MWP-073 completed the final 1,090-test
   regression, leak scan, backup/restore, extracted-package launch, source versus
-  deployment M6 parity, and operational proxy review. The full prompt's
-  operational engineering scope is complete; literary/canon/media-quality
-  outcomes remain explicitly unmeasured rather than blocking that closure.
+  deployment M6 parity, and operational proxy review for that bounded baseline.
+  Later board work adds and hardens product surfaces beyond it.
+- Whole-workspace backup and project-scoped private/public bundle workflows are
+  implemented with fresh-destination restore and drills. That establishes local
+  mechanics, not real-author recovery quality or disaster-recovery policy.
+
+## Open release truth
+
+- Genuine author literary acceptance, reader-effect benefit, and canon judgment
+  remain unmeasured unless a later card provides separate named-human evidence.
+- Local media handoff fixtures are not generated-media quality or remote-owner
+  acknowledgements. Overwind subscriber acknowledgement remains unavailable.
+- Provider readiness remains capability-specific and process-scoped; a saved
+  oMLX configuration or successful health request is not current canary proof.
+- Public project bundles are deliberately non-restorable metadata. Private
+  bundles are restorable and sensitive even though credentials are excluded.
+- The board still includes real-novel pilot, quality, integration, and final
+  release-gate work. None is promoted by this status document.
 
 ## M6 truth matrix
 

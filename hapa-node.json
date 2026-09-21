@@ -1716,13 +1716,23 @@
       "SECURITY_AND_AUTHORITY_TESTS.md",
       "RUNBOOK.md",
       "ROLLBACK.md",
-      "IMPLEMENTATION_STATUS.md"
+      "IMPLEMENTATION_STATUS.md",
+      "docs/RELEASE_DOCUMENTATION_INDEX.md",
+      "docs/AUTHOR_GUIDE.md",
+      "docs/AGENT_INTEGRATION_GUIDE.md",
+      "docs/SCHEMA_CATALOG.md",
+      "docs/API_CLI_UI.md",
+      "docs/RECOVERY_GUIDE.md",
+      "CONTRIBUTING.md"
     ],
     "evidence": "reports/mwp-072-release-documentation/2026-09-20/release-documentation.json",
     "schema": "schemas/release-documentation.schema.json",
     "evaluationUrl": "http://127.0.0.1:8812/",
     "portableManifestBoundary": "Body-free inventory with stable IDs, digests, timestamps, counts, and opaque origin references; no raw or normalized bodies, absolute custody paths, or credentials.",
-    "reviewBoundary": "Calder-authorized operational proxy review covers reproducible engineering evidence only; genuine human literary acceptance, canon judgment, creative benefit, Card governance, and remote-owner acknowledgement remain unclaimed."
+    "reviewBoundary": "Calder-authorized operational proxy review covers reproducible engineering evidence only; genuine human literary acceptance, canon judgment, creative benefit, Card governance, and remote-owner acknowledgement remain unclaimed.",
+    "surfaceContract": "docs/release-surface-contract.json",
+    "verification": "python3 scripts/verify_release_documentation.py --output /tmp/release-documentation.json",
+    "boardBoundary": "The earlier MWP release slice is closed, but the expanded full-prompt board and board-drain goal remain active until their separate cards and final gate close."
   },
   "benchmarkPlane": {
     "owner": "hapa-wisdom-studio",
