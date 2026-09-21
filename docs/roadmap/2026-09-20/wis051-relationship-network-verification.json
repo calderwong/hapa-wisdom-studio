@@ -1,0 +1,89 @@
+{
+  "schemaVersion": "hapa.wisdom-studio.wis051-relationship-network-verification.v1",
+  "cardId": "wis-051-relationship-network",
+  "generatedAt": "2026-09-21T06:29:23Z",
+  "result": "scoped-pass",
+  "implementationRevision": "823bed866028b3d94e68d4a441834a7906280a8e",
+  "evidenceClasses": {
+    "currentSourceRuntime": true,
+    "deterministicFixture": true,
+    "liveBrowserInteraction": true,
+    "productionRelationshipData": false,
+    "genuineHumanLiteraryOrCanon": false
+  },
+  "verification": {
+    "focusedSuite": {
+      "command": "python3 -m unittest tests.test_character_workspace tests.test_character_engine_ui tests.test_web_accessibility tests.test_desktop_package tests.test_release_documentation tests.test_stack_parity",
+      "testsRun": 35,
+      "failures": 0,
+      "errors": 0,
+      "durationSeconds": 4.824
+    },
+    "staticChecks": {
+      "pythonJson": "passed",
+      "nodeSyntax": "passed",
+      "gitDiffCheck": "passed"
+    },
+    "liveRuntime": {
+      "url": "http://127.0.0.1:8830/#view-story",
+      "projectId": "project-81caebebac3347e5",
+      "fixtureClass": "disposable-synthetic",
+      "characterCount": 2,
+      "currentRelationshipCount": 1,
+      "historicalRelationshipCount": 1,
+      "perspectiveCount": 1,
+      "currentEdgeId": "edge-131a442008814c2b",
+      "historicalEdgeId": "edge-5fd0826756424e00",
+      "timeReference": "event-gate-night",
+      "perspectiveStableId": "character:mara",
+      "perspectiveModelRevisionId": "knowledge-relationship-proof-r1",
+      "authenticatedEndpointObserved": "200",
+      "unauthenticatedEndpointObserved": "401 authentication_required",
+      "endpointNavigationObserved": true
+    },
+    "responsive": {
+      "viewportWidth": 390,
+      "viewportHeight": 844,
+      "dialogLeft": 0,
+      "dialogRight": 390,
+      "dialogWidth": 390,
+      "documentScrollWidth": 375,
+      "tableClientWidth": 375,
+      "tableScrollWidth": 770,
+      "tableOverflowX": "auto",
+      "pageLevelHorizontalOverflowObserved": false
+    }
+  },
+  "acceptance": [
+    {
+      "requirement": "Edges are time/version aware",
+      "status": "passed",
+      "evidence": "Current and historical rows preserve endpoint revisions, status, createdAt, supersession, evidence, and extracted time references."
+    },
+    {
+      "requirement": "Perspective-specific beliefs are supported",
+      "status": "passed",
+      "evidence": "Exact knowledge-model belief entries render in a separate selected-perspective overlay without inferred edge binding."
+    },
+    {
+      "requirement": "Graph remains keyboard navigable",
+      "status": "passed",
+      "evidence": "Table-first semantic HTML uses native dialog, search, select, disclosure, and endpoint-button controls; accessibility and live navigation passed."
+    },
+    {
+      "requirement": "UI_SPEC states, provenance, recovery, and evidence",
+      "status": "passed",
+      "evidence": "Loading, error/retry, empty, filtered-empty, history, provenance, truth-boundary, and responsive states are implemented and tested."
+    }
+  ],
+  "authority": {
+    "surfaceReadOnly": true,
+    "storyEdgeMutationPerformed": false,
+    "knowledgeMutationPerformed": false,
+    "acceptedHeadMutationPerformed": false,
+    "canonMutationPerformed": false,
+    "externalMutationPerformed": false,
+    "productionTruthClaimed": false,
+    "genuineHumanLiteraryAcceptanceClaimed": false
+  }
+}
