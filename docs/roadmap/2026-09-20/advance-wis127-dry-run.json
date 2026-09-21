@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "apply": false,
+  "reportSha256": "b2ec7075f0121af91813be2acad9211190d5b8a04aad4c09bc125e69d4975a53",
+  "receiptSha256": "f4b37e5b9d8b7feb4ae44a27cb955d34e64b6d37aa804c24a8ad8d452e5f7e62",
+  "eventsAppended": 0,
+  "pendingEvents": 4,
+  "totalTasks": 195,
+  "columns": {
+    "backlog": 49,
+    "in_progress": 1,
+    "done": 145
+  },
+  "active": [
+    "wis-138-live-avatar-council"
+  ],
+  "ready": [],
+  "dependencyHealth": {
+    "ok": true,
+    "totalEdges": 369,
+    "unknown": [],
+    "cycles": [],
+    "readyViolations": [],
+    "milestoneInversions": [],
+    "proseDependencyGaps": [],
+    "unrootedGates": [],
+    "criticalPathInversions": []
+  }
+}
