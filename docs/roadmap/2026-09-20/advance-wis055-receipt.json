@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "apply": true,
+  "reportSha256": "fd1a0a7ba4c8ad3e10a2c16eecd8ec09782a8999f353f653a0445e3b3a14829a",
+  "eventsAppended": 4,
+  "pendingEvents": 0,
+  "totalTasks": 195,
+  "columns": {
+    "backlog": 53,
+    "in_progress": 1,
+    "done": 141
+  },
+  "active": [
+    "wis-056-pov-knowledge-matrix"
+  ],
+  "ready": [],
+  "dependencyHealth": {
+    "ok": true,
+    "totalEdges": 369,
+    "unknown": [],
+    "cycles": [],
+    "readyViolations": [],
+    "milestoneInversions": [],
+    "proseDependencyGaps": [],
+    "unrootedGates": [],
+    "criticalPathInversions": []
+  }
+}
