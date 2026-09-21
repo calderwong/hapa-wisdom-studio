@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.wisdom-agent-telemetry.v1.json",
+  "title": "Hapa Wisdom project-scoped body-free agent telemetry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "projectId", "generatedAt", "runtime", "executions", "costToGain", "calibration", "regression", "privacy", "owner", "authority", "reportDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.wisdom-agent-telemetry.v1"},
+    "projectId": {"type": "string", "minLength": 1},
+    "generatedAt": {"type": "string", "format": "date-time"},
+    "runtime": {"type": "object"},
+    "executions": {"type": "object"},
+    "costToGain": {"type": "object"},
+    "calibration": {"type": "object"},
+    "regression": {"type": "object"},
+    "privacy": {
+      "type": "object",
+      "required": ["bodyFree", "omitted", "exposed"],
+      "properties": {"bodyFree": {"const": true}, "omitted": {"type": "array"}, "exposed": {"type": "array"}}
+    },
+    "owner": {"type": "object"},
+    "authority": {
+      "type": "object",
+      "required": ["readOnly", "modelInvocationPerformed", "acceptedHeadMutationPerformed", "canonMutationPerformed", "externalWritePerformed", "qualityClaim"],
+      "properties": {
+        "readOnly": {"const": true}, "modelInvocationPerformed": {"const": false},
+        "acceptedHeadMutationPerformed": {"const": false}, "canonMutationPerformed": {"const": false},
+        "externalWritePerformed": {"const": false}, "qualityClaim": {"const": "unmeasured-without-qualified-human-evidence"}
+      }
+    },
+    "reportDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

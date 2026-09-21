@@ -12,6 +12,7 @@ from typing import Any
 from . import __version__
 from .activation_bundles import ActivationBundleRegistry, ActivationBundleSourceAuditError
 from .agent_registry import AgentRegistryClient
+from .agent_telemetry import AgentTelemetryError, project_agent_telemetry
 from .analysis import WisdomEngine
 from .ai_job_cli import add_ai_job_parser, execute_ai_job_command
 from .ai_jobs import AIJobError
@@ -437,6 +438,11 @@ def parser() -> argparse.ArgumentParser:
     provider_invoke.add_argument("model_id")
     provider_invoke.add_argument("request", help="Provider request JSON string or path")
     commands.add_parser("capabilities")
+    agent_telemetry = commands.add_parser(
+        "agent-telemetry",
+        help="Read project-scoped body-free model and Experience telemetry",
+    )
+    agent_telemetry.add_argument("project_id")
 
     workspace_backup = commands.add_parser(
         "workspace-backup",
@@ -1965,6 +1971,16 @@ def main(argv: list[str] | None = None) -> int:
             result = provider_contract_document()
         elif command == "capabilities":
             result = capabilities_document(provider_registry, agent_registry, avatar_executor.status(probe=False))
+        elif command == "agent-telemetry":
+            try:
+                result = project_agent_telemetry(
+                    db,
+                    args.project_id,
+                    readiness_document(provider_registry),
+                )
+            except AgentTelemetryError as error:
+                emit(error.document())
+                return 2
         elif command == "memory":
             store = MemoryStore(db)
             operations = MemoryOperations(db)

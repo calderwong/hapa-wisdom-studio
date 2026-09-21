@@ -6,6 +6,7 @@
   let timer = null;
   let loading = false;
   let jobs = [];
+  let telemetry = null;
 
   const idempotency = prefix => `${prefix}-${crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`}`;
   const title = value => String(value || '').replaceAll('-', ' ').replace(/\b\w/g, letter => letter.toUpperCase());
@@ -143,6 +144,7 @@
     else if (active) buttonState.textContent = `${active} run${active === 1 ? '' : 's'} active`;
     else buttonState.textContent = state.readiness?.state === 'provider-ready' ? 'Local AI · ready' : 'Activity';
     open.setAttribute('aria-label', `Activity and recovery · ${activityCountLabel}`);
+    renderTelemetry();
     if (!projectId) {
       list.innerHTML = '<div class="empty-state">Choose a project to inspect persisted jobs. Writing and deterministic browsing remain available according to the readiness state above.</div>';
       return;
@@ -150,6 +152,36 @@
     list.innerHTML = jobs.length
       ? jobs.map(job => renderJob(job, {activity: true})).join('')
       : '<div class="empty-state">No durable work has been recorded for this project. Starting a verified workflow creates a persisted job here.</div>';
+  }
+
+  function metric(value, suffix = '') {
+    return value === null || value === undefined ? 'Unavailable' : `${formatNumber(value)}${suffix}`;
+  }
+
+  function renderTelemetry() {
+    const node = document.querySelector('#studio-agent-telemetry');
+    if (!node) return;
+    if (!projectId) {
+      node.innerHTML = '<div class="empty-state">Choose a project to inspect its body-free telemetry.</div>';
+      return;
+    }
+    if (!telemetry) {
+      node.innerHTML = '<div class="empty-state">Project telemetry is unavailable. No prompt or source body was requested.</div>';
+      return;
+    }
+    const duration = telemetry.executions?.duration || {};
+    const tokens = telemetry.executions?.tokens || {};
+    const value = telemetry.costToGain || {};
+    const calibration = telemetry.calibration || {};
+    const regression = telemetry.regression || {};
+    node.innerHTML = `<div class="studio-telemetry-grid">
+      <article data-intent="${esc(telemetry.runtime?.state === 'ready' ? 'success' : telemetry.runtime?.state === 'slow' || telemetry.runtime?.state === 'degraded' ? 'warning' : 'danger')}"><span>Runtime</span><strong>${esc(title(telemetry.runtime?.state || 'unavailable'))}</strong><small>${formatNumber(telemetry.runtime?.availableOperationCount || 0)} of ${formatNumber(telemetry.runtime?.operationCount || 0)} operations · ${formatNumber(telemetry.runtime?.slowExecutionCount || 0)} slow</small></article>
+      <article><span>Latency</span><strong>${metric(duration.meanMs, ' ms mean')}</strong><small>${formatNumber(duration.observedCount || 0)} of ${formatNumber(duration.totalCount || 0)} sealed runs measured · max ${metric(duration.maximumMs, ' ms')}</small></article>
+      <article><span>Tokens</span><strong>${esc(title(tokens.state || 'unavailable'))}</strong><small>${esc(tokens.reason || 'No token receipt is available.')}</small></article>
+      <article><span>Cost → gain</span><strong>${value.costPerPositiveGain === null || value.costPerPositiveGain === undefined ? 'Unavailable' : `${formatNumber(value.costPerPositiveGain)} cost units / gain`}</strong><small>${formatNumber(value.pairedObservationCount || 0)} paired project Experience observations · not currency</small></article>
+      <article><span>Calibration</span><strong>${calibration.meanAbsoluteError === null || calibration.meanAbsoluteError === undefined ? 'Insufficient sample' : `${formatNumber(calibration.meanAbsoluteError)} mean error`}</strong><small>${formatNumber(calibration.sampleCount || 0)} samples · minimum ${formatNumber(calibration.minimumRecommendedSampleCount || 0)}</small></article>
+      <article><span>Regression</span><strong>${regression.rate === null || regression.rate === undefined ? 'Unmeasured' : `${formatNumber(regression.rate * 100)}%`}</strong><small>${formatNumber(regression.regressionCount || 0)} of ${formatNumber(regression.assessedCount || 0)} assessed observations</small></article>
+    </div><p class="studio-telemetry-boundary">Read-only project aggregates only. Prompt bodies, source prose, provider responses, credentials and custody paths are omitted. Technical metrics do not prove literary quality.</p>`;
   }
 
   function injectPanel() {
@@ -342,6 +374,7 @@
     if (nextProject !== projectId) {
       projectId = nextProject;
       jobs = [];
+      telemetry = null;
       force = true;
     }
     if (!projectId || loading) {
@@ -351,9 +384,18 @@
     }
     loading = true;
     try {
-      const result = await api(`/v1/projects/${encodeURIComponent(projectId)}/ai-jobs`);
+      const [result, telemetryResult] = await Promise.all([
+        api(`/v1/projects/${encodeURIComponent(projectId)}/ai-jobs`),
+        api(`/v1/projects/${encodeURIComponent(projectId)}/agent-telemetry`)
+          .then(value => ({value}))
+          .catch(error => ({error})),
+      ]);
       jobs = result.items || [];
+      telemetry = telemetryResult.value || null;
       render();
+      if (force && telemetryResult.error) {
+        toast(`Project telemetry unavailable: ${telemetryResult.error.message}`);
+      }
     } catch (error) {
       if (force) toast(error.message);
       const list = document.querySelector('#ai-job-list');

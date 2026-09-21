@@ -1,5 +1,9 @@
 # UI / API / CLI Contract
 
+Agent telemetry is documented in [AGENT_TELEMETRY.md](AGENT_TELEMETRY.md). Its
+API, CLI, and Activity UI are a shared read-only, project-scoped projection with
+explicit unavailable values and no prompt/source bodies.
+
 ## Parity rule
 
 Every durable action belongs in `CardCatalog`, `StoryStudio`, or `WisdomEngine`.

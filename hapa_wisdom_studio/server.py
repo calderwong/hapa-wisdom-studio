@@ -29,6 +29,7 @@ from typing import Any
 from . import __version__
 from .activation_bundles import ActivationBundleRegistry, ActivationBundleSourceAuditError
 from .agent_registry import AgentRegistryClient
+from .agent_telemetry import AgentTelemetryError, project_agent_telemetry
 from .analysis import DEFAULT_ROSTER, WisdomEngine
 from .ai_job_runtime import AIJobRuntime
 from .ai_job_surfaces import handle_ai_job_get, handle_ai_job_post
@@ -267,6 +268,8 @@ CAPABILITIES = {
         "deterministic-synthetic-semantic-quality-reference-replay",
         "immutable-causality-graph-revisions", "evidence-bound-typed-causality-analysis",
         "deterministic-causality-graph-replay-and-recovery", "body-free-causality-selection-sync",
+        "body-free-project-agent-telemetry", "project-scoped-cost-to-gain-observability",
+        "agent-runtime-degraded-state-visibility",
         "same-origin-session-csrf-protection", "bounded-http-request-security",
         "tls-required-non-loopback-binding",
     ],
@@ -305,6 +308,7 @@ CAPABILITIES = {
         "semanticReview": "Human accept, reject, correct, merge, split, and supersede decisions span immutable Story Object, relationship, semantic-distillation, and Card-answer candidate revisions. Derived candidates inherit exact source/version/digest bindings and remain non-canon; replay and recovery never mutate source candidates, Story Objects, Card answers, canon, or the accepted manuscript head.",
         "semanticQuality": "The gate evaluates caller-supplied synthetic public semantic extraction suites and publishes one digest-pinned repository self-check. A passing reference certifies only deterministic harness replay; it never certifies the selected provider, active model, a manuscript, or Avatar participation.",
         "causalityGraphs": "Typed causal nodes and edges are candidate analysis over sealed semantic or explicit inputs. Every link remains evidence-, manuscript-, hierarchy-, and story-object-bound; weak and-then adjacency is never promoted to causation. Append, replay, and recovery never mutate canon, the accepted manuscript head, source prose, or Avatar participation.",
+        "agentTelemetry": "Read-only project aggregates expose sealed provider/model identities, elapsed-time availability, Experience-recorded cost-to-gain, calibration, regression, and explicit runtime slow/degraded/offline states. Prompt bodies, source prose, provider responses, credentials, absolute custody paths, and inferred token counts remain absent. Hapa Wisdom Studio owns its record projection; Hapa Telemetry Node is an optional ecosystem subscriber, never a runtime dependency.",
         "mediaHandoffs": "Image, audio, and video requests route only to registered existing owner contracts and carry digest-bound Scene, source, Card, style, identity/consent, timeline, canon-snapshot, prompt-reference, and parameters provenance. Owner health is reachability evidence only; fixture or stub output is never model-generation proof. Receipts, partial progress, cancellation request, owner acknowledgement, and rollback are append-only facts. Every returned asset remains draft-only until a separate owning workflow explicitly promotes it; no handoff mutates source, Story state, canon, or the accepted head.",
         "agentRegistry": "Registry identity and advertised capabilities are discovery evidence only. Resolution makes an actor eligible; it does not prove execution or grant mutation authority.",
         "avatarExecutor": "One Registry identity and logical role must bind explicitly to one dedicated, hardened Hermes profile endpoint. Participation is verified only after the remote run completes and its output passes the sealed provider contract.",
@@ -2787,6 +2791,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
                 else HTTPStatus.BAD_REQUEST
             )
             self._json(status, {"ok": False, "code": error.code, "error": str(error)})
+        except AgentTelemetryError as error:
+            self._json(error.status, error.document())
         except (KeyError, ValueError, json.JSONDecodeError) as error:
             self._json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(error)})
         except Exception:
@@ -3395,6 +3401,13 @@ class WisdomHandler(BaseHTTPRequestHandler):
             item = OpportunityWorkflowStore(studio.db).get(
                 project_id,
                 urllib.parse.unquote(parts[4]),
+            )
+        elif suffix == "agent-telemetry" and len(parts) == 4:
+            self._closed_query(query, set(), "agent telemetry")
+            item = project_agent_telemetry(
+                studio.db,
+                project_id,
+                readiness_document(self.server.provider_registry),
             )
         elif suffix == "workspace":
             item = studio.workspace(project_id)
