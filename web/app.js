@@ -17,6 +17,29 @@ let currentView = 'studio';
 let draftDirty = false;
 let locallySavedDraft = false;
 let pendingGuardAction = null;
+const selectionRequestGenerations = new Map();
+let cardSelectionTrigger = null;
+let storySelectionTrigger = null;
+function beginSelectionRequest(surface, recordId) {
+  const generation = (selectionRequestGenerations.get(surface)?.generation || 0) + 1;
+  const request = {generation, recordId}; selectionRequestGenerations.set(surface, request); return request;
+}
+function selectionRequestIsCurrent(surface, request) {
+  const current = selectionRequestGenerations.get(surface);
+  return current?.generation === request.generation && current?.recordId === request.recordId;
+}
+function narrowSelectionLayout() { return window.matchMedia('(max-width: 899px)').matches; }
+function setInspectorHtml(selectors, html) {
+  selectors.forEach(selector => { const node = $(selector); if (node) { node.innerHTML = html; node.scrollTop = 0; } });
+}
+function openSelectionSheet(dialogSelector, trigger, titleSelector = '[data-inspector-title]') {
+  if (!narrowSelectionLayout()) return;
+  const dialog = $(dialogSelector); if (!dialog) return;
+  if (!dialog.open) dialog.showModal();
+  focusSoon($(titleSelector, dialog) || $('button', dialog));
+  if (dialogSelector === '#card-inspector-dialog') cardSelectionTrigger = trigger || document.activeElement;
+  if (dialogSelector === '#story-inspector-dialog') storySelectionTrigger = trigger || document.activeElement;
+}
 function unicodeOffsetToCodeUnit(value, codePointOffset) {
   let codePoints = 0; let codeUnits = 0;
   for (const character of String(value || '')) {
@@ -770,6 +793,10 @@ function bindNavigation() {
     if (choice === 'discard') clearSourceDraftFields();
     if (choice !== 'stay' && action) action();
   });
+  $('#card-inspector-close').addEventListener('click', () => $('#card-inspector-dialog').close());
+  $('#story-inspector-close').addEventListener('click', () => $('#story-inspector-dialog').close());
+  $('#card-inspector-dialog').addEventListener('close', () => focusSoon(cardSelectionTrigger));
+  $('#story-inspector-dialog').addEventListener('close', () => focusSoon(storySelectionTrigger));
   activateView(hashView() || localStorage.getItem(navigationStorageKey()) || 'studio', {focus:false,writeHash:false});
   $('#refresh-button').addEventListener('click', refreshAll);
   $$('#story-tabs button').forEach(button => button.addEventListener('click', async () => {
@@ -1267,26 +1294,49 @@ async function loadManuscript(){
 }
 function renderStoryObjects() {
   const node = $('#story-grid');
+  const total = state.storyObjectIndex.length || state.storyObjects.length;
+  $('#story-selection-count').textContent = `${formatNumber(state.storyObjects.length)} shown · ${formatNumber(state.storyObjects.length)} matching · ${formatNumber(total)} total`;
   node.innerHTML = state.storyObjects.length ? state.storyObjects.map(item => {
     const payload = item.payload || {}; const title = payload.name || payload.title || item.stable_key;
     const summary = payload.summary || payload.event || payload.description || payload.entryState || 'Open this object to continue its enduring, versioned story state.';
-    return `<article class="story-card ${item.id === state.selectedStoryObjectId ? 'selected' : ''}" data-story-object="${esc(item.id)}" role="button" tabindex="0" aria-pressed="${item.id === state.selectedStoryObjectId ? 'true' : 'false'}"><span class="truth-label">${esc(item.truth_status)} · ${(item.confidence ?? 0).toFixed(2)}</span><h3>${esc(title)}</h3><p>${esc(summary)}</p><div class="card-tags"><span>revision ${item.revision_number}</span><span>${esc(item.derived_by)}</span></div></article>`;
+    const current = item.id === state.selectedStoryObjectId ? 'aria-current="true"' : '';
+    return `<article class="story-card ${item.id === state.selectedStoryObjectId ? 'selected' : ''}" data-story-object="${esc(item.id)}" role="button" tabindex="0" ${current}><span class="truth-label">${esc(item.truth_status)} · MODEL CONFIDENCE ${(item.confidence ?? 0).toFixed(2)}</span><h3>${esc(title)}</h3><p>${esc(summary)}</p><div class="card-tags"><span>revision ${item.revision_number}</span><span>${esc(item.derived_by)}</span></div></article>`;
   }).join('') : '<div class="empty-state">Distill the manuscript to create this projection.</div>';
   $$('.story-card[data-story-object]').forEach(card => {
-    card.addEventListener('click', () => selectStoryObject(card.dataset.storyObject));
+    card.addEventListener('click', () => selectStoryObject(card.dataset.storyObject, {openSheet:true,trigger:card}));
     card.addEventListener('keydown', event => {
-      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectStoryObject(card.dataset.storyObject); }
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectStoryObject(card.dataset.storyObject, {openSheet:true,trigger:card}); }
     });
   });
+  if (state.selectedStoryObjectId) renderStorySelectionDetail(state.selectedStoryObjectId);
   applyCausalitySynchronizedSelection();
 }
-function selectStoryObject(objectId, {syncGraph = true} = {}) {
+function storySelectionDetailHtml(item) {
+  const payload = item.payload || {}; const title = payload.name || payload.title || item.stable_key;
+  const summary = payload.summary || payload.event || payload.description || payload.entryState || 'This record preserves structured story state for review.';
+  const type = String(item.truth_status || 'unclassified').replaceAll('_',' ');
+  return `<span class="truth-label">STORY RECORD · ${esc(type)}</span><h2 data-inspector-title tabindex="-1">${esc(title)}</h2><div class="selection-meaning"><span>Practical meaning</span><p>${esc(summary)}</p></div><dl class="selection-facts"><div><dt>Record type</dt><dd>${esc(item.object_type || state.storyType)}</dd></div><div><dt>Authority</dt><dd>${esc(type)} · not automatically accepted canon</dd></div><div><dt>Model confidence</dt><dd>${(item.confidence ?? 0).toFixed(2)} · confidence is not truth</dd></div><div><dt>Scope</dt><dd>${esc(currentProject()?.name || 'No project')} · ${esc(state.manuscriptVersion?.id || 'No source version')}</dd></div></dl><section class="selection-next"><h3>What to do next</h3><button class="primary compact" type="button" data-story-source>Inspect source availability</button></section><section class="selection-evidence"><h3>Relevant record content</h3><pre>${esc(JSON.stringify(payload,null,2))}</pre></section><section class="selection-why" data-source-receipt><h3>Why this appears</h3><p>Structured Story projection derived by <strong>${esc(item.derived_by || 'unrecorded')}</strong>. Exact prose is not embedded in this list response; use the bound project and source-version receipt before treating it as source evidence.</p></section><details class="selection-receipt"><summary>Technical receipt</summary><dl><div><dt>Story object ID</dt><dd>${esc(item.id)}</dd></div><div><dt>Stable key</dt><dd>${esc(item.stable_key)}</dd></div><div><dt>Revision</dt><dd>${formatNumber(item.revision_number)}</dd></div><div><dt>Project</dt><dd>${esc(state.projectId || 'none')}</dd></div><div><dt>Source version</dt><dd>${esc(state.manuscriptVersion?.id || 'unavailable')}</dd></div><div><dt>Provider/model</dt><dd>Not asserted by this projection</dd></div></dl></details>`;
+}
+function bindStorySelectionDetailActions() {
+  ['#story-selection-detail','#story-inspector-dialog-content'].forEach(selector => {
+    const root = $(selector); const button = root?.querySelector('[data-story-source]');
+    if (button) button.addEventListener('click', () => { const receipt = root.querySelector('[data-source-receipt]'); receipt?.scrollIntoView({block:'start'}); });
+  });
+}
+function renderStorySelectionDetail(objectId) {
+  const item = state.storyObjects.find(record => record.id === objectId); if (!item) return;
+  setInspectorHtml(['#story-selection-detail','#story-inspector-dialog-content'],storySelectionDetailHtml(item));
+  bindStorySelectionDetailActions();
+}
+function selectStoryObject(objectId, {syncGraph = true, openSheet = false, trigger = null} = {}) {
   if (!state.storyObjects.some(item => item.id === objectId)) return;
   state.selectedStoryObjectId = objectId;
   $$('.story-card[data-story-object]').forEach(card => {
     const selected = card.dataset.storyObject === objectId;
-    card.classList.toggle('selected', selected); card.setAttribute('aria-pressed', String(selected));
+    card.classList.toggle('selected', selected); if (selected) card.setAttribute('aria-current','true'); else card.removeAttribute('aria-current');
   });
+  renderStorySelectionDetail(objectId);
+  if (openSheet) openSelectionSheet('#story-inspector-dialog', trigger);
   if (syncGraph) syncCausalitySelectionFromReference('storyObjectIds', objectId);
 }
 async function loadStory(){
@@ -3265,15 +3315,16 @@ function renderCards() {
     const canonical = canonicalTagsForCard(card).map(item => `${item.canonicalLabel} ${item.tagId}`).join(' ');
     return `${JSON.stringify(card)} ${canonical} ${learningPathSearchText(card.cardId)}`.toLowerCase().includes(query);
   });
+  $('#card-selection-count').textContent = `${formatNumber(cards.length)} shown · ${formatNumber(cards.length)} matching · ${formatNumber(state.cards.length)} total`;
   $('#card-grid').innerHTML = cards.map(card => {
     const originalTags = card.activation?.tags || []; const canonicalTags = canonicalTagsForCard(card); const path = learningPathForCard(card.cardId);
     const learningBadge = path.available ? `<div class="card-learning-path" title="Curated learning Family · not a source label"><span>Learning Family</span><strong>${esc(path.family.name)}</strong></div>` : '';
     const selected = state.selectedCardId === card.cardId;
-    return `<article class="wisdom-card ${deckClasses[card.deck] || 'deck-narrative'} ${selected ? 'selected' : ''}" data-card="${esc(card.cardId)}" role="button" tabindex="0" aria-pressed="${selected}" aria-label="Open ${esc(card.cardId)}: ${esc(card.name)}"><span class="card-id">${esc(card.cardId)} · ${esc(card.deck)}</span><span class="card-subdeck">Exact Subdeck · ${esc(card.subdeck)}</span><h3>${esc(card.name)}</h3><p>${esc(card.claim.slice(0,210))}</p>${learningBadge}<div class="card-tags original-card-tags" title="Exact original Group Tags labels">${originalTags.slice(0,4).map(tag=>`<span>${esc(tag)}</span>`).join('')}${originalTags.length > 4 ? `<span>+${formatNumber(originalTags.length - 4)} original</span>` : ''}</div><div class="canonical-card-tags" title="Frozen canonical tag IDs">${canonicalTags.slice(0,3).map(tag=>`<span>${esc(tag.canonicalLabel)}</span>`).join('')}${canonicalTags.length > 3 ? `<span>+${formatNumber(canonicalTags.length - 3)} canonical</span>` : ''}</div></article>`;
+    return `<article class="wisdom-card ${deckClasses[card.deck] || 'deck-narrative'} ${selected ? 'selected' : ''}" data-card="${esc(card.cardId)}" role="button" tabindex="0" ${selected ? 'aria-current="true"' : ''} aria-label="Open ${esc(card.cardId)}: ${esc(card.name)}"><span class="card-id">${esc(card.cardId)} · ${esc(card.deck)}</span><span class="card-subdeck">Exact Subdeck · ${esc(card.subdeck)}</span><h3>${esc(card.name)}</h3><p>${esc(card.claim.slice(0,210))}</p>${learningBadge}<div class="card-tags original-card-tags" title="Exact original Group Tags labels">${originalTags.slice(0,4).map(tag=>`<span>${esc(tag)}</span>`).join('')}${originalTags.length > 4 ? `<span>+${formatNumber(originalTags.length - 4)} original</span>` : ''}</div><div class="canonical-card-tags" title="Frozen canonical tag IDs">${canonicalTags.slice(0,3).map(tag=>`<span>${esc(tag.canonicalLabel)}</span>`).join('')}${canonicalTags.length > 3 ? `<span>+${formatNumber(canonicalTags.length - 3)} canonical</span>` : ''}</div></article>`;
   }).join('') || '<div class="empty-state">No Cards match the selected source Tag Registry facets, curated learning paths, and source-text search.</div>';
   $$('.wisdom-card').forEach(node => {
-    node.addEventListener('click', () => showCard(node.dataset.card));
-    node.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); showCard(node.dataset.card, {focusDetail:true}); } });
+    node.addEventListener('click', () => showCard(node.dataset.card, {openSheet:true,trigger:node}));
+    node.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); showCard(node.dataset.card, {focusDetail:true,openSheet:true,trigger:node}); } });
   });
   const labSelect = $('#card-lab-card-select');
   const allCards = [...state.cards].sort((left, right) => left.cardId.localeCompare(right.cardId));
@@ -3309,30 +3360,60 @@ function cardDossierHtml(card, tagProjection, learningMapping) {
   const anchors = Object.entries(card.evaluation.scoreAnchors || {}).map(([score, text]) => `<li><strong>${esc(score)} / 4</strong><span>${esc(text)}</span></li>`).join('');
   const sourceBindings = Object.values(contract?.sourceBindings || {}).map(binding => `<li><strong>${esc(binding.field)}</strong><span>${esc(binding.text)}</span><small>${esc(binding.truthStatus)} · ${esc(binding.textSha256)}</small></li>`).join('');
   const operationalContract = contract ? `<div class="dossier-section card-output-contract"><h4>PRESERVE + SUCCESS CONTRACT</h4><span class="truth-label">STUDIO-AUTHORED OPERATIONAL POLICY · NOT RECOVERED SOURCE TEXT</span><p><strong>Preserve:</strong> ${esc(contract.preserveNote.instruction)}</p><ul>${contract.preserveNote.mustContain.map(item => `<li>${esc(item)}</li>`).join('')}</ul><p><strong>Success method:</strong> ${esc(contract.successTest.method)}</p><p><strong>Pass criterion:</strong> ${esc(contract.successTest.criterion)}</p><dl><div><dt>Contract</dt><dd>${esc(contract.contractId)} · v${esc(contract.contractVersion)}</dd></div><div><dt>Digest</dt><dd class="mono">${esc(contract.contractDigest)}</dd></div><div><dt>Curator</dt><dd>${esc(contract.curator.actorId)} · ${esc(contract.curator.role)}</dd></div></dl><details><summary>Exact catalog fields used to author this contract</summary><ul class="card-source-bindings">${sourceBindings}</ul></details><small>${esc(contract.truthBoundary)}</small></div>` : '<div class="dossier-section card-output-contract is-unavailable"><h4>PRESERVE + SUCCESS CONTRACT</h4><p>No structured current output contract is attached to this legacy revision.</p></div>';
-  return `<span class="truth-label">${esc(card.cardId)} · EXACT REVISION ${formatNumber(card.revision.number)}</span><h2>${esc(card.name)}</h2><p>${esc(card.claim)}</p><div class="card-revision-seal"><span>Revision ID</span><strong>${esc(card.revision.revisionId)}</strong><small>catalog row ${esc(card.provenance.catalogRowDigest)} · materialization ${esc(card.provenance.materializationDigest || 'legacy-unavailable')}</small></div><div class="dossier-section source-classification"><h4>AUTHORSHIP & TRUTH LABELS</h4><div class="card-authorship-grid"><div><span>EXACT SOURCE-DERIVED</span><p>Claim, activation, evaluation protocol, evidence fields, score anchors, comparison, advice, guardrails, lineage, Deck, Subdeck, and original tags.</p></div><div><span>CURATOR-AUTHORED</span><p>Preserve/success operational contract, relationship classification, canonical tag projection, and learning navigation. These are not catalog quotations.</p></div><div><span>CASE AUTHORSHIP</span><p>Each observation below names its human, agent, or system actor and immutable truth status.</p></div></div><p><strong>Deck:</strong> ${esc(card.deck)}<br><strong>Subdeck:</strong> ${esc(card.subdeck)}</p></div>${learningPathDossierHtml(card, learningMapping)}<div class="dossier-section card-evidence-capsule"><h4>EXACT EVIDENCE CAPSULE</h4><span class="truth-label">LITERAL CATALOG ANCHORS · REVISION BOUND</span><p><strong>Activate when:</strong> ${esc(card.activation.when)}</p><p><strong>Evaluation protocol:</strong> ${esc(card.evaluation.protocol)}</p><p><strong>Compare against:</strong> ${esc(card.evaluation.compareAgainst)}</p><h5>Evidence to extract</h5><ul>${card.evaluation.evidenceToExtract.map(item=>`<li>${esc(item)}</li>`).join('')}</ul><h5>Literal 0 / 2 / 4 anchors</h5><ol class="card-score-anchors">${anchors}</ol><p class="mono">source sha256:${esc(card.provenance.sourceDigest)}</p></div>${operationalContract}<div class="dossier-section"><h4>TAG FACETS & ORIGINAL LABELS</h4><p>${formatNumber(tagProjection.sourceTags.length)} exact source labels resolve to ${formatNumber(tagProjection.canonicalTagIds.length)} canonical IDs. Original text and order remain intact.</p><ul class="card-tag-projection">${tagRows}</ul><p class="mono">${esc(tagProjection.projectionSha256)}</p></div><div class="dossier-section"><h4>BOUNDED ADVICE</h4><span class="truth-label">EXACT CATALOG FIELD</span><p>${esc(card.advice.pattern)}</p></div><div class="dossier-section"><h4>GUARDRAIL</h4><span class="truth-label">EXACT CATALOG FIELD</span><p>${esc(card.guardrails.join(' · '))}</p></div><div class="dossier-section card-case-history"><h4>CASE HISTORY & COUNTEREXAMPLES</h4>${cardCaseHistoryHtml(card)}</div><div class="dossier-section"><h4>RELATIONSHIPS</h4>${edges.length?edges.map(edge=>`<p><strong>${esc(edge.targetCardId)} · ${esc(edge.relation)}${edge.hardGate?' · HARD GATE':''}</strong><br>${esc(edge.rationale||'')}<br><small>${esc(edge.truthStatus||'unclassified')} · curator ${esc(edge.curatorId||'unrecorded')}</small></p>`).join(''):'<p>No classified relationship edges.</p>'}</div><div class="dossier-section"><h4>LINEAGE & EXPERIENCE</h4><span class="truth-label">EXACT SOURCE LINEAGE + APPEND-ONLY EXPERIENCE</span><p>${esc(card.provenance.lineage)}</p><p>${card.experience.length} appended experience event${card.experience.length===1?'':'s'} · ${card.history.length} immutable definition revision${card.history.length===1?'':'s'}.</p></div>`;
+  const caseCount = card.caseHistory?.length || 0;
+  const practical = `<section class="selection-practical"><span class="truth-label">SOURCE-DEFINITION CARD · SELECTED 1 OF 3</span><h2 data-inspector-title tabindex="-1">${esc(card.name)}</h2><p class="selection-question"><strong>Practical question:</strong> ${esc(card.activation.when)}</p><p>${esc(card.claim)}</p><dl class="selection-facts"><div><dt>State</dt><dd>Exact catalog revision ${formatNumber(card.revision.number)}</dd></div><div><dt>Scope</dt><dd>${esc(currentProject()?.name || 'Card library')} · ${esc(state.manuscriptVersion?.id || 'no manuscript selected')}</dd></div><div><dt>Usefulness</dt><dd>Not measured</dd></div><div><dt>Evidence strength</dt><dd>${formatNumber(caseCount)} recorded case${caseCount === 1 ? '' : 's'} · absence is not proof</dd></div></dl><div class="selection-next"><h3>What to do next</h3><button class="primary compact" type="button" data-use-card="${esc(card.cardId)}">Use this Card in Card Lab</button><button class="ghost compact" type="button" data-card-source>Inspect exact source receipt</button></div><section class="selection-evidence"><h3>Relevant evidence excerpt</h3><p><strong>Trigger:</strong> ${esc(card.activation.when)}</p><p><strong>Guardrail:</strong> ${esc(card.guardrails.join(' · '))}</p></section><section class="selection-why"><h3>Why this appears</h3><p>The Card definition is exact source-derived catalog data. Learning paths, canonical tag mappings, relationship classifications, and preserve/success policy are separately labeled curator-authored projections.</p></section></section>`;
+  const technical = `<details class="selection-receipt" data-source-receipt><summary>Technical source and lineage receipt</summary><dl><div><dt>Card / revision</dt><dd>${esc(card.cardId)} · ${esc(card.revision.revisionId)}</dd></div><div><dt>Catalog anchor</dt><dd>${esc(card.provenance.catalogRowDigest)}</dd></div><div><dt>Source digest</dt><dd>${esc(card.provenance.sourceDigest)}</dd></div><div><dt>Materialization</dt><dd>${esc(card.provenance.materializationDigest || 'legacy-unavailable')}</dd></div><div><dt>Owner / actor</dt><dd>${esc(contract?.curator?.actorId || 'source catalog')} · ${esc(contract?.curator?.role || 'definition owner')}</dd></div><div><dt>Provider / model</dt><dd>Not invoked for this source definition</dd></div><div><dt>Project / version scope</dt><dd>${esc(state.projectId || 'library')} · ${esc(state.manuscriptVersion?.id || 'none')}</dd></div></dl><button class="ghost compact" type="button" data-card-back>Back to selected Card</button></details>`;
+  return `${practical}<span class="truth-label">${esc(card.cardId)} · EXACT REVISION ${formatNumber(card.revision.number)}</span><div class="card-revision-seal"><span>Revision ID</span><strong>${esc(card.revision.revisionId)}</strong><small>catalog row ${esc(card.provenance.catalogRowDigest)} · materialization ${esc(card.provenance.materializationDigest || 'legacy-unavailable')}</small></div><div class="dossier-section source-classification"><h4>AUTHORSHIP & TRUTH LABELS</h4><div class="card-authorship-grid"><div><span>EXACT SOURCE-DERIVED</span><p>Claim, activation, evaluation protocol, evidence fields, score anchors, comparison, advice, guardrails, lineage, Deck, Subdeck, and original tags.</p></div><div><span>CURATOR-AUTHORED</span><p>Preserve/success operational contract, relationship classification, canonical tag projection, and learning navigation. These are not catalog quotations.</p></div><div><span>CASE AUTHORSHIP</span><p>Each observation below names its human, agent, or system actor and immutable truth status.</p></div></div><p><strong>Deck:</strong> ${esc(card.deck)}<br><strong>Subdeck:</strong> ${esc(card.subdeck)}</p></div>${learningPathDossierHtml(card, learningMapping)}<div class="dossier-section card-evidence-capsule"><h4>EXACT EVIDENCE CAPSULE</h4><span class="truth-label">LITERAL CATALOG ANCHORS · REVISION BOUND</span><p><strong>Activate when:</strong> ${esc(card.activation.when)}</p><p><strong>Evaluation protocol:</strong> ${esc(card.evaluation.protocol)}</p><p><strong>Compare against:</strong> ${esc(card.evaluation.compareAgainst)}</p><h5>Evidence to extract</h5><ul>${card.evaluation.evidenceToExtract.map(item=>`<li>${esc(item)}</li>`).join('')}</ul><h5>Literal 0 / 2 / 4 anchors</h5><ol class="card-score-anchors">${anchors}</ol><p class="mono">source sha256:${esc(card.provenance.sourceDigest)}</p></div>${operationalContract}<div class="dossier-section"><h4>TAG FACETS & ORIGINAL LABELS</h4><p>${formatNumber(tagProjection.sourceTags.length)} exact source labels resolve to ${formatNumber(tagProjection.canonicalTagIds.length)} canonical IDs. Original text and order remain intact.</p><ul class="card-tag-projection">${tagRows}</ul><p class="mono">${esc(tagProjection.projectionSha256)}</p></div><div class="dossier-section"><h4>BOUNDED ADVICE</h4><span class="truth-label">EXACT CATALOG FIELD</span><p>${esc(card.advice.pattern)}</p></div><div class="dossier-section"><h4>GUARDRAIL</h4><span class="truth-label">EXACT CATALOG FIELD</span><p>${esc(card.guardrails.join(' · '))}</p></div><div class="dossier-section card-case-history"><h4>CASE HISTORY & COUNTEREXAMPLES</h4>${cardCaseHistoryHtml(card)}</div><div class="dossier-section"><h4>RELATIONSHIPS</h4>${edges.length?edges.map(edge=>`<p><strong>${esc(edge.targetCardId)} · ${esc(edge.relation)}${edge.hardGate?' · HARD GATE':''}</strong><br>${esc(edge.rationale||'')}<br><small>${esc(edge.truthStatus||'unclassified')} · curator ${esc(edge.curatorId||'unrecorded')}</small></p>`).join(''):'<p>No classified relationship edges.</p>'}</div><div class="dossier-section"><h4>LINEAGE & EXPERIENCE</h4><span class="truth-label">EXACT SOURCE LINEAGE + APPEND-ONLY EXPERIENCE</span><p>${esc(card.provenance.lineage)}</p><p>${card.experience.length} appended experience event${card.experience.length===1?'':'s'} · ${card.history.length} immutable definition revision${card.history.length===1?'':'s'}.</p></div>${technical}`;
 }
 
-async function showCard(id, {focusDetail = false, focusLab = false} = {}) {
+function bindCardDossierActions() {
+  ['#card-dossier','#card-inspector-dialog-content','#card-lab-dossier'].forEach(selector => {
+    const root = $(selector); if (!root) return;
+    $$('[data-tag-resource]', root).forEach(button => button.addEventListener('click', async () => {
+      await inspectTagRegistryResource(button.dataset.tagResource, button.dataset.tagId, {focusResult:true});
+      scrollToElement($('#tag-registry-result'));
+    }));
+    $$('[data-use-card]', root).forEach(button => button.addEventListener('click', () => {
+      if ($('#card-inspector-dialog').open) { cardSelectionTrigger = null; $('#card-inspector-dialog').close(); }
+      activateView('council'); $('#card-lab-card-select').value = button.dataset.useCard; focusSoon($('#card-lab-card-select'));
+    }));
+    $$('[data-card-source]', root).forEach(button => button.addEventListener('click', () => {
+      const receipt = $('[data-source-receipt]', root); if (receipt) { receipt.open = true; receipt.scrollIntoView({block:'start'}); focusSoon($('summary', receipt)); }
+    }));
+    $$('[data-card-back]', root).forEach(button => button.addEventListener('click', () => { root.scrollTop = 0; focusSoon($('[data-inspector-title]', root)); }));
+  });
+}
+async function showCard(id, {focusDetail = false, focusLab = false, openSheet = false, trigger = null} = {}) {
+  const request = beginSelectionRequest('card', id);
+  const summary = state.cards.find(card => card.cardId === id);
+  if (!summary) return;
+  state.selectedCardId = id;
+  localStorage.setItem('hapa-wisdom-card', id);
+  $('#card-lab-card-select').value = id;
+  $$('.wisdom-card').forEach(node => { const selected = node.dataset.card === id; node.classList.toggle('selected', selected); if (selected) node.setAttribute('aria-current','true'); else node.removeAttribute('aria-current'); });
+  const loading = `<div class="selection-loading" aria-busy="true"><span class="truth-label">LOADING EXACT CARD RECEIPT</span><h2 data-inspector-title tabindex="-1">${esc(summary.name)}</h2><p>The selected Card is visible now. Source labels, evidence, and lineage are loading without changing this title.</p><div class="selection-skeleton" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
+  setInspectorHtml(['#card-dossier','#card-inspector-dialog-content','#card-lab-dossier'],loading);
+  if (openSheet) openSelectionSheet('#card-inspector-dialog', trigger);
   try {
     const [card, tagProjection, learningMapping] = await Promise.all([
       api(`/v1/cards/${encodeURIComponent(id)}`),
       api(`/v1/tag-registry/cards/${encodeURIComponent(id)}`),
       api(`/v1/subdeck-taxonomy/cards/${encodeURIComponent(id)}`).catch(error => ({error:{message:error.message}})),
     ]);
+    if (!selectionRequestIsCurrent('card', request)) return;
     const dossier = cardDossierHtml(card, tagProjection, learningMapping);
-    $('#card-dossier').innerHTML = dossier;
-    $('#card-lab-dossier').innerHTML = dossier;
-    state.selectedCardId = id;
-    localStorage.setItem('hapa-wisdom-card', id);
-    $('#card-lab-card-select').value = id;
-    $$('.wisdom-card').forEach(node => { const selected = node.dataset.card === id; node.classList.toggle('selected', selected); node.setAttribute('aria-pressed', String(selected)); });
-    $$('#card-dossier [data-tag-resource], #card-lab-dossier [data-tag-resource]').forEach(button => button.addEventListener('click', async () => {
-      await inspectTagRegistryResource(button.dataset.tagResource, button.dataset.tagId, {focusResult:true});
-      scrollToElement($('#tag-registry-result'));
-    }));
+    setInspectorHtml(['#card-dossier','#card-inspector-dialog-content','#card-lab-dossier'],dossier);
+    bindCardDossierActions();
     if (focusDetail) focusSoon($('#card-dossier'));
     if (focusLab) focusSoon($('#card-lab-dossier'));
-  } catch(error) { toast(error.message); }
+    if (openSheet && narrowSelectionLayout()) focusSoon($('[data-inspector-title]', $('#card-inspector-dialog')));
+  } catch(error) {
+    if (!selectionRequestIsCurrent('card', request)) return;
+    const failure = `<div class="selection-error" role="alert"><span class="truth-label">DETAIL UNAVAILABLE · SELECTION PRESERVED</span><h2 data-inspector-title tabindex="-1">${esc(summary.name)}</h2><p>${esc(error.message)}</p><button class="secondary compact" type="button" data-retry-card="${esc(id)}">Retry this Card detail</button></div>`;
+    setInspectorHtml(['#card-dossier','#card-inspector-dialog-content','#card-lab-dossier'],failure);
+    ['#card-dossier','#card-inspector-dialog-content','#card-lab-dossier'].forEach(selector => { const button = $(`[data-retry-card="${id}"]`, $(selector)); if(button)button.addEventListener('click',()=>showCard(id,{focusDetail:true,openSheet:narrowSelectionLayout(),trigger})); });
+    toast(error.message);
+  }
 }
 async function resolveDiscoveredAgents(registry) {
   if (registry?.status !== 'online' || !Array.isArray(registry.agents)) return [];
@@ -3795,14 +3876,25 @@ function renderPatchPreview() {
 
 async function selectPatchPreview(proposalId) {
   if (!state.projectId || proposalId === state.selectedPatchPreviewId) return;
+  const request = beginSelectionRequest('patch-preview', proposalId);
   const detail = $('#patch-preview-detail'); detail.setAttribute('aria-busy','true');
+  state.selectedPatchPreviewId = proposalId;
+  const summary = (state.patchPreviews?.items || []).find(item => item.proposalId === proposalId);
+  $$('[data-patch-preview]', $('#patch-preview-list')).forEach(button => { const selected = button.dataset.patchPreview === proposalId; button.classList.toggle('selected',selected); button.setAttribute('aria-pressed',String(selected)); });
+  detail.scrollTop = 0;
+  detail.innerHTML = `<div class="selection-loading"><span class="truth-label">LOADING EXACT REVIEW RECEIPT</span><h3 tabindex="-1">${esc(summary?.title || proposalId)}</h3><p>The selected proposal remains visible while exact diff and dependency impact load.</p><div class="selection-skeleton" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
   try {
-    state.selectedPatchPreviewId = proposalId;
-    state.patchPreview = await api(`/v1/projects/${state.projectId}/patch-previews/${encodeURIComponent(proposalId)}`, {cache:'no-store'});
+    const preview = await api(`/v1/projects/${state.projectId}/patch-previews/${encodeURIComponent(proposalId)}`, {cache:'no-store'});
+    if (!selectionRequestIsCurrent('patch-preview',request)) return;
+    state.patchPreview = preview;
     state.patchPreviewDraftMode = null; state.patchPreviewTemplate = null;
     renderPatchPreview(); focusSoon(detail);
-  } catch (error) { toast(error.message, {assertive:true}); await loadPatchPreviews(); }
-  finally { detail.removeAttribute('aria-busy'); }
+  } catch (error) {
+    if (!selectionRequestIsCurrent('patch-preview',request)) return;
+    detail.innerHTML = `<div class="selection-error" role="alert"><span class="truth-label">DETAIL UNAVAILABLE · SELECTION PRESERVED</span><h3>${esc(summary?.title || proposalId)}</h3><p>${esc(error.message)}</p></div>`;
+    toast(error.message, {assertive:true});
+  }
+  finally { if (selectionRequestIsCurrent('patch-preview',request)) detail.removeAttribute('aria-busy'); }
 }
 
 function patchPreviewEditorHtml(template, preview = null) {

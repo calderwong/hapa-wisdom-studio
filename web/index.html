@@ -190,7 +190,13 @@
           </div>
           <p class="causality-replay-status" id="causality-replay-status" role="status" aria-live="polite">Replay has not been verified in this session.</p>
         </section>
-        <div class="story-grid" id="story-grid" aria-live="polite"></div>
+        <div class="selection-workspace story-selection-workspace">
+          <section class="selection-list-pane" aria-labelledby="story-selection-count">
+            <p class="selection-count" id="story-selection-count" role="status" aria-live="polite">0 shown · 0 matching · 0 total</p>
+            <div class="story-grid" id="story-grid" role="list" aria-live="polite"></div>
+          </section>
+          <aside class="selection-inspector story-selection-detail" id="story-selection-detail" tabindex="-1" aria-live="polite"><div class="empty-state">Select a Story record to inspect its practical meaning, truth type, source availability, and technical receipt.</div></aside>
+        </div>
       </section>
 
       <section class="view" id="view-storyboard" aria-labelledby="view-storyboard-title" hidden>
@@ -347,7 +353,13 @@
           <div class="tag-registry-result" id="tag-registry-result" tabindex="-1" aria-live="polite"><div class="empty-state">Choose a canonical facet, resolve an exact label, or search the frozen tag registry.</div></div>
           <p class="fine-print">The catalog contains 387 exact Group Tags labels. V1 merges only four audited inflection pairs into 383 canonical tag IDs. Acronym long forms are curator lookup aliases. Categories and families project exact Deck and Subdeck labels; they are not a claimed learning taxonomy.</p>
         </section>
-        <div class="card-workspace"><div class="card-grid" id="card-grid" aria-live="polite"></div><aside class="card-dossier" id="card-dossier" tabindex="-1" aria-live="polite"><div class="empty-state">Select a Wisdom Card to inspect its source labels, curated learning path, trigger, evidence protocol, guardrail, lineage, and experience.</div></aside></div>
+        <div class="card-workspace selection-workspace">
+          <section class="selection-list-pane" aria-labelledby="card-selection-count">
+            <p class="selection-count" id="card-selection-count" role="status" aria-live="polite">0 shown · 0 matching · 0 total</p>
+            <div class="card-grid" id="card-grid" role="list" aria-live="polite"></div>
+          </section>
+          <aside class="card-dossier selection-inspector" id="card-dossier" tabindex="-1" aria-live="polite"><div class="empty-state">Select a Wisdom Card to inspect its practical question, trigger, guardrail, evidence, source labels, lineage, and experience.</div></aside>
+        </div>
       </section>
 
       <section class="view" id="view-distillation" aria-labelledby="view-distillation-title" hidden>
@@ -899,6 +911,20 @@
         <button class="ghost" id="draft-guard-stay" value="stay" type="submit">Stay</button>
       </div>
     </form>
+  </dialog>
+  <dialog class="selection-sheet" id="card-inspector-dialog" aria-labelledby="card-inspector-dialog-title">
+    <div class="selection-sheet-card">
+      <div class="selection-sheet-heading"><p class="kicker">SELECTED WISDOM CARD</p><button class="ghost compact" id="card-inspector-close" type="button">Close Card detail</button></div>
+      <h2 class="visually-hidden" id="card-inspector-dialog-title">Selected Wisdom Card detail</h2>
+      <div class="selection-sheet-content" id="card-inspector-dialog-content"></div>
+    </div>
+  </dialog>
+  <dialog class="selection-sheet" id="story-inspector-dialog" aria-labelledby="story-inspector-dialog-title">
+    <div class="selection-sheet-card">
+      <div class="selection-sheet-heading"><p class="kicker">SELECTED STORY RECORD</p><button class="ghost compact" id="story-inspector-close" type="button">Close Story detail</button></div>
+      <h2 class="visually-hidden" id="story-inspector-dialog-title">Selected Story record detail</h2>
+      <div class="selection-sheet-content" id="story-inspector-dialog-content"></div>
+    </div>
   </dialog>
   <script src="/app.js" defer></script>
   <script src="/ai-jobs.js" defer></script>

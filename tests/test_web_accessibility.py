@@ -127,7 +127,7 @@ class WebAccessibilityTests(unittest.TestCase):
             "['ArrowUp','ArrowLeft']",
             "['Home','End']",
             "event.key === 'Enter' || event.key === ' '",
-            'role="button" tabindex="0" aria-pressed=',
+            'role="button" tabindex="0" ${selected ? \'aria-current="true"\' : \'\'}',
             'type="button" data-project=',
             "focusSoon($('#card-dossier'))",
             "focusSoon($('#storyboard-detail'))",
