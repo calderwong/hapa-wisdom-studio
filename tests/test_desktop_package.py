@@ -23,6 +23,7 @@ from hapa_wisdom_studio.desktop_package import (
     verify_release_bundle,
 )
 from hapa_wisdom_studio.m6_status import m6_status_document
+from hapa_wisdom_studio.public_docs import PUBLIC_DOCUMENTS, list_public_docs, read_public_doc
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -94,6 +95,13 @@ class DesktopReleasePackageTests(unittest.TestCase):
         self.assertIn("control/Hapa Wisdom Studio.command", names)
         for relative_path in RELEASE_EVIDENCE_FILES:
             self.assertIn(f"payload/app/{relative_path}", names)
+        for document in PUBLIC_DOCUMENTS:
+            packaged_path = (
+                "payload/README.md"
+                if document.source_path == "README.md"
+                else f"payload/app/{document.source_path}"
+            )
+            self.assertIn(packaged_path, names)
         self.assertTrue(manifest["webBundle"]["allLocalReferencesPresent"])
         self.assertEqual("node-check-passed", manifest["webBundle"]["javascriptSyntax"])
         self.assertEqual("unsigned-local", manifest["signature"]["state"])
@@ -135,6 +143,42 @@ class DesktopReleasePackageTests(unittest.TestCase):
         source = m6_status_document()
         self.assertTrue(deployed["summary"]["allEvidenceDigestsMatch"])
         self.assertEqual(source["projectionDigest"], deployed["projectionDigest"])
+
+    def test_extracted_release_reads_the_same_public_doc_allowlist(self) -> None:
+        bundle = verify_release_bundle(self.artifact, allow_unsigned_local=True)
+        with tempfile.TemporaryDirectory() as directory:
+            release = bundle.extract_release(Path(directory) / bundle.release_id)
+            environment = dict(os.environ)
+            environment["PYTHONPATH"] = str(release / "app")
+            completed = subprocess.run(
+                [
+                    sys.executable,
+                    "-c",
+                    (
+                        "import json; "
+                        "from hapa_wisdom_studio.public_docs import list_public_docs, read_public_doc; "
+                        "index = list_public_docs(); "
+                        "print(json.dumps({'ids': [item['documentId'] for item in index['documents']], "
+                        "'default': read_public_doc(index['defaultDocumentId'])['sha256']}))"
+                    ),
+                ],
+                cwd=release,
+                env=environment,
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            deployed = json.loads(completed.stdout)
+        source_index = list_public_docs()
+        self.assertEqual(
+            [item["documentId"] for item in source_index["documents"]],
+            deployed["ids"],
+        )
+        self.assertEqual(
+            read_public_doc(source_index["defaultDocumentId"])["sha256"],
+            deployed["default"],
+        )
 
     def test_build_is_reproducible_for_fixed_inputs_and_timestamp(self) -> None:
         first_digest = self.build["artifactDigest"]

@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="/wisdom-specialists.css">
   <link rel="stylesheet" href="/media-handoffs.css">
   <link rel="stylesheet" href="/m6-status.css">
+  <link rel="stylesheet" href="/public-docs.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to studio workspace</a>
@@ -37,6 +38,7 @@
         <span class="studio-activity-button-state" id="studio-activity-button-state">Activity</span>
         <span class="studio-activity-count" id="studio-activity-count" aria-label="No active or attention-needed jobs">0</span>
       </button>
+      <button class="ghost compact" id="public-docs-button" type="button" aria-haspopup="dialog" aria-controls="public-docs-dialog">Guide</button>
       <button class="ghost compact" id="studio-settings-button" type="button" data-open-view="mode-studio">Settings</button>
       <button class="ghost compact" id="refresh-button" type="button">Refresh</button>
     </header>
@@ -922,6 +924,23 @@
       <p class="studio-activity-boundary"><strong>Generation is not acceptance.</strong> Completed work remains a proposal. Stop requested is shown separately from stopped; partial results and prior attempts stay visible.</p>
     </div>
   </dialog>
+  <dialog class="public-docs-dialog" id="public-docs-dialog" aria-labelledby="public-docs-title">
+    <div class="public-docs-shell">
+      <header class="public-docs-head">
+        <div><p class="kicker">PACKAGED · ALLOWLISTED · READ-ONLY</p><h2 id="public-docs-title">Studio guide</h2></div>
+        <button class="ghost compact" id="public-docs-close" type="button">Close guide</button>
+      </header>
+      <p class="public-docs-boundary">These are public repository documents packaged with this Studio release. The reader accepts document IDs, never filesystem paths, and cannot change Studio state.</p>
+      <div class="public-docs-layout">
+        <nav class="public-docs-nav" id="public-docs-nav" aria-label="Studio guide documents"><div class="empty-state">Loading the documentation allowlist…</div></nav>
+        <article class="public-docs-reader" aria-labelledby="public-docs-document-title">
+          <header><div><p class="kicker" id="public-docs-source">WAITING FOR PACKAGED SOURCE</p><h3 id="public-docs-document-title">Loading guide…</h3></div><button class="ghost compact" id="public-docs-retry" type="button" hidden>Retry</button></header>
+          <p class="public-docs-status" id="public-docs-status" role="status" aria-live="polite">Loading a read-only document…</p>
+          <pre class="public-docs-content" id="public-docs-content" tabindex="0">Loading…</pre>
+        </article>
+      </div>
+    </div>
+  </dialog>
   <dialog class="draft-guard-dialog" id="draft-guard-dialog" aria-labelledby="draft-guard-title">
     <form method="dialog" class="draft-guard-card">
       <p class="kicker">UNSAVED WRITING</p>
@@ -984,5 +1003,6 @@
   <script src="/wisdom-specialists.js" defer></script>
   <script src="/media-handoffs.js" defer></script>
   <script src="/m6-status.js" defer></script>
+  <script src="/public-docs.js" defer></script>
 </body>
 </html>

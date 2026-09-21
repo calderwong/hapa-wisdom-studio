@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/public-doc.schema.json",
+  "title": "Hapa Wisdom packaged public document",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "documentId", "title", "description", "mediaType", "byteCount", "sha256", "provenance", "body", "authority"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.wisdom-public-doc.v1"},
+    "documentId": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "title": {"type": "string", "minLength": 1},
+    "description": {"type": "string", "minLength": 1},
+    "mediaType": {"const": "text/markdown; charset=utf-8"},
+    "byteCount": {"type": "integer", "minimum": 0, "maximum": 524288},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceId", "sourcePath", "custody", "readOnly"],
+      "properties": {
+        "sourceId": {"type": "string", "pattern": "^repository:[A-Za-z0-9_./-]+$"},
+        "sourcePath": {"type": "string", "pattern": "^(README\\.md|docs/[A-Za-z0-9_.-]+\\.md)$"},
+        "custody": {"const": "packaged-public-documentation"},
+        "readOnly": {"const": true}
+      }
+    },
+    "body": {"type": "string"},
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["readOnly", "mutationAllowed"],
+      "properties": {"readOnly": {"const": true}, "mutationAllowed": {"const": false}}
+    }
+  }
+}

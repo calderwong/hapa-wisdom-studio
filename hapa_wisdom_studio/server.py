@@ -112,6 +112,7 @@ from .evidence_anchor_surfaces import (
 )
 from .provider_contract import provider_contract_document
 from .providers import ProviderRegistry, ProviderRuntimeError
+from .public_docs import PublicDocsError, list_public_docs, read_public_doc
 from .patch_preview import PatchPreviewError, PatchPreviewStore
 from .partial_merge import PartialMergeError, PartialMergeStore
 from .partial_merge_acceptance import (
@@ -271,6 +272,7 @@ CAPABILITIES = {
         "body-free-project-agent-telemetry", "project-scoped-cost-to-gain-observability",
         "agent-runtime-degraded-state-visibility",
         "applicable-stack-parity-audit", "standard-smoke-receipt",
+        "in-app-documentation-viewer", "allowlisted-read-only-public-docs",
         "same-origin-session-csrf-protection", "bounded-http-request-security",
         "tls-required-non-loopback-binding",
     ],
@@ -310,7 +312,8 @@ CAPABILITIES = {
         "semanticQuality": "The gate evaluates caller-supplied synthetic public semantic extraction suites and publishes one digest-pinned repository self-check. A passing reference certifies only deterministic harness replay; it never certifies the selected provider, active model, a manuscript, or Avatar participation.",
         "causalityGraphs": "Typed causal nodes and edges are candidate analysis over sealed semantic or explicit inputs. Every link remains evidence-, manuscript-, hierarchy-, and story-object-bound; weak and-then adjacency is never promoted to causation. Append, replay, and recovery never mutate canon, the accepted manuscript head, source prose, or Avatar participation.",
         "agentTelemetry": "Read-only project aggregates expose sealed provider/model identities, elapsed-time availability, Experience-recorded cost-to-gain, calibration, regression, and explicit runtime slow/degraded/offline states. Prompt bodies, source prose, provider responses, credentials, absolute custody paths, and inferred token counts remain absent. Hapa Wisdom Studio owns its record projection; Hapa Telemetry Node is an optional ecosystem subscriber, never a runtime dependency.",
-        "stackParity": "Python core, loopback API, JSON CLI, browser UI, SQLite, macOS desktop lifecycle, tests, and the optional oMLX adapter are applicable current surfaces. Unity is absent and non-applicable. The bounded in-app documentation viewer and canonical structured smoke receipt remain explicit planned follow-ups rather than hidden parity claims.",
+        "stackParity": "Python core, loopback API, JSON CLI, browser UI, SQLite, macOS desktop lifecycle, tests, the optional oMLX adapter, the bounded in-app documentation viewer, and the canonical structured smoke receipt are shipped applicable surfaces. Unity is absent and non-applicable.",
+        "publicDocs": "Authenticated, same-origin reads expose only an explicit packaged allowlist of repository documentation. Callers cannot submit paths, render document HTML, reach private custody, obtain credentials or absolute filesystem locations, or gain mutation authority.",
         "mediaHandoffs": "Image, audio, and video requests route only to registered existing owner contracts and carry digest-bound Scene, source, Card, style, identity/consent, timeline, canon-snapshot, prompt-reference, and parameters provenance. Owner health is reachability evidence only; fixture or stub output is never model-generation proof. Receipts, partial progress, cancellation request, owner acknowledgement, and rollback are append-only facts. Every returned asset remains draft-only until a separate owning workflow explicitly promotes it; no handoff mutates source, Story state, canon, or the accepted head.",
         "agentRegistry": "Registry identity and advertised capabilities are discovery evidence only. Resolution makes an actor eligible; it does not prove execution or grant mutation authority.",
         "avatarExecutor": "One Registry identity and logical role must bind explicitly to one dedicated, hardened Hermes profile endpoint. Participation is verified only after the remote run completes and its output passes the sealed provider contract.",
@@ -2223,6 +2226,7 @@ class WisdomHandler(BaseHTTPRequestHandler):
                 or "/heuristic-semantic-" in path
                 or path.startswith("/v1/memory")
                 or path.startswith("/v1/wisdom-candidates")
+                or path.startswith("/v1/public-docs")
             ):
                 query = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
             if path == "/health":
@@ -2254,6 +2258,15 @@ class WisdomHandler(BaseHTTPRequestHandler):
                 self._serve_asset(path)
                 return
             if not self._require_auth():
+                return
+            if path == "/v1/public-docs":
+                self._closed_query(query, set(), "public docs index")
+                self._json(HTTPStatus.OK, list_public_docs())
+                return
+            if path.startswith("/v1/public-docs/"):
+                self._closed_query(query, set(), "public document")
+                document_id = urllib.parse.unquote(path.removeprefix("/v1/public-docs/"))
+                self._json(HTTPStatus.OK, read_public_doc(document_id))
                 return
             if path.startswith("/v1/memory") or path.startswith("/v1/wisdom-candidates"):
                 with Database(self.server.db_path) as db:
@@ -2794,6 +2807,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
             )
             self._json(status, {"ok": False, "code": error.code, "error": str(error)})
         except AgentTelemetryError as error:
+            self._json(error.status, error.document())
+        except PublicDocsError as error:
             self._json(error.status, error.document())
         except (KeyError, ValueError, json.JSONDecodeError) as error:
             self._json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(error)})

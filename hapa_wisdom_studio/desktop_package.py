@@ -17,6 +17,7 @@ from typing import Any, Iterable
 
 from . import __version__
 from .db import SCHEMA_VERSION
+from .public_docs import PUBLIC_DOCUMENTS
 
 
 BUNDLE_SCHEMA = "hapa.wisdom-studio.desktop-release-bundle.v1"
@@ -217,6 +218,20 @@ def _source_entries(root: Path) -> tuple[dict[str, bytes], dict[str, Any]]:
         if path.suffix == ".json":
             json.loads(path.read_text(encoding="utf-8"))
         entries[f"payload/{name}"] = path.read_bytes()
+
+    # Package the exact same public-doc allowlist consumed by the API and UI.
+    # README is already placed at payload/; allowlisted docs remain below app/
+    # so the runtime resolver can read them without gaining directory access.
+    for document in PUBLIC_DOCUMENTS:
+        if document.source_path == "README.md":
+            continue
+        path = root / document.source_path
+        if not path.is_file() or path.is_symlink():
+            raise DesktopPackageError(
+                "bundle_source_missing",
+                f"allowlisted public document is missing: {document.source_path}",
+            )
+        entries[f"payload/app/{document.source_path}"] = path.read_bytes()
 
     # The public M6 status projection verifies these exact, body-free evidence
     # artifacts at runtime. Keep the allowlist explicit so a packaged release

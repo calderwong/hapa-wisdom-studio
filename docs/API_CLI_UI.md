@@ -8,6 +8,12 @@ The deterministic CLI smoke emits the portable structured envelope documented
 in [SMOKE_RECEIPT.md](SMOKE_RECEIPT.md), including per-step durations/errors,
 task and artifact summaries, and explicit zero-inference authority provenance.
 
+The top-bar Guide uses authenticated `GET /v1/public-docs` and
+`GET /v1/public-docs/{documentId}`. This is intentionally UI/API parity rather
+than a new durable CLI workflow: both surfaces read the same packaged public
+allowlist, accept no paths or query fields, and grant no mutation authority.
+See [IN_APP_DOCUMENTATION.md](IN_APP_DOCUMENTATION.md).
+
 ## Parity rule
 
 Every durable action belongs in `CardCatalog`, `StoryStudio`, or `WisdomEngine`.

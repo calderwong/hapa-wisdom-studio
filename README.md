@@ -1208,6 +1208,7 @@ paths, traversal, symlinks, and caller-supplied actor attribution are rejected.
 Authenticated:
 
 - `GET /capabilities`
+- `GET /v1/public-docs`, `GET /v1/public-docs/{documentId}`
 - `GET /v1/readiness`
 - `GET /v1/provider-contract`
 - `GET /v1/providers`, `GET /v1/providers/{id}`
@@ -1439,6 +1440,7 @@ reported at `operations.modeOrchestration.contracts`. See
 
 ## Documentation
 
+- [Authenticated allowlisted in-app public documentation](docs/IN_APP_DOCUMENTATION.md)
 - [Applicable stack parity and non-applicable Unity boundary](docs/STACK_PARITY.md)
 - [Deterministic structured smoke receipt](docs/SMOKE_RECEIPT.md)
 - [Product design](docs/PRODUCT_DESIGN.md)

@@ -52,18 +52,19 @@ class StackParityTests(unittest.TestCase):
         self.assertNotIn("unity", declared_stack)
         self.assertFalse(any(path.suffix in {".unity", ".csproj", ".sln"} for path in ROOT.rglob("*")))
 
-    def test_partial_surfaces_are_declared_planned_capabilities(self) -> None:
+    def test_audit_followups_are_now_shipped_capabilities(self) -> None:
         planned = set(self.manifest["plannedCapabilities"])
         current = set(self.manifest["capabilities"])
-        self.assertIn("in-app-documentation-viewer", planned)
-        self.assertIn("standard-smoke-receipt", planned | current)
+        self.assertNotIn("in-app-documentation-viewer", planned)
+        self.assertIn("in-app-documentation-viewer", current)
+        self.assertIn("standard-smoke-receipt", current)
         self.assertEqual(
             "schemas/stack-parity-report.schema.json",
             self.manifest["interfaces"]["stackParityReportSchema"],
         )
         docs = (ROOT / "docs" / "STACK_PARITY.md").read_text(encoding="utf-8")
-        for task_id in ("wis-stack-001-in-app-docs", "wis-stack-002-smoke-receipt"):
-            self.assertIn(task_id, docs)
+        self.assertIn("Both\nsuccessors are now implemented", docs)
+        self.assertIn("Required · shipped after audit", docs)
 
 
 if __name__ == "__main__":

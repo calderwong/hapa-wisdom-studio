@@ -11,6 +11,8 @@
     "ui": "http://127.0.0.1:8800/",
     "health": "http://127.0.0.1:8800/health",
     "capabilities": "http://127.0.0.1:8800/capabilities",
+    "publicDocs": "http://127.0.0.1:8800/v1/public-docs",
+    "publicDoc": "http://127.0.0.1:8800/v1/public-docs/{documentId}",
     "readiness": "http://127.0.0.1:8800/v1/readiness",
     "providerContract": "http://127.0.0.1:8800/v1/provider-contract",
     "providers": "http://127.0.0.1:8800/v1/providers",
@@ -351,6 +353,7 @@
     "agentTelemetryReportSchema": "schemas/agent-telemetry-report.schema.json",
     "stackParityReportSchema": "schemas/stack-parity-report.schema.json",
     "smokeReceiptSchema": "schemas/smoke-receipt.schema.json",
+    "publicDocSchema": "schemas/public-doc.schema.json",
     "experienceOccurrenceSchema": "schemas/experience-occurrence.schema.json",
     "evidenceCapsuleSchema": "schemas/evidence-capsule.schema.json",
     "assertionReconciliationSchema": "schemas/assertion-reconciliation.schema.json",
@@ -658,11 +661,11 @@
     "heuristic-semantic-migration-ui-api-cli-parity",
     "blind-inheritance-lab-ui-api-cli-parity",
     "applicable-stack-parity-audit",
-    "standard-smoke-receipt"
+    "standard-smoke-receipt",
+    "in-app-documentation-viewer",
+    "allowlisted-read-only-public-docs"
   ],
-  "plannedCapabilities": [
-    "in-app-documentation-viewer"
-  ],
+  "plannedCapabilities": [],
   "durableAIJobPlane": {
     "schemaVersion": "hapa.ai-job.v1",
     "supportedKinds": [
