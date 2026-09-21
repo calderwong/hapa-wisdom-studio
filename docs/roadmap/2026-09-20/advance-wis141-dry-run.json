@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "apply": false,
+  "reportSha256": "43721ffe42f3a86c46f081163f89d798f2d1100a7e809612742431447236085d",
+  "receiptSha256": "90711d5dbdfd8164e70604dda3c898f375683b367dc1eb8bd86be7749f63063a",
+  "eventsAppended": 0,
+  "pendingEvents": 4,
+  "totalTasks": 195,
+  "columns": {
+    "backlog": 47,
+    "in_progress": 1,
+    "done": 147
+  },
+  "active": [
+    "wis-148-avatar-failure-recovery"
+  ],
+  "ready": [],
+  "dependencyHealth": {
+    "ok": true,
+    "totalEdges": 369,
+    "unknown": [],
+    "cycles": [],
+    "readyViolations": [],
+    "milestoneInversions": [],
+    "proseDependencyGaps": [],
+    "unrootedGates": [],
+    "criticalPathInversions": []
+  }
+}
