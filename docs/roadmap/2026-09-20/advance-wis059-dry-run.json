@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "apply": false,
+  "reportSha256": "a1e9e65888fd8be16f59e008d173e631444f80f367363ecd4c1bcf0c6d4871b3",
+  "receiptSha256": "505274267e9030eb9fa3937a4356dffe0c3bab86c6da7fbb7a174bda3e9135b4",
+  "eventsAppended": 0,
+  "pendingEvents": 4,
+  "totalTasks": 195,
+  "columns": {
+    "backlog": 43,
+    "in_progress": 1,
+    "done": 151
+  },
+  "active": [
+    "WFL-001"
+  ],
+  "ready": [],
+  "dependencyHealth": {
+    "ok": true,
+    "totalEdges": 369,
+    "unknown": [],
+    "cycles": [],
+    "readyViolations": [],
+    "milestoneInversions": [],
+    "proseDependencyGaps": [],
+    "unrootedGates": [],
+    "criticalPathInversions": []
+  }
+}
