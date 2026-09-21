@@ -220,7 +220,7 @@ CAPABILITIES = {
         "provider-backed-card-reasoning", "sealed-card-protocol-runs",
         "source-audited-activation-bundle-registry", "typed-card-relationship-registry", "deadlock-free-requires-gate",
         "stable-manuscript-hierarchy", "append-only-boundary-corrections",
-        "character-engine-append-only-profile-workspace",
+        "character-engine-append-only-profile-workspace", "time-version-aware-character-relationship-network",
         "durable-storyboard-artifact-store", "tamper-evident-storyboard-recovery",
         "provider-backed-semantic-distillation", "semantic-candidate-review-queue",
         "cross-object-semantic-review-workbench", "append-only-semantic-review-lineage",
@@ -3770,6 +3770,9 @@ class WisdomHandler(BaseHTTPRequestHandler):
                 query.get("version", [None])[0],
                 query.get("history", ["0"])[0].lower() in {"1", "true", "yes"},
             )
+        elif suffix == "character-network" and len(parts) == 4:
+            self._closed_query(query, set(), "character relationship network")
+            item = CharacterWorkspace(studio.db).relationship_network(project_id)
         elif suffix == "characters" and len(parts) == 4:
             self._closed_query(query, set(), "character workspace list")
             item = CharacterWorkspace(studio.db).list(project_id)

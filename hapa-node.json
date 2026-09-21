@@ -15,6 +15,7 @@
     "publicDoc": "http://127.0.0.1:8800/v1/public-docs/{documentId}",
     "characters": "http://127.0.0.1:8800/v1/projects/{projectId}/characters",
     "character": "http://127.0.0.1:8800/v1/projects/{projectId}/characters/{characterId}",
+    "characterRelationshipNetwork": "http://127.0.0.1:8800/v1/projects/{projectId}/character-network",
     "characterProfileRevisions": "http://127.0.0.1:8800/v1/projects/{projectId}/characters/{characterId}/profile-revisions",
     "readiness": "http://127.0.0.1:8800/v1/readiness",
     "providerContract": "http://127.0.0.1:8800/v1/provider-contract",
@@ -700,7 +701,8 @@
     "in-app-documentation-viewer",
     "allowlisted-read-only-public-docs",
     "bounded-local-manuscript-format-adapters",
-    "character-engine-append-only-profile-workspace"
+    "character-engine-append-only-profile-workspace",
+    "time-version-aware-character-relationship-network"
   ],
   "plannedCapabilities": [],
   "durableAIJobPlane": {

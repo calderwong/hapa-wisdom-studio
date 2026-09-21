@@ -42,6 +42,26 @@ class CharacterEngineUITests(unittest.TestCase):
         self.assertIn("aria-current", self.javascript)
         self.assertIn("aria-live=\"polite\"", self.html)
 
+    def test_table_first_relationship_network_preserves_truth_and_keyboard_navigation(self) -> None:
+        for identifier in (
+            "character-network-open", "relationship-network-dialog",
+            "relationship-network-search", "relationship-network-facet",
+            "relationship-network-history", "relationship-network-perspective",
+            "relationship-network-rows", "relationship-perspective-entries",
+        ):
+            self.assertIn(f'id="{identifier}"', self.html)
+        for phrase in (
+            "TABLE-FIRST NETWORK", "Missing time means not recorded, never timeless",
+            "Navigation facets come only from the stored relationship label",
+            "Perspective-specific beliefs", "does not infer that a belief describes an edge",
+            "currentRelationships", "supersedesRelationshipId", "sourceRevisionId",
+            "timeReferences", "showModal", "data-character-crosslink",
+        ):
+            self.assertIn(phrase, self.javascript + self.html)
+        self.assertIn("relationship-network-table-wrap", self.styles)
+        self.assertIn("overflow:auto", self.styles)
+        self.assertIn("@media(max-width:760px)", self.styles)
+
     def test_character_engine_javascript_is_syntactically_valid(self) -> None:
         checked = subprocess.run(
             ["node", "--check", str(ROOT / "web" / "character-engine.js")],

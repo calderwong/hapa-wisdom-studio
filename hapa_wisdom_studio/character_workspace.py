@@ -18,6 +18,12 @@ PROFILE_LIST_FIELDS = (
 ARC_FIELDS = ("openingState", "pressure", "turningPoint", "change", "residue")
 PROFILE_FIELDS = frozenset((*PROFILE_LIST_FIELDS, "arc"))
 
+RELATIONSHIP_FACETS = {
+    "status": ("status", "rank", "power", "authority", "leader", "subordinate", "rival"),
+    "obligation": ("obligation", "owe", "owes", "debt", "duty", "promise", "bound"),
+    "attachment": ("attachment", "love", "loves", "friend", "family", "kin", "parent", "sibling", "trust"),
+}
+
 
 class CharacterWorkspaceError(ValueError):
     def __init__(self, code: str, message: str, *, status: int = 400, details: dict[str, Any] | None = None):
@@ -149,6 +155,134 @@ class CharacterWorkspace:
                 "profileMutation": "append-only-human-asserted-story-object-revision",
                 "linkedStores": "read-only-original-authority",
                 "sourceMutation": False,
+                "canonMutation": False,
+            },
+        }
+
+    @staticmethod
+    def _relationship_facet(label: str) -> str:
+        normalized = " ".join(label.lower().replace("_", " ").replace("-", " ").split())
+        for facet, terms in RELATIONSHIP_FACETS.items():
+            if any(term in normalized for term in terms):
+                return facet
+        return "relationship"
+
+    @staticmethod
+    def _time_references(evidence: list[Any]) -> list[dict[str, Any]]:
+        references: list[dict[str, Any]] = []
+        allowed = {
+            "manuscriptVersionId", "hierarchyUnitId", "eventId", "occurrenceId",
+            "startOffset", "endOffset", "effectiveAt", "effectiveUntil",
+        }
+        for item in evidence:
+            if not isinstance(item, Mapping):
+                continue
+            reference = {key: deepcopy(item[key]) for key in allowed if key in item}
+            if reference:
+                references.append(reference)
+        return references
+
+    def relationship_network(self, project_id: str) -> dict[str, Any]:
+        """Project-wide, read-only relationship projection with exact lineage.
+
+        The table-first network never invents an edge, a temporal placement, or a
+        perspective judgment. Navigation facets are derived only from the stored
+        relationship label and are explicitly not story truth.
+        """
+        self._assert_project(project_id)
+        rows = self.story.story_objects(project_id, "character")
+        nodes = [self._summary(row) for row in rows]
+        node_by_id = {item["characterId"]: item for item in nodes}
+        edge_rows = self.db.all(
+            "SELECT * FROM story_edges WHERE project_id=? ORDER BY created_at,id",
+            (project_id,),
+        )
+        superseded = {
+            row["supersedes_edge_id"] for row in edge_rows if row.get("supersedes_edge_id")
+        }
+        edges: list[dict[str, Any]] = []
+        for row in edge_rows:
+            source = node_by_id.get(row["source_object_id"])
+            target = node_by_id.get(row["target_object_id"])
+            if source is None or target is None:
+                continue
+            evidence = json_load(row["evidence_json"], [])
+            if not isinstance(evidence, list):
+                evidence = []
+            edges.append({
+                "relationshipId": row["id"],
+                "relationship": row["relationship"],
+                "navigationFacet": self._relationship_facet(row["relationship"]),
+                "navigationFacetAuthority": "deterministic-label-facet-not-story-truth",
+                "sourceCharacterId": source["characterId"],
+                "sourceLabel": source["name"],
+                "sourceRevisionId": source["currentRevisionId"],
+                "targetCharacterId": target["characterId"],
+                "targetLabel": target["name"],
+                "targetRevisionId": target["currentRevisionId"],
+                "status": row["status"],
+                "current": row["id"] not in superseded and row["status"] == "active",
+                "supersedesRelationshipId": row.get("supersedes_edge_id"),
+                "evidence": evidence,
+                "timeReferences": self._time_references(evidence),
+                "actorId": row["actor_id"],
+                "createdAt": row["created_at"],
+                "authority": "story-edge-record",
+            })
+
+        perspectives: dict[tuple[str, str], dict[str, Any]] = {}
+        belief_entries: list[dict[str, Any]] = []
+        for node in nodes:
+            knowledge = self._knowledge(project_id, node["characterId"])
+            for entry in knowledge.get("entries", []):
+                access = entry.get("access") or {}
+                perspective = access.get("perspective") or {}
+                perspective_id = perspective.get("perspectiveId")
+                if not isinstance(perspective_id, str) or not perspective_id:
+                    continue
+                key = (node["characterId"], perspective_id)
+                perspectives[key] = {
+                    "perspectiveId": perspective_id,
+                    "characterId": node["characterId"],
+                    "characterLabel": node["name"],
+                }
+                belief_entries.append({
+                    "perspectiveId": perspective_id,
+                    "characterId": node["characterId"],
+                    "characterLabel": node["name"],
+                    "modelId": entry.get("modelId"),
+                    "modelRevisionId": entry.get("modelRevisionId"),
+                    "modelRecordDigest": entry.get("modelRecordDigest"),
+                    "claim": entry.get("claim"),
+                    "access": access,
+                    "truthBoundary": entry.get("truthBoundary"),
+                })
+
+        facets = {facet: sum(edge["navigationFacet"] == facet for edge in edges) for facet in (*RELATIONSHIP_FACETS, "relationship")}
+        return {
+            "schemaVersion": "hapa.character-relationship-network.v1",
+            "projectId": project_id,
+            "nodes": nodes,
+            "edges": edges,
+            "perspectives": sorted(perspectives.values(), key=lambda item: (item["characterLabel"], item["perspectiveId"])),
+            "beliefEntries": sorted(belief_entries, key=lambda item: (item["characterLabel"], item["perspectiveId"], str(item.get("modelRevisionId")))),
+            "counts": {
+                "characters": len(nodes),
+                "relationships": len(edges),
+                "currentRelationships": sum(edge["current"] for edge in edges),
+                "historicalRelationships": sum(not edge["current"] for edge in edges),
+                "perspectives": len(perspectives),
+                "beliefEntries": len(belief_entries),
+                "facets": facets,
+            },
+            "authority": {
+                "readOnly": True,
+                "relationshipSource": "story-edge-records-only",
+                "perspectiveSource": "latest-knowledge-model-revisions-only",
+                "facetClassification": "navigation-only-not-story-truth",
+                "missingTimeMeans": "not-recorded-never-timeless",
+                "relationshipMutation": False,
+                "knowledgeMutation": False,
                 "canonMutation": False,
             },
         }

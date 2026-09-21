@@ -162,7 +162,7 @@
         <section class="character-engine panel" id="character-engine" aria-labelledby="character-engine-title" hidden>
           <header class="character-engine-header">
             <div><p class="kicker">CHARACTER ENGINE · APPEND-ONLY PROFILE</p><h3 id="character-engine-title" tabindex="-1">Character workspace</h3></div>
-            <div class="character-engine-actions"><span class="status-dot amber" id="character-engine-status" role="status" aria-live="polite">Choose Characters to load the workspace.</span><button class="ghost compact" id="character-engine-refresh" type="button">Refresh exact records</button></div>
+            <div class="character-engine-actions"><span class="status-dot amber" id="character-engine-status" role="status" aria-live="polite">Choose Characters to load the workspace.</span><button class="secondary compact" id="character-network-open" type="button">Relationship network</button><button class="ghost compact" id="character-engine-refresh" type="button">Refresh exact records</button></div>
           </header>
           <p class="character-engine-boundary"><strong>Edit interpretation without rewriting evidence.</strong> Saving appends a human-attributed profile revision. Source references, relationship edges, identity resolution, character knowledge, canon, and manuscript prose stay read-only under their original authority.</p>
           <div class="character-engine-workspace">
@@ -176,6 +176,23 @@
             </article>
           </div>
         </section>
+        <dialog class="relationship-network-dialog" id="relationship-network-dialog" aria-labelledby="relationship-network-title">
+          <form method="dialog" class="relationship-network-shell">
+            <header><div><p class="kicker">TABLE-FIRST NETWORK · EXACT STORED EDGES</p><h3 id="relationship-network-title" tabindex="-1">Relationship, status, obligation, and attachment</h3></div><button class="ghost compact" id="relationship-network-close" type="submit" value="close">Close</button></header>
+            <p class="relationship-network-boundary"><strong>Read-only projection.</strong> Every row keeps its Story Edge identity, endpoint revisions, history, time references, actor, and evidence. Navigation facets come only from the stored relationship label; they are not new story facts. Missing time means not recorded, never timeless.</p>
+            <div class="relationship-network-toolbar">
+              <label><span>Find</span><input id="relationship-network-search" type="search" autocomplete="off" placeholder="Character, edge, or relationship"></label>
+              <label><span>Facet</span><select id="relationship-network-facet"><option value="all">All relationships</option><option value="status">Status / power</option><option value="obligation">Obligation / duty</option><option value="attachment">Attachment / trust</option><option value="relationship">Other exact labels</option></select></label>
+              <label><span>History</span><select id="relationship-network-history"><option value="current">Current only</option><option value="all">Current + historical</option><option value="historical">Historical only</option></select></label>
+              <label><span>Perspective</span><select id="relationship-network-perspective"><option value="">No belief overlay</option></select></label>
+            </div>
+            <p class="selection-count" id="relationship-network-count" role="status" aria-live="polite">Network not loaded.</p>
+            <div class="relationship-network-table-wrap" tabindex="0" aria-label="Scrollable relationship network table">
+              <table class="relationship-network-table"><thead><tr><th scope="col">From → to</th><th scope="col">Stored relationship</th><th scope="col">State and lineage</th><th scope="col">Evidence and time</th></tr></thead><tbody id="relationship-network-rows"><tr><td colspan="4">Open the network to load exact records.</td></tr></tbody></table>
+            </div>
+            <section class="relationship-perspective" aria-labelledby="relationship-perspective-title"><h4 id="relationship-perspective-title">Perspective-specific beliefs</h4><p>Beliefs stay a separate knowledge-model overlay. The Studio does not infer that a belief describes an edge merely because the same characters appear.</p><div id="relationship-perspective-entries"><div class="empty-state">Choose a recorded perspective to inspect its exact claim access states.</div></div></section>
+          </form>
+        </dialog>
         <section class="panel timeline-panel" id="timeline-panel" aria-labelledby="timeline-title" aria-describedby="timeline-boundary" hidden>
           <header class="panel-heading timeline-heading">
             <div><p class="kicker">STORY TIME ≠ MANUSCRIPT ORDER · READ ONLY</p><h3 id="timeline-title">Timeline workspace</h3></div>

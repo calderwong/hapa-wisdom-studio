@@ -2,6 +2,7 @@ const characterEngineState = {
   items: [],
   selectedId: null,
   detail: null,
+  network: null,
   dirty: false,
   requestSequence: 0,
 };
@@ -76,6 +77,69 @@ function characterSourceHtml(item) {
 
 function characterHistoryHtml(item) {
   return `<li class="character-record"><strong>Revision ${formatNumber(item.revisionNumber)} · ${esc(item.truthStatus)}</strong><p>${esc(item.derivedBy)} · ${esc(item.actorId)}</p><small>${esc(item.createdAt)} · ${esc(item.revisionId)}${item.parentRevisionId ? ` · parent ${esc(item.parentRevisionId)}` : ''}</small><details><summary>Profile payload</summary><pre class="character-history-payload">${esc(JSON.stringify(item.payload, null, 2))}</pre></details></li>`;
+}
+
+function relationshipNetworkTime(item) {
+  const refs = item.timeReferences || [];
+  if (!refs.length) return '<span class="relationship-unknown">Not recorded · never assumed timeless</span>';
+  return refs.map(ref => `<code>${esc(ref.eventId || ref.hierarchyUnitId || ref.occurrenceId || ref.manuscriptVersionId || 'bounded reference')}</code>`).join('<br>');
+}
+
+function relationshipNetworkRow(item) {
+  const history = item.current ? '<span class="truth-label">CURRENT</span>' : '<span class="truth-label relationship-history-label">HISTORICAL</span>';
+  return `<tr data-relationship-facet="${esc(item.navigationFacet)}" data-relationship-current="${item.current ? 'current' : 'historical'}">
+    <td><button class="character-crosslink" type="button" data-character-crosslink="${esc(item.sourceCharacterId)}" data-object-type="character">${esc(item.sourceLabel)}</button><span aria-hidden="true"> → </span><button class="character-crosslink" type="button" data-character-crosslink="${esc(item.targetCharacterId)}" data-object-type="character">${esc(item.targetLabel)}</button><small>${esc(item.sourceRevisionId)} → ${esc(item.targetRevisionId)}</small></td>
+    <td><strong>${esc(item.relationship)}</strong><small>${esc(item.navigationFacet)} · navigation facet only</small></td>
+    <td>${history}<small>${esc(item.status)} · ${esc(item.createdAt)}</small><small>${esc(item.relationshipId)}${item.supersedesRelationshipId ? ` · supersedes ${esc(item.supersedesRelationshipId)}` : ''}</small></td>
+    <td>${relationshipNetworkTime(item)}<details><summary>${formatNumber((item.evidence || []).length)} evidence record${(item.evidence || []).length === 1 ? '' : 's'}</summary><pre class="character-history-payload">${esc(JSON.stringify(item.evidence || [], null, 2))}</pre></details></td>
+  </tr>`;
+}
+
+function renderRelationshipPerspective() {
+  const root = $('#relationship-perspective-entries'); const network = characterEngineState.network;
+  if (!root || !network) return;
+  const selected = $('#relationship-network-perspective')?.value || '';
+  const entries = (network.beliefEntries || []).filter(item => item.perspectiveId === selected);
+  root.innerHTML = selected ? (entries.length ? `<ul class="character-record-list">${entries.map(characterKnowledgeHtml).join('')}</ul>` : '<div class="empty-state">This recorded perspective has no current claim access entries.</div>') : '<div class="empty-state">Choose a recorded perspective to inspect its exact claim access states.</div>';
+}
+
+function renderRelationshipNetwork() {
+  const network = characterEngineState.network; if (!network) return;
+  const query = String($('#relationship-network-search')?.value || '').trim().toLowerCase();
+  const facet = $('#relationship-network-facet')?.value || 'all';
+  const history = $('#relationship-network-history')?.value || 'current';
+  const shown = (network.edges || []).filter(item => {
+    const matchesQuery = !query || `${item.sourceLabel} ${item.targetLabel} ${item.relationship} ${item.relationshipId}`.toLowerCase().includes(query);
+    const matchesFacet = facet === 'all' || item.navigationFacet === facet;
+    const matchesHistory = history === 'all' || (history === 'current' ? item.current : !item.current);
+    return matchesQuery && matchesFacet && matchesHistory;
+  });
+  $('#relationship-network-count').textContent = `${formatNumber(shown.length)} shown · ${formatNumber(network.counts?.currentRelationships || 0)} current · ${formatNumber(network.counts?.historicalRelationships || 0)} historical · ${formatNumber(network.counts?.characters || 0)} characters · ${formatNumber(network.counts?.perspectives || 0)} perspectives`;
+  $('#relationship-network-rows').innerHTML = shown.length ? shown.map(relationshipNetworkRow).join('') : '<tr><td colspan="4"><div class="empty-state">No exact stored relationship matches these filters. Clear filters; absence is not interpreted as no relationship.</div></td></tr>';
+  $$('#relationship-network-rows [data-character-crosslink]').forEach(button => button.addEventListener('click', async () => {
+    $('#relationship-network-dialog')?.close(); await openCharacterCrosslink(button.dataset.characterCrosslink, 'character');
+  }));
+  renderRelationshipPerspective();
+}
+
+async function openRelationshipNetwork() {
+  const dialog = $('#relationship-network-dialog'); if (!dialog || !state.projectId) return;
+  characterEngineState.network = null;
+  $('#relationship-network-count').textContent = 'Loading exact Story Edge and knowledge-model records…';
+  $('#relationship-network-rows').innerHTML = '<tr><td colspan="4"><div class="selection-skeleton"><i></i><i></i><i></i></div></td></tr>';
+  if (!dialog.open) dialog.showModal();
+  $('#relationship-network-title')?.focus({preventScroll: true});
+  try {
+    const network = await api(`/v1/projects/${state.projectId}/character-network`);
+    characterEngineState.network = network;
+    const perspective = $('#relationship-network-perspective');
+    perspective.innerHTML = '<option value="">No belief overlay</option>' + (network.perspectives || []).map(item => `<option value="${esc(item.perspectiveId)}">${esc(item.characterLabel)} · ${esc(item.perspectiveId)}</option>`).join('');
+    renderRelationshipNetwork();
+  } catch (error) {
+    $('#relationship-network-count').textContent = 'Relationship network needs attention.';
+    $('#relationship-network-rows').innerHTML = `<tr><td colspan="4"><div class="character-engine-error"><strong>Exact network unavailable</strong><p>${esc(error.message)}</p><button class="secondary compact" id="relationship-network-retry" type="button">Retry exact network</button></div></td></tr>`;
+    $('#relationship-network-retry')?.addEventListener('click', openRelationshipNetwork);
+  }
 }
 
 function renderCharacterDossier() {
@@ -192,6 +256,9 @@ async function loadCharacterWorkspace({preserveSelection = true} = {}) {
 
 function bindCharacterEngine() {
   $('#character-engine-refresh')?.addEventListener('click', () => loadCharacterWorkspace());
+  $('#character-network-open')?.addEventListener('click', openRelationshipNetwork);
+  ['relationship-network-search', 'relationship-network-facet', 'relationship-network-history'].forEach(id => $(`#${id}`)?.addEventListener(id.endsWith('search') ? 'input' : 'change', renderRelationshipNetwork));
+  $('#relationship-network-perspective')?.addEventListener('change', renderRelationshipPerspective);
   $('#character-engine-search')?.addEventListener('input', renderCharacterResidents);
   setCharacterEngineMode(state.storyType === 'character');
 }

@@ -172,6 +172,68 @@ class CharacterWorkspaceTests(unittest.TestCase):
         self.assertEqual("source-supported", detail["knowledge"]["entries"][0]["claim"]["truthStatus"])
         self.assertEqual("a" * 64, detail["knowledge"]["entries"][0]["modelRecordDigest"])
 
+    def test_relationship_network_preserves_history_time_versions_and_perspective(self) -> None:
+        version_id = self.db.one(
+            "SELECT current_manuscript_version_id FROM projects WHERE id=?",
+            (self.project_id,),
+        )["current_manuscript_version_id"]
+        old_id = new_id("edge")
+        current_id = new_id("edge")
+        evidence = [{
+            "manuscriptVersionId": version_id,
+            "hierarchyUnitId": "scene-gate",
+            "effectiveAt": {"eventId": "event-gate"},
+        }]
+        with self.db.transaction() as cx:
+            cx.execute(
+                """INSERT INTO story_edges(id,project_id,source_object_id,relationship,target_object_id,
+                   status,evidence_json,actor_id,supersedes_edge_id,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)""",
+                (old_id, self.project_id, self.mara["characterId"], "owes a debt to",
+                 self.jon["characterId"], "superseded", json_dump(evidence), "human:test", None, "2026-01-01T00:00:00Z"),
+            )
+            cx.execute(
+                """INSERT INTO story_edges(id,project_id,source_object_id,relationship,target_object_id,
+                   status,evidence_json,actor_id,supersedes_edge_id,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)""",
+                (current_id, self.project_id, self.mara["characterId"], "trusts",
+                 self.jon["characterId"], "active", json_dump(evidence), "human:test", old_id, "2026-01-02T00:00:00Z"),
+            )
+            record = {
+                "modelId": "knowledge-network", "revisionId": "knowledge-network-r1", "modelVersion": "1.0.0",
+                "recordDigest": "b" * 64, "createdAt": utc_now(),
+                "truthBoundary": "narrative-epistemic-claim-not-canon", "authority": {"canonMutation": False},
+                "identityBindings": [{"identityBindingId": "identity-mara", "characterObjectIds": [self.mara["characterId"]]}],
+                "claims": [{"claimId": "claim-jon-debt", "proposition": "Jon believes the debt is settled.", "truthStatus": "source-supported"}],
+                "accessStates": [{"accessId": "access-mara-debt", "claimId": "claim-jon-debt", "perspective": {"perspectiveId": "character:mara", "identityBindingId": "identity-mara"}, "stateKind": "belief", "epistemicStatus": "disbelieves", "effectiveAt": {"eventId": "event-gate"}}],
+            }
+            cx.execute(
+                """CREATE TABLE knowledge_state_revisions(
+                   revision_id TEXT PRIMARY KEY, model_id TEXT, sequence INTEGER,
+                   project_id TEXT, record_json TEXT)"""
+            )
+            cx.execute(
+                "INSERT INTO knowledge_state_revisions VALUES(?,?,?,?,?)",
+                (record["revisionId"], record["modelId"], 1, self.project_id, json_dump(record)),
+            )
+        network = self.workspace.relationship_network(self.project_id)
+        self.assertEqual("hapa.character-relationship-network.v1", network["schemaVersion"])
+        self.assertEqual(2, network["counts"]["relationships"])
+        self.assertEqual(1, network["counts"]["currentRelationships"])
+        self.assertEqual(1, network["counts"]["historicalRelationships"])
+        previous = next(item for item in network["edges"] if item["relationshipId"] == old_id)
+        current = next(item for item in network["edges"] if item["relationshipId"] == current_id)
+        self.assertFalse(previous["current"])
+        self.assertTrue(current["current"])
+        self.assertEqual(old_id, current["supersedesRelationshipId"])
+        self.assertEqual("obligation", previous["navigationFacet"])
+        self.assertEqual("attachment", current["navigationFacet"])
+        self.assertEqual(version_id, current["timeReferences"][0]["manuscriptVersionId"])
+        self.assertEqual(self.mara["currentRevisionId"], current["sourceRevisionId"])
+        self.assertEqual(self.jon["currentRevisionId"], current["targetRevisionId"])
+        self.assertEqual("character:mara", network["perspectives"][0]["perspectiveId"])
+        self.assertEqual("disbelieves", network["beliefEntries"][0]["access"]["epistemicStatus"])
+        self.assertEqual("navigation-only-not-story-truth", network["authority"]["facetClassification"])
+        self.assertFalse(network["authority"]["canonMutation"])
+
 
 class CharacterWorkspaceSurfaceTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -233,6 +295,17 @@ class CharacterWorkspaceSurfaceTests(unittest.TestCase):
             with self.subTest(path=path, status=status), self.assertRaises(urllib.error.HTTPError) as caught:
                 self.request(path, method, body, auth=auth)
             self.assertEqual(status, caught.exception.code)
+
+    def test_relationship_network_route_is_authenticated_closed_and_read_only(self) -> None:
+        network = self.request(f"/v1/projects/{self.project_id}/character-network")
+        self.assertEqual("hapa.character-relationship-network.v1", network["schemaVersion"])
+        self.assertTrue(network["authority"]["readOnly"])
+        with self.assertRaises(urllib.error.HTTPError) as unauthenticated:
+            self.request(f"/v1/projects/{self.project_id}/character-network", auth=False)
+        self.assertEqual(401, unauthenticated.exception.code)
+        with self.assertRaises(urllib.error.HTTPError) as open_query:
+            self.request(f"/v1/projects/{self.project_id}/character-network?perspective=forged")
+        self.assertEqual(400, open_query.exception.code)
 
 
 if __name__ == "__main__":
