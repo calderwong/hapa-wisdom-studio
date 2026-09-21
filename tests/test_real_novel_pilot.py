@@ -42,6 +42,7 @@ class RealNovelPilotTests(unittest.TestCase):
                 operational_reviewer="codex:test-operational-proxy",
                 source_kind="synthetic-fixture",
                 data_classification="SYNTHETIC_PUBLIC",
+                source_revision="abcdef1",
             )
             serialized = json.dumps(report, sort_keys=True)
             self.assertNotIn(marker, serialized)
@@ -81,6 +82,7 @@ class RealNovelPilotTests(unittest.TestCase):
                     operational_reviewer="test",
                     source_kind="synthetic-fixture",
                     data_classification="SYNTHETIC_PUBLIC",
+                    source_revision="abcdef1",
                 )
 
 

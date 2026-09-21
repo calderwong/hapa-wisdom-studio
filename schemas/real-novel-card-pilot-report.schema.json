@@ -4,12 +4,21 @@
   "title": "Hapa Wisdom Studio real-novel Card pilot report",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "cardId", "startedAt", "completedAt", "authorization", "source", "pilot", "outcomeAndFriction", "review", "authority", "receiptDigest"],
+  "required": ["schemaVersion", "cardId", "startedAt", "completedAt", "implementation", "authorization", "source", "pilot", "outcomeAndFriction", "review", "authority", "receiptDigest"],
   "properties": {
     "schemaVersion": {"const": "hapa.real-novel-card-pilot-report.v1"},
     "cardId": {"const": "wis-127-real-novel-pilot"},
     "startedAt": {"type": "string", "minLength": 1},
     "completedAt": {"type": "string", "minLength": 1},
+    "implementation": {
+      "type": "object",
+      "required": ["sourceRevision", "pythonVersion", "pythonImplementation"],
+      "properties": {
+        "sourceRevision": {"type": "string", "pattern": "^[a-f0-9]{7,64}$"},
+        "pythonVersion": {"type": "string", "minLength": 1},
+        "pythonImplementation": {"type": "string", "minLength": 1}
+      }
+    },
     "authorization": {"type": "object"},
     "source": {
       "type": "object",

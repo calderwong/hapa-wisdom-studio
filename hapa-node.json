@@ -1736,7 +1736,7 @@
   },
   "realNovelPilot": {
     "status": "implemented-operational-harness",
-    "runner": "python3 scripts/run_wis127_real_novel_pilot.py --db PRIVATE_CLONE.sqlite3 --project PROJECT_ID --card NAR-007 --cycles 10 --source-snapshot-sha256 SHA256 --authorization-id AUTHORIZATION_ID --authorized-by AUTHOR_ID --source-kind operator-owned-real-novel --data-classification PRIVATE_REAL --output REPORT.json",
+    "runner": "python3 scripts/run_wis127_real_novel_pilot.py --db PRIVATE_CLONE.sqlite3 --project PROJECT_ID --card NAR-007 --cycles 10 --source-snapshot-sha256 SHA256 --authorization-id AUTHORIZATION_ID --authorized-by AUTHOR_ID --source-kind operator-owned-real-novel --data-classification PRIVATE_REAL --source-revision GIT_COMMIT --output REPORT.json",
     "schema": "schemas/real-novel-card-pilot-report.schema.json",
     "documentation": "docs/REAL_NOVEL_PILOT.md",
     "privacyBoundary": "The harness refuses the default live database, runs only on an isolated clone, and emits body-free IDs, offsets, counts, timings and digests without project name or absolute path.",

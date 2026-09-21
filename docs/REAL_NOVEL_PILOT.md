@@ -30,6 +30,7 @@ python3 scripts/run_wis127_real_novel_pilot.py \
   --authorized-by AUTHOR_ID \
   --source-kind operator-owned-real-novel \
   --data-classification PRIVATE_REAL \
+  --source-revision GIT_COMMIT \
   --output PRIVATE_OR_BODY_FREE_REPORT.json
 ```
 
@@ -38,4 +39,3 @@ It must keep `genuineHumanAuthorReviewPerformed`, literary benefit, reader-effec
 quality, and canon judgment unmeasured unless a person actually supplies that
 separate evidence. Ten completed deterministic cycles do not certify NAR-007,
 the selected model, the Studio, or the manuscript's quality.
-

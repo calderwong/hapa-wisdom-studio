@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import platform
 import re
 import sys
 import time
@@ -95,6 +96,7 @@ def run_pilot(
     operational_reviewer: str,
     source_kind: str,
     data_classification: str,
+    source_revision: str,
 ) -> dict[str, Any]:
     path = db_path.expanduser().resolve()
     if path == default_db_path().expanduser().resolve():
@@ -109,6 +111,8 @@ def run_pilot(
         raise RuntimeError("source kind must explicitly distinguish real novel from synthetic fixture")
     if data_classification not in {"PRIVATE_REAL", "SYNTHETIC_PUBLIC"}:
         raise RuntimeError("unsupported data classification")
+    if not re.fullmatch(r"[a-f0-9]{7,64}", source_revision):
+        raise RuntimeError("exact hexadecimal source revision is required")
     started_at = utc_now()
     started = time.perf_counter()
     working_database_sha256_before = _sha256(path)
@@ -238,6 +242,11 @@ def run_pilot(
         "cardId": "wis-127-real-novel-pilot",
         "startedAt": started_at,
         "completedAt": utc_now(),
+        "implementation": {
+            "sourceRevision": source_revision,
+            "pythonVersion": platform.python_version(),
+            "pythonImplementation": platform.python_implementation(),
+        },
         "authorization": {
             "authorizationId": authorization_id,
             "authorizedBy": authorized_by,
@@ -337,6 +346,7 @@ def main() -> int:
     parser.add_argument("--operational-reviewer", default="codex:calder-authorized-operational-proxy")
     parser.add_argument("--source-kind", choices=["operator-owned-real-novel", "synthetic-fixture"], required=True)
     parser.add_argument("--data-classification", choices=["PRIVATE_REAL", "SYNTHETIC_PUBLIC"], required=True)
+    parser.add_argument("--source-revision", required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     report = run_pilot(
@@ -350,6 +360,7 @@ def main() -> int:
         operational_reviewer=args.operational_reviewer,
         source_kind=args.source_kind,
         data_classification=args.data_classification,
+        source_revision=args.source_revision,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
