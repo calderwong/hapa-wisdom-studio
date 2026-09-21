@@ -925,7 +925,7 @@ function bindForms() {
     guardUnsavedDraft(() => createProjectFromForm(event.currentTarget));
   });
   $('#seed-cards-button').addEventListener('click', async () => { try { const result = await api('/v1/cards/import',{method:'POST',body:JSON.stringify({catalogId:'hapa-wisdom-card-catalog'})}); toast(`${result.imported} cards added · ${result.unchanged} already current`); await refreshAll(); } catch(error){toast(error.message);} });
-  $('#ingest-form').addEventListener('submit', async event => { event.preventDefault(); if(!state.projectId) return toast('Choose a project first'); const form=new FormData(event.currentTarget); const content=form.get('content'); if(!content.trim()) return toast('Paste writing to import'); try { const result=await api(`/v1/projects/${state.projectId}/ingest`,{method:'POST',body:JSON.stringify({content,sourceName:form.get('sourceName')})}); localStorage.removeItem(draftStorageKey()); clearSourceDraftFields(); toast(`${formatNumber(result.wordCount)} words imported into ${result.chunkCount} stable units`); await refreshAll(); } catch(error){toast(error.message);} });
+  $('#ingest-form').addEventListener('submit', async event => { event.preventDefault(); if(!state.projectId) return toast('Choose a project first'); const form=new FormData(event.currentTarget); const content=form.get('content'); if(!content.trim()) return toast('Paste writing to import'); try { const result=await api(`/v1/projects/${state.projectId}/ingest`,{method:'POST',body:JSON.stringify({content,sourceName:form.get('sourceName')})}); localStorage.removeItem(draftStorageKey()); clearSourceDraftFields(); toast(`${formatNumber(result.wordCount)} words imported into ${result.chunkCount} stable units`); await refreshAll(); } catch(error){toast(`Storage write failed; source draft retained. ${error.message}`,{assertive:true});} });
   $('#distill-button').addEventListener('click', async () => { if(!state.projectId) return toast('Choose a project first'); try { toast('Extracting source-labeled heuristic candidates…'); const result=await api(`/v1/projects/${state.projectId}/distill`,{method:'POST',body:'{}'}); toast(`${result.created.wisdomAnswers || 0} Card candidate records · ${result.created.characters || 0} character candidates · review required`); await refreshAll(); } catch(error){toast(error.message);} });
   $('#route-preview-button').addEventListener('click', previewCardRoute);
   $('#council-form').addEventListener('submit', runCouncil);
@@ -1308,7 +1308,9 @@ function guidedPassageScope() {
 }
 
 function guidedSelectedCards(form) {
-  const companions = String(new FormData(form).get('companionCards') || '').split(',').map(value=>value.trim()).filter(Boolean);
+  const data = new FormData(form);
+  if (data.get('starterCard') !== 'NAR-007') throw new Error('Choose NAR-007 to run this causal-chain guided loop.');
+  const companions = String(data.get('companionCards') || '').split(',').map(value=>value.trim()).filter(Boolean);
   const cards = [...new Set(['NAR-007', ...companions])];
   if (cards.length > 3) throw new Error('The authoritative Card capacity is three; choose at most two companions.');
   const unknown = cards.filter(cardId=>!state.cards.some(card=>card.cardId===cardId));

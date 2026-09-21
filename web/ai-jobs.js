@@ -128,18 +128,21 @@
     bindActivityDialog();
     const summary = document.querySelector('#studio-runtime-summary');
     const list = document.querySelector('#studio-activity-list');
+    const open = document.querySelector('#studio-activity-button');
     const buttonState = document.querySelector('#studio-activity-button-state');
     const count = document.querySelector('#studio-activity-count');
-    if (!summary || !list || !buttonState || !count) return;
+    if (!summary || !list || !open || !buttonState || !count) return;
     summary.innerHTML = runtimeSummary();
     const active = jobs.filter(job => job.active).length;
     const attention = jobs.filter(job => job.cancelRequested || attentionStates.has(job.state)).length;
     const buttonCount = jobs.filter(job => job.active || job.cancelRequested || attentionStates.has(job.state)).length;
     count.textContent = String(buttonCount);
-    count.setAttribute('aria-label', buttonCount ? `${buttonCount} active or attention-needed job${buttonCount === 1 ? '' : 's'}` : 'No active or attention-needed jobs');
+    const activityCountLabel = buttonCount ? `${buttonCount} active or attention-needed job${buttonCount === 1 ? '' : 's'}` : 'no active or attention-needed jobs';
+    count.setAttribute('aria-label', activityCountLabel[0].toUpperCase() + activityCountLabel.slice(1));
     if (attention) buttonState.textContent = `${attention} run${attention === 1 ? '' : 's'} need attention`;
     else if (active) buttonState.textContent = `${active} run${active === 1 ? '' : 's'} active`;
     else buttonState.textContent = state.readiness?.state === 'provider-ready' ? 'Local AI · ready' : 'Activity';
+    open.setAttribute('aria-label', `Activity and recovery · ${activityCountLabel}`);
     if (!projectId) {
       list.innerHTML = '<div class="empty-state">Choose a project to inspect persisted jobs. Writing and deterministic browsing remain available according to the readiness state above.</div>';
       return;

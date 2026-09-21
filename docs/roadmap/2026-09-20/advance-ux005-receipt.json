@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "apply": true,
+  "reportSha256": "454c193140ab69c9256d2742a7453c497c22d3cfd0e5c87590061b5c71728e7a",
+  "eventsAppended": 4,
+  "pendingEvents": 0,
+  "totalTasks": 193,
+  "columns": {
+    "backlog": 60,
+    "in_progress": 1,
+    "done": 132
+  },
+  "active": [
+    "wis-099-agent-telemetry"
+  ],
+  "ready": [],
+  "dependencyHealth": {
+    "ok": true,
+    "totalEdges": 367,
+    "unknown": [],
+    "cycles": [],
+    "readyViolations": [],
+    "milestoneInversions": [],
+    "proseDependencyGaps": [],
+    "unrootedGates": [],
+    "criticalPathInversions": []
+  }
+}

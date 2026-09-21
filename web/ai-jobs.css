@@ -30,6 +30,11 @@
 .studio-activity-dialog-head h2, .studio-activity-section-head h3 { margin: .15rem 0 0; }
 .studio-activity-dialog-body { display: grid; gap: 1.25rem; padding: 1.25rem; }
 .studio-runtime-summary { padding: 1rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--panel); }
+.studio-language-key { padding: 1rem; border: 1px solid rgba(105,229,255,.24); border-radius: .65rem; background: rgba(105,229,255,.025); }
+.studio-language-key dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; margin: .85rem 0 0; }
+.studio-language-key dl>div { min-width: 0; padding: .7rem; border: 1px solid var(--line); border-radius: .5rem; background: rgba(0,0,0,.12); }
+.studio-language-key dt { color: var(--cyan); font: 750 .67rem ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .06em; text-transform: uppercase; }
+.studio-language-key dd { margin: .35rem 0 0; color: var(--muted); font-size: .75rem; line-height: 1.5; }
 .studio-runtime-heading > div { display: grid; gap: .2rem; }
 .studio-runtime-heading span, .studio-runtime-stage span, .ai-job-scope span { color: var(--muted); font: 700 .67rem ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
 .studio-runtime-heading small { color: var(--muted); }
@@ -52,6 +57,7 @@
   .studio-activity-dialog { width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); }
   .studio-runtime-heading, .studio-activity-section-head { align-items: flex-start; flex-direction: column; }
   .studio-runtime-stages { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .studio-language-key dl { grid-template-columns: 1fr; }
   .studio-activity-button-state { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {

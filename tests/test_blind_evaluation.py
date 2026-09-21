@@ -171,7 +171,7 @@ class BlindEvaluationStoreTests(unittest.TestCase):
             seal["revealedMapping"]["A"]["manuscriptVersionId"],
             self.candidate["manuscriptVersionId"],
         )
-        self.assertEqual(seal["voteCounts"], {"baseline": 0, "candidate": 4, "tie": 0})
+        self.assertEqual(seal["voteCounts"], {"baseline": 0, "candidate": 4, "tie": 0, "abstain": 0})
         self.assertEqual(seal["outcome"], "candidate-preferred")
         self.assertFalse(seal["authority"]["acceptedHeadMutationPerformed"])
 
@@ -225,6 +225,21 @@ class BlindEvaluationStoreTests(unittest.TestCase):
         self.assertEqual(version_count, self.db.one("SELECT COUNT(*) AS n FROM manuscript_versions")["n"])
         self.assertIn(seal["outcome"], {"candidate-preferred", "baseline-preferred", "no-consensus", "tie"})
         self.assertIn("human must separately accept", seal["interpretation"])
+
+    def test_abstention_is_preserved_without_forcing_a_preference(self) -> None:
+        session = self.create_session()
+        for index, role in enumerate(("primary", "companion", "sentinel", "holistic"), start=1):
+            self.submit(
+                session["sessionId"],
+                role,
+                actor_id=f"human:abstaining-reader-{index}",
+                preferred="abstain",
+            )
+        seal = self.store.seal(session["sessionId"])
+        self.assertEqual(4, seal["voteCounts"]["abstain"])
+        self.assertEqual("insufficient-judgment", seal["outcome"])
+        self.assertTrue(all(item["preferredVersionRole"] == "abstain" for item in seal["roleOutcomes"]))
+        self.assertFalse(seal["authority"]["acceptedHeadMutationPerformed"])
 
     def test_profile_revisions_keep_history_and_reject_stale_parent(self) -> None:
         payload = self.profile_payload()

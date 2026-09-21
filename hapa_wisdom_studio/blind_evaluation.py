@@ -903,10 +903,10 @@ class BlindEvaluationStore:
     ) -> dict[str, Any]:
         if role not in REQUIRED_ROLES:
             raise BlindEvaluationError("blind_evaluation_input_invalid", "role is unsupported", status=400)
-        if preferred_sample not in {"A", "B", "tie"}:
+        if preferred_sample not in {"A", "B", "tie", "abstain"}:
             raise BlindEvaluationError(
                 "blind_evaluation_input_invalid",
-                "preferredSample must be A, B, or tie",
+                "preferredSample must be A, B, tie, or abstain",
                 status=400,
             )
         if isinstance(confidence, bool) or not isinstance(confidence, (int, float)) or not 0 <= confidence <= 1:
@@ -1004,12 +1004,12 @@ class BlindEvaluationStore:
             )
         public = json_load(row["public_record_json"], {})
         secret = json_load(row["secret_mapping_json"], {})
-        votes = {"baseline": 0, "candidate": 0, "tie": 0}
+        votes = {"baseline": 0, "candidate": 0, "tie": 0, "abstain": 0}
         score_totals = {"baseline": [], "candidate": []}
         role_outcomes: list[dict[str, Any]] = []
         for result in sorted(results, key=lambda item: REQUIRED_ROLES.index(item["role"])):
             preferred = result["preferredSample"]
-            version_role = "tie" if preferred == "tie" else secret["roleBySlot"][preferred]
+            version_role = preferred if preferred in {"tie", "abstain"} else secret["roleBySlot"][preferred]
             votes[version_role] += 1
             assessments = {item["slot"]: item for item in result["assessments"]}
             for slot, assessment in assessments.items():
@@ -1033,8 +1033,10 @@ class BlindEvaluationStore:
             outcome = "candidate-preferred"
         elif votes["baseline"] > votes["candidate"]:
             outcome = "baseline-preferred"
-        elif votes["candidate"] == votes["baseline"] == 0:
+        elif votes["candidate"] == votes["baseline"] == 0 and votes["tie"] > 0:
             outcome = "tie"
+        elif votes["candidate"] == votes["baseline"] == 0:
+            outcome = "insufficient-judgment"
         else:
             outcome = "no-consensus"
         revealed = {
