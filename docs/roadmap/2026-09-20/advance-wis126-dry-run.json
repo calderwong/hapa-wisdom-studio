@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "apply": false,
+  "reportSha256": "394c57c5d34099972617fca5609cfcf73c7a843c4d3c14c98da1590ca5b214f4",
+  "eventsAppended": 0,
+  "pendingEvents": 4,
+  "totalTasks": 195,
+  "columns": {
+    "backlog": 50,
+    "in_progress": 1,
+    "done": 144
+  },
+  "active": [
+    "wis-127-real-novel-pilot"
+  ],
+  "ready": [],
+  "dependencyHealth": {
+    "ok": true,
+    "totalEdges": 369,
+    "unknown": [],
+    "cycles": [],
+    "readyViolations": [],
+    "milestoneInversions": [],
+    "proseDependencyGaps": [],
+    "unrootedGates": [],
+    "criticalPathInversions": []
+  }
+}
