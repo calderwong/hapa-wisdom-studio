@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "apply": false,
+  "reportSha256": "76af1d2490813f75cf5787e059c3bed0777b18aaef717a4a1c10ab90cb526c69",
+  "eventsAppended": 0,
+  "pendingEvents": 4,
+  "totalTasks": 195,
+  "columns": {
+    "backlog": 59,
+    "in_progress": 1,
+    "done": 135
+  },
+  "active": [
+    "wis-stack-001-in-app-docs"
+  ],
+  "ready": [],
+  "dependencyHealth": {
+    "ok": true,
+    "totalEdges": 369,
+    "unknown": [],
+    "cycles": [],
+    "readyViolations": [],
+    "milestoneInversions": [],
+    "proseDependencyGaps": [],
+    "unrootedGates": [],
+    "criticalPathInversions": []
+  }
+}

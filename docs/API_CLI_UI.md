@@ -4,6 +4,10 @@ Agent telemetry is documented in [AGENT_TELEMETRY.md](AGENT_TELEMETRY.md). Its
 API, CLI, and Activity UI are a shared read-only, project-scoped projection with
 explicit unavailable values and no prompt/source bodies.
 
+The deterministic CLI smoke emits the portable structured envelope documented
+in [SMOKE_RECEIPT.md](SMOKE_RECEIPT.md), including per-step durations/errors,
+task and artifact summaries, and explicit zero-inference authority provenance.
+
 ## Parity rule
 
 Every durable action belongs in `CardCatalog`, `StoryStudio`, or `WisdomEngine`.

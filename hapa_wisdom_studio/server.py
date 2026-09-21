@@ -270,7 +270,7 @@ CAPABILITIES = {
         "deterministic-causality-graph-replay-and-recovery", "body-free-causality-selection-sync",
         "body-free-project-agent-telemetry", "project-scoped-cost-to-gain-observability",
         "agent-runtime-degraded-state-visibility",
-        "applicable-stack-parity-audit",
+        "applicable-stack-parity-audit", "standard-smoke-receipt",
         "same-origin-session-csrf-protection", "bounded-http-request-security",
         "tls-required-non-loopback-binding",
     ],

@@ -350,6 +350,7 @@
     "cardExperienceHealthSchema": "schemas/card-experience-health.schema.json",
     "agentTelemetryReportSchema": "schemas/agent-telemetry-report.schema.json",
     "stackParityReportSchema": "schemas/stack-parity-report.schema.json",
+    "smokeReceiptSchema": "schemas/smoke-receipt.schema.json",
     "experienceOccurrenceSchema": "schemas/experience-occurrence.schema.json",
     "evidenceCapsuleSchema": "schemas/evidence-capsule.schema.json",
     "assertionReconciliationSchema": "schemas/assertion-reconciliation.schema.json",
@@ -655,11 +656,12 @@
     "mixed-legacy-semantic-projection",
     "exact-provider-revision-successors",
     "heuristic-semantic-migration-ui-api-cli-parity",
-    "blind-inheritance-lab-ui-api-cli-parity"
+    "blind-inheritance-lab-ui-api-cli-parity",
+    "applicable-stack-parity-audit",
+    "standard-smoke-receipt"
   ],
   "plannedCapabilities": [
-    "in-app-documentation-viewer",
-    "standard-smoke-receipt"
+    "in-app-documentation-viewer"
   ],
   "durableAIJobPlane": {
     "schemaVersion": "hapa.ai-job.v1",

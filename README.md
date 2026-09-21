@@ -856,6 +856,12 @@ python3 -m hapa_wisdom_studio --db /tmp/hapa-wisdom-smoke.sqlite3 smoke
 python3 -m hapa_wisdom_studio serve
 ```
 
+`smoke` returns `hapa.wisdom-smoke-receipt.v1`: a machine-readable `ok`,
+stable `run_id`, eight `steps_results` with durations and errors, task/artifact
+summaries, and explicit zero-provider/zero-Avatar authority provenance. A
+failed step returns exit code 1 with the same envelope. The legacy `checks` and
+`catalogImport` detail remain present for compatible consumers.
+
 For a restart-safe local desktop installation, build one verified artifact and
 explicitly approve its current unsigned-local state:
 
@@ -1434,6 +1440,7 @@ reported at `operations.modeOrchestration.contracts`. See
 ## Documentation
 
 - [Applicable stack parity and non-applicable Unity boundary](docs/STACK_PARITY.md)
+- [Deterministic structured smoke receipt](docs/SMOKE_RECEIPT.md)
 - [Product design](docs/PRODUCT_DESIGN.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Card and narrative schema](docs/CARD_AND_NARRATIVE_SCHEMA.md)

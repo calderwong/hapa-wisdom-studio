@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import mimetypes
 import os
 import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -76,7 +78,7 @@ from .causality_surfaces import (
     scoped_causality_graph,
     scoped_causality_replay,
 )
-from .db import Database, default_db_path, utc_now
+from .db import SCHEMA_VERSION, Database, default_db_path, utc_now
 from .distillation_service import SemanticDistillationService
 from .distillation_store import REVIEW_DECISIONS
 from .experience_store import ExperienceIntegrityError, ExperienceStore
@@ -1679,30 +1681,199 @@ def register_node(dry_run: bool = False) -> dict[str, Any]:
 
 
 def smoke(db_path: str, catalog_path: str) -> dict[str, Any]:
-    checks: list[dict[str, Any]] = []
+    started_at = utc_now()
+    started = time.perf_counter()
+    steps: list[dict[str, Any]] = []
+    errors: list[dict[str, str]] = []
+    context: dict[str, Any] = {}
+    catalog = Path(catalog_path).expanduser()
+    catalog_digest = (
+        hashlib.sha256(catalog.read_bytes()).hexdigest()
+        if catalog.is_file() and not catalog.is_symlink()
+        else "unavailable"
+    )
+    run_material = json.dumps(
+        {
+            "contract": "hapa.wisdom-smoke-receipt.v1",
+            "nodeId": "hapa-wisdom-studio",
+            "nodeVersion": __version__,
+            "databaseSchemaVersion": SCHEMA_VERSION,
+            "catalogDigest": catalog_digest,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    run_id = f"smoke-{hashlib.sha256(run_material.encode('utf-8')).hexdigest()[:16]}"
+
+    def step(name: str, operation: Any) -> bool:
+        step_started = time.perf_counter()
+        try:
+            ok, data = operation()
+            error = None if ok else {
+                "code": "smoke_assertion_failed",
+                "message": f"{name} did not satisfy its deterministic assertion",
+            }
+        except Exception as raised:  # Convert the exact failing step to CLI JSON.
+            ok = False
+            data = {}
+            error = {
+                "code": type(raised).__name__,
+                "message": f"{name} failed with {type(raised).__name__}",
+            }
+        duration = round(time.perf_counter() - step_started, 6)
+        result = {
+            "name": name,
+            "ok": bool(ok),
+            "duration_seconds": duration,
+            "error": error,
+            "data": data if isinstance(data, dict) else {"value": data},
+        }
+        steps.append(result)
+        if error:
+            errors.append({"step": name, **error})
+        return bool(ok)
+
+    def import_catalog(cards: CardCatalog) -> tuple[bool, dict[str, Any]]:
+        imported = cards.import_csv(catalog_path, "smoke")
+        context["catalogImport"] = imported
+        actual = len(cards.list(limit=1000))
+        return actual == 160, {"actual": actual}
+
+    def validate_catalog(cards: CardCatalog) -> tuple[bool, dict[str, Any]]:
+        validation = cards.validate()
+        return bool(validation.get("ok")), {
+            key: value for key, value in validation.items() if key != "ok"
+        }
+
     with Database(db_path) as db:
         cards = CardCatalog(db)
         studio = StoryStudio(db)
         engine = WisdomEngine(db)
-        imported = cards.import_csv(catalog_path, "smoke")
-        checks.append({"name": "catalog has 160 cards", "ok": len(cards.list(limit=1000)) == 160, "actual": len(cards.list(limit=1000))})
-        checks.append({"name": "catalog validates", **cards.validate()})
-        project = studio.create_project("Smoke Novel", constitution={"premise": "A pilot must choose between truth and belonging."}, actor_id="smoke")
-        text = """# Chapter One\n\nMara crossed the silent harbor before dawn. She promised Ivo she would return.\n\n***\n\nIvo found the broken compass and understood that Mara had lied.\n\n# Chapter Two\n\nMara returned at night, but the city gates had closed. Therefore she climbed the old wall."""
-        ingest = studio.ingest_text(project["id"], text, "smoke.md", actor_id="smoke")
-        checks.append({"name": "manuscript chunked", "ok": ingest["chunkCount"] >= 2, "actual": ingest["chunkCount"]})
-        distilled = studio.distill(project["id"], actor_id="smoke")
-        checks.append({"name": "wisdom answers created", "ok": distilled["created"].get("wisdomAnswers") == 160, "actual": distilled["created"].get("wisdomAnswers")})
-        run = engine.run({
-            "projectId": project["id"], "mode": "evaluate", "observedSymptoms": ["The causal turn feels abrupt"],
-            "intentStatement": "Create curiosity while preserving Mara's ambiguity.", "protectedInvariants": ["Mara's ambiguity"],
-            "cardIds": ["NAR-002", "NAR-009", "REV-023"],
-        }, actor_id="smoke")
-        checks.append({"name": "card run selects 1-3 cards", "ok": 1 <= len(run["cardRuns"]) <= 3, "actual": len(run["cardRuns"])})
-        checks.append({"name": "deterministic run does not claim Avatar participation", "ok": run["execution"]["participants"] == [] and run["execution"]["avatarParticipation"] == "not-invoked"})
-        checks.append({"name": "revision transaction created", "ok": run["revisionTransaction"]["status"] == "proposed"})
-        checks.append({"name": "append-only events recorded", "ok": db.counts()["events"] > 0, "actual": db.counts()["events"]})
-    return {"ok": all(check.get("ok") for check in checks), "checks": checks, "catalogImport": imported}
+        if step("catalog has 160 cards", lambda: import_catalog(cards)) and step(
+            "catalog validates", lambda: validate_catalog(cards)
+        ):
+            project = studio.create_project(
+                "Smoke Novel",
+                constitution={"premise": "A pilot must choose between truth and belonging."},
+                actor_id="smoke",
+            )
+            context["project"] = project
+            text = """# Chapter One
+
+Mara crossed the silent harbor before dawn. She promised Ivo she would return.
+
+***
+
+Ivo found the broken compass and understood that Mara had lied.
+
+# Chapter Two
+
+Mara returned at night, but the city gates had closed. Therefore she climbed the old wall."""
+
+            def ingest_source() -> tuple[bool, dict[str, Any]]:
+                ingest = studio.ingest_text(
+                    project["id"], text, "smoke.md", actor_id="smoke"
+                )
+                context["ingest"] = ingest
+                return ingest["chunkCount"] >= 2, {"actual": ingest["chunkCount"]}
+
+            if step("manuscript chunked", ingest_source):
+                def distill_source() -> tuple[bool, dict[str, Any]]:
+                    distilled = studio.distill(project["id"], actor_id="smoke")
+                    context["distilled"] = distilled
+                    actual = distilled["created"].get("wisdomAnswers")
+                    return actual == 160, {"actual": actual}
+
+                if step("wisdom answers created", distill_source):
+                    def run_cards() -> tuple[bool, dict[str, Any]]:
+                        run = engine.run(
+                            {
+                                "projectId": project["id"],
+                                "mode": "evaluate",
+                                "observedSymptoms": ["The causal turn feels abrupt"],
+                                "intentStatement": "Create curiosity while preserving Mara's ambiguity.",
+                                "protectedInvariants": ["Mara's ambiguity"],
+                                "cardIds": ["NAR-002", "NAR-009", "REV-023"],
+                            },
+                            actor_id="smoke",
+                        )
+                        context["run"] = run
+                        actual = len(run["cardRuns"])
+                        return 1 <= actual <= 3, {"actual": actual}
+
+                    if step("card run selects 1-3 cards", run_cards):
+                        run = context["run"]
+                        step(
+                            "deterministic run does not claim Avatar participation",
+                            lambda: (
+                                run["execution"]["participants"] == []
+                                and run["execution"]["avatarParticipation"] == "not-invoked",
+                                {
+                                    "participantCount": len(run["execution"]["participants"]),
+                                    "avatarParticipation": run["execution"]["avatarParticipation"],
+                                },
+                            ),
+                        )
+                        step(
+                            "revision transaction created",
+                            lambda: (
+                                run["revisionTransaction"]["status"] == "proposed",
+                                {"status": run["revisionTransaction"]["status"]},
+                            ),
+                        )
+                        step(
+                            "append-only events recorded",
+                            lambda: (
+                                db.counts()["events"] > 0,
+                                {"actual": db.counts()["events"]},
+                            ),
+                        )
+
+    completed_at = utc_now()
+    run = context.get("run") or {}
+    project = context.get("project") or {}
+    ingest = context.get("ingest") or {}
+    transaction = run.get("revisionTransaction") or {}
+    receipt = {
+        "schemaVersion": "hapa.wisdom-smoke-receipt.v1",
+        "ok": bool(steps) and all(item["ok"] for item in steps) and len(steps) == 8,
+        "run_id": run_id,
+        "started_at": started_at,
+        "completed_at": completed_at,
+        "duration_seconds": round(time.perf_counter() - started, 6),
+        "steps_results": steps,
+        "tasks": [
+            {"kind": "project", "id": project["id"], "status": "completed"},
+            {"kind": "analysis-run", "id": run["runId"], "status": "completed"},
+        ] if run else [],
+        "artifacts": [
+            {"kind": "manuscript-version", "id": ingest["manuscriptVersionId"]},
+            {
+                "kind": "revision-transaction",
+                "id": transaction["transactionId"],
+                "status": "proposed",
+            },
+        ] if run else [],
+        "errors": errors,
+        "provenance": {
+            "nodeId": "hapa-wisdom-studio",
+            "nodeVersion": __version__,
+            "databaseSchemaVersion": SCHEMA_VERSION,
+            "catalogDigest": catalog_digest,
+            "sourceClass": "synthetic-public-fixture",
+            "providerParticipation": "none",
+            "avatarParticipation": "not-invoked",
+            "acceptedHeadMutationPerformed": False,
+            "canonMutationPerformed": False,
+            "externalWritePerformed": False,
+        },
+        "checks": [
+            {"name": item["name"], "ok": item["ok"], **item["data"]}
+            for item in steps
+        ],
+        "catalogImport": context.get("catalogImport"),
+    }
+    return receipt
 
 
 def main(argv: list[str] | None = None) -> int:
