@@ -1286,6 +1286,32 @@ history, and replay never update source, Story Objects, canon, an accepted head,
 or an external system. See `docs/PROMISE_THREAD_WORKSPACE.md` for status language,
 nested/braid rules, alert meaning, exact-source navigation, and recovery states.
 
+## Knowledge-state reads and POV matrix
+
+The authenticated Story World → POV / knowledge surface reads the append-only
+knowledge/belief ledger at one exact occurrence or hierarchy unit. The browser
+does not expose append or ticket-review mutations. Narrator, focalizer,
+character, and reader remain distinct lanes, and an empty matrix cell is
+reported as no recorded state rather than unaware.
+
+| Purpose | Authenticated API |
+| --- | --- |
+| List current knowledge-model heads | `GET /v1/projects/{projectId}/knowledge-models` |
+| Inspect one current model | `GET /v1/projects/{projectId}/knowledge-models/{modelId}` |
+| Inspect the immutable revision chain | `GET /v1/projects/{projectId}/knowledge-models/{modelId}/history` |
+| Project state at one exact point | `GET /v1/projects/{projectId}/knowledge-models/{modelId}/state?revision={revisionId}&occurrence={occurrenceId}&perspectiveKind={kind}` |
+| Compare explicit reader/focalizer access | `GET /v1/projects/{projectId}/knowledge-models/{modelId}/dramatic-irony?revision={revisionId}&occurrence={occurrenceId}&readerPerspectiveId={readerId}&focalizerPerspectiveId={focalizerId}` |
+| Inspect deterministic conflicts | `GET /v1/projects/{projectId}/knowledge-models/{modelId}/tickets?revision={revisionId}&status={status}` |
+| Deterministically replay the chain | `GET /v1/projects/{projectId}/knowledge-models/{modelId}/replay` |
+
+All reads require an empty body and a closed, single-valued query contract.
+Cross-project, unknown, repeated, ambiguous, or unsupported identifiers fail
+closed. POV access gaps and dramatic-irony results are structural attention
+candidates, not literary verdicts. Explicit strategic withholding remains
+protected, and deceptive intent appears only with human attestation; the Studio
+does not infer empathy or detect lies. See `docs/POV_KNOWLEDGE_MATRIX.md` for UI
+states, exact-source validation, evidence classes, and zero-write recovery.
+
 ## All-Card answer coverage
 
 The Card Reasoning Lab includes a separate all-Card coverage dashboard. Its v2

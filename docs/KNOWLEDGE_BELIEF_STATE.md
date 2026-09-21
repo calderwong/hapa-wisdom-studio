@@ -135,25 +135,20 @@ The portable contracts are:
 
 All roots and object definitions reject additional properties. Runtime validation additionally enforces cross-record identity, graph, project, source, temporal, authority, and digest invariants.
 
-## Deferred integration hooks
+## Studio read surface
 
-This pass intentionally does not edit shared application surfaces. A later integration pass should add:
+The authenticated Studio now exposes read-only project-scoped list, model, history, point-in-time state, dramatic-irony, ticket, and replay routes under `/v1/projects/{projectId}/knowledge-models`. Query contracts are closed, reads require an empty body, cross-project identifiers fail as unknown, and every mutation route is absent.
 
-1. authenticated server routes for append/get/history/replay, point-in-time state, dramatic-irony query, ticket list/get, and ticket review;
-2. CLI parity with the same closed request and error contracts;
-3. manifest capability/interface and schema registration;
-4. database diagnostics for the four new tables;
-5. Story World UI panels for per-character state, POV access, secrets, memory, structural access gaps, and review tickets;
-6. orchestration that converts reviewed semantic candidates into exact claims/access states without promoting them to canon;
-7. explicit rebase UX when coreference or the temporal model has a newer projection;
-8. links from the main README, architecture guide, and API/CLI/UI reference.
+The Story World **POV / knowledge** workspace uses those routes to render a table-first claim-by-perspective matrix at one exact occurrence or hierarchy unit. Narrator, focalizer, character, and reader are separate columns. Missing records render as **No recorded state**, not unaware. Exact temporal source bindings validate against the current manuscript/hierarchy digests before a source jump.
 
-Adapters must call `KnowledgeBeliefStateService`. They must not bypass the sealed builders, silently rewrite identity/time bindings, treat ticket review as story truth, infer deceptive intent, claim empathy, or move the accepted head.
+Narrator/focalizer and reader/focalizer comparisons are structural evidence-backed attention candidates only. Explicit `withholds` records are visibly protected, and human-attested deceptive intent remains distinct from automated lie detection. Conflict tickets are inspectable but cannot be reviewed or resolved from this read-only surface. Replay proves the immutable revision chain with zero writes.
+
+Write adapters must still call `KnowledgeBeliefStateService`. They must not bypass the sealed builders, silently rewrite identity/time bindings, treat ticket review as story truth, infer deceptive intent, claim empathy, or move the accepted head.
 
 ## Deliberate limitations
 
 - The module stores attributed narrative state, not psychological fact.
 - Structural dramatic-irony candidates do not establish reader response or literary success.
 - Lie state requires explicit human-authored intent; contradiction or falsehood alone is insufficient.
-- No HTTP, CLI, or web route is registered in this isolated pass.
+- Studio HTTP and web surfaces are read-only; append and review remain service/CLI integration work.
 - Corrections append a new model revision; they never edit historical state.

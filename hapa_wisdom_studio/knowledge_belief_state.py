@@ -2037,6 +2037,36 @@ class KnowledgeBeliefStateStore:
             raise KeyError(revision_id or model_id)
         return _copy(self._stored_model(row))
 
+    def list(self, project_id: str) -> dict[str, Any]:
+        """Return each project-scoped model head without inventing a fallback model."""
+
+        project_id = _identifier(project_id, "projectId")
+        rows = self.db.all(
+            """SELECT revisions.*
+               FROM knowledge_state_revisions AS revisions
+               JOIN (
+                 SELECT model_id, MAX(sequence) AS head_sequence
+                 FROM knowledge_state_revisions
+                 WHERE project_id=?
+                 GROUP BY model_id
+               ) AS heads
+                 ON heads.model_id=revisions.model_id
+                AND heads.head_sequence=revisions.sequence
+               WHERE revisions.project_id=?
+               ORDER BY revisions.created_at,revisions.model_id""",
+            (project_id, project_id),
+        )
+        items = [_copy(self._stored_model(row)) for row in rows]
+        result = {
+            "schemaVersion": "hapa.knowledge-belief-state-list.v1",
+            "projectId": project_id,
+            "count": len(items),
+            "items": items,
+            "listDigest": "",
+        }
+        result["listDigest"] = _sealed_digest(result, "listDigest")
+        return result
+
     def history(self, project_id: str, model_id: str) -> dict[str, Any]:
         project_id = _identifier(project_id, "projectId")
         model_id = _identifier(model_id, "modelId")

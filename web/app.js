@@ -1471,6 +1471,7 @@ async function loadStory(){
   if (typeof window.setCharacterEngineMode === 'function') window.setCharacterEngineMode(state.storyType === 'character');
   if (typeof window.setTimelineWorkspaceMode === 'function') window.setTimelineWorkspaceMode(state.storyType === 'timeline_event');
   if (typeof window.setPromiseThreadWorkspaceMode === 'function') window.setPromiseThreadWorkspaceMode(state.storyType === 'promise_thread');
+  if (typeof window.setPOVKnowledgeWorkspaceMode === 'function') window.setPOVKnowledgeWorkspaceMode(state.storyType === 'knowledge_state');
   try {
     const data = await api(`/v1/projects/${state.projectId}/story-objects?type=${encodeURIComponent(state.storyType)}`);
     state.storyObjects = Array.isArray(data.items) ? data.items : [];

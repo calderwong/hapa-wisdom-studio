@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="/causality-map.css">
   <link rel="stylesheet" href="/timeline-workspace.css">
   <link rel="stylesheet" href="/promise-threads.css">
+  <link rel="stylesheet" href="/pov-knowledge.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to studio workspace</a>
@@ -156,7 +157,7 @@
       </section>
 
       <section class="view" id="view-story" aria-labelledby="view-story-title" hidden>
-        <div class="section-header"><div><p class="eyebrow">ONE SOURCE · MANY PROJECTIONS</p><h2 id="view-story-title" tabindex="-1">Story World</h2></div><div class="segmented" id="story-tabs" role="group" aria-label="Story World projection"><button class="active" type="button" data-type="scene" aria-pressed="true">Scenes</button><button type="button" data-type="character" aria-pressed="false">Characters</button><button type="button" data-type="plot_point" aria-pressed="false">Plot</button><button type="button" data-type="timeline_event" aria-pressed="false">Timeline</button><button type="button" data-type="promise_thread" aria-pressed="false">Promise threads</button></div></div>
+        <div class="section-header"><div><p class="eyebrow">ONE SOURCE · MANY PROJECTIONS</p><h2 id="view-story-title" tabindex="-1">Story World</h2></div><div class="segmented" id="story-tabs" role="group" aria-label="Story World projection"><button class="active" type="button" data-type="scene" aria-pressed="true">Scenes</button><button type="button" data-type="character" aria-pressed="false">Characters</button><button type="button" data-type="plot_point" aria-pressed="false">Plot</button><button type="button" data-type="timeline_event" aria-pressed="false">Timeline</button><button type="button" data-type="promise_thread" aria-pressed="false">Promise threads</button><button type="button" data-type="knowledge_state" aria-pressed="false">POV / knowledge</button></div></div>
         <section class="character-engine panel" id="character-engine" aria-labelledby="character-engine-title" hidden>
           <header class="character-engine-header">
             <div><p class="kicker">CHARACTER ENGINE · APPEND-ONLY PROFILE</p><h3 id="character-engine-title" tabindex="-1">Character workspace</h3></div>
@@ -218,6 +219,28 @@
           </div>
           <section class="promise-thread-alerts" aria-labelledby="promise-thread-alerts-title"><div class="promise-thread-section-head"><div><p class="kicker">DETERMINISTIC SIGNALS · NOT LITERARY VERDICTS</p><h4 id="promise-thread-alerts-title">Dormancy and payoff tickets</h4></div><span>Every ticket links its exact thread, scene, record, and evidence digest.</span></div><div class="promise-thread-alert-layout"><nav id="promise-thread-alert-list" aria-label="Narrative thread alerts"><div class="empty-state">No ledger loaded.</div></nav><article id="promise-thread-alert-detail" tabindex="-1" aria-live="polite"><div class="empty-state">Select a ticket to inspect the recorded inputs and bounded deterministic conclusion.</div></article></div></section>
           <p class="promise-thread-replay-status" id="promise-thread-replay-status" role="status" aria-live="polite">Replay has not been verified in this session.</p>
+        </section>
+        <section class="panel pov-knowledge-panel" id="pov-knowledge-panel" aria-labelledby="pov-knowledge-title" aria-describedby="pov-knowledge-boundary" hidden>
+          <header class="panel-heading pov-knowledge-heading">
+            <div><p class="kicker">NARRATOR ≠ FOCALIZER ≠ CHARACTER ≠ READER · READ ONLY</p><h3 id="pov-knowledge-title">POV and knowledge matrix</h3></div>
+            <div class="pov-knowledge-actions"><span class="status-dot amber" id="pov-knowledge-status" role="status" aria-live="polite">Choose POV / knowledge to load a sealed model.</span><label><span>Model head</span><select id="pov-knowledge-model" disabled><option value="">No model loaded</option></select></label><button class="ghost compact" id="pov-knowledge-refresh" type="button">Refresh</button><button class="secondary compact" id="pov-knowledge-replay" type="button" disabled>Verify replay</button></div>
+          </header>
+          <p class="pov-knowledge-boundary" id="pov-knowledge-boundary"><strong>Attributed state, not mind-reading.</strong> Every cell is an explicit record at one exact temporal point. A blank means “no recorded state,” never “unaware.” POV access gaps are attention candidates, not literary defects. Explicit strategic withholding and human-attested deceptive intent remain protected records.</p>
+          <div class="pov-knowledge-toolbar">
+            <label><span>Exact scene / occurrence</span><select id="pov-knowledge-point" disabled><option value="">No point loaded</option></select></label>
+            <label><span>Find claim</span><input id="pov-knowledge-search" type="search" autocomplete="off" placeholder="Proposition, claim ID, state, or perspective"></label>
+            <label><span>State class</span><select id="pov-knowledge-kind"><option value="all">All explicit states</option><option value="knowledge">Knowledge</option><option value="belief">Belief</option><option value="memory">Memory</option><option value="secret">Protected withholding</option><option value="lie">Human-attested deception</option></select></label>
+            <label><span>Ticket status</span><select id="pov-knowledge-ticket-status"><option value="">All statuses</option><option value="open">Open</option><option value="acknowledged">Acknowledged</option><option value="resolved">Resolved</option><option value="dismissed">Dismissed</option></select></label>
+            <span class="pov-knowledge-count" id="pov-knowledge-count" role="status" aria-live="polite">Waiting for an exact query point</span>
+          </div>
+          <div class="pov-knowledge-summary" id="pov-knowledge-summary"></div>
+          <div class="pov-knowledge-main" id="pov-knowledge-main" aria-live="polite" aria-busy="false">
+            <section class="pov-knowledge-matrix" aria-labelledby="pov-knowledge-matrix-title"><div class="pov-knowledge-section-head"><div><p class="kicker">TABLE FIRST · FOUR DISTINCT ACCESS LANES</p><h4 id="pov-knowledge-matrix-title">Claim-by-perspective matrix</h4></div><button class="ghost compact" id="pov-knowledge-show-more" type="button" hidden>Show 50 more</button></div><div class="pov-knowledge-table-wrap"><table><thead><tr><th scope="col">Claim / evidence</th><th scope="col">Narrator</th><th scope="col">Focalizer</th><th scope="col">Character</th><th scope="col">Reader</th></tr></thead><tbody id="pov-knowledge-rows"><tr><td colspan="5"><div class="empty-state">Choose POV / knowledge to load point-in-time records.</div></td></tr></tbody></table></div></section>
+            <aside class="pov-knowledge-detail" id="pov-knowledge-detail" tabindex="-1" aria-live="polite"><div class="empty-state">Select a claim to inspect exact access IDs, temporal point, sources, provenance, and authority.</div></aside>
+          </div>
+          <section class="pov-knowledge-attention" id="pov-knowledge-attention" aria-labelledby="pov-knowledge-attention-title"><div class="pov-knowledge-section-head"><div><p class="kicker">EVIDENCE-BACKED CANDIDATES · WITHHOLDING PROTECTED</p><h4 id="pov-knowledge-attention-title">POV access gaps and dramatic irony</h4></div><span>Structural comparisons only; literary effect and defect remain unasserted.</span></div><div class="pov-knowledge-attention-grid"><div id="pov-knowledge-gap-list"><div class="empty-state">No exact projection loaded.</div></div><div id="pov-knowledge-irony"><div class="empty-state">Reader/focalizer comparison awaits explicit perspective IDs.</div></div></div></section>
+          <section class="pov-knowledge-conflicts" aria-labelledby="pov-knowledge-conflicts-title"><div class="pov-knowledge-section-head"><div><p class="kicker">DETERMINISTIC CONFLICTS · NEVER AUTO-RESOLVED</p><h4 id="pov-knowledge-conflicts-title">Knowledge-state tickets</h4></div><span id="pov-knowledge-ticket-count">No ticket index loaded.</span></div><div id="pov-knowledge-tickets"><div class="empty-state">No model loaded.</div></div></section>
+          <p class="pov-knowledge-replay-status" id="pov-knowledge-replay-status" role="status" aria-live="polite">Replay has not been verified in this session.</p>
         </section>
         <section class="panel memory-inspector-panel" id="memory-inspector" aria-labelledby="memory-inspector-title">
           <div class="panel-heading memory-inspector-heading"><div><p class="kicker">ACTUAL · RED · BLUE · GREEN · PERSPECTIVE</p><h3 id="memory-inspector-title">Memory Inspector</h3></div><div class="button-row"><span class="status-dot amber" id="memory-inspector-status" role="status" aria-live="polite">Loading authoritative stores…</span><button class="ghost compact" id="memory-inspector-refresh" type="button">Refresh inspector</button></div></div>
@@ -1081,5 +1104,6 @@
   <script src="/causality-map.js" defer></script>
   <script src="/timeline-workspace.js" defer></script>
   <script src="/promise-threads.js" defer></script>
+  <script src="/pov-knowledge.js" defer></script>
 </body>
 </html>

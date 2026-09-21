@@ -96,6 +96,15 @@ from .heuristic_semantic_migration_surfaces import (
 )
 from .memory import MemoryIntegrityError
 from .memory_surfaces import handle_memory_get, handle_memory_post
+from .knowledge_belief_state import KnowledgeBeliefStateStore, KnowledgeStateError
+from .knowledge_state_surfaces import (
+    scoped_dramatic_irony,
+    scoped_knowledge_history,
+    scoped_knowledge_model,
+    scoped_knowledge_replay,
+    scoped_knowledge_state,
+    scoped_knowledge_tickets,
+)
 from .media_handoffs import MediaHandoffError
 from .media_handoff_surfaces import (
     handle_media_handoff_get,
@@ -283,6 +292,9 @@ CAPABILITIES = {
         "deterministic-temporal-model-replay", "inspectable-temporal-conflict-tickets",
         "append-only-narrative-thread-ledger", "source-linked-promise-thread-workspace",
         "deterministic-narrative-thread-replay", "inspectable-narrative-thread-alerts",
+        "append-only-knowledge-belief-models", "point-in-time-pov-knowledge-matrix",
+        "evidence-backed-pov-gap-candidates", "protected-strategic-withholding",
+        "deterministic-knowledge-state-replay", "inspectable-knowledge-conflict-tickets",
         "body-free-project-agent-telemetry", "project-scoped-cost-to-gain-observability",
         "agent-runtime-degraded-state-visibility",
         "applicable-stack-parity-audit", "standard-smoke-receipt",
@@ -328,6 +340,7 @@ CAPABILITIES = {
         "causalityGraphs": "Typed causal nodes and edges are candidate analysis over sealed semantic or explicit inputs. Every link remains evidence-, manuscript-, hierarchy-, and story-object-bound; weak and-then adjacency is never promoted to causation. Append, replay, and recovery never mutate canon, the accepted manuscript head, source prose, or Avatar participation.",
         "temporalModels": "Story chronology and manuscript/discourse order remain separate sealed projections. Character and world overlays use exact Story Object IDs; conflict tickets are inspectable candidate-analysis records. Reads and replay never resolve tickets, mutate canon, move the accepted manuscript head, expose raw prose, or claim human or Avatar judgment.",
         "narrativeThreads": "Promise, question, and M.I.C.E. states are evidence-bound interpretations with explicit human or provider provenance. Dormancy, false-promise, and scale alerts are deterministic consequences of recorded metadata, not literary judgments. Studio reads and replay never alter source, Story state, canon, or the accepted manuscript head.",
+        "knowledgeStates": "Narrator, focalizer, character, and reader access remain separate attributed projections at an exact temporal point. Empty cells mean no recorded state. POV gaps are evidence-backed attention candidates rather than literary defects; explicit withholding remains protected. Reads and replay never infer empathy, detect lies, mutate canon, or move the accepted manuscript head.",
         "agentTelemetry": "Read-only project aggregates expose sealed provider/model identities, elapsed-time availability, Experience-recorded cost-to-gain, calibration, regression, and explicit runtime slow/degraded/offline states. Prompt bodies, source prose, provider responses, credentials, absolute custody paths, and inferred token counts remain absent. Hapa Wisdom Studio owns its record projection; Hapa Telemetry Node is an optional ecosystem subscriber, never a runtime dependency.",
         "stackParity": "Python core, loopback API, JSON CLI, browser UI, SQLite, macOS desktop lifecycle, tests, the optional oMLX adapter, the bounded in-app documentation viewer, and the canonical structured smoke receipt are shipped applicable surfaces. Unity is absent and non-applicable.",
         "publicDocs": "Authenticated, same-origin reads expose only an explicit packaged allowlist of repository documentation. Callers cannot submit paths, render document HTML, reach private custody, obtain credentials or absolute filesystem locations, or gain mutation authority.",
@@ -2084,6 +2097,39 @@ class WisdomHandler(BaseHTTPRequestHandler):
             )
 
     @staticmethod
+    def _knowledge_state_query(
+        query: dict[str, list[str]],
+        allowed: set[str],
+        label: str,
+    ) -> dict[str, str]:
+        unsupported = sorted(set(query) - allowed)
+        repeated = sorted(key for key, values in query.items() if len(values) != 1)
+        if unsupported or repeated:
+            raise KnowledgeStateError(
+                "knowledge_state_input_invalid",
+                f"{label} must use its closed query contract",
+                status=400,
+                details={"unsupportedFields": unsupported, "repeatedFields": repeated},
+            )
+        return {key: values[0] for key, values in query.items()}
+
+    def _require_empty_knowledge_state_get_body(self) -> None:
+        try:
+            length = int(self.headers.get("Content-Length", "0") or "0")
+        except ValueError as error:
+            raise KnowledgeStateError(
+                "knowledge_state_input_invalid",
+                "knowledge-state reads require an empty request body",
+                status=400,
+            ) from error
+        if length != 0:
+            raise KnowledgeStateError(
+                "knowledge_state_input_invalid",
+                "knowledge-state reads require an empty request body",
+                status=400,
+            )
+
+    @staticmethod
     def _narrative_thread_query(query: dict[str, list[str]], label: str) -> None:
         if query:
             raise NarrativeThreadError(
@@ -2282,6 +2328,7 @@ class WisdomHandler(BaseHTTPRequestHandler):
                 or "/causality-graphs" in path
                 or "/temporal-models" in path
                 or "/narrative-threads" in path
+                or "/knowledge-models" in path
                 or "/blind-evaluations" in path
                 or "/reader-profiles" in path
                 or "/subdeck-taxonomy" in path
@@ -2831,6 +2878,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
             self._json(error.status, error.document())
         except NarrativeThreadError as error:
             self._json(error.status, error.document())
+        except KnowledgeStateError as error:
+            self._json(error.status, error.document())
         except BlindEvaluationError as error:
             self._json(error.status, error.document())
         except ArtifactStoreError as error:
@@ -3131,6 +3180,105 @@ class WisdomHandler(BaseHTTPRequestHandler):
                 raise NarrativeThreadError(
                     "narrative_thread_route_unknown",
                     "narrative thread read route does not exist",
+                    status=404,
+                )
+        elif suffix == "knowledge-models":
+            self._require_empty_knowledge_state_get_body()
+            store = KnowledgeBeliefStateStore(studio.db)
+            if len(parts) == 4:
+                self._knowledge_state_query(query, set(), "knowledge-state model list")
+                item = store.list(project_id)
+            elif len(parts) == 5:
+                self._knowledge_state_query(query, set(), "knowledge-state model read")
+                item = scoped_knowledge_model(
+                    store,
+                    project_id,
+                    urllib.parse.unquote(parts[4]),
+                )
+            elif len(parts) == 6 and parts[5] == "history":
+                self._knowledge_state_query(query, set(), "knowledge-state history")
+                item = scoped_knowledge_history(
+                    store,
+                    project_id,
+                    urllib.parse.unquote(parts[4]),
+                )
+            elif len(parts) == 6 and parts[5] == "tickets":
+                values = self._knowledge_state_query(
+                    query,
+                    {"revision", "status"},
+                    "knowledge-state ticket list",
+                )
+                item = scoped_knowledge_tickets(
+                    store,
+                    project_id,
+                    urllib.parse.unquote(parts[4]),
+                    revision_id=values.get("revision"),
+                    status=values.get("status"),
+                )
+            elif len(parts) == 6 and parts[5] == "state":
+                values = self._knowledge_state_query(
+                    query,
+                    {
+                        "revision", "event", "occurrence", "unit", "perspectiveKind",
+                        "perspectiveId", "identityBindingId",
+                    },
+                    "knowledge-state point-in-time projection",
+                )
+                revision_id = values.get("revision")
+                if not revision_id:
+                    raise KnowledgeStateError(
+                        "knowledge_state_input_invalid",
+                        "point-in-time projection requires revision",
+                        status=400,
+                    )
+                item = scoped_knowledge_state(
+                    store,
+                    project_id,
+                    urllib.parse.unquote(parts[4]),
+                    revision_id=revision_id,
+                    event_id=values.get("event"),
+                    occurrence_id=values.get("occurrence"),
+                    hierarchy_unit_id=values.get("unit"),
+                    perspective_kind=values.get("perspectiveKind"),
+                    perspective_id=values.get("perspectiveId"),
+                    identity_binding_id=values.get("identityBindingId"),
+                )
+            elif len(parts) == 6 and parts[5] == "dramatic-irony":
+                values = self._knowledge_state_query(
+                    query,
+                    {"revision", "occurrence", "unit", "readerPerspectiveId", "focalizerPerspectiveId"},
+                    "dramatic-irony structural gap query",
+                )
+                required = ("revision", "readerPerspectiveId", "focalizerPerspectiveId")
+                missing = [field for field in required if not values.get(field)]
+                if missing:
+                    raise KnowledgeStateError(
+                        "knowledge_state_input_invalid",
+                        "dramatic-irony query is missing required fields",
+                        status=400,
+                        details={"missing": missing},
+                    )
+                item = scoped_dramatic_irony(
+                    store,
+                    project_id,
+                    urllib.parse.unquote(parts[4]),
+                    revision_id=values["revision"],
+                    reader_perspective_id=values["readerPerspectiveId"],
+                    focalizer_perspective_id=values["focalizerPerspectiveId"],
+                    occurrence_id=values.get("occurrence"),
+                    hierarchy_unit_id=values.get("unit"),
+                )
+            elif len(parts) == 6 and parts[5] == "replay":
+                self._knowledge_state_query(query, set(), "knowledge-state replay")
+                item = scoped_knowledge_replay(
+                    store,
+                    project_id,
+                    urllib.parse.unquote(parts[4]),
+                )
+            else:
+                raise KnowledgeStateError(
+                    "knowledge_state_route_unknown",
+                    "knowledge-state read route does not exist",
                     status=404,
                 )
         elif suffix == "reader-profiles":
@@ -3885,6 +4033,12 @@ class WisdomHandler(BaseHTTPRequestHandler):
                     urllib.parse.parse_qs(parsed.query, keep_blank_values=True),
                     "narrative thread mutation",
                 )
+            if "/knowledge-models" in path and parsed.query:
+                self._knowledge_state_query(
+                    urllib.parse.parse_qs(parsed.query, keep_blank_values=True),
+                    set(),
+                    "knowledge-state mutation",
+                )
             if (
                 "/blind-evaluations" in path or "/reader-profiles" in path
             ) and parsed.query:
@@ -3956,6 +4110,12 @@ class WisdomHandler(BaseHTTPRequestHandler):
                     raise NarrativeThreadError(
                         "narrative_thread_input_invalid",
                         "narrative thread mutation requires one valid JSON object",
+                        status=400,
+                    ) from error
+                if "/knowledge-models" in path:
+                    raise KnowledgeStateError(
+                        "knowledge_state_input_invalid",
+                        "knowledge-state mutation requires one valid JSON object",
                         status=400,
                     ) from error
                 if "/blind-evaluations" in path or "/reader-profiles" in path:
@@ -4428,6 +4588,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
             self._json(error.status, error.document())
         except NarrativeThreadError as error:
             self._json(error.status, error.document())
+        except KnowledgeStateError as error:
+            self._json(error.status, error.document())
         except BlindEvaluationError as error:
             self._json(error.status, error.document())
         except ArtifactStoreError as error:
@@ -4739,6 +4901,12 @@ class WisdomHandler(BaseHTTPRequestHandler):
             raise NarrativeThreadError(
                 "narrative_thread_route_unknown",
                 "narrative thread Studio API is read-only; mutation route does not exist",
+                status=404,
+            )
+        if len(parts) >= 4 and parts[3] == "knowledge-models":
+            raise KnowledgeStateError(
+                "knowledge_state_route_unknown",
+                "knowledge-state Studio API is read-only; mutation route does not exist",
                 status=404,
             )
         if len(parts) >= 4 and parts[3] == "evidence-anchors":

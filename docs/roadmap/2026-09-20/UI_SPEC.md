@@ -221,6 +221,40 @@ proving no ledger write while confirming source bindings, closure order, and
 no canon or accepted-head mutation. Controls are keyboard operable, targets are
 at least 44px, content scrollers are contained, and the narrow layout stacks.
 
+### POV, knowledge, and uncertainty matrix (wis-056)
+
+Evidence Class: attributed narrative-epistemic state bound to an exact sealed
+claim, perspective identity, temporal point, source binding, and provenance.
+Narrator, focalizer, character, and reader are four distinct columns. A blank
+cell says `No recorded state`; it never means unaware, false, forgotten, or
+omniscient. Character cutoff follows story order; narrative access follows
+discourse order.
+
+The primary table renders bounded claim rows with explicit knowledge, belief,
+memory, secret, and human-attested deception states. Claim search and state/
+ticket filters preserve matching/recorded counts, and initial rendering is
+limited to 50 rows. Selection exposes exact access IDs, perspective and identity
+bindings, effective temporal point, assertion status, confidence, source IDs,
+provenance, and digests. Source open revalidates temporal model, manuscript,
+hierarchy, unit, and binding digests before navigation; no approximate jump is
+allowed.
+
+A narrator-knows/focalizer-unavailable pairing is labeled a structural POV
+access-gap candidate, not a literary defect. The reader/focalizer comparison
+preserves `literaryEffectAsserted: false`, `empathyInferred: false`, and
+`lieDetectionPerformed: false`. Explicit `withholds` state is visibly protected
+and never converted into an error. Deception appears only with explicit human
+attestation, never model detection. Deterministic conflict tickets expose exact
+affected IDs and append-only review lineage but cannot be auto-resolved here.
+
+Loading, empty, no-match, unavailable/no-fallback, stale binding, selected,
+filtered, retry, replay-pending/pass/failure states remain explicit. Replay must
+preserve the exact visible head digest, prove deterministic zero-write custody,
+and perform no canon or accepted-head mutation. All controls are keyboard
+operable with 44px targets. At narrow widths the heading, filters, summaries,
+detail, attention cards, and tickets stack; only the wide semantic matrix gets a
+contained horizontal scroller.
+
 ## Learn: experimentation without statistical theater
 First screen: recent experiment + "Try a bounded comparison". Setup, run,
 compare, decide, receipt is one flow (UX-006); no conditional-Elo prerequisite.
