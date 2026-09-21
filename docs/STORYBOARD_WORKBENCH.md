@@ -139,3 +139,8 @@ does not preserve proposed-only materializations, immutable source revisions,
 no manuscript/accepted-head/canon mutation, no provider invocation, and no
 Avatar participation. Reverse-outline reorder plans remain the sole order-edit
 mechanism.
+
+The exact WIS-141 operational verification, including synchronized selection,
+keyboard undo, durable proposal creation, replay, API/CLI tests, source-count
+custody, and browser evidence, is recorded in
+`docs/roadmap/2026-09-20/WIS-141-STORYBOARD-WORKBENCH.md`.

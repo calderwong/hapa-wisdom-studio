@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "hapa.wis-141-storyboard-workbench-verification.v1",
+  "sourceRevision": "e0b1b65998065013c7c8636cb12efb92551e6456",
+  "sourceFixture": {
+    "classification": "isolated-copy-of-existing-local-proof",
+    "sourceSnapshotSha256": "8f3ee621f4c7915287f2c0d0dbc4314ee35011e2b09289a6db767247e9902891",
+    "projectId": "project-7ee51eb984524621",
+    "projectNameIncluded": false,
+    "acceptedManuscriptVersionId": "msv-368aa572ddd14227",
+    "acceptedManuscriptDigest": "a9a884f2579e63f4b02e14c333db77fa2e9d99d0c30014aa5b146e77d898bca6"
+  },
+  "reverseOutline": {
+    "sceneCards": 1,
+    "beatCards": 7,
+    "artifactBackedCards": 1,
+    "explicitUnknownCards": 7,
+    "planningOnlyCards": 4,
+    "existingReversiblePlanCount": 1,
+    "existingPlanState": "undone",
+    "existingPlanEventCount": 2,
+    "sourceSynchronization": "exact-manuscript-hierarchy-unit-unicode-offset-and-digest"
+  },
+  "browserCommand": {
+    "commandId": "storywork-ui-muatzkt8-8025b7bd2455423b",
+    "operation": "edit",
+    "status": "completed",
+    "proposalOnly": true,
+    "commandRecordDigest": "8c605f12e6c801d6b5e38f6151bcc0acd87fa73aa0fc43dca899067a52dcd270",
+    "manifestDigest": "370833976d8cc290bc50e1c64a6de99720b73b620753ae972627ce7f3214fcb3",
+    "outputArtifactId": "storyboard-97664892f47e687cc28906b6",
+    "outputRevisionId": "storyrev-b9daf58f0c2e4a85",
+    "outputRevisionNumber": 2,
+    "outputRevisionDigest": "e2fcbc574498ac974286128aaf4df7650ff5baaa22ef4ffa56ac6a1e8c5985b5",
+    "checkpointCount": 3,
+    "materializedStepCount": 1,
+    "replayValid": true,
+    "keyboardUndoExercisedBeforeCommit": true
+  },
+  "countDeltas": {
+    "manuscriptVersions": 0,
+    "sourceDocuments": 0,
+    "hierarchyManifests": 0,
+    "storyArtifacts": 0,
+    "storyArtifactRevisions": 1,
+    "storyboardWorkbenchCommands": 1,
+    "storyboardWorkbenchCheckpoints": 3,
+    "events": 4
+  },
+  "authority": {
+    "manuscriptMutationPerformed": false,
+    "acceptedHeadMutationPerformed": false,
+    "sourceHierarchyMutationPerformed": false,
+    "canonMutationPerformed": false,
+    "providerInvocation": "not-invoked",
+    "avatarParticipation": "not-invoked",
+    "materializedDecisionState": "proposed"
+  },
+  "browser": {
+    "port": 8828,
+    "tabId": 21,
+    "bodyScrollWidth": 1265,
+    "documentClientWidth": 1265,
+    "selectionInspector": {
+      "manuscript": true,
+      "currentArtifact": true,
+      "characters": "explicit-unknown",
+      "plotAndCausal": "explicit-unknown",
+      "timelineAndWorld": "explicit-unknown",
+      "semanticCandidates": 3,
+      "sealedCardFindings": 1
+    },
+    "toast": "Replay verified 1 proposed output · no accepted write"
+  },
+  "verification": {
+    "focusedTestsPassed": 44,
+    "focusedTestSeconds": 8.191,
+    "sqliteIntegrity": "ok",
+    "foreignKeyErrorCount": 0,
+    "workingDatabaseSha256": "8152866194bb1deb2538d86eb6626378417d5a23c1b5a7e8b366159e5f967d99"
+  },
+  "quality": {
+    "fixtureAndOperationalMechanicsMeasured": true,
+    "genuineHumanLiteraryReview": false,
+    "literaryQualityMeasured": false,
+    "canonJudgment": "not-performed"
+  }
+}
