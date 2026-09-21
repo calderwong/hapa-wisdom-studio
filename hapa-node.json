@@ -16,6 +16,7 @@
     "characters": "http://127.0.0.1:8800/v1/projects/{projectId}/characters",
     "character": "http://127.0.0.1:8800/v1/projects/{projectId}/characters/{characterId}",
     "characterRelationshipNetwork": "http://127.0.0.1:8800/v1/projects/{projectId}/character-network",
+    "diagnosticHeatmaps": "http://127.0.0.1:8800/v1/projects/{projectId}/diagnostic-heatmaps",
     "characterProfileRevisions": "http://127.0.0.1:8800/v1/projects/{projectId}/characters/{characterId}/profile-revisions",
     "readiness": "http://127.0.0.1:8800/v1/readiness",
     "providerContract": "http://127.0.0.1:8800/v1/provider-contract",
@@ -702,7 +703,8 @@
     "allowlisted-read-only-public-docs",
     "bounded-local-manuscript-format-adapters",
     "character-engine-append-only-profile-workspace",
-    "time-version-aware-character-relationship-network"
+    "time-version-aware-character-relationship-network",
+    "evidence-class-preserving-diagnostic-heatmaps"
   ],
   "plannedCapabilities": [],
   "durableAIJobPlane": {

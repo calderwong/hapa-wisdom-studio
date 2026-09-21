@@ -55,6 +55,7 @@ from .causality_surfaces import (
     scoped_causality_replay,
 )
 from .character_workspace import CharacterWorkspace, CharacterWorkspaceError
+from .diagnostic_heatmaps import DiagnosticHeatmapError, DiagnosticHeatmapProjection
 from .continuity_sentinel import ContinuitySentinelError, ContinuitySentinelStore
 from .artifact_store import (
     ArtifactStoreError,
@@ -221,6 +222,7 @@ CAPABILITIES = {
         "source-audited-activation-bundle-registry", "typed-card-relationship-registry", "deadlock-free-requires-gate",
         "stable-manuscript-hierarchy", "append-only-boundary-corrections",
         "character-engine-append-only-profile-workspace", "time-version-aware-character-relationship-network",
+        "evidence-class-preserving-diagnostic-heatmaps",
         "durable-storyboard-artifact-store", "tamper-evident-storyboard-recovery",
         "provider-backed-semantic-distillation", "semantic-candidate-review-queue",
         "cross-object-semantic-review-workbench", "append-only-semantic-review-lineage",
@@ -342,6 +344,7 @@ CAPABILITIES = {
         "temporalModels": "Story chronology and manuscript/discourse order remain separate sealed projections. Character and world overlays use exact Story Object IDs; conflict tickets are inspectable candidate-analysis records. Reads and replay never resolve tickets, mutate canon, move the accepted manuscript head, expose raw prose, or claim human or Avatar judgment.",
         "narrativeThreads": "Promise, question, and M.I.C.E. states are evidence-bound interpretations with explicit human or provider provenance. Dormancy, false-promise, and scale alerts are deterministic consequences of recorded metadata, not literary judgments. Studio reads and replay never alter source, Story state, canon, or the accepted manuscript head.",
         "knowledgeStates": "Narrator, focalizer, character, and reader access remain separate attributed projections at an exact temporal point. Empty cells mean no recorded state. POV gaps are evidence-backed attention candidates rather than literary defects; explicit withholding remains protected. Reads and replay never infer empathy, detect lies, mutate canon, or move the accepted manuscript head.",
+        "diagnosticHeatmaps": "Pacing and text-complexity cells are labeled source-derived proxies; attention and emotion retain exact reader-effect truth classes; voice uses only human-confirmed dialogue attribution; continuity shows zero only inside exact model coverage. Genre ranges are navigation aids, not research standards or quality targets. Reads never infer hidden reader state, literary quality, canon, or acceptance.",
         "agentTelemetry": "Read-only project aggregates expose sealed provider/model identities, elapsed-time availability, Experience-recorded cost-to-gain, calibration, regression, and explicit runtime slow/degraded/offline states. Prompt bodies, source prose, provider responses, credentials, absolute custody paths, and inferred token counts remain absent. Hapa Wisdom Studio owns its record projection; Hapa Telemetry Node is an optional ecosystem subscriber, never a runtime dependency.",
         "stackParity": "Python core, loopback API, JSON CLI, browser UI, SQLite, macOS desktop lifecycle, tests, the optional oMLX adapter, the bounded in-app documentation viewer, and the canonical structured smoke receipt are shipped applicable surfaces. Unity is absent and non-applicable.",
         "publicDocs": "Authenticated, same-origin reads expose only an explicit packaged allowlist of repository documentation. Callers cannot submit paths, render document HTML, reach private custody, obtain credentials or absolute filesystem locations, or gain mutation authority.",
@@ -2853,6 +2856,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
             self._json(error.status, error.document())
         except CharacterWorkspaceError as error:
             self._json(error.status, error.document())
+        except DiagnosticHeatmapError as error:
+            self._json(error.status, error.document())
         except ModeOrchestrationError as error:
             self._json(error.status, error.document())
         except ToolAuthorityError as error:
@@ -3773,6 +3778,9 @@ class WisdomHandler(BaseHTTPRequestHandler):
         elif suffix == "character-network" and len(parts) == 4:
             self._closed_query(query, set(), "character relationship network")
             item = CharacterWorkspace(studio.db).relationship_network(project_id)
+        elif suffix == "diagnostic-heatmaps" and len(parts) == 4:
+            self._closed_query(query, set(), "diagnostic heatmaps")
+            item = DiagnosticHeatmapProjection(studio.db).project(project_id)
         elif suffix == "characters" and len(parts) == 4:
             self._closed_query(query, set(), "character workspace list")
             item = CharacterWorkspace(studio.db).list(project_id)
@@ -4573,6 +4581,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
         except WisdomCandidateError as error:
             self._json(error.status, error.document())
         except CharacterWorkspaceError as error:
+            self._json(error.status, error.document())
+        except DiagnosticHeatmapError as error:
             self._json(error.status, error.document())
         except ModeOrchestrationError as error:
             self._json(error.status, error.document())

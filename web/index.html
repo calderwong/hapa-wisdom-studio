@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="/m6-status.css">
   <link rel="stylesheet" href="/public-docs.css">
   <link rel="stylesheet" href="/character-engine.css">
+  <link rel="stylesheet" href="/diagnostic-heatmaps.css">
   <link rel="stylesheet" href="/causality-map.css">
   <link rel="stylesheet" href="/timeline-workspace.css">
   <link rel="stylesheet" href="/promise-threads.css">
@@ -158,7 +159,7 @@
       </section>
 
       <section class="view" id="view-story" aria-labelledby="view-story-title" hidden>
-        <div class="section-header"><div><p class="eyebrow">ONE SOURCE · MANY PROJECTIONS</p><h2 id="view-story-title" tabindex="-1">Story World</h2></div><div class="segmented" id="story-tabs" role="group" aria-label="Story World projection"><button class="active" type="button" data-type="scene" aria-pressed="true">Scenes</button><button type="button" data-type="character" aria-pressed="false">Characters</button><button type="button" data-type="plot_point" aria-pressed="false">Plot</button><button type="button" data-type="timeline_event" aria-pressed="false">Timeline</button><button type="button" data-type="promise_thread" aria-pressed="false">Promise threads</button><button type="button" data-type="knowledge_state" aria-pressed="false">POV / knowledge</button></div></div>
+        <div class="section-header"><div><p class="eyebrow">ONE SOURCE · MANY PROJECTIONS</p><h2 id="view-story-title" tabindex="-1">Story World</h2></div><div class="section-actions"><button class="secondary compact" id="diagnostic-heatmaps-open" type="button">Diagnostics</button><div class="segmented" id="story-tabs" role="group" aria-label="Story World projection"><button class="active" type="button" data-type="scene" aria-pressed="true">Scenes</button><button type="button" data-type="character" aria-pressed="false">Characters</button><button type="button" data-type="plot_point" aria-pressed="false">Plot</button><button type="button" data-type="timeline_event" aria-pressed="false">Timeline</button><button type="button" data-type="promise_thread" aria-pressed="false">Promise threads</button><button type="button" data-type="knowledge_state" aria-pressed="false">POV / knowledge</button></div></div></div>
         <section class="character-engine panel" id="character-engine" aria-labelledby="character-engine-title" hidden>
           <header class="character-engine-header">
             <div><p class="kicker">CHARACTER ENGINE · APPEND-ONLY PROFILE</p><h3 id="character-engine-title" tabindex="-1">Character workspace</h3></div>
@@ -191,6 +192,22 @@
               <table class="relationship-network-table"><thead><tr><th scope="col">From → to</th><th scope="col">Stored relationship</th><th scope="col">State and lineage</th><th scope="col">Evidence and time</th></tr></thead><tbody id="relationship-network-rows"><tr><td colspan="4">Open the network to load exact records.</td></tr></tbody></table>
             </div>
             <section class="relationship-perspective" aria-labelledby="relationship-perspective-title"><h4 id="relationship-perspective-title">Perspective-specific beliefs</h4><p>Beliefs stay a separate knowledge-model overlay. The Studio does not infer that a belief describes an edge merely because the same characters appear.</p><div id="relationship-perspective-entries"><div class="empty-state">Choose a recorded perspective to inspect its exact claim access states.</div></div></section>
+          </form>
+        </dialog>
+        <dialog class="diagnostic-heatmaps-dialog" id="diagnostic-heatmaps-dialog" aria-labelledby="diagnostic-heatmaps-title">
+          <form method="dialog" class="diagnostic-heatmaps-shell">
+            <header><div><p class="kicker">EVIDENCE-CLASS PRESERVING · READ ONLY</p><h3 id="diagnostic-heatmaps-title" tabindex="-1">Story diagnostics</h3></div><button class="ghost compact" type="submit" value="close">Close</button></header>
+            <p class="diagnostic-heatmaps-boundary"><strong>Navigation, not a grade.</strong> Source proxies, author intent, attributed human response, provider prediction, human-confirmed dialogue, and continuity findings stay visibly distinct. Not measured is never rendered as zero. Genre ranges are Studio navigation aids, not research standards or quality targets.</p>
+            <div class="diagnostic-heatmaps-toolbar">
+              <label><span>Find unit</span><input id="diagnostic-heatmaps-search" type="search" autocomplete="off" placeholder="Scene title or exact unit ID"></label>
+              <label><span>Show</span><select id="diagnostic-heatmaps-state"><option value="all">All evidence states</option><option value="measured">Recorded / proxy</option><option value="unknown">Not measured</option></select></label>
+              <button class="ghost compact" id="diagnostic-heatmaps-refresh" type="button">Refresh exact data</button>
+            </div>
+            <div class="diagnostic-heatmaps-summary" id="diagnostic-heatmaps-summary" role="status" aria-live="polite">Open Diagnostics to load exact source and analysis records.</div>
+            <div class="diagnostic-heatmaps-table-wrap" tabindex="0" aria-label="Scrollable diagnostic heatmap and table alternative">
+              <table class="diagnostic-heatmaps-table"><thead><tr><th scope="col">Exact source unit</th><th scope="col">Pacing proxy</th><th scope="col">Attention</th><th scope="col">Emotion</th><th scope="col">Cognitive-load proxy</th><th scope="col">Voice coverage</th><th scope="col">Continuity</th></tr></thead><tbody id="diagnostic-heatmaps-rows"><tr><td colspan="7"><div class="empty-state">Diagnostics have not been loaded.</div></td></tr></tbody></table>
+            </div>
+            <aside class="diagnostic-heatmaps-detail" id="diagnostic-heatmaps-detail" tabindex="-1" aria-live="polite"><div class="empty-state">Select a metric cell to inspect its value, caveat, confidence, baseline, evidence, and exact source span.</div></aside>
           </form>
         </dialog>
         <section class="panel timeline-panel" id="timeline-panel" aria-labelledby="timeline-title" aria-describedby="timeline-boundary" hidden>
@@ -1131,6 +1148,7 @@
   <script src="/m6-status.js" defer></script>
   <script src="/public-docs.js" defer></script>
   <script src="/character-engine.js" defer></script>
+  <script src="/diagnostic-heatmaps.js" defer></script>
   <script src="/causality-map.js" defer></script>
   <script src="/timeline-workspace.js" defer></script>
   <script src="/promise-threads.js" defer></script>
