@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "apply": false,
+  "reportSha256": "bee20217e3125e63d0de342a85ffdcc482c144014d1f37c6bf3f744d710525c7",
+  "receiptSha256": "df17ff643c921ddcef37af8b99be5947c6335b15e349aa768da4d1704d4f28bc",
+  "eventsAppended": 0,
+  "pendingEvents": 5,
+  "totalTasks": 195,
+  "columns": {
+    "backlog": 48,
+    "in_progress": 1,
+    "done": 146
+  },
+  "active": [
+    "wis-141-storyboard-workbench"
+  ],
+  "ready": [],
+  "linkedSuccessors": [
+    "WFL-002"
+  ],
+  "dependencyHealth": {
+    "ok": true,
+    "totalEdges": 369,
+    "unknown": [],
+    "cycles": [],
+    "readyViolations": [],
+    "milestoneInversions": [],
+    "proseDependencyGaps": [],
+    "unrootedGates": [],
+    "criticalPathInversions": []
+  }
+}
