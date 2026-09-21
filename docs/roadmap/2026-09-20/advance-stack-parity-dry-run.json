@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "apply": false,
+  "reportSha256": "4c618e8292f1337d392d05fa5479644223e2e6c9de893d59c6c2112ee418eba2",
+  "machineSha256": "411ffef930c695eb90eaab74707d245de0203be1fd4a4dbd509dcf3518c50535",
+  "eventsAppended": 0,
+  "pendingEvents": 6,
+  "totalTasks": 195,
+  "columns": {
+    "backlog": 60,
+    "in_progress": 1,
+    "done": 134
+  },
+  "active": [
+    "wis-stack-002-smoke-receipt"
+  ],
+  "ready": [],
+  "dependencyHealth": {
+    "ok": true,
+    "totalEdges": 369,
+    "unknown": [],
+    "cycles": [],
+    "readyViolations": [],
+    "milestoneInversions": [],
+    "proseDependencyGaps": [],
+    "unrootedGates": [],
+    "criticalPathInversions": []
+  }
+}

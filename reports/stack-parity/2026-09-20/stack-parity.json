@@ -1,0 +1,127 @@
+{
+  "schemaVersion": "hapa.stack-parity-audit.v1",
+  "nodeId": "hapa-wisdom-studio",
+  "generatedAt": "2026-09-20T20:00:00-07:00",
+  "sourceRevision": "343d61c4dbfa4010d1fdb7b7c44eb72b30cdbf4b",
+  "standard": {
+    "name": "Hapa Protocol Standards",
+    "path": "/Users/calderwong/Desktop/hapa/docs/HAPA_PROTOCOL_STANDARDS.md",
+    "reviewedAt": "2026-09-20T20:00:00-07:00"
+  },
+  "summary": {"applicable": 10, "shipped": 8, "partial": 2, "nonApplicable": 1, "missingUntracked": 0},
+  "surfaces": [
+    {
+      "id": "python-core",
+      "required": true,
+      "applicable": true,
+      "status": "shipped",
+      "reason": "The manifest and package metadata declare Python >=3.9 as the sole application runtime and one core backs all adapters.",
+      "evidence": ["pyproject.toml", "hapa-node.json#runtime", "hapa_wisdom_studio/"],
+      "followUpTaskIds": []
+    },
+    {
+      "id": "loopback-api",
+      "required": true,
+      "applicable": true,
+      "status": "shipped",
+      "reason": "The Python service publishes public health, authenticated capabilities and v1 routes with loopback-first transport and bounded non-loopback TLS gates.",
+      "evidence": ["hapa_wisdom_studio/server.py", "docs/SECURITY_AND_PUBLICATION.md", "tests/test_web_security.py"],
+      "followUpTaskIds": []
+    },
+    {
+      "id": "json-cli",
+      "required": true,
+      "applicable": true,
+      "status": "shipped",
+      "reason": "The installed hapa-wisdom and hapa-wisdom-desktop entry points expose machine-readable JSON over the same domain stores.",
+      "evidence": ["pyproject.toml#project.scripts", "hapa_wisdom_studio/cli.py", "hapa_wisdom_studio/desktop_cli.py", "tests/test_cli.py"],
+      "followUpTaskIds": []
+    },
+    {
+      "id": "browser-ui",
+      "required": true,
+      "applicable": true,
+      "status": "shipped",
+      "reason": "The local first-party web UI uses the same authenticated v1 contracts, exposes provenance and recovery, and has narrow/reduced-motion verification.",
+      "evidence": ["web/index.html", "web/app.js", "docs/roadmap/2026-09-20/UX-005-USABILITY-VERIFICATION.md", "tests/test_workspace_shell_ui.py"],
+      "followUpTaskIds": []
+    },
+    {
+      "id": "sqlite-data",
+      "required": true,
+      "applicable": true,
+      "status": "shipped",
+      "reason": "SQLite is the declared local store; immutable revisions and append-only ledgers share backup, replay and recovery contracts.",
+      "evidence": ["hapa_wisdom_studio/db.py", "docs/ARCHITECTURE.md", "docs/roadmap/2026-09-20/WIS-122-WORKSPACE-RECOVERY.md"],
+      "followUpTaskIds": []
+    },
+    {
+      "id": "macos-desktop-lifecycle",
+      "required": true,
+      "applicable": true,
+      "status": "shipped",
+      "reason": "The manifest claims a local desktop lifecycle and the repository ships a verified hwsbundle, LaunchAgent service, control launcher, upgrade and rollback implementation.",
+      "evidence": ["hapa-node.json#desktopLifecyclePlane", "hapa_wisdom_studio/desktop_package.py", "hapa_wisdom_studio/desktop_lifecycle.py", "docs/DESKTOP_LIFECYCLE.md"],
+      "followUpTaskIds": []
+    },
+    {
+      "id": "test-harness",
+      "required": true,
+      "applicable": true,
+      "status": "shipped",
+      "reason": "The repository contains domain, API, CLI, browser-contract, security, recovery and desktop lifecycle tests plus deterministic public fixtures.",
+      "evidence": ["tests/", "tests/fixtures/golden_narratives/manifest.json", "README.md#verification"],
+      "followUpTaskIds": []
+    },
+    {
+      "id": "omlx-provider-adapter",
+      "required": false,
+      "applicable": true,
+      "status": "shipped",
+      "reason": "oMLX is an optional loopback provider adapter with pinned profile and capability canaries. It is not the application runtime and no model is mandatory.",
+      "evidence": ["hapa_wisdom_studio/providers.py", "docs/LOCAL_PROVIDER_CAPABILITY_QUALIFICATION_2026-09-20.md", "tests/test_providers.py"],
+      "followUpTaskIds": []
+    },
+    {
+      "id": "in-app-documentation-viewer",
+      "required": true,
+      "applicable": true,
+      "status": "partial",
+      "reason": "README, AGENTS and focused docs exist, but the shipped browser UI does not yet provide a bounded documentation viewer.",
+      "evidence": ["README.md#documentation", "AGENTS.md", "docs/"],
+      "followUpTaskIds": ["wis-stack-001-in-app-docs"]
+    },
+    {
+      "id": "standard-smoke-receipt",
+      "required": true,
+      "applicable": true,
+      "status": "partial",
+      "reason": "The deterministic smoke succeeds and returns JSON, but its current checks/catalogImport shape is not yet the standard ok/run_id/steps_results/durations/errors/provenance envelope.",
+      "evidence": ["hapa_wisdom_studio/cli.py#smoke", "tests/test_cli.py"],
+      "followUpTaskIds": ["wis-stack-002-smoke-receipt"]
+    },
+    {
+      "id": "unity-client",
+      "required": false,
+      "applicable": false,
+      "status": "non-applicable",
+      "reason": "No Unity runtime, client, project, package, interface or dependency is declared by the manifest or present in the repository. The inventory signal is not a product requirement.",
+      "evidence": ["hapa-node.json", "pyproject.toml"],
+      "followUpTaskIds": []
+    }
+  ],
+  "followUps": [
+    {
+      "taskId": "wis-stack-001-in-app-docs",
+      "title": "Add a bounded in-app documentation viewer",
+      "reason": "Complete the Hapa node minimum without exposing custody paths or adding a second documentation source."
+    },
+    {
+      "taskId": "wis-stack-002-smoke-receipt",
+      "title": "Normalize the deterministic smoke receipt",
+      "reason": "Preserve current smoke coverage while adding the canonical structured success envelope and duration/provenance fields."
+    }
+  ],
+  "truthBoundary": "This audit classifies only surfaces evidenced at the pinned source revision. Shipped means implemented and regression-covered, not universally production-ready. oMLX is optional; Unity is non-applicable; follow-up cards carry the two partial protocol-minimum surfaces.",
+  "reportDigest": "e4b408c9d609d91774781eecb0fe18b8c149dd901b46010fad2f636058944264"
+}

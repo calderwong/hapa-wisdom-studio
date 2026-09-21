@@ -1,0 +1,27 @@
+# Applicable stack parity
+
+Status: audited at source revision `343d61c4dbfa4010d1fdb7b7c44eb72b30cdbf4b`  
+Machine report: `reports/stack-parity/2026-09-20/stack-parity.json`
+
+Hapa Wisdom Studio is a Python application with a loopback API, JSON CLI,
+first-party browser UI, SQLite storage, a local macOS desktop lifecycle, and an
+automated test harness. Those are the required shipped surfaces for this node.
+
+| Inventory signal / surface | Classification | Reason |
+| --- | --- | --- |
+| Python | Required · shipped | Sole declared application runtime and shared feature spine. |
+| Web UI | Required · shipped | Same authenticated `/v1/*` contracts, provenance, recovery and responsive verification. |
+| API | Required · shipped | Public health; authenticated capabilities and v1; loopback-first security. |
+| CLI | Required · shipped | JSON `hapa-wisdom` and desktop lifecycle entry points over the same core. |
+| SQLite data | Required · shipped | Declared local store with immutable revisions, append-only ledgers, backup and replay. |
+| macOS desktop | Required by manifest · shipped | One verified local `.hwsbundle`, LaunchAgent service and reversible lifecycle. |
+| Tests | Required · shipped | Domain, surface, security, recovery, desktop and browser-contract coverage. |
+| oMLX / MLX | Optional adapter · shipped | External loopback provider adapter with exact capability canaries; not the application runtime and no model is mandatory. |
+| In-app docs viewer | Required · partial | Source docs exist, but no bounded browser reader is shipped. Follow-up: `wis-stack-001-in-app-docs`. |
+| Standard smoke receipt | Required · partial | JSON smoke exists, but not yet the canonical step/duration/error/provenance envelope. Follow-up: `wis-stack-002-smoke-receipt`. |
+| Unity | Non-applicable | No Unity project, runtime, interface, package or manifest dependency exists. No Unity client will be created from an inventory false positive. |
+
+The machine report registers both partial surfaces as explicit successor cards.
+There are no untracked missing surfaces. “Shipped” here is bounded to current
+source and tests; it is not a claim of universal production readiness.
+

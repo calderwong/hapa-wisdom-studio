@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.ai/schemas/hapa.stack-parity-audit.v1.json",
+  "title": "Hapa applicable stack parity audit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "nodeId", "generatedAt", "sourceRevision", "standard", "summary", "surfaces", "followUps", "truthBoundary", "reportDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.stack-parity-audit.v1"},
+    "nodeId": {"const": "hapa-wisdom-studio"},
+    "generatedAt": {"type": "string", "format": "date-time"},
+    "sourceRevision": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "standard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "path", "reviewedAt"],
+      "properties": {
+        "name": {"const": "Hapa Protocol Standards"},
+        "path": {"type": "string", "minLength": 1},
+        "reviewedAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["applicable", "shipped", "partial", "nonApplicable", "missingUntracked"],
+      "properties": {
+        "applicable": {"type": "integer", "minimum": 0},
+        "shipped": {"type": "integer", "minimum": 0},
+        "partial": {"type": "integer", "minimum": 0},
+        "nonApplicable": {"type": "integer", "minimum": 0},
+        "missingUntracked": {"const": 0}
+      }
+    },
+    "surfaces": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "required", "applicable", "status", "reason", "evidence", "followUpTaskIds"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "required": {"type": "boolean"},
+          "applicable": {"type": "boolean"},
+          "status": {"enum": ["shipped", "partial", "non-applicable"]},
+          "reason": {"type": "string", "minLength": 1},
+          "evidence": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "followUpTaskIds": {"type": "array", "items": {"type": "string", "minLength": 1}}
+        }
+      }
+    },
+    "followUps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["taskId", "title", "reason"],
+        "properties": {
+          "taskId": {"type": "string", "minLength": 1},
+          "title": {"type": "string", "minLength": 1},
+          "reason": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "truthBoundary": {"type": "string", "minLength": 1},
+    "reportDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

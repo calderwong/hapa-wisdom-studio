@@ -1433,6 +1433,7 @@ reported at `operations.modeOrchestration.contracts`. See
 
 ## Documentation
 
+- [Applicable stack parity and non-applicable Unity boundary](docs/STACK_PARITY.md)
 - [Product design](docs/PRODUCT_DESIGN.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Card and narrative schema](docs/CARD_AND_NARRATIVE_SCHEMA.md)
