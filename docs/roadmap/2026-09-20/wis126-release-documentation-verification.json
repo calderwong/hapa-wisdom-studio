@@ -1,0 +1,183 @@
+{
+  "schemaVersion": "hapa.release-surface-verification.v1",
+  "cardId": "wis-126-documentation-release",
+  "generatedAt": "2026-09-21T05:30:57.385248Z",
+  "source": {
+    "revision": "582f30f7114aa8008ed3499c4327cfac84769343",
+    "dirty": null,
+    "contractPath": "docs/release-surface-contract.json",
+    "contractSha256": "c878a483790812470b7827728d641de5bf17d3fc883c18772f311397561c0900",
+    "manifestSha256": "5cf9774dbfed919ed95c5223f1a53048c1145404cc4e518b3f5b6aa27a2c3732"
+  },
+  "runtime": {
+    "python": "3.9.6",
+    "implementation": "CPython"
+  },
+  "documents": [
+    {
+      "role": "index",
+      "path": "docs/RELEASE_DOCUMENTATION_INDEX.md",
+      "publicDocumentId": "release-index",
+      "byteCount": 4380,
+      "sha256": "beb9646589b683795aa8b45cc5860438e4f969195489ce600d835a1eed6ec759"
+    },
+    {
+      "role": "operator",
+      "path": "RUNBOOK.md",
+      "publicDocumentId": "operator-runbook",
+      "byteCount": 5979,
+      "sha256": "ff1e136ec2f78a5fcb0ada1806d2a1228e91c976903faaafa2e3141f8e8a5f20"
+    },
+    {
+      "role": "author",
+      "path": "docs/AUTHOR_GUIDE.md",
+      "publicDocumentId": "author-guide",
+      "byteCount": 3794,
+      "sha256": "1030d15e7e8643e50a189197c4ebaad010c3349a0285fd7621a8f1497272c105"
+    },
+    {
+      "role": "agent",
+      "path": "docs/AGENT_INTEGRATION_GUIDE.md",
+      "publicDocumentId": "agent-guide",
+      "byteCount": 3388,
+      "sha256": "4bb643a93cd14e025fd4b4685ab3a582bcd880d881e7410b87fd83997a07e785"
+    },
+    {
+      "role": "schema",
+      "path": "docs/SCHEMA_CATALOG.md",
+      "publicDocumentId": "schema-catalog",
+      "byteCount": 3560,
+      "sha256": "d3625b7df0f5da8b036cdbd662825c683dd265c35386f60b0f46b92fc74b6778"
+    },
+    {
+      "role": "api",
+      "path": "docs/API_CLI_UI.md",
+      "publicDocumentId": "api-cli-ui",
+      "byteCount": 143567,
+      "sha256": "ff3ae3e53559c51174b7479fc4752b9dabbc8a0cfe64f87ec31b1548de1f6416"
+    },
+    {
+      "role": "recovery",
+      "path": "docs/RECOVERY_GUIDE.md",
+      "publicDocumentId": "recovery-guide",
+      "byteCount": 4124,
+      "sha256": "380fc5b576966ead8c1485d57771c06b1cc393c67258d66a0acc963a7249702a"
+    },
+    {
+      "role": "contributor",
+      "path": "CONTRIBUTING.md",
+      "publicDocumentId": "contributing",
+      "byteCount": 3222,
+      "sha256": "0cc3280490bd55b3f3a328de33af38f75c8d827be3484034fd7466c83681538e"
+    }
+  ],
+  "cli": {
+    "required": [
+      "agent-registry",
+      "ai-job",
+      "capabilities",
+      "health",
+      "memory",
+      "project-bundle",
+      "providers",
+      "readiness",
+      "serve",
+      "workspace-backup"
+    ],
+    "matched": true
+  },
+  "interfaces": {
+    "required": [
+      "apiBase",
+      "capabilities",
+      "cli",
+      "health",
+      "memoryAudit",
+      "memoryDoctor",
+      "memoryReplay",
+      "projectBundleExport",
+      "projectBundlePreview",
+      "publicDoc",
+      "publicDocs",
+      "readiness"
+    ],
+    "matched": true
+  },
+  "schemas": [
+    {
+      "path": "schemas/public-doc.schema.json",
+      "sha256": "110c3f4ef8e236c21a19fb1cdaec03830410aab5a38181c42737cf1a6eb890c5"
+    },
+    {
+      "path": "schemas/release-documentation.schema.json",
+      "sha256": "fd5285691cd1863c6bf74587efdc6c4c30e9510789541354a657c6bc3eda61f3"
+    },
+    {
+      "path": "schemas/smoke-receipt.schema.json",
+      "sha256": "cc683f3ff449f33509af7958a8bc2528097294217ee46be77205a3d597387d0b"
+    },
+    {
+      "path": "schemas/workspace-backup-manifest.schema.json",
+      "sha256": "f3d5f3f0f0f832ebe91e920f0df307f6f57a2970f8b1de7ca63d1ba816da951b"
+    },
+    {
+      "path": "schemas/project-bundle-manifest.schema.json",
+      "sha256": "cc7d3ce4994111154c03976f4375dc728a1c475096365e5bd2d3a15fc6389228"
+    },
+    {
+      "path": "schemas/memory-portable-manifest.schema.json",
+      "sha256": "db5b118196e4f1431ef7cad7cfa8f8e45d66db16c4207e1d22e1333d3fd413c3"
+    },
+    {
+      "path": "schemas/ai-job.schema.json",
+      "sha256": "d7d6791a9dd29f913129e657c1d61e7e92d6a80d24e20fb7ad1fbb091328a4d5"
+    },
+    {
+      "path": "schemas/resolved-actor.schema.json",
+      "sha256": "d141a65ac2009ccc594ecfd882f30333119093747416064806927372b06b33b6"
+    }
+  ],
+  "publicGuide": {
+    "requiredDocumentIds": [
+      "agent-guide",
+      "api-cli-ui",
+      "author-guide",
+      "contributing",
+      "operator-runbook",
+      "recovery-guide",
+      "release-index",
+      "schema-catalog"
+    ],
+    "allowlistMatched": true
+  },
+  "knownGaps": [
+    "The full development board and attached prompt are not complete at this documentation revision.",
+    "Genuine author literary acceptance, reader-effect quality, and canon judgment remain unmeasured unless separately evidenced.",
+    "Unavailable external owners and remote subscriber acknowledgements cannot be satisfied by a local fixture or operational proxy.",
+    "Public project bundles are metadata-only and deliberately non-restorable."
+  ],
+  "liveHealth": {
+    "executed": true,
+    "url": "http://127.0.0.1:8826/health",
+    "httpStatus": 200,
+    "reportedOk": true,
+    "nodeId": "hapa-wisdom-studio"
+  },
+  "evidenceClassification": {
+    "implemented": true,
+    "fixtureVerified": false,
+    "liveExecuted": true,
+    "proxyReviewed": true,
+    "genuineHumanReviewed": false,
+    "qualityMeasured": false
+  },
+  "authority": {
+    "readOnlySourceVerification": true,
+    "databaseMutationPerformed": false,
+    "acceptedStateMutationPerformed": false,
+    "canonMutationPerformed": false,
+    "externalWritebackPerformed": false,
+    "documentBodiesIncluded": false
+  },
+  "receiptDigest": "7c4415beadb74235195e21f2a2c4d7e5ed36cd14c74f91c8f083795858913698"
+}
