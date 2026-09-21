@@ -166,6 +166,7 @@ from .storyboard_workbench_cli import (
     add_storyboard_workbench_parser,
     execute_storyboard_workbench_command,
 )
+from .project_bundle import ProjectBundle, ProjectBundleError
 from .workspace_backup import WorkspaceBackup, WorkspaceBackupError
 
 
@@ -467,6 +468,28 @@ def parser() -> argparse.ArgumentParser:
     backup_drill = workspace_backup_sub.add_parser("drill")
     backup_drill.add_argument("work_root")
     backup_drill.add_argument("--artifact-root")
+
+    project_bundle = commands.add_parser(
+        "project-bundle",
+        help="Create, verify, and freshly restore a project-scoped portable bundle",
+    )
+    project_bundle_sub = project_bundle.add_subparsers(dest="project_bundle_command", required=True)
+    project_bundle_create = project_bundle_sub.add_parser("create")
+    project_bundle_create.add_argument("project_id")
+    project_bundle_create.add_argument("destination")
+    project_bundle_create.add_argument("--scope", choices=["private", "public"], default="private")
+    project_bundle_create.add_argument("--artifact-root")
+    project_bundle_create.add_argument("--overwrite", action="store_true")
+    project_bundle_verify = project_bundle_sub.add_parser("verify")
+    project_bundle_verify.add_argument("archive")
+    project_bundle_restore = project_bundle_sub.add_parser("restore")
+    project_bundle_restore.add_argument("archive")
+    project_bundle_restore.add_argument("target_database")
+    project_bundle_restore.add_argument("--target-artifact-root")
+    project_bundle_drill = project_bundle_sub.add_parser("drill")
+    project_bundle_drill.add_argument("project_id")
+    project_bundle_drill.add_argument("work_root")
+    project_bundle_drill.add_argument("--artifact-root")
 
     registry = commands.add_parser("agent-registry")
     registry_sub = registry.add_subparsers(dest="agent_registry_command", required=True)
@@ -1920,6 +1943,41 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError(f"unknown provider command: {args.provider_command}")
         emit(result)
         return 0
+    if args.command == "project-bundle":
+        operation = args.project_bundle_command
+        if operation == "create":
+            result = ProjectBundle(args.db, args.artifact_root).create(
+                args.project_id,
+                args.destination,
+                scope=args.scope,
+                overwrite=args.overwrite,
+            )
+        elif operation == "verify":
+            result = ProjectBundle.verify(args.archive)
+        elif operation == "restore":
+            result = ProjectBundle.restore(args.archive, args.target_database, args.target_artifact_root)
+        else:
+            work_root = Path(args.work_root).expanduser().resolve()
+            if work_root.exists():
+                raise ProjectBundleError("project_bundle_drill_destination_exists", "drill work root must not already exist", 409)
+            archive = work_root / "project.private.hapa.zip"
+            restored_database = work_root / "restored" / "studio.sqlite3"
+            restored_artifacts = work_root / "restored" / "artifacts"
+            created = ProjectBundle(args.db, args.artifact_root).create(args.project_id, archive)
+            verified = ProjectBundle.verify(archive)
+            restored = ProjectBundle.restore(archive, restored_database, restored_artifacts)
+            result = {
+                "ok": created["verified"] and verified["verified"] and restored["verified"],
+                "schemaVersion": "hapa.wisdom-studio.project-bundle-drill.v1",
+                "workRoot": str(work_root),
+                "created": created,
+                "verified": verified,
+                "restored": restored,
+                "custodyEquivalent": created["manifest"]["custody"] == restored["custody"],
+                "qualityMeasured": False,
+            }
+        emit(result)
+        return 0 if result.get("ok") else 2
     if args.command == "workspace-backup":
         operation = args.workspace_backup_command
         if operation == "create":
@@ -3667,6 +3725,9 @@ if __name__ == "__main__":
         emit({"ok": False, "code": error.code, "error": str(error)})
         raise SystemExit(2)
     except WorkspaceBackupError as error:
+        emit(error.document())
+        raise SystemExit(2)
+    except ProjectBundleError as error:
         emit(error.document())
         raise SystemExit(2)
     except (RevisionPassStoreError, RevisionPassPolicyError) as error:

@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="/timeline-workspace.css">
   <link rel="stylesheet" href="/promise-threads.css">
   <link rel="stylesheet" href="/pov-knowledge.css">
+  <link rel="stylesheet" href="/project-bundle.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to studio workspace</a>
@@ -885,6 +886,18 @@
         </div>
         <p class="mode-studio-intro">Choose exactly what the Studio may do. Evaluate and Recommend cannot rewrite. Storyboard cannot alter manuscript prose. Enhance and Generate create separate inert variants. Update requires one exact Patch Preview revision and never silently applies it.</p>
 
+        <section class="panel project-bundle-panel" aria-labelledby="project-bundle-title">
+          <div class="panel-heading"><div><p class="kicker">PORTABLE PROJECT · HASHED CUSTODY</p><h3 id="project-bundle-title">Export this writing world</h3></div><span class="status-dot amber" id="project-bundle-status" role="status" aria-live="polite">Choose a project</span></div>
+          <p class="project-bundle-intro">Carry one project’s used Cards, story state, accepted and rejected cases, stable source IDs, lineage, and content artifacts without carrying another project. Export never changes the source Studio.</p>
+          <fieldset class="project-bundle-scopes" id="project-bundle-scopes"><legend>Choose the custody boundary</legend>
+            <label><input type="radio" name="projectBundleScope" value="private" checked><span><strong>Private recovery bundle</strong><small>Restorable. Includes manuscript bodies, artifact bytes, and original absolute source paths. Store as sensitive author material.</small></span></label>
+            <label><input type="radio" name="projectBundleScope" value="public"><span><strong>Public evidence summary</strong><small>Not restorable. Omits bodies, paths, artifact bytes, credentials, provider configuration, and private titles.</small></span></label>
+          </fieldset>
+          <div class="project-bundle-state" id="project-bundle-state" aria-live="polite"><div class="empty-state">Choose a project, then inspect exactly what the portable bundle will contain.</div></div>
+          <div class="project-bundle-actions"><button class="secondary" id="project-bundle-preview" type="button">Inspect bundle</button><button class="primary" id="project-bundle-export" type="button" disabled>Download verified bundle</button></div>
+          <details class="project-bundle-recovery"><summary>Fresh restore and authority boundary</summary><p>Private bundles restore only to absent database and artifact destinations through <code>python3 -m hapa_wisdom_studio project-bundle restore</code>. The Studio never restores into the live workspace, moves an accepted head, promotes canon, or claims literary quality from export success.</p></details>
+        </section>
+
         <div class="mode-studio-contracts" id="mode-studio-contracts" role="radiogroup" aria-label="Creative work contract">
           <button type="button" data-mode-contract="evaluate" role="radio" aria-checked="true" class="is-selected"><span>01</span><strong>Evaluate</strong><small>Use Cards to diagnose; no rewrite</small></button>
           <button type="button" data-mode-contract="recommend" role="radio" aria-checked="false"><span>02</span><strong>Recommend</strong><small>Project sealed Card actions</small></button>
@@ -1105,5 +1118,6 @@
   <script src="/timeline-workspace.js" defer></script>
   <script src="/promise-threads.js" defer></script>
   <script src="/pov-knowledge.js" defer></script>
+  <script src="/project-bundle.js" defer></script>
 </body>
 </html>

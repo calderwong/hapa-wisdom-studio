@@ -2211,6 +2211,19 @@ contracts are `schemas/desktop-release-bundle.schema.json`,
 `desktop-backup.schema.json`. Full behavior and explicit paths are in
 `docs/DESKTOP_LIFECYCLE.md`.
 
+## Portable project export
+
+The authenticated project export contract has two explicit scopes. Read-only
+`GET /v1/projects/{projectId}/project-bundles/preview?scope=private|public`
+returns the sealed manifest and estimated archive size after constructing and
+discarding a temporary export. `POST .../project-bundles/export` accepts only a
+scope and returns the verified ZIP64 bytes as base64; paths are never accepted
+from the browser. Private bundles preserve the full project/Card/story-state/
+case/source/lineage projection and are offline-restorable. Public bundles are
+redacted evidence summaries and cannot be restored. CLI `project-bundle`
+supports `create`, `verify`, `restore`, and an end-to-end `drill`. Full custody,
+failure, and authority semantics are in `docs/PORTABLE_PROJECT_BUNDLES.md`.
+
 ## Memory operations and Wisdom candidates
 
 The authenticated memory surface, its CLI equivalents, durable-job routing,

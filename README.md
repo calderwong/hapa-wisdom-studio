@@ -694,6 +694,17 @@ storyboard head pointers; it cannot change the accepted manuscript head.
 Receipts set `qualityMeasured: false` because custody and integrity are not
 literary-quality evidence.
 
+### Project-scoped portable bundles
+
+`project-bundle` carries one complete writing world rather than the whole
+workspace. Private recovery bundles preserve the project’s used Cards, story
+state, accepted/rejected cases, stable source IDs, lineage, manuscript bodies,
+and artifacts. Public evidence bundles omit bodies, paths, artifact bytes,
+credentials, provider configuration, and private titles and are deliberately
+non-restorable. Settings previews the exact scope before download; offline
+restore is fresh-destination-only. See `docs/PORTABLE_PROJECT_BUNDLES.md` and
+`schemas/project-bundle-manifest.schema.json`.
+
 ## Agent Registry identity discovery
 
 Hapa Agent Registry integration is implemented as a read-only discovery and

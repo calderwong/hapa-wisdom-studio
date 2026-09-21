@@ -129,6 +129,7 @@ from .partial_merge_acceptance import (
     PartialMergeAcceptanceError,
     PartialMergeAcceptanceStore,
 )
+from .project_bundle import ProjectBundle, ProjectBundleError
 from .mode_orchestrator import (
     ModeOrchestrationError,
     ModeOrchestrator,
@@ -238,7 +239,7 @@ CAPABILITIES = {
         "macro-to-micro-revision-pass-gates", "append-only-revision-pass-ledger",
         "append-only-opportunity-workflow", "one-active-transaction-per-narrative-unit",
         "content-addressed-artifact-store", "explicit-verified-artifact-reads",
-        "portable-artifact-bundle-export-restore",
+        "portable-artifact-bundle-export-restore", "project-scoped-private-public-portable-bundles",
         "append-only-revision-branch-control", "explicit-human-accepted-head-decisions",
         "exact-patch-impact-preview", "append-only-human-patch-proposal-edits",
         "forbidden-patch-operation-blocking", "patch-preview-ui-api-cli-parity",
@@ -777,6 +778,31 @@ def inline_content_artifact_bundle(
         "representation": "base64",
         "bundleBase64": bundle,
         "verified": True,
+    }
+
+
+def inline_project_bundle(database_path: str | Path, project_id: str, scope: str) -> dict[str, Any]:
+    """Create a verified, path-free project bundle for authenticated download."""
+
+    if scope not in {"private", "public"}:
+        raise ProjectBundleError("project_bundle_scope_invalid", "scope must be private or public")
+    with tempfile.TemporaryDirectory(prefix="hapa-project-export-") as directory:
+        suffix = "private" if scope == "private" else "public"
+        path = Path(directory) / f"{project_id}.{suffix}.hapa.zip"
+        exported = ProjectBundle(database_path).create(project_id, path, scope=scope)
+        bundle = base64.b64encode(path.read_bytes()).decode("ascii")
+    return {
+        "schemaVersion": "hapa.wisdom-studio.inline-project-bundle.v1",
+        "projectId": project_id,
+        "scope": scope,
+        "fileName": f"{project_id}.{suffix}.hapa.zip",
+        "manifest": exported["manifest"],
+        "archiveDigest": exported["archiveDigest"],
+        "byteCount": exported["byteCount"],
+        "representation": "base64",
+        "bundleBase64": bundle,
+        "verified": True,
+        "qualityMeasured": False,
     }
 
 
@@ -2329,6 +2355,7 @@ class WisdomHandler(BaseHTTPRequestHandler):
                 or "/temporal-models" in path
                 or "/narrative-threads" in path
                 or "/knowledge-models" in path
+                or "/project-bundles" in path
                 or "/blind-evaluations" in path
                 or "/reader-profiles" in path
                 or "/subdeck-taxonomy" in path
@@ -2884,6 +2911,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
             self._json(error.status, error.document())
         except ArtifactStoreError as error:
             self._json(error.status, {"ok": False, "code": error.code, "error": str(error)})
+        except ProjectBundleError as error:
+            self._json(error.status, error.document())
         except (RevisionPassStoreError, RevisionPassPolicyError) as error:
             self._json(error.status, error.document())
         except ActivationBundleSourceAuditError as error:
@@ -2974,6 +3003,22 @@ class WisdomHandler(BaseHTTPRequestHandler):
         suffix = parts[3] if len(parts) > 3 else None
         if suffix is None:
             item = studio.get_project(project_id)
+        elif suffix == "project-bundles" and len(parts) == 5 and parts[4] == "preview":
+            self._closed_query(query, {"scope"}, "project bundle preview")
+            scope = query.get("scope", ["private"])[0]
+            with tempfile.TemporaryDirectory(prefix="hapa-project-preview-") as directory:
+                path = Path(directory) / "preview.hapa.zip"
+                exported = ProjectBundle(studio.db.path).create(project_id, path, scope=scope)
+                item = {
+                    "schemaVersion": "hapa.wisdom-studio.project-bundle-preview.v1",
+                    "projectId": project_id,
+                    "scope": scope,
+                    "manifest": exported["manifest"],
+                    "estimatedByteCount": exported["byteCount"],
+                    "verified": True,
+                    "writePerformed": False,
+                    "temporaryExportDiscarded": True,
+                }
         elif (
             suffix == "cards"
             and len(parts) >= 6
@@ -4594,6 +4639,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
             self._json(error.status, error.document())
         except ArtifactStoreError as error:
             self._json(error.status, {"ok": False, "code": error.code, "error": str(error)})
+        except ProjectBundleError as error:
+            self._json(error.status, error.document())
         except (RevisionPassStoreError, RevisionPassPolicyError) as error:
             self._json(error.status, error.document())
         except ProviderRuntimeError as error:
@@ -4681,6 +4728,14 @@ class WisdomHandler(BaseHTTPRequestHandler):
         distillation: SemanticDistillationService,
     ) -> dict[str, Any]:
         parts = path.strip("/").split("/")
+        if len(parts) == 5 and parts[3:5] == ["project-bundles", "export"]:
+            unknown = sorted(set(body) - {"scope"})
+            if unknown:
+                raise ProjectBundleError(
+                    "project_bundle_request_invalid",
+                    "project bundle export has unsupported fields: " + ", ".join(unknown),
+                )
+            return inline_project_bundle(studio.db.path, parts[2], body.get("scope", "private"))
         if (
             len(parts) == 6
             and parts[:2] == ["v1", "projects"]

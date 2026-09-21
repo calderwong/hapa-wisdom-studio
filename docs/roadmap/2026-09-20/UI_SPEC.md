@@ -255,6 +255,24 @@ operable with 44px targets. At narrow widths the heading, filters, summaries,
 detail, attention cards, and tickets stack; only the wide semantic matrix gets a
 contained horizontal scroller.
 
+## Settings: portable project custody (wis-117)
+
+Evidence Class: fixture and live operational integrity evidence. Export success
+does not measure literary quality. Settings presents private/restorable and
+public/metadata-only as two explicit custody choices before download. The
+private choice warns that bodies, artifact bytes, and absolute source paths are
+included; public explicitly lists the redactions and cannot be restored.
+
+A verified preview shows bounded component counts, manifest digest, archive
+size, restore capability, and no-authority status. Changing project or scope
+invalidates preview and disables download. Loading remains a stable explanatory
+state; failure names retry scope without claiming a false empty export; success
+names the downloaded scope and SHA-256 verification. Restore is intentionally
+absent from the live browser: offline CLI accepts only a fresh destination and
+cannot merge, move accepted head, promote canon, or claim literary quality.
+Controls are native, status is polite, and the scope/count/boundary grids stack
+without document overflow at narrow widths.
+
 ## Learn: experimentation without statistical theater
 First screen: recent experiment + "Try a bounded comparison". Setup, run,
 compare, decide, receipt is one flow (UX-006); no conditional-Elo prerequisite.

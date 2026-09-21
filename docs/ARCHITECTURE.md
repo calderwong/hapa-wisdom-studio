@@ -885,6 +885,20 @@ unrelated listener. The lifecycle never kills or adopts an unknown process;
 bounded open-port repair is explicit and recorded. See
 `docs/DESKTOP_LIFECYCLE.md`.
 
+## Project portability plane
+
+Project portability is distinct from whole-workspace disaster recovery and from
+body-free memory manifests. A consistent source snapshot is reduced by declared
+relational reachability: project-owned rows are roots; referenced parent rows
+preserve Cards and immutable lineage; child rows are admitted only when they do
+not cross the selected `project_id`. Aggregate events for selected stable IDs
+are retained. The resulting private SQLite projection must pass integrity and
+foreign-key checks before it is packaged. Public scope derives a redacted,
+non-restorable summary from that same verified projection. Every archive member
+and the canonical manifest are SHA-256 sealed. Restore is offline and refuses
+non-fresh destinations; no live merge, accepted-head change, or canon authority
+exists in this plane.
+
 ## Memory operations plane
 
 The Studio owns a single append-only memory store. Authenticated API and CLI

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/project-bundle-manifest.schema.json",
+  "title": "Hapa Wisdom Studio portable project bundle manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "createdAt", "project", "scope", "members", "tableAudit", "custody", "health", "authority", "manifestDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.wisdom-studio.project-bundle.v1"},
+    "createdAt": {"type": "string", "format": "date-time"},
+    "project": {
+      "type": "object", "additionalProperties": false, "required": ["id", "name", "kind"],
+      "properties": {"id": {"type": "string", "minLength": 1}, "name": {"type": ["string", "null"]}, "kind": {"type": "string", "minLength": 1}}
+    },
+    "scope": {
+      "type": "object", "additionalProperties": false,
+      "required": ["classification", "restoreCapable", "containsBodies", "containsAbsoluteSourcePaths", "containsCredentials"],
+      "properties": {
+        "classification": {"enum": ["private", "public"]},
+        "restoreCapable": {"type": "boolean"}, "containsBodies": {"type": "boolean"},
+        "containsAbsoluteSourcePaths": {"type": "boolean"}, "containsCredentials": {"const": false}
+      }
+    },
+    "members": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false, "required": ["path", "kind", "sha256", "byteCount"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "kind": {"enum": ["project-database", "content-artifact", "public-metadata"]},
+          "sha256": {"$ref": "#/$defs/digest"}, "byteCount": {"type": "integer", "minimum": 1}
+        }
+      }
+    },
+    "tableAudit": {"type": ["object", "null"]},
+    "custody": {"type": "object"},
+    "health": {"type": "object"},
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["acceptedHeadMutation", "canonMutation", "liveRestoreAllowed", "freshDestinationOnly"],
+      "properties": {"acceptedHeadMutation": {"const": false}, "canonMutation": {"const": false}, "liveRestoreAllowed": {"const": false}, "freshDestinationOnly": {"const": true}}
+    },
+    "manifestDigest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {"digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+}
