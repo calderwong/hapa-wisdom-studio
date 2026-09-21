@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/schemas/real-novel-card-pilot-report.schema.json",
+  "title": "Hapa Wisdom Studio real-novel Card pilot report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "cardId", "startedAt", "completedAt", "authorization", "source", "pilot", "outcomeAndFriction", "review", "authority", "receiptDigest"],
+  "properties": {
+    "schemaVersion": {"const": "hapa.real-novel-card-pilot-report.v1"},
+    "cardId": {"const": "wis-127-real-novel-pilot"},
+    "startedAt": {"type": "string", "minLength": 1},
+    "completedAt": {"type": "string", "minLength": 1},
+    "authorization": {"type": "object"},
+    "source": {
+      "type": "object",
+      "required": ["sourceKind", "dataClassification", "manuscriptDigest", "wordCount", "bodyIncluded", "absolutePathIncluded", "sourceSnapshotSha256"],
+      "properties": {
+        "sourceKind": {"enum": ["operator-owned-real-novel", "synthetic-fixture"]},
+        "dataClassification": {"enum": ["PRIVATE_REAL", "SYNTHETIC_PUBLIC"]},
+        "manuscriptDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "wordCount": {"type": "integer", "minimum": 10},
+        "bodyIncluded": {"const": false},
+        "absolutePathIncluded": {"const": false},
+        "sourceSnapshotSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "pilot": {
+      "type": "object",
+      "required": ["cycleCount", "cycles", "allCyclesComplete", "allRunsProposalOnly", "acceptedHeadUnchanged", "sourceDigestUnchanged", "providerInvocationCount", "avatarParticipationCount"],
+      "properties": {
+        "cycleCount": {"type": "integer", "minimum": 10, "maximum": 50},
+        "cycles": {"type": "array", "minItems": 10, "maxItems": 50},
+        "allCyclesComplete": {"const": true},
+        "allRunsProposalOnly": {"const": true},
+        "acceptedHeadUnchanged": {"const": true},
+        "sourceDigestUnchanged": {"const": true},
+        "providerInvocationCount": {"const": 0},
+        "avatarParticipationCount": {"const": 0}
+      }
+    },
+    "outcomeAndFriction": {"type": "object"},
+    "review": {
+      "type": "object",
+      "required": ["reviewKind", "operationalDecision", "genuineHumanAuthorReviewPerformed", "genuineHumanLiteraryAcceptanceClaimed", "humanCanonJudgmentClaimed", "qualityMeasured"],
+      "properties": {
+        "reviewKind": {"const": "Calder-authorized-operational-proxy"},
+        "genuineHumanAuthorReviewPerformed": {"const": false},
+        "genuineHumanLiteraryAcceptanceClaimed": {"const": false},
+        "humanCanonJudgmentClaimed": {"const": false},
+        "qualityMeasured": {"const": false}
+      }
+    },
+    "authority": {"type": "object"},
+    "receiptDigest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

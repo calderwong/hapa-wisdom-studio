@@ -1734,6 +1734,14 @@
     "verification": "python3 scripts/verify_release_documentation.py --output /tmp/release-documentation.json",
     "boardBoundary": "The earlier MWP release slice is closed, but the expanded full-prompt board and board-drain goal remain active until their separate cards and final gate close."
   },
+  "realNovelPilot": {
+    "status": "implemented-operational-harness",
+    "runner": "python3 scripts/run_wis127_real_novel_pilot.py --db PRIVATE_CLONE.sqlite3 --project PROJECT_ID --card NAR-007 --cycles 10 --source-snapshot-sha256 SHA256 --authorization-id AUTHORIZATION_ID --authorized-by AUTHOR_ID --source-kind operator-owned-real-novel --data-classification PRIVATE_REAL --output REPORT.json",
+    "schema": "schemas/real-novel-card-pilot-report.schema.json",
+    "documentation": "docs/REAL_NOVEL_PILOT.md",
+    "privacyBoundary": "The harness refuses the default live database, runs only on an isolated clone, and emits body-free IDs, offsets, counts, timings and digests without project name or absolute path.",
+    "authorityBoundary": "Operational proxy review may accept mechanics, privacy, recovery and friction only. It cannot become genuine author literary acceptance, reader-effect quality, canon judgment, or lovability evidence."
+  },
   "benchmarkPlane": {
     "owner": "hapa-wisdom-studio",
     "schema": "schemas/novel-scale-benchmark-report.schema.json",
