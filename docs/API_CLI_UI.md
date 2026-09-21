@@ -1244,6 +1244,29 @@ digests, truth states, and selection references—not manuscript prose. Append,
 replay, and recovery never change canon or the accepted manuscript head and do
 not claim provider or Avatar participation.
 
+## Temporal model reads and Timeline workspace
+
+The authenticated Studio API exposes the already append-only temporal model as
+a body-free, project-scoped read surface. It intentionally does not expose model
+append or ticket-review mutations: the Timeline workspace inspects chronology,
+discourse order, exact Story Object overlays, deterministic conflicts, and replay
+without simulating literary resolution.
+
+| Purpose | Authenticated API |
+| --- | --- |
+| List current temporal heads | `GET /v1/projects/{projectId}/temporal-models` |
+| Inspect one current model | `GET /v1/projects/{projectId}/temporal-models/{modelId}` |
+| Inspect the immutable revision chain | `GET /v1/projects/{projectId}/temporal-models/{modelId}/history` |
+| Inspect conflict tickets | `GET /v1/projects/{projectId}/temporal-models/{modelId}/tickets?revision={revisionId}&status={status}` |
+| Deterministically replay the chain | `GET /v1/projects/{projectId}/temporal-models/{modelId}/replay` |
+
+All reads require empty request bodies. Only ticket reads accept query fields,
+with at most one `revision` and one `status`. Unknown, repeated, cross-project,
+or unsupported inputs fail closed. Responses carry sealed IDs, digests,
+positions, durations, frequencies, references, truth states, provenance, and
+authority—never manuscript prose. See `docs/TIMELINE_WORKSPACE.md` for the UI,
+state, source-navigation, and evidence-class contract.
+
 ## All-Card answer coverage
 
 The Card Reasoning Lab includes a separate all-Card coverage dashboard. Its v2

@@ -177,6 +177,13 @@ from .storyboard_workbench_surfaces import (
     handle_storyboard_workbench_get,
     handle_storyboard_workbench_post,
 )
+from .temporal_model import TemporalModelError, TemporalModelStore
+from .temporal_surfaces import (
+    scoped_temporal_history,
+    scoped_temporal_model,
+    scoped_temporal_replay,
+    scoped_temporal_tickets,
+)
 from .writer_generation import WriterGenerationError, WriterGenerationStore
 from .wisdom_candidates import WisdomCandidateError
 
@@ -271,6 +278,8 @@ CAPABILITIES = {
         "deterministic-synthetic-semantic-quality-reference-replay",
         "immutable-causality-graph-revisions", "evidence-bound-typed-causality-analysis",
         "deterministic-causality-graph-replay-and-recovery", "body-free-causality-selection-sync",
+        "append-only-story-discourse-temporal-models", "body-free-temporal-workspace",
+        "deterministic-temporal-model-replay", "inspectable-temporal-conflict-tickets",
         "body-free-project-agent-telemetry", "project-scoped-cost-to-gain-observability",
         "agent-runtime-degraded-state-visibility",
         "applicable-stack-parity-audit", "standard-smoke-receipt",
@@ -314,6 +323,7 @@ CAPABILITIES = {
         "semanticReview": "Human accept, reject, correct, merge, split, and supersede decisions span immutable Story Object, relationship, semantic-distillation, and Card-answer candidate revisions. Derived candidates inherit exact source/version/digest bindings and remain non-canon; replay and recovery never mutate source candidates, Story Objects, Card answers, canon, or the accepted manuscript head.",
         "semanticQuality": "The gate evaluates caller-supplied synthetic public semantic extraction suites and publishes one digest-pinned repository self-check. A passing reference certifies only deterministic harness replay; it never certifies the selected provider, active model, a manuscript, or Avatar participation.",
         "causalityGraphs": "Typed causal nodes and edges are candidate analysis over sealed semantic or explicit inputs. Every link remains evidence-, manuscript-, hierarchy-, and story-object-bound; weak and-then adjacency is never promoted to causation. Append, replay, and recovery never mutate canon, the accepted manuscript head, source prose, or Avatar participation.",
+        "temporalModels": "Story chronology and manuscript/discourse order remain separate sealed projections. Character and world overlays use exact Story Object IDs; conflict tickets are inspectable candidate-analysis records. Reads and replay never resolve tickets, mutate canon, move the accepted manuscript head, expose raw prose, or claim human or Avatar judgment.",
         "agentTelemetry": "Read-only project aggregates expose sealed provider/model identities, elapsed-time availability, Experience-recorded cost-to-gain, calibration, regression, and explicit runtime slow/degraded/offline states. Prompt bodies, source prose, provider responses, credentials, absolute custody paths, and inferred token counts remain absent. Hapa Wisdom Studio owns its record projection; Hapa Telemetry Node is an optional ecosystem subscriber, never a runtime dependency.",
         "stackParity": "Python core, loopback API, JSON CLI, browser UI, SQLite, macOS desktop lifecycle, tests, the optional oMLX adapter, the bounded in-app documentation viewer, and the canonical structured smoke receipt are shipped applicable surfaces. Unity is absent and non-applicable.",
         "publicDocs": "Authenticated, same-origin reads expose only an explicit packaged allowlist of repository documentation. Callers cannot submit paths, render document HTML, reach private custody, obtain credentials or absolute filesystem locations, or gain mutation authority.",
@@ -2038,6 +2048,38 @@ class WisdomHandler(BaseHTTPRequestHandler):
             )
 
     @staticmethod
+    def _temporal_model_query(
+        query: dict[str, list[str]],
+        allowed: set[str],
+        label: str,
+    ) -> None:
+        unsupported = sorted(set(query) - allowed)
+        repeated = sorted(key for key, values in query.items() if len(values) != 1)
+        if unsupported or repeated:
+            raise TemporalModelError(
+                "temporal_model_input_invalid",
+                f"{label} must use its closed query contract",
+                status=400,
+                details={"unsupportedFields": unsupported, "repeatedFields": repeated},
+            )
+
+    def _require_empty_temporal_model_get_body(self) -> None:
+        try:
+            length = int(self.headers.get("Content-Length", "0") or "0")
+        except ValueError as error:
+            raise TemporalModelError(
+                "temporal_model_input_invalid",
+                "temporal model reads require an empty request body",
+                status=400,
+            ) from error
+        if length != 0:
+            raise TemporalModelError(
+                "temporal_model_input_invalid",
+                "temporal model reads require an empty request body",
+                status=400,
+            )
+
+    @staticmethod
     def _blind_evaluation_query(
         query: dict[str, list[str]],
         label: str,
@@ -2209,6 +2251,7 @@ class WisdomHandler(BaseHTTPRequestHandler):
                 "/experience" in path
                 or "/evidence-anchors" in path
                 or "/causality-graphs" in path
+                or "/temporal-models" in path
                 or "/blind-evaluations" in path
                 or "/reader-profiles" in path
                 or "/subdeck-taxonomy" in path
@@ -2754,6 +2797,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
             self._json(error.status, error.document())
         except CausalityGraphError as error:
             self._json(error.status, error.document())
+        except TemporalModelError as error:
+            self._json(error.status, error.document())
         except BlindEvaluationError as error:
             self._json(error.status, error.document())
         except ArtifactStoreError as error:
@@ -2996,6 +3041,48 @@ class WisdomHandler(BaseHTTPRequestHandler):
                 raise CausalityGraphError(
                     "causality_graph_route_unknown",
                     "causality graph read route does not exist",
+                    status=404,
+                )
+        elif suffix == "temporal-models":
+            self._require_empty_temporal_model_get_body()
+            store = TemporalModelStore(studio.db)
+            if len(parts) == 4:
+                self._temporal_model_query(query, set(), "temporal model list")
+                item = store.list(project_id)
+            elif len(parts) == 5:
+                self._temporal_model_query(query, set(), "temporal model read")
+                item = scoped_temporal_model(
+                    store,
+                    project_id,
+                    urllib.parse.unquote(parts[4]),
+                )
+            elif len(parts) == 6 and parts[5] == "history":
+                self._temporal_model_query(query, set(), "temporal model history")
+                item = scoped_temporal_history(
+                    store,
+                    project_id,
+                    urllib.parse.unquote(parts[4]),
+                )
+            elif len(parts) == 6 and parts[5] == "tickets":
+                self._temporal_model_query(query, {"revision", "status"}, "temporal ticket list")
+                item = scoped_temporal_tickets(
+                    store,
+                    project_id,
+                    urllib.parse.unquote(parts[4]),
+                    revision_id=query.get("revision", [None])[0],
+                    status=query.get("status", [None])[0],
+                )
+            elif len(parts) == 6 and parts[5] == "replay":
+                self._temporal_model_query(query, set(), "temporal model replay")
+                item = scoped_temporal_replay(
+                    store,
+                    project_id,
+                    urllib.parse.unquote(parts[4]),
+                )
+            else:
+                raise TemporalModelError(
+                    "temporal_model_route_unknown",
+                    "temporal model read route does not exist",
                     status=404,
                 )
         elif suffix == "reader-profiles":
@@ -3739,6 +3826,12 @@ class WisdomHandler(BaseHTTPRequestHandler):
                     urllib.parse.parse_qs(parsed.query, keep_blank_values=True),
                     "causality graph mutation",
                 )
+            if "/temporal-models" in path and parsed.query:
+                self._temporal_model_query(
+                    urllib.parse.parse_qs(parsed.query, keep_blank_values=True),
+                    set(),
+                    "temporal model mutation",
+                )
             if (
                 "/blind-evaluations" in path or "/reader-profiles" in path
             ) and parsed.query:
@@ -3798,6 +3891,12 @@ class WisdomHandler(BaseHTTPRequestHandler):
                     raise CausalityGraphError(
                         "causality_graph_input_invalid",
                         "causality graph mutation requires one valid JSON object",
+                        status=400,
+                    ) from error
+                if "/temporal-models" in path:
+                    raise TemporalModelError(
+                        "temporal_model_input_invalid",
+                        "temporal model mutation requires one valid JSON object",
                         status=400,
                     ) from error
                 if "/blind-evaluations" in path or "/reader-profiles" in path:
@@ -4266,6 +4365,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
             self._json(error.status, error.document())
         except CausalityGraphError as error:
             self._json(error.status, error.document())
+        except TemporalModelError as error:
+            self._json(error.status, error.document())
         except BlindEvaluationError as error:
             self._json(error.status, error.document())
         except ArtifactStoreError as error:
@@ -4566,6 +4667,12 @@ class WisdomHandler(BaseHTTPRequestHandler):
                 CausalityGraphStore(studio.db),
                 parts[2],
                 body,
+            )
+        if len(parts) >= 4 and parts[3] == "temporal-models":
+            raise TemporalModelError(
+                "temporal_model_route_unknown",
+                "temporal model Studio API is read-only; mutation route does not exist",
+                status=404,
             )
         if len(parts) >= 4 and parts[3] == "evidence-anchors":
             project_id = parts[2]

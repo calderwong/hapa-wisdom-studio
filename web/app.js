@@ -1469,6 +1469,7 @@ function selectStoryObject(objectId, {syncGraph = true, openSheet = false, trigg
 async function loadStory(){
   if (!state.projectId) return;
   if (typeof window.setCharacterEngineMode === 'function') window.setCharacterEngineMode(state.storyType === 'character');
+  if (typeof window.setTimelineWorkspaceMode === 'function') window.setTimelineWorkspaceMode(state.storyType === 'timeline_event');
   try {
     const data = await api(`/v1/projects/${state.projectId}/story-objects?type=${encodeURIComponent(state.storyType)}`);
     state.storyObjects = Array.isArray(data.items) ? data.items : [];

@@ -170,6 +170,30 @@ Source open revalidates version, hierarchy, offsets, and digest before navigatio
 Replay verifies the stored revision chain; stale bindings fail closed. All views
 remain candidate-only, read-only, narrow-screen usable, and keyboard operable.
 
+### Timeline workspace (wis-054)
+
+Evidence Class: sealed temporal-analysis candidate. The primary event table keeps
+story chronology, manuscript/discourse presentations, duration, frequency,
+Character/World Story Object bindings, and explicit relations in separate
+columns. Search plus chronology, presentation, and history-overlay filters keep
+shown/matching/total counts visible. Initial rendering is bounded to 50 events.
+
+The optional dual timeline uses two explicitly titled axes; a flashback or recap
+never rewrites story order. Character and world overlays require exact project
+Story Object IDs, while absent joins say `Explicitly unbound`. Selection is
+keyboard operable and synchronized across table, chronology lane, discourse lane,
+and inspector. Exact source open revalidates project/version/hierarchy/unit
+digests before navigating.
+
+Conflict tickets expose severity, current status, affected stable IDs,
+observation codes, exact source bindings, append-only reviews, and review-only
+authority. No UI action auto-resolves or impersonates human literary judgment.
+Loading, unavailable/no-fallback, no-match, unbound, stale-source, retry, success,
+and replay states remain explicit. Replay requires the visible head digest,
+determinism, zero ledger writes, and no canon or accepted-head mutation. The
+surface remains usable at narrow viewport sizes and documents its full evidence
+and recovery contract in `docs/TIMELINE_WORKSPACE.md`.
+
 ## Learn: experimentation without statistical theater
 First screen: recent experiment + "Try a bounded comparison". Setup, run,
 compare, decide, receipt is one flow (UX-006); no conditional-Elo prerequisite.

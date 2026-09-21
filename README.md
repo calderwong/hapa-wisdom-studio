@@ -1302,6 +1302,11 @@ Authenticated:
 - `GET|POST /v1/projects/{id}/causality-graphs`
 - `GET /v1/projects/{id}/causality-graphs/{graphId}`
 - `GET /v1/projects/{id}/causality-graphs/{graphId}/replay`
+- `GET /v1/projects/{id}/temporal-models`
+- `GET /v1/projects/{id}/temporal-models/{modelId}`
+- `GET /v1/projects/{id}/temporal-models/{modelId}/history`
+- `GET /v1/projects/{id}/temporal-models/{modelId}/tickets`
+- `GET /v1/projects/{id}/temporal-models/{modelId}/replay`
 - `GET|POST /v1/projects/{id}/reader-profiles`
 - `GET /v1/projects/{id}/reader-profiles/{profileId}`
 - `POST /v1/projects/{id}/reader-profiles/{profileId}/revisions`

@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="/public-docs.css">
   <link rel="stylesheet" href="/character-engine.css">
   <link rel="stylesheet" href="/causality-map.css">
+  <link rel="stylesheet" href="/timeline-workspace.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to studio workspace</a>
@@ -171,6 +172,29 @@
               <div class="empty-state">Select a character to edit profile fields and inspect linked evidence.</div>
             </article>
           </div>
+        </section>
+        <section class="panel timeline-panel" id="timeline-panel" aria-labelledby="timeline-title" aria-describedby="timeline-boundary" hidden>
+          <header class="panel-heading timeline-heading">
+            <div><p class="kicker">STORY TIME ≠ MANUSCRIPT ORDER · READ ONLY</p><h3 id="timeline-title">Timeline workspace</h3></div>
+            <div class="timeline-head-actions"><span class="status-dot amber" id="timeline-status" role="status" aria-live="polite">Choose Timeline to load sealed models.</span><label for="timeline-model-select"><span>Model revision head</span><select id="timeline-model-select" disabled><option value="">No model loaded</option></select></label><button class="ghost compact" id="timeline-refresh" type="button">Refresh</button><button class="secondary compact" id="timeline-replay" type="button" disabled>Verify replay</button></div>
+          </header>
+          <p class="timeline-boundary" id="timeline-boundary"><strong>Candidate analysis, not canon.</strong> Chronology, duration, frequency, and presentation order remain distinct. Character and world lanes are exact Story Object joins; an absent binding stays visibly unbound. Contradiction tickets are inspectable and never auto-resolved here.</p>
+          <div class="timeline-toolbar">
+            <div class="segmented timeline-view-tabs" role="group" aria-label="Timeline view"><button class="active" type="button" data-timeline-view="table" aria-pressed="true">Event table</button><button type="button" data-timeline-view="dual" aria-pressed="false">Dual timeline</button></div>
+            <label><span>Find event</span><input id="timeline-search" type="search" autocomplete="off" placeholder="Stable key, event ID, or bound object"></label>
+            <label><span>Story position</span><select id="timeline-position-filter"><option value="all">All positions</option><option value="known">Known chronology</option><option value="unknown">Unknown chronology</option></select></label>
+            <label><span>Presentation</span><select id="timeline-presentation-filter"><option value="all">All presentations</option><option value="displaced">Flashback / flashforward</option><option value="repeated">Repeated / recap</option><option value="scene">Scene</option><option value="summary">Summary</option></select></label>
+            <label><span>History overlay</span><select id="timeline-overlay-filter"><option value="all">All histories</option><option value="character">Character</option><option value="world">World / place</option><option value="unbound">Unbound events</option></select></label>
+            <span class="timeline-count" id="timeline-count" role="status" aria-live="polite">Waiting for a sealed model</span>
+          </div>
+          <div class="timeline-summary" id="timeline-summary"></div>
+          <div class="timeline-main" id="timeline-main" aria-live="polite" aria-busy="false">
+            <section class="timeline-table-view" id="timeline-table-view" aria-labelledby="timeline-events-title"><div class="timeline-section-head"><div><p class="kicker">FILTERABLE · KEYBOARD SELECTABLE</p><h4 id="timeline-events-title">Temporal events</h4></div><button class="ghost compact" id="timeline-show-more" type="button" hidden>Show 50 more</button></div><div class="timeline-table-wrap"><table><thead><tr><th scope="col">Story order</th><th scope="col">Stable event</th><th scope="col">Manuscript presentations</th><th scope="col">Duration / frequency</th><th scope="col">History bindings</th><th scope="col">Dependencies</th></tr></thead><tbody id="timeline-event-rows"><tr><td colspan="6"><div class="empty-state">Choose Timeline to load sealed temporal events.</div></td></tr></tbody></table></div></section>
+            <section class="timeline-dual-view" id="timeline-dual-view" aria-labelledby="timeline-dual-title" hidden><div class="timeline-section-head"><div><p class="kicker">TWO AXES · NEVER COLLAPSED</p><h4 id="timeline-dual-title">Chronology and discourse order</h4></div><span>Selection is synchronized across both lanes.</span></div><div class="timeline-axis"><header><strong>Story chronology</strong><small>When events occur in the story world</small></header><div class="timeline-axis-track" id="timeline-story-lane"></div></div><div class="timeline-axis"><header><strong>Manuscript / discourse</strong><small>When the reader encounters each presentation</small></header><div class="timeline-axis-track" id="timeline-discourse-lane"></div></div></section>
+            <aside class="timeline-detail" id="timeline-detail" tabindex="-1" aria-live="polite"><div class="empty-state">Select an event to compare story time, discourse presentations, dependencies, exact source bindings, and authority.</div></aside>
+          </div>
+          <section class="timeline-conflicts" aria-labelledby="timeline-conflicts-title"><div class="timeline-section-head"><div><p class="kicker">DETERMINISTIC DIAGNOSTICS · REVIEW-ONLY</p><h4 id="timeline-conflicts-title">Contradiction tickets</h4></div><label for="timeline-ticket-status"><span>Status</span><select id="timeline-ticket-status"><option value="">All statuses</option><option value="open">Open</option><option value="acknowledged">Acknowledged</option><option value="resolved">Resolved</option><option value="dismissed">Dismissed</option></select></label></div><div class="timeline-conflict-layout"><nav id="timeline-ticket-list" aria-label="Temporal contradiction tickets"><div class="empty-state">No temporal model loaded.</div></nav><article id="timeline-ticket-detail" tabindex="-1" aria-live="polite"><div class="empty-state">Select a ticket to inspect exact affected IDs, observation codes, sources, review history, and authority.</div></article></div></section>
+          <p class="timeline-replay-status" id="timeline-replay-status" role="status" aria-live="polite">Replay has not been verified in this session.</p>
         </section>
         <section class="panel memory-inspector-panel" id="memory-inspector" aria-labelledby="memory-inspector-title">
           <div class="panel-heading memory-inspector-heading"><div><p class="kicker">ACTUAL · RED · BLUE · GREEN · PERSPECTIVE</p><h3 id="memory-inspector-title">Memory Inspector</h3></div><div class="button-row"><span class="status-dot amber" id="memory-inspector-status" role="status" aria-live="polite">Loading authoritative stores…</span><button class="ghost compact" id="memory-inspector-refresh" type="button">Refresh inspector</button></div></div>
@@ -1032,5 +1056,6 @@
   <script src="/public-docs.js" defer></script>
   <script src="/character-engine.js" defer></script>
   <script src="/causality-map.js" defer></script>
+  <script src="/timeline-workspace.js" defer></script>
 </body>
 </html>
