@@ -76,6 +76,7 @@ from .blind_evaluation_surfaces import (
 )
 from .cards import digest_text
 from .db import Database, default_db_path, json_load, utc_now
+from .critique_journal import CritiqueJournal, CritiqueJournalError, HUMAN as CRITIQUE_HUMAN
 from .distillation_service import SemanticDistillationService
 from .distillation_store import StaleDistillationReviewError
 from .experience_store import ExperienceIntegrityError, ExperienceStore
@@ -1299,6 +1300,7 @@ class WisdomHandler(BaseHTTPRequestHandler):
         large = (
             path.endswith("/ingest")
             or "/content-artifacts" in path
+            or "/critique-journal" in path
             or path == "/v1/quality/semantic-extraction/evaluate"
         )
         return int(self.server.body_limits["large" if large else "default"])
@@ -2653,6 +2655,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
             self._json(error.status, error.document())
         except ContinuitySentinelError as error:
             self._json(error.status, error.document())
+        except CritiqueJournalError as error:
+            self._json(error.status, error.document())
         except SemanticReviewError as error:
             self._json(error.status, error.document())
         except ReverseOutlineError as error:
@@ -2753,6 +2757,22 @@ class WisdomHandler(BaseHTTPRequestHandler):
             return
         project_id = parts[2]
         suffix = parts[3] if len(parts) > 3 else None
+        if suffix == "critique-journal":
+            if query:
+                raise CritiqueJournalError("Critique reads do not accept query fields")
+            journal = CritiqueJournal(studio.db)
+            if len(parts) == 4:
+                item = journal.projection(project_id)
+            elif len(parts) == 5 and parts[4] == "replay":
+                item = journal.replay(project_id)
+            elif len(parts) == 6 and parts[4] == "cards":
+                item = journal.card_detail(project_id, parts[5])
+            elif len(parts) == 6 and parts[4] == "events":
+                item = journal.get(project_id, parts[5])
+            else:
+                raise CritiqueJournalError("Unknown critique route", "critique_route_unknown", 404)
+            self._json(HTTPStatus.OK, item)
+            return
         if suffix is None:
             item = studio.get_project(project_id)
         elif (
@@ -4098,6 +4118,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
             self._json(error.status, error.document())
         except ContinuitySentinelError as error:
             self._json(error.status, error.document())
+        except CritiqueJournalError as error:
+            self._json(error.status, error.document())
         except SemanticReviewError as error:
             self._json(error.status, error.document())
         except ReverseOutlineError as error:
@@ -4201,6 +4223,15 @@ class WisdomHandler(BaseHTTPRequestHandler):
         distillation: SemanticDistillationService,
     ) -> dict[str, Any]:
         parts = path.strip("/").split("/")
+        if len(parts) >= 4 and parts[3] == "critique-journal":
+            if len(parts) != 4 or urllib.parse.urlsplit(self.path).query:
+                raise CritiqueJournalError("Unknown critique mutation route", "critique_route_unknown", 404)
+            if not isinstance(body, dict) or set(body) != {"commands"}:
+                raise CritiqueJournalError("Submit only the commands array; actor is authentication-bound")
+            context, _ = self._authorization_context()
+            return CritiqueJournal(studio.db).append_batch(
+                parts[2], body["commands"],
+                actor=CRITIQUE_HUMAN if context == "session" else "requester:authenticated-api")
         if len(parts) >= 4 and parts[3] == "storyboard-workbench":
             return handle_storyboard_workbench_post(
                 studio.db,

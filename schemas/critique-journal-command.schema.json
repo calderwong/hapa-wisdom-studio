@@ -1,0 +1,1242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.critique-journal-command.v1",
+  "title": "Studio critique journal command",
+  "description": "Runtime additionally verifies exact owner snapshots, digests, actor authority, backwards scoped links, quality abstention and original-record fidelity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "idempotencyKey",
+    "data"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "hapa.critique-journal-command.v1"
+    },
+    "kind": {
+      "enum": [
+        "catalog-pinned",
+        "manuscript-pinned",
+        "assessment-imported",
+        "assessment-corrected",
+        "reassessment-imported",
+        "response-added",
+        "action-proposed",
+        "decision-recorded",
+        "revision-linked"
+      ]
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+    },
+    "data": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "catalog-pinned"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/catalog-pinned"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "manuscript-pinned"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/manuscript-pinned"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "assessment-imported"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/assessment-imported"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "assessment-corrected"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/assessment-corrected"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "reassessment-imported"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/reassessment-imported"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "response-added"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/response-added"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "action-proposed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/action-proposed"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "decision-recorded"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/decision-recorded"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "revision-linked"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/revision-linked"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "catalog-pinned": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cards",
+        "catalogDigest",
+        "sourceLabel"
+      ],
+      "properties": {
+        "cards": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 500,
+          "items": {
+            "$ref": "wisdom-card.schema.json"
+          }
+        },
+        "catalogDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "sourceLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        }
+      }
+    },
+    "manuscript-pinned": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revisionLabel",
+        "sourceLabel",
+        "content",
+        "sha256"
+      ],
+      "properties": {
+        "revisionLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "sourceLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16777216
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "assessment-imported": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cardId",
+        "cardRevisionId",
+        "cardSourceDigest",
+        "cardSnapshotDigest",
+        "outputContractDigest",
+        "catalogEventId",
+        "manuscriptEventId",
+        "manuscriptSha256",
+        "assessmentId",
+        "runId",
+        "reportedActor",
+        "source",
+        "outputs",
+        "vector",
+        "publicRecord",
+        "supersedesEventId",
+        "responseEventIds",
+        "revisionEventId"
+      ],
+      "properties": {
+        "cardId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "cardRevisionId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "cardSourceDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "cardSnapshotDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "outputContractDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "catalogEventId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "manuscriptEventId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "manuscriptSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "assessmentId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "runId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "reportedActor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "type",
+            "verification"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            },
+            "type": {
+              "const": "external-assessment"
+            },
+            "verification": {
+              "const": "reported-not-runtime-verified"
+            }
+          }
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "sha256",
+            "recordDigest",
+            "wrapper"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "recordDigest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "wrapper": {
+              "type": "object"
+            }
+          }
+        },
+        "outputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "Diagnosis",
+            "priority score",
+            "one recommended action",
+            "preserve note",
+            "success test"
+          ],
+          "properties": {
+            "Diagnosis": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1
+                }
+              ]
+            },
+            "priority score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "one recommended action": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1
+                }
+              ]
+            },
+            "preserve note": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1
+                }
+              ]
+            },
+            "success test": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1
+                }
+              ]
+            }
+          }
+        },
+        "vector": {
+          "type": "object",
+          "required": [
+            "quality_score",
+            "applicability_score",
+            "impact_score",
+            "confidence",
+            "priority_score"
+          ],
+          "properties": {
+            "quality_score": {
+              "enum": [
+                0,
+                2,
+                4,
+                null,
+                "not-applicable"
+              ]
+            },
+            "applicability_score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "impact_score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "priority_score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "publicRecord": {
+          "type": "object",
+          "minProperties": 1
+        },
+        "supersedesEventId": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "responseEventIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+          }
+        },
+        "revisionEventId": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "assessment-corrected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cardId",
+        "cardRevisionId",
+        "cardSourceDigest",
+        "cardSnapshotDigest",
+        "outputContractDigest",
+        "catalogEventId",
+        "manuscriptEventId",
+        "manuscriptSha256",
+        "assessmentId",
+        "runId",
+        "reportedActor",
+        "source",
+        "outputs",
+        "vector",
+        "publicRecord",
+        "supersedesEventId",
+        "responseEventIds",
+        "revisionEventId"
+      ],
+      "properties": {
+        "cardId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "cardRevisionId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "cardSourceDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "cardSnapshotDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "outputContractDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "catalogEventId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "manuscriptEventId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "manuscriptSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "assessmentId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "runId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "reportedActor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "type",
+            "verification"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            },
+            "type": {
+              "const": "external-assessment"
+            },
+            "verification": {
+              "const": "reported-not-runtime-verified"
+            }
+          }
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "sha256",
+            "recordDigest",
+            "wrapper"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "recordDigest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "wrapper": {
+              "type": "object"
+            }
+          }
+        },
+        "outputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "Diagnosis",
+            "priority score",
+            "one recommended action",
+            "preserve note",
+            "success test"
+          ],
+          "properties": {
+            "Diagnosis": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1
+                }
+              ]
+            },
+            "priority score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "one recommended action": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1
+                }
+              ]
+            },
+            "preserve note": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1
+                }
+              ]
+            },
+            "success test": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1
+                }
+              ]
+            }
+          }
+        },
+        "vector": {
+          "type": "object",
+          "required": [
+            "quality_score",
+            "applicability_score",
+            "impact_score",
+            "confidence",
+            "priority_score"
+          ],
+          "properties": {
+            "quality_score": {
+              "enum": [
+                0,
+                2,
+                4,
+                null,
+                "not-applicable"
+              ]
+            },
+            "applicability_score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "impact_score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "priority_score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "publicRecord": {
+          "type": "object",
+          "minProperties": 1
+        },
+        "supersedesEventId": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "responseEventIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+          }
+        },
+        "revisionEventId": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "reassessment-imported": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cardId",
+        "cardRevisionId",
+        "cardSourceDigest",
+        "cardSnapshotDigest",
+        "outputContractDigest",
+        "catalogEventId",
+        "manuscriptEventId",
+        "manuscriptSha256",
+        "assessmentId",
+        "runId",
+        "reportedActor",
+        "source",
+        "outputs",
+        "vector",
+        "publicRecord",
+        "supersedesEventId",
+        "responseEventIds",
+        "revisionEventId"
+      ],
+      "properties": {
+        "cardId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "cardRevisionId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "cardSourceDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "cardSnapshotDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "outputContractDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "catalogEventId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "manuscriptEventId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "manuscriptSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "assessmentId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "runId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "reportedActor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "type",
+            "verification"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            },
+            "type": {
+              "const": "external-assessment"
+            },
+            "verification": {
+              "const": "reported-not-runtime-verified"
+            }
+          }
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "sha256",
+            "recordDigest",
+            "wrapper"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "recordDigest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "wrapper": {
+              "type": "object"
+            }
+          }
+        },
+        "outputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "Diagnosis",
+            "priority score",
+            "one recommended action",
+            "preserve note",
+            "success test"
+          ],
+          "properties": {
+            "Diagnosis": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1
+                }
+              ]
+            },
+            "priority score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "one recommended action": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1
+                }
+              ]
+            },
+            "preserve note": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1
+                }
+              ]
+            },
+            "success test": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                },
+                {
+                  "type": "object",
+                  "minProperties": 1
+                }
+              ]
+            }
+          }
+        },
+        "vector": {
+          "type": "object",
+          "required": [
+            "quality_score",
+            "applicability_score",
+            "impact_score",
+            "confidence",
+            "priority_score"
+          ],
+          "properties": {
+            "quality_score": {
+              "enum": [
+                0,
+                2,
+                4,
+                null,
+                "not-applicable"
+              ]
+            },
+            "applicability_score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "impact_score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "priority_score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "publicRecord": {
+          "type": "object",
+          "minProperties": 1
+        },
+        "supersedesEventId": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "responseEventIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+          }
+        },
+        "revisionEventId": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "response-added": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "findingEventId",
+        "summary",
+        "rationale",
+        "supersedesEventId"
+      ],
+      "properties": {
+        "findingEventId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "supersedesEventId": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "action-proposed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "findingEventId",
+        "summary",
+        "rationale",
+        "supersedesEventId"
+      ],
+      "properties": {
+        "findingEventId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "supersedesEventId": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "decision-recorded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "findingEventId",
+        "summary",
+        "rationale",
+        "supersedesEventId",
+        "decision",
+        "responseEventId"
+      ],
+      "properties": {
+        "findingEventId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "supersedesEventId": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "decision": {
+          "enum": [
+            "accept",
+            "reject",
+            "defer"
+          ]
+        },
+        "responseEventId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        }
+      }
+    },
+    "revision-linked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manuscriptEventId",
+        "baselineManuscriptEventId",
+        "findingEventIds",
+        "responseEventIds",
+        "summary",
+        "rationale",
+        "passages"
+      ],
+      "properties": {
+        "manuscriptEventId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "baselineManuscriptEventId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+        },
+        "findingEventIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+          }
+        },
+        "responseEventIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,239}$"
+          }
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "passages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "beforeStart",
+              "beforeEnd",
+              "afterStart",
+              "afterEnd"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20000
+              },
+              "beforeStart": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "beforeEnd": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "afterStart": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "afterEnd": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

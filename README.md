@@ -1407,3 +1407,12 @@ python3 -m hapa_wisdom_studio --db /tmp/hapa-wisdom-smoke.sqlite3 smoke
 python3 -m json.tool hapa-node.json >/dev/null
 for schema in schemas/*.json; do python3 -m json.tool "$schema" >/dev/null; done
 ```
+
+## Critique journal
+
+The native **Experience → Critique journal** panel preserves source Card snapshots,
+assistant-authored imported critiques, responses, human decisions, manuscript
+revisions and reassessment links through the Studio's append-only writer. Missing
+assessments and outstanding responses remain visible. See
+[the journal contract and CLI](docs/CRITIQUE_JOURNAL.md) for ownership, recovery,
+deep links, finalized imports and response packets.
