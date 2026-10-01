@@ -1,0 +1,150 @@
+# Critique journal · local verified prototype
+
+Wisdom Studio owns this project-scoped journal in the same SQLite database as
+its source Card revisions. The native **Experience → Critique journal** panel,
+authenticated `/v1/projects/{projectId}/critique-journal` API, and
+`python -m hapa_wisdom_studio.critique_cli` all use `CritiqueJournal.append_batch`.
+This is a bounded addition to the July owner/runtime, not an implicit merge of
+the separate September memory workspace. Hapa Protocol Standards were reviewed
+on 2026-10-01; implementation starts from owner checkout d95c4e7.
+
+## Ownership and truth
+
+Original Cards remain source-owned. `catalog-pinned` retains exact immutable
+source revision payloads, source/contract digests, and snapshots. It creates no
+new Card identity or Card revisions. This is explicitly legacy SQLite custody,
+not portable Hypercore custody, Overwind acknowledgement, publication, or canon.
+
+The Card Experience contract forbids raw prose and is not widened here. Semantic
+review commands apply to specific native candidate classes; council contracts
+require real sealed execution. Neither is repurposed to manufacture participation
+or approval. Imported assessments retain their full public vector and five
+required artifacts, with `reported-not-runtime-verified` authorship. The importer
+makes no provider/council run, utility, pass, or human-acceptance claim.
+
+Manuscript pins retain exact UTF-8 content/hash and a revision label in the owner
+journal. They do not import an accepted manuscript version or move an accepted
+head. Existing native manuscript/review workflows keep their own authority.
+Response summaries and rationale are public inspectable editorial records.
+Hidden reasoning and raw assistant scratchpads are rejected.
+
+## Durable contract
+
+`critique_journal_events` is the only new durable table. UPDATE/DELETE triggers
+reject overwrites. `(project_id, sequence)` is monotonic and unique;
+`(project_id, idempotency_key)` prevents duplicate imports. Each event contains
+the command/actor digest, previous event digest, record digest, server timestamp,
+and immutable data. A compact causation/correlation pointer is appended to the
+existing app event ledger **in the same SQLite transaction**. A failed batch
+rolls back all rows and mirrors. Retry the exact command and key after ambiguous
+failure; different content or actor with the same key returns 409.
+
+Read models are pure folds of these events; there is no mutable literary verdict
+table. Replay checks the hash chain, row/document bindings, exact Card pins,
+manuscript hashes, link kinds/scopes, backward references, and ledger mirrors.
+No original judgment is erased by a response, correction, or reassessment.
+
+Event kinds:
+
+| Kind | Payload / authority |
+| --- | --- |
+| `catalog-pinned` | Exact source-owned Card revision snapshots and catalog digest |
+| `manuscript-pinned` | Exact content/hash, source label, revision label |
+| `assessment-imported` | Card/revision/source/contract/catalog/manuscript bindings; assessment/run/actor; five outputs, full vector, exact public source record and file receipt |
+| `response-added` | Exact finding link, summary and public rationale; optional prior-response supersession |
+| `action-proposed` | Proposed action and rationale linked to the finding; never a human decision |
+| `decision-recorded` | Browser-session authenticated human's accept/reject/defer, rationale, response link; optional prior-decision supersession |
+| `assessment-corrected` | Original manuscript and prior-finding link; corrected public finding retains the old judgment |
+| `revision-linked` | Baseline/revised manuscript pins, actual finding and response/action links, exact Unicode passage pairs, summary/rationale |
+| `reassessment-imported` | Prior finding → actual response/action → revision → new assessment, with separate original and revised manuscript bindings |
+
+Human accept/reject/defer is session-bound. Bearer/API and local CLI authors are
+machine/requester actors and cannot append `decision-recorded`. The UI adds a
+response and optional decision atomically. Production imports never fill missing
+responses with fabricated approvals. UI fixture responses are kept in disposable
+fixture stores and are explicitly labeled as tests.
+
+## Surfaces
+
+| Surface | Read / write |
+| --- | --- |
+| GET journal root | 160-card roster when pinned; missing assessments, response/decision counts, outstanding **historical** findings, manuscript pins, journal tail |
+| GET `/cards/{cardId}` | Source Card, all findings/responses/decisions, exact manuscripts, revision diffs and passage pairs |
+| GET `/events/{eventId}` | Stable scoped immutable event |
+| GET `/replay` | Read-only integrity and lineage verification |
+| POST journal root | Closed `{ "commands": [...] }` envelope; actor bound by server authentication |
+| UI deep link | `/#critique/{projectId}/{cardId}/{findingEventId}` opens the native Experience panel, preserving the exact historical assessment selection |
+
+UI search/status filters show absence instead of placeholder passes. Required
+outputs, full evidence/vector, original Card/source/contract, response rationale,
+all immutable events, manuscripts, and diffs are inspectable. “Assessed” means
+an imported editorial assessment exists; it is not a passing score or a completed
+revision experiment. A human decision about an action does not accept prose.
+
+## CLI and response packets
+
+```
+python -m hapa_wisdom_studio.critique_cli --db DB pin --project PROJECT \
+  --cards current-cards.json --manuscript MANUSCRIPT.md --revision r0004 \
+  --expected-sha256 BASELINE_HASH
+python -m hapa_wisdom_studio.critique_cli --db DB import --project PROJECT \
+  --file NAR.json --family NAR --run story-r0004-NAR \
+  --actor-label 'Assistant-authored NAR critique (imported assessment)' --finalized
+python -m hapa_wisdom_studio.critique_cli --db DB append --project PROJECT --packet responses.json
+python -m hapa_wisdom_studio.critique_cli --db DB list --project PROJECT
+python -m hapa_wisdom_studio.critique_cli --db DB show --project PROJECT --card NAR-001
+python -m hapa_wisdom_studio.critique_cli --db DB replay --project PROJECT
+```
+
+Place `--dry-run` before the subcommand to use a consistent temporary SQLite
+backup; the owner database remains untouched. Native project creation stays with
+`StoryStudio.create_project` / the existing project API. Pin/import/append never
+make a new project silently. Finalized family imports require exact family
+coverage, source revisions/contracts and baseline hashes. Unknown wrappers fail
+closed. Adapters retain the original public record and map named fields to the
+five artifacts without altering critic scores or abstentions.
+The exact public Card assessment is retained. Wrapper receipts retain the source
+file hash and original wrapper digest with editorial binding metadata; internal
+assignment notes and coordination labels are not imported as product content.
+
+A machine-authored response packet is one command or an array of commands:
+
+```json
+{
+  "schemaVersion": "hapa.critique-journal-command.v1",
+  "kind": "response-added",
+  "idempotencyKey": "author-response-r0004-nar-001",
+  "data": {
+    "findingEventId": "ACTUAL_FINDING_EVENT_ID",
+    "summary": "Describe the actual author response or planned action.",
+    "rationale": "Explain the user-facing evidence and decision rationale.",
+    "supersedesEventId": null
+  }
+}
+```
+
+Corrections use a fresh key and explicit supersession link. A new manuscript pin
+can accompany a revision packet; its stable event ID is `critique-` plus the first
+32 hex characters of SHA-256 over canonical JSON `{key: idempotencyKey, project:
+projectId}`. Revision passage offsets use Unicode code points in the exact
+snapshot. Reassess only an actual changed draft; success criteria are prospective
+until genuine evidence and sentinel checks are supplied.
+
+## Installation and verification
+
+The bounded installer stages the existing installed package/web without replacing
+its release lineage. Installation copies two new owner modules, UI assets, and
+exactly matched server/index insertions. Every replaced file is backed up, and
+replacement is atomic. The installer does not start a daemon, alter tokens or
+security settings, or invoke a provider. Source and runtime updates remain local.
+
+Before live migration, take a consistent SQLite backup and verify integrity and
+foreign keys. Test on that copy, compare every preexisting Card/manuscript/review
+table, then append through the owner writer. A migration never rewrites the
+source catalog or critic files.
+
+Fixture tests cover immutability, exact dedupe/conflict, rollback/restart,
+replay, scope/source mismatches, correction and reassessment supersession,
+linked manuscript diffs, bearer versus browser human authority, CSRF rejection,
+manual-response persistence, and dry-run isolation. Native separate-tab QA checks
+160-card coverage, source/vector inspection, deep-link reload and saved response.

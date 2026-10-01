@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#090b13">
   <title>Hapa Wisdom Studio</title>
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/critique-journal.css">
   <link rel="stylesheet" href="/ai-jobs.css">
   <link rel="stylesheet" href="/mode-studio.css">
   <link rel="stylesheet" href="/rewrite-variants.css">
@@ -719,6 +720,27 @@
 
       <section class="view" id="view-lineage" aria-labelledby="view-lineage-title" hidden>
         <div class="section-header"><div><p class="eyebrow">APPEND-ONLY CASE MEMORY</p><h2 id="view-lineage-title" tabindex="-1">Experience</h2></div><span class="status-dot">History preserved</span></div>
+<article class="panel critique-journal" id="critique-journal" aria-labelledby="critique-journal-title">
+  <div class="panel-heading">
+    <div><p class="kicker">SOURCE CARDS · FINDINGS · RESPONSES · REVISIONS</p><h3 id="critique-journal-title">Critique journal</h3></div>
+    <button class="ghost compact" id="critique-refresh" type="button">Refresh journal</button>
+    <button class="ghost compact" id="critique-replay" type="button">Verify replay</button>
+  </div>
+  <p>Inspect source-owned Card snapshots and external assessments. Your responses and decisions append to the history.</p>
+  <div class="critique-controls">
+    <label>Journal project<select id="critique-project"><option value="">Choose a project</option></select></label>
+    <label>Find a Card<input id="critique-search" type="search" placeholder="Card ID, name, diagnosis"></label>
+    <label>Review status<select id="critique-filter"><option value="">All Cards</option><option value="awaiting-assessment">Missing assessment</option><option value="awaiting-response">Awaiting response</option><option value="responded">Responded; decision pending</option><option value="accept">Human accepted</option><option value="reject">Human rejected</option><option value="defer">Human deferred</option></select></label>
+  </div>
+  <p id="critique-status" role="status" aria-live="polite">Choose a project to inspect its journal.</p>
+  <div id="critique-summary" class="critique-summary"></div>
+  <details><summary>Outstanding response and decision links</summary><div id="critique-outstanding"></div></details>
+  <div class="critique-layout">
+    <div class="critique-list" id="critique-list" aria-label="Card coverage"></div>
+    <section id="critique-detail" tabindex="-1" aria-label="Selected Card and finding"><p>Select a Card to inspect its exact source and assessment history.</p></section>
+  </div>
+</article>
+
         <div class="timeline" id="event-timeline" aria-live="polite"></div>
         <section class="panel tool-authority-panel" data-tool-authority-panel aria-labelledby="tool-authority-title">
           <div class="panel-heading tool-authority-heading">
@@ -743,6 +765,7 @@
   </div>
   <script src="/app.js" defer></script>
   <script src="/ai-jobs.js" defer></script>
+  <script src="/critique-journal.js" defer></script>
   <script src="/mode-studio.js" defer></script>
   <script src="/rewrite-variants.js" defer></script>
   <script src="/tool-authority.js" defer></script>
