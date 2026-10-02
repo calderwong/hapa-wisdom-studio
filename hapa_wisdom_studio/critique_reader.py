@@ -49,6 +49,36 @@ def blocks(content: str, chapter: dict[str, Any], manuscript_id: str) -> list[di
 class JournalReader:
     def __init__(self,journal: CritiqueJournal):self.journal=journal
 
+    @staticmethod
+    def editorial_proposals(events,pin):
+        if pin is None:return []
+        groups={}
+        for event in events:
+            if event['kind'] not in {'action-proposed','response-added'}:continue
+            try:receipt=json.loads(event['data']['rationale'])
+            except (ValueError,TypeError):continue
+            if not isinstance(receipt,dict) or receipt.get('schemaVersion') not in {
+                'hapa.editorial-alternative-receipt.v1','hapa.editorial-plan-receipt.v1','hapa.editorial-document-part.v1'}:continue
+            if receipt.get('basisManuscriptEventId')!=pin['eventId'] or receipt.get('basisSha256')!=pin['data']['sha256']:continue
+            if receipt.get('status')!='unapplied-unaccepted-unreassessed':continue
+            key=(receipt.get('proposalId'),receipt.get('proposalSourceSha256'))
+            group=groups.setdefault(key,{'proposalId':key[0],'sourceSha256':key[1],'status':'unapplied-unaccepted-unreassessed','plan':None,'alternatives':{},'parts':[],'eventIds':[]})
+            group['eventIds'].append(event['eventId'])
+            kind=receipt['schemaVersion']
+            if kind=='hapa.editorial-plan-receipt.v1':group['plan']={**receipt,'eventId':event['eventId']}
+            elif kind=='hapa.editorial-alternative-receipt.v1':
+                entry=group['alternatives'].setdefault(receipt['changeId'],{**receipt,'actionEventIds':[]})
+                entry['actionEventIds'].append(event['eventId'])
+            else:group['parts'].append(receipt)
+        output=[]
+        for group in groups.values():
+            parts=sorted(group.pop('parts'),key=lambda p:p['part']);text=''.join(p['text'] for p in parts)
+            expected=group['plan']['beforeAfterSha256'] if group['plan'] else None
+            complete=bool(parts) and [p['part'] for p in parts]==list(range(1,parts[0]['parts']+1)) and all(p['documentSha256']==expected for p in parts) and text_digest(text)==expected
+            group.update(alternatives=list(group['alternatives'].values()),beforeAfterText=text if complete else None,comparisonStatus='complete-exact-source' if complete else 'missing-or-incomplete',readModelRebuiltFromEvents=True)
+            output.append(group)
+        return output
+
     def _context(self,project: str,manuscript_id: str|None):
         events=self.journal.events(project);pins=[e for e in events if e['kind']=='manuscript-pinned']
         pin=next((e for e in pins if e['eventId']==manuscript_id),None) if manuscript_id else (pins[-1] if pins else None)
@@ -126,7 +156,7 @@ class JournalReader:
                 'manuscripts':summaries,'selectedManuscriptEventId':pin['eventId'] if pin else None,
                 'sha256':pin['data']['sha256'] if pin else None,'revisionLabel':pin['data']['revisionLabel'] if pin else None,
                 'chapters':sections,'annotations':annotations,'cards':cards,'unresolvedAnchors':unresolved,
-                'unlocatedEvidence':unlocated,'summary':summary,
+                'unlocatedEvidence':unlocated,'summary':summary,'editorialProposals':self.editorial_proposals(events,pin),
                 'status':'pinned-private-review-snapshot' if pin else 'no-journal-manuscript',
                 'acceptedHeadMutationPerformed':False,'readModelRebuiltFromEvents':True}
 

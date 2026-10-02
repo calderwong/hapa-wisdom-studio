@@ -69,7 +69,12 @@ def journal_index_extension(source: str) -> str:
 
 def index_extension(source: str) -> str:
     source=journal_index_extension(source)
-    if 'id="view-read-review"' in source:return source
+    if 'id="view-read-review"' in source:
+        if 'id="story-review-editorial"' not in source:
+            marker='        <div class="story-review-grid">'
+            if source.count(marker)!=1:raise ValueError('Runtime reader editorial marker changed')
+            source=source.replace(marker,'        <section id="story-review-editorial" class="reader-editorial" aria-label="Unapplied editorial proposals" hidden></section>\n'+marker)
+        return source
     panel=(ROOT/'web/story-review-panel.html').read_text()
     edits=[
         ('  <link rel="stylesheet" href="/critique-journal.css">','  <link rel="stylesheet" href="/critique-journal.css">\n  <link rel="stylesheet" href="/story-review.css">'),

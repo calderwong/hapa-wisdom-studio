@@ -22,6 +22,37 @@ function storyReviewValue(value){
   if(typeof value==='object')return '<dl>'+Object.entries(value).map(([key,v])=>`<dt>${esc(key.replaceAll('_',' '))}</dt><dd>${storyReviewValue(v)}</dd>`).join('')+'</dl>';
   return `<p>${esc(value)}</p>`;
 }
+function storyReviewDocument(text){
+  return text.split(/\n\s*\n/).map(block=>{
+    const heading=block.match(/^#{1,6} (.*)$/);
+    if(heading)return `<h4>${storyReviewText(heading[1])}</h4>`;
+    if(block.startsWith('- '))return '<ul>'+block.split('\n').map(line=>`<li>${storyReviewText(line.replace(/^- /,''))}</li>`).join('')+'</ul>';
+    return `<p>${storyReviewText(block)}</p>`;
+  }).join('');
+}
+function storyReviewAlternative(receipt){
+  return `<p class="reader-notice">Unapplied · unaccepted · unreassessed. Reading the unchanged ${esc(storyReview.manifest.revisionLabel)}.</p><p>${storyReviewText(receipt.rationale)}</p><h4>Preserve</h4>${storyReviewValue(receipt.preservedFeatures)}<div class="reader-alternative-pair"><article><h4>Exact basis passage</h4>${storyReviewDocument(receipt.before.text)}</article><article><h4>Proposed alternative</h4>${storyReviewDocument(receipt.after.text)}</article></div><h4>Open decisions</h4>${storyReviewValue(receipt.unresolvedDecisions)}<h4>Actual reassessment lineage</h4>${receipt.reassessmentLinks.map(link=>`<p><a href="${esc(storyReviewLink({card:link.cardId,finding:link.findingEventId,block:null}))}">${esc(link.cardId)} · inspect cited reassessment</a></p>`).join('')}<p>Source change digest ${esc(receipt.sourceChangeDigest)} · before ${esc(receipt.before.sha256)} · proposed ${esc(receipt.after.sha256)}</p>`;
+}
+function storyReviewHistoryRationale(event){
+  let receipt;try{receipt=JSON.parse(event.data.rationale);}catch{return `<p>${storyReviewText(event.data.rationale)}</p>`;}
+  if(!receipt||typeof receipt!=='object')return `<p>${storyReviewText(event.data.rationale)}</p>`;
+  if(receipt.schemaVersion==='hapa.editorial-alternative-receipt.v1')return `<p>${storyReviewText(receipt.rationale)}</p>`+storyReviewLazy(`${receipt.changeId} · proposed before/after (unapplied)`,()=>storyReviewAlternative(receipt));
+  if(receipt.schemaVersion==='hapa.editorial-plan-receipt.v1')return storyReviewLazy('Read the unapplied p0001 editorial plan',()=>storyReviewDocument(receipt.planText));
+  if(receipt.schemaVersion==='hapa.editorial-document-part.v1')return storyReviewLazy(`Unapplied comparison document · part ${receipt.part}/${receipt.parts}`,()=>storyReviewDocument(receipt.text));
+  if(receipt.schemaVersion==='hapa.editorial-response-receipt.v1')return `<p>${storyReviewText(receipt.rationale)}</p><p>Proposed alternatives: ${esc(receipt.changeIds.join(', '))}. Human decision pending.</p>`;
+  return `<p>${storyReviewText(event.data.rationale)}</p>`;
+}
+function renderStoryReviewEditorial(){
+  const section=$('#story-review-editorial'),proposals=storyReview.manifest.editorialProposals||[];section.hidden=!proposals.length;
+  section.innerHTML='<h3>Unapplied editorial proposals</h3>'+proposals.map((p,i)=>`<details data-editorial-proposal="${i}"><summary>${esc(p.proposalId)} · ${p.alternatives.length} alternatives · machine proposals, awaiting decision</summary><div></div></details>`).join('');
+  section.querySelectorAll('[data-editorial-proposal]').forEach(detail=>detail.addEventListener('toggle',()=>{
+    if(!detail.open||detail.dataset.loaded)return;const p=proposals[Number(detail.dataset.editorialProposal)];detail.dataset.loaded='true';const body=detail.querySelector('div');
+    body.innerHTML=`<p class="reader-notice">Unapplied · unaccepted · unreassessed. The selected manuscript stays unchanged.</p>${p.plan?`<h4>Editorial plan</h4>${storyReviewDocument(p.plan.planText)}<p>${esc(p.plan.countsLimit)}</p>`:'<p>Plan record is missing.</p>'}`+p.alternatives.map((a,i)=>`<details data-editorial-change="${i}"><summary>${esc(a.changeId)} · Chapter ${esc(a.chapter)} · ${esc(a.rationale)}</summary><div></div></details>`).join('')+`<details data-editorial-comparison><summary>Read the full original before/after comparison</summary><div></div></details><p>Proposal source ${esc(p.sourceSha256)}. Every record remains in canonical append-only history.</p>`;
+    body.querySelectorAll('[data-editorial-change]').forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&!d.dataset.loaded){d.querySelector('div').innerHTML=storyReviewAlternative(p.alternatives[Number(d.dataset.editorialChange)]);d.dataset.loaded='true';}}));
+    body.querySelector('[data-editorial-comparison]').addEventListener('toggle',event=>{const d=event.currentTarget;if(d.open&&!d.dataset.loaded){d.querySelector('div').innerHTML=p.beforeAfterText?storyReviewDocument(p.beforeAfterText):'<p>Comparison document is missing or incomplete; no replacement text inferred.</p>';d.dataset.loaded='true';}});
+  }));
+}
+
 function updateStoryReviewSidebar(){
   const m=storyReview.manifest;if(!m||state.projectId!==m.projectId)return;
   $('#active-project-name').textContent=m.projectName;
@@ -74,6 +105,7 @@ async function routeStoryReview(force=false){
     $('#story-review-description').textContent=`${manifest.projectName} · ${manifest.revisionLabel} · private pinned manuscript for review. Read a chapter, choose its passage marker, and inspect the applied Card and recoverable rationale beside it.`;
     $('#story-review-unresolved').innerHTML=manifest.unresolvedAnchors.map(u=>`<p><a href="${esc(storyReviewLink({card:u.cardId,finding:u.findingEventId,block:null}))}">${esc(u.cardId)}</a> · ${esc(typeof u.proposal_reference==='string'?u.proposal_reference:JSON.stringify(u.proposal_reference))}: ${esc(u.reason||'Exact location unresolved.')}</p>`).join('')||'<p>No unresolved revision references recorded.</p>';
     $('#story-review-unresolved').innerHTML+=manifest.unlocatedEvidence.length?`<p>${manifest.unlocatedEvidence.length} assessment evidence references have no unique exact location in this snapshot.</p>`+manifest.unlocatedEvidence.map(u=>`<p><a href="${esc(storyReviewLink({card:u.cardId,finding:u.findingEventId,block:null}))}">${esc(u.cardId)}</a> · ${esc(u.reason)}</p>`).join(''):'';
+    renderStoryReviewEditorial();
     renderStoryReviewNavigation();
     const data=await api(`${root}/reader/${encodeURIComponent(storyReview.pin)}/chapters/${encodeURIComponent(storyReview.chapter)}`,{cache:'no-store'});if(token!==storyReview.load)return;
     storyReview.chapterData=data;renderStoryReviewProse();
@@ -124,7 +156,7 @@ function renderStoryReviewInspector(finding){
     html+=storyReviewLazy('Full assessment vector, evidence and uncertainty',()=>storyReviewValue(d.vector));
     const anchors=m.annotations.filter(a=>a.cardId===detail.cardId);
     html+='<h4>Linked passages in this manuscript</h4><div class="reader-links">'+(anchors.map(a=>`<a href="${esc(storyReviewLink({chapter:a.chapterId,card:a.cardId,finding:a.findingEventId,block:storyReview.chapterData.chapter.id===a.chapterId?storyReview.chapterData.blocks.find(b=>b.start<a.end&&b.end>a.start)?.id:null}))}" data-reader-anchor="${esc(a.id)}">${esc(m.chapters.find(c=>c.id===a.chapterId)?.title||a.chapterId)} · ${esc(a.kind)}</a>`).join('')||'<p>No exact candidate marker is linked. The whole-book revision comparison is preserved; literal action completion remains unclaimed.</p>')+'</div>';
-    html+='<h4>Responses and recoverable history</h4><div class="reader-history">'+detail.history.map(e=>`<article><b>#${e.sequence} · ${esc(e.kind)}</b><p>${esc(e.actorId==='human:authenticated-operator'?'Authenticated human operator':e.actorId==='requester:local-cli'?'Assistant/local requester':e.actorId)} · ${esc(e.recordedAt)}</p>${e.data.summary?`<p>${storyReviewText(e.data.summary)}</p>`:''}${e.kind==='response-added'||e.kind==='action-proposed'||e.kind==='decision-recorded'?`<p>${storyReviewText(e.data.rationale)}</p>`:''}${e.kind==='decision-recorded'?`<p>Human decision: ${esc(e.data.decision)}</p>`:''}${storyReviewLazy('Immutable event and lineage receipt',()=>`<pre>${esc(JSON.stringify(e,null,2))}</pre>`)}</article>`).join('')+'</div>';
+    html+='<h4>Responses and recoverable history</h4><div class="reader-history">'+detail.history.map(e=>`<article><b>#${e.sequence} · ${esc(e.kind)}</b><p>${esc(e.actorId==='human:authenticated-operator'?'Authenticated human operator':e.actorId==='requester:local-cli'?'Assistant/local requester':e.actorId)} · ${esc(e.recordedAt)}</p>${e.data.summary?`<p>${storyReviewText(e.data.summary)}</p>`:''}${e.kind==='response-added'||e.kind==='action-proposed'||e.kind==='decision-recorded'?storyReviewHistoryRationale(e):''}${e.kind==='decision-recorded'?`<p>Human decision: ${esc(e.data.decision)}</p>`:''}${storyReviewLazy('Immutable event and lineage receipt',()=>`<pre>${esc(JSON.stringify(e,null,2))}</pre>`)}</article>`).join('')+'</div>';
     html+=storyReviewLazy('Baseline → revised manuscript diff',()=>detail.diffs.map(d=>`<pre>${esc(d.diff)}</pre>`).join('')||'<p>No revision comparison recorded.</p>')+`<p><a href="#critique/${esc(m.projectId)}/${esc(detail.cardId)}/${esc(finding.eventId)}">Open full journal record</a></p>`;
     html+=`<form id="story-review-response"><h4>Add your response</h4><label>Response summary<textarea name="summary" required maxlength="20000"></textarea></label><label>Public rationale<textarea name="rationale" required maxlength="20000"></textarea></label><label>Your decision<select name="decision"><option value="">Response only; decision pending</option><option value="accept">Accept proposed action</option><option value="reject">Reject proposed action</option><option value="defer">Defer proposed action</option></select></label><p>Appends as the authenticated human operator. An action decision does not accept manuscript prose.</p><button type="submit">Append response</button><p id="story-review-response-status" role="status"></p></form>`;
   }else html+='<p>No assessment is recorded for this source Card.</p>';
