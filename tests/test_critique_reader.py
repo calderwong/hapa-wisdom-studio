@@ -68,6 +68,39 @@ class CritiqueReaderTests(unittest.TestCase):
         with self.assertRaises(CritiqueJournalError):self.reader.manifest(self.other,self.candidate_id)
         with self.assertRaises(CritiqueJournalError):self.reader.chapter(self.project,self.candidate_id,'chapter-99')
 
+    def test_intended_reading_target_survives_new_snapshots_and_historical_navigation(self):
+        target=command('reading-target-selected','reading-target-fixture',{'manuscriptEventId':self.candidate_id,
+            'manuscriptSha256':text_digest(self.candidate),'narrativeWordCount':20,'wordCountMethod':'Attributed fixture narrative count',
+            'stage':'Expanded working draft','summary':'Intended reading draft','rationale':'Reading intent; no approval.', 'supersedesEventId':None})
+        first=self.store.append_batch(self.project,[target]);self.assertEqual(1,self.store.append_batch(self.project,[target])['deduplicated'])
+        later=pin_requests(self.cards,self.candidate+'\nA later snapshot.','r0006','fixture.md')[1];self.store.append_batch(self.project,[later])
+        manifest=self.reader.manifest(self.project)
+        self.assertEqual(self.candidate_id,manifest['selectedManuscriptEventId'])
+        self.assertTrue(manifest['viewingIntendedDraft'])
+        self.assertEqual('requester:local-cli',manifest['readingTarget']['actorId'])
+        historical=self.reader.manifest(self.project,self.manuscript_id)
+        self.assertFalse(historical['viewingIntendedDraft'])
+        self.assertEqual(self.candidate_id,historical['readingTarget']['manuscriptEventId'])
+        self.assertEqual(5,len(historical['historyTimeline']))
+        self.assertEqual(first['eventIds'][0],self.store.projection(self.project)['readingTarget']['eventId'])
+        self.assertTrue(self.store.replay(self.project)['ok'])
+        self.assertEqual(0,manifest['summary']['humanDecisions'])
+        self.assertEqual(0,self.db.one('SELECT count(*) n FROM manuscript_versions')['n'])
+
+    def test_reading_target_rejects_cross_scope_wrong_hash_and_stale_selection(self):
+        target=command('reading-target-selected','reading-scope-fixture',{'manuscriptEventId':self.candidate_id,
+            'manuscriptSha256':'a'*64,'narrativeWordCount':20,'wordCountMethod':'Fixture count','stage':'Working draft',
+            'summary':'Reading target','rationale':'No approval.','supersedesEventId':None})
+        with self.assertRaises(CritiqueJournalError):self.store.append_batch(self.project,[target])
+        target['data']['manuscriptSha256']=text_digest(self.candidate)
+        with self.assertRaises(CritiqueJournalError):self.store.append_batch(self.other,[target])
+        first=self.store.append_batch(self.project,[target])
+        target['idempotencyKey']='next-target-fixture'
+        with self.assertRaises(CritiqueJournalError):self.store.append_batch(self.project,[target])
+        target['data']['supersedesEventId']=first['eventIds'][0]
+        self.store.append_batch(self.project,[target])
+        self.assertTrue(self.store.replay(self.project)['ok'])
+
     def test_exact_text_reassessment_evidence_resolves_only_unique_pinned_spans(self):
         request=self.finding();request['kind']='reassessment-imported';request['idempotencyKey']='exact-text-reassessment'
         d=request['data'];revision_id=event_id(self.project,'reader-revision')

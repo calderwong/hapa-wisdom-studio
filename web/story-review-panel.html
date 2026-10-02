@@ -1,18 +1,19 @@
       <section class="view story-review" id="view-read-review" aria-labelledby="view-read-review-title" hidden>
-        <div class="section-header"><div><p class="eyebrow">MANUSCRIPT · APPLIED WISDOM · RECOVERABLE DECISIONS</p><h2 id="view-read-review-title" tabindex="-1">Read & review</h2></div><button class="ghost compact" id="story-review-refresh" type="button">Refresh review</button></div>
+        <div class="section-header"><div><p class="eyebrow">CURRENT DRAFT · WISDOM BESIDE THE TEXT</p><h2 id="view-read-review-title" tabindex="-1">Read the current draft</h2></div><button class="ghost compact" id="story-review-refresh" type="button">Refresh review</button></div>
         <p id="story-review-description">Read the pinned manuscript by chapter, with its exact source Cards, critiques, responses and revision history beside the text.</p>
+        <section class="reading-target-banner" id="story-reading-target" aria-label="Intended reading draft"><div id="story-reading-target-label"></div><button type="button" id="story-return-current" class="ghost">Return to the current draft</button></section>
+        <ol id="story-reading-timeline" class="reading-timeline" aria-label="How this draft developed"></ol>
         <div class="story-review-controls">
           <label>Story project<select id="story-review-project"><option value="">Choose a project</option></select></label>
-          <label>Manuscript revision<select id="story-review-revision"><option value="">Choose a revision</option></select></label>
+          <label>Snapshot history<select id="story-review-revision"><option value="">Choose a revision</option></select></label>
           <label>Find a Wisdom Card<input id="story-review-search" type="search" placeholder="Card ID or name"></label>
         </div>
-        <p id="story-review-status" role="status" aria-live="polite">Loading pinned projects…</p>
-        <div class="story-review-summary" id="story-review-summary"></div>
+        <details class="reader-record-details"><summary>Wisdom and history record details</summary><p id="story-review-status" role="status" aria-live="polite">Loading pinned projects…</p><div class="story-review-summary" id="story-review-summary"></div></details>
         <details class="story-review-unresolved"><summary>Unresolved passage references</summary><div id="story-review-unresolved"></div></details>
         <section id="story-review-editorial" class="reader-editorial" aria-label="Unapplied editorial proposals" hidden></section>
         <div class="story-review-grid">
           <nav class="story-review-toc" aria-label="Manuscript chapters"><h3>Chapters</h3><div id="story-review-chapters"></div><h3>Applied Cards</h3><p>Chapter markers locate exact evidence or candidate context. Cards without an exact marker retain their book-level comparison.</p><div id="story-review-cards"></div></nav>
           <article id="story-review-prose" class="story-review-prose" aria-label="Pinned chapter text"><p>Choose a pinned manuscript.</p></article>
-          <aside id="story-review-inspector" class="story-review-inspector" aria-label="Passage, Card and critique"><h3>Wisdom beside the manuscript</h3><p>Select a passage marker or Card to inspect its assessment, response and revision history.</p></aside>
+          <aside class="story-review-inspector" aria-label="Wisdom, notes and references"><div class="reader-context-nav"><button type="button" id="story-context-card">Wisdom &amp; critique</button><button type="button" id="story-context-notes">Notes &amp; references</button></div><div id="story-context-notes-body" hidden></div><div id="story-review-inspector"><h3>Wisdom beside the manuscript</h3><p>Select a passage marker or Card to inspect its assessment, response and revision history.</p></div></aside>
         </div>
       </section>
