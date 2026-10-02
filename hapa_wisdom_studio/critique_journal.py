@@ -174,7 +174,7 @@ class CritiqueJournal:
             manuscript = self._reference(project_id, data["manuscriptEventId"], {"manuscript-pinned"})
             if manuscript["data"]["sha256"] != data["manuscriptSha256"]:
                 raise CritiqueJournalError("Supporting document manuscript binding mismatch")
-            if data["documentRole"] != "source-notes-and-author-readthrough":
+            if data["documentRole"] not in {"source-notes-and-author-readthrough", "critique-packet", "critique-report"}:
                 raise CritiqueJournalError("Unknown supporting document role")
             text(data["sourceLabel"], "sourceLabel", 500)
             text(data["content"], "supporting document content", 16 * 1024 * 1024)
@@ -220,6 +220,24 @@ class CritiqueJournal:
             sha(source["sha256"], "source.sha256")
             if digest(data["publicRecord"]) != source["recordDigest"]:
                 raise CritiqueJournalError("Original assessment record digest mismatch")
+            wrapper=source['wrapper']
+            if isinstance(wrapper,dict) and wrapper.get('packetEventId'):
+                packet=self._reference(project_id,wrapper['packetEventId'],{'source-document-pinned'})
+                pd=packet['data']
+                if pd['documentRole']!='critique-packet' or pd['manuscriptEventId']!=data['manuscriptEventId'] or pd['sha256']!=source['sha256']:
+                    raise CritiqueJournalError('Critique packet does not match the assessment source/manuscript')
+                original=json_load(pd['content'],{});records=original.get('records',original.get('cards',original.get('assessments',[]))) if isinstance(original,dict) else []
+                if sum(digest(record)==source['recordDigest'] for record in records)!=1:
+                    raise CritiqueJournalError('Assessment record is not uniquely present in its exact source packet')
+            if isinstance(wrapper,dict):
+                if wrapper.get('reportEventId'):
+                    report=self._reference(project_id,wrapper['reportEventId'],{'source-document-pinned'})['data']
+                    if report['documentRole']!='critique-report' or report['manuscriptEventId']!=data['manuscriptEventId'] or report['sha256']!=wrapper.get('reportSha256'):
+                        raise CritiqueJournalError('Critique report does not match its manuscript/source receipt')
+                for prior_id in wrapper.get('priorReviewEventIds',[]):
+                    prior=self._reference(project_id,prior_id,{'assessment-imported','assessment-corrected','reassessment-imported'})
+                    if prior['data']['cardId']!=data['cardId'] or prior['data']['manuscriptEventId']==data['manuscriptEventId']:
+                        raise CritiqueJournalError('Prior-review reference must retain its Card and a distinct manuscript')
             outputs = exact(data["outputs"], ARTIFACTS, "outputs")
             for artifact in ARTIFACTS - {"priority score"}:
                 if not outputs[artifact] or not isinstance(outputs[artifact], (dict, str)):
@@ -411,7 +429,9 @@ class CritiqueJournal:
         d = event["data"]
         values = [d.get(k) for k in ["findingEventId", "catalogEventId", "manuscriptEventId", "baselineManuscriptEventId",
                                      "supersedesEventId", "revisionEventId", "responseEventId"]]
-        return [v for v in values if v] + d.get("findingEventIds", []) + d.get("responseEventIds", [])
+        wrapper=d.get('source',{}).get('wrapper',{})
+        references=([wrapper[k] for k in ['packetEventId','reportEventId'] if wrapper.get(k)]+wrapper.get('priorReviewEventIds',[])) if isinstance(wrapper,dict) else []
+        return [v for v in values if v] + d.get("findingEventIds", []) + d.get("responseEventIds", [])+references
 
     def projection(self, project_id: str) -> dict[str, Any]:
         events = self.events(project_id)

@@ -3,7 +3,7 @@ import unittest
 import test_critique_journal as fixture
 from hapa_wisdom_studio.critique_cli import event_id,pin_requests
 from hapa_wisdom_studio.critique_journal import command,CritiqueJournalError,text_digest,digest
-from hapa_wisdom_studio.critique_reader import JournalReader,blocks,chapters
+from hapa_wisdom_studio.critique_reader import JournalReader,blocks,chapters,evidence_locations
 
 
 class CritiqueReaderTests(unittest.TestCase):
@@ -32,6 +32,32 @@ class CritiqueReaderTests(unittest.TestCase):
                           {'label':'NAR-001 exact candidate context; replacement alignment unclaimed','beforeStart':before,'beforeEnd':before+len('A baseline passage.'),'afterStart':after,'afterEnd':after+len('An evidenced candidate.')}]}
         self.store.append_batch(self.project,[command('revision-linked','reader-revision',data)])
         self.reader=JournalReader(self.store)
+
+    def test_recorded_unicode_span_disambiguates_repetition_and_rejects_bad_binding(self):
+        content='Same. 🌱 Same.';start=content.rindex('Same.')
+        anchor={'quote':'Same.','start_char':start,'end_char':start+5,'span_sha256':text_digest('Same.'),'manuscript_sha256':text_digest(content)}
+        self.assertEqual([('Same.',start,start+5,'exact-recorded-span')],list(evidence_locations(anchor,content,text_digest(content))))
+        anchor['end_char']-=1
+        self.assertEqual('invalid-recorded-span',list(evidence_locations(anchor,content,text_digest(content)))[0][3])
+        anchor['manuscript_sha256']='a'*64
+        self.assertEqual('source-mismatch',list(evidence_locations(anchor,content,text_digest(content)))[0][3])
+        self.assertEqual('ambiguous',list(evidence_locations({'quote':'Same.'},content,text_digest(content)))[0][3])
+
+    def test_independent_candidate_keeps_prior_reference_without_fake_revision_chain(self):
+        request=self.finding();request['idempotencyKey']='independent-candidate'
+        d=request['data'];d.update(manuscriptEventId=self.candidate_id,manuscriptSha256=text_digest(self.candidate))
+        d['source']['wrapper'].update(assessmentPhase='independent-new-candidate',priorReviewEventIds=[self.finding_id])
+        d['vector']['evidence']=[{'quote':'An evidenced candidate. 🌱'}]
+        d['source']['recordDigest']=digest(d['publicRecord'])
+        finding=self.store.append_batch(self.project,[request])['eventIds'][0]
+        compared=self.reader.comparison(self.project,finding,self.manuscript_id)
+        self.assertEqual('independent-new-candidate',compared['mode'])
+        self.assertEqual(self.candidate_id,compared['assessedVersion']['manuscriptEventId'])
+        self.assertEqual(self.finding_id,compared['priorReviews'][0]['findingEventId'])
+        self.assertEqual('An evidenced candidate. 🌱',compared['assessedEvidence'][0]['location']['quote'])
+        self.assertIsNone(self.store.get(self.project,finding)['data']['supersedesEventId'])
+        self.assertEqual([],d['responseEventIds']);self.assertIsNone(d['revisionEventId'])
+        self.assertTrue(self.store.replay(self.project)['ok'])
 
     def test_full_chapter_text_and_annotations_rebuild_without_writes(self):
         before=self.db.all('SELECT * FROM critique_journal_events')

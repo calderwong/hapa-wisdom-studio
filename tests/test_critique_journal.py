@@ -85,6 +85,31 @@ class CritiqueJournalTests(unittest.TestCase):
         self.assertEqual(1,self.store.projection(self.project)['summary']['missingAssessments'])
         self.assertTrue(self.store.replay(self.project)['ok'])
 
+    def test_full_source_packet_requires_exact_record_and_manuscript_and_retries_atomically(self):
+        prior=self.add_finding();content=self.baseline+'New candidate.\n'
+        pin=pin_requests(self.cards,content,'r0006','candidate.md')[1]
+        self.store.append_batch(self.project,[pin]);pin_id=event_id(self.project,pin['idempotencyKey'])
+        request=self.finding();request['idempotencyKey']='packet-assessment'
+        data=request['data'];data.update(manuscriptEventId=pin_id,manuscriptSha256=text_digest(content))
+        raw=json.dumps({'cards':[data['publicRecord']],'publicAudit':'Exact public rationale.'},ensure_ascii=False,indent=2)
+        packet=command('source-document-pinned','packet-source',{'manuscriptEventId':pin_id,'manuscriptSha256':text_digest(content),
+            'documentRole':'critique-packet','sourceLabel':'Fixture complete packet','content':raw,'sha256':text_digest(raw)})
+        data['source'].update(sha256=text_digest(raw),wrapper={'assessmentPhase':'independent-new-candidate',
+            'packetEventId':event_id(self.project,packet['idempotencyKey']),'priorReviewEventIds':[prior]})
+        result=self.store.append_batch(self.project,[packet,request]);self.assertEqual(2,result['appended'])
+        self.assertEqual(2,self.store.append_batch(self.project,[packet,request])['deduplicated'])
+        self.assertEqual(raw,self.store.get(self.project,result['eventIds'][0])['data']['content'])
+        bad=copy.deepcopy(request);bad['idempotencyKey']='invalid-packet-record'
+        bad['data']['publicRecord']['newField']='Absent from original source packet'
+        bad['data']['source']['recordDigest']=digest(bad['data']['publicRecord'])
+        before=len(self.store.events(self.project))
+        with self.assertRaises(CritiqueJournalError):self.store.append_batch(self.project,[bad])
+        self.assertEqual(before,len(self.store.events(self.project)))
+        bad=copy.deepcopy(request);bad['idempotencyKey']='invalid-prior-scope'
+        bad['data']['source']['wrapper']['priorReviewEventIds']=[result['eventIds'][1]]
+        with self.assertRaises(CritiqueJournalError):self.store.append_batch(self.project,[bad])
+        self.assertTrue(self.store.replay(self.project)['ok'])
+
     def test_transaction_rollback_and_restart_recovery(self):
         finding=self.add_finding();response=self.response(finding);bad=copy.deepcopy(response);bad['idempotencyKey']='bad';bad['data']['findingEventId']='missing'
         before=len(self.store.events(self.project))

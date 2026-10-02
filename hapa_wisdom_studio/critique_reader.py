@@ -55,6 +55,40 @@ def blocks(content: str, chapter: dict[str, Any], manuscript_id: str) -> list[di
     flush();return output
 
 
+QUOTE_KEYS = {'quote','exact_text','exact_excerpt','exact_baseline_excerpt','exact_baseline_evidence'}
+
+
+def evidence_locations(value, content, manuscript_hash):
+    """Resolve source-bound Unicode spans; never guess a repeated quotation."""
+    seen=set()
+    def walk(node):
+        if isinstance(node,dict):
+            for key,quote in node.items():
+                if key not in QUOTE_KEYS or not isinstance(quote,str) or not quote.strip():continue
+                start=end=None;status='not-located'
+                pairs=[('manuscript_unicode_start','manuscript_unicode_end'),
+                       ('manuscript_start_offset_unicode','manuscript_end_offset_unicode'),('start_char','end_char')]
+                if node.get('manuscript_path') or str(node.get('path','')).endswith('/MANUSCRIPT.md'):
+                    pairs.extend([('unicode_start','unicode_end_exclusive'),('unicode_start','unicode_end')])
+                pair=next(((a,b) for a,b in pairs if b in node),None) or next(((a,b) for a,b in pairs if a in node),None)
+                hashes=[node[k] for k in ('quote_sha256','span_sha256','text_sha256') if k in node]
+                bound=node.get('manuscript_sha256',manuscript_hash)==manuscript_hash and all(h==text_digest(quote) for h in hashes)
+                if not bound:status='source-mismatch'
+                elif pair:
+                    a,b=(node.get(k) for k in pair)
+                    if type(a)==int and type(b)==int and 0<=a<b<=len(content) and content[a:b]==quote:
+                        start,end,status=a,b,'exact-recorded-span'
+                    else:status='invalid-recorded-span'
+                elif content.count(quote)==1:start=content.index(quote);end=start+len(quote);status='exact-unique'
+                elif content.count(quote)>1:status='ambiguous'
+                item=(quote,start,end,status)
+                if item not in seen:seen.add(item);yield item
+            for child in node.values():yield from walk(child)
+        elif isinstance(node,list):
+            for child in node:yield from walk(child)
+    yield from walk(value)
+
+
 class JournalReader:
     def __init__(self,journal: CritiqueJournal):self.journal=journal
 
@@ -157,21 +191,14 @@ class JournalReader:
                                 'start':start,'end':end,'kind':kind,'label':label,
                                 'chapterId':section['id'] if section else None,'revisionEventId':revision,
                                 'responseEventIds':responses or []})
-        def evidence(value):
-            if isinstance(value,dict):
-                for key,item in value.items():
-                    if key in {'quote','exact_text','exact_excerpt','exact_baseline_excerpt','exact_baseline_evidence'} and isinstance(item,str) and item.strip():yield item
-                    yield from evidence(item)
-            elif isinstance(value,list):
-                for item in value:yield from evidence(item)
         if pin:
             for finding in findings:
                 data=finding['data']
                 if data['manuscriptEventId']!=pin['eventId']:continue
-                for quote in dict.fromkeys(evidence([data['vector'],data['outputs']['preserve note']])):
-                    if content.count(quote)==1:
-                        start=content.index(quote);annotate(data['cardId'],finding['eventId'],start,start+len(quote),'assessment-evidence','Exact evidence quoted by this assessment',data['revisionEventId'],data['responseEventIds'])
-                    else:unlocated.append({'cardId':data['cardId'],'findingEventId':finding['eventId'],'reason':'Quoted evidence did not resolve uniquely in this snapshot; no exact location claimed.'})
+                for quote,start,end,status in evidence_locations([data['vector'],data['outputs']['preserve note']],content,pin['data']['sha256']):
+                    if start is not None:
+                        annotate(data['cardId'],finding['eventId'],start,end,'assessment-evidence','Exact evidence quoted by this assessment',data['revisionEventId'],data['responseEventIds'])
+                    else:unlocated.append({'cardId':data['cardId'],'findingEventId':finding['eventId'],'reason':status+'; no exact location claimed.'})
             for revision in (e for e in events if e['kind']=='revision-linked'):
                 data=revision['data'];after=data['manuscriptEventId']==pin['eventId'];before=data['baselineManuscriptEventId']==pin['eventId']
                 if not (after or before):continue
@@ -232,9 +259,10 @@ class JournalReader:
         if preview:
             timeline.append({'kind':'narrative-preview','label':'New narrative preview; full draft in progress','wordCount':preview['narrativeWordCount'],'sampleCount':len(preview['sampleChapters']),'manuscriptEventId':preview['manuscriptEventId']})
         if narrative:
-            timeline.append({'kind':'intended-narrative-draft','label':'Current full narrative draft; Card reassessment pending','wordCount':narrative['narrativeWordCount'],'manuscriptEventId':narrative['manuscriptEventId'],'revisionLabel':narrative['revisionLabel']})
+            timeline.append({'kind':'intended-narrative-draft','label':'Current full narrative draft; independent Card reviews','wordCount':narrative['narrativeWordCount'],'manuscriptEventId':narrative['manuscriptEventId'],'revisionLabel':narrative['revisionLabel']})
         summary={**summary,'assessmentsForSelectedRevision':sum(pin is not None and f['data']['manuscriptEventId']==pin['eventId'] for f in findings),
                  'assessedCardsForSelectedRevision':len({f['data']['cardId'] for f in findings if pin and f['data']['manuscriptEventId']==pin['eventId']}),
+                 'selectedRevisionOutstandingFindings':sum(pin is not None and f['data']['manuscriptEventId']==pin['eventId'] and not any(e['kind'] in {'response-added','decision-recorded'} and e['data']['findingEventId']==f['eventId'] for e in events) for f in findings),
                  'revisionLinks':sum(e['kind']=='revision-linked' for e in events),'exactPassageLinks':len(annotations),'unresolvedAnchors':len(unresolved)}
         return {'schemaVersion':'hapa.critique-reader.v1','projectId':project,'projectName':project_row['name'],
                 'manuscripts':summaries,'selectedManuscriptEventId':pin['eventId'] if pin else None,
@@ -265,6 +293,7 @@ class JournalReader:
         by_id={e['eventId']:e for e in events};selected=self.journal.get(project,finding_id)
         if selected['kind'] not in FINDINGS:
             raise CritiqueJournalError('Comparison requires an assessment','critique_scope_unknown',404)
+        independent=selected['data']['source'].get('wrapper',{}).get('assessmentPhase')=='independent-new-candidate'
         original=selected;seen=set()
         while original['data'].get('supersedesEventId'):
             if original['eventId'] in seen:raise CritiqueJournalError('Assessment lineage cycle')
@@ -280,6 +309,18 @@ class JournalReader:
             left=max(section['start'],start-240);right=min(section['end'],end+240)
             return {**descriptor(pin),'chapterId':section['id'],'chapterTitle':section['title'],'blockId':block['id'] if block else None,
                     'start':start,'end':end,'quote':content[start:end],'context':content[left:right],'contextStart':left,'contextEnd':right}
+        if independent:
+            assessed=by_id[selected['data']['manuscriptEventId']];d=selected['data']
+            exact=[{'quote':quote,'location':location(assessed,start,end) if start is not None else None,'status':status}
+                   for quote,start,end,status in evidence_locations([d['vector'],d['outputs']['preserve note']],assessed['data']['content'],assessed['data']['sha256'])]
+            prior=[{'findingEventId':event_id,'version':descriptor(by_id[by_id[event_id]['data']['manuscriptEventId']]),
+                    'quality':by_id[event_id]['data']['vector']['quality_score'],'priority':by_id[event_id]['data']['outputs']['priority score']}
+                   for event_id in d['source']['wrapper'].get('priorReviewEventIds',[])]
+            return {'schemaVersion':'hapa.critique-reader-comparison.v1','projectId':project,'cardId':d['cardId'],
+                    'findingEventId':selected['eventId'],'mode':'independent-new-candidate','assessedVersion':descriptor(assessed),
+                    'assessedEvidence':exact,'priorReviews':prior,'sourcePacketEventId':d['source']['wrapper'].get('packetEventId'),
+                    'alignmentLimit':'Independent judgment of this exact manuscript. Prior reviews are historical references; no replacement alignment, measured gain or acceptance is asserted.',
+                    'readModelRebuiltFromEvents':True}
         def evidence(value):
             if isinstance(value,dict):
                 for key,item in value.items():

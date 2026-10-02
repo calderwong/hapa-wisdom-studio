@@ -13,7 +13,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from .critique_journal import CritiqueJournal, CritiqueJournalError, command, digest, text_digest
+from .critique_journal import CritiqueJournal, CritiqueJournalError, command, digest, text_digest, public_material
 from .db import Database, default_db_path
 
 
@@ -52,6 +52,7 @@ def prepare_import(store: CritiqueJournal, project_id: str, path: Path, run_id: 
                    actor_label: str, expected_family: str | None = None) -> list[dict[str, Any]]:
     raw = path.read_bytes()
     wrapper = json.loads(raw)
+    public_material(wrapper)
     records = wrapper.get("records", wrapper.get("cards", wrapper.get("assessments")))
     if not isinstance(records, list) or not records:
         raise CritiqueJournalError("Finalized assessment file has no records")
@@ -83,6 +84,22 @@ def prepare_import(store: CritiqueJournal, project_id: str, path: Path, run_id: 
         "manuscriptSha256": manuscript_hash,
         "provenance": "Assistant-authored critique/imported assessment; no runtime-verified provider or council invocation",
     }
+    pins=[e for e in events if e['kind']=='manuscript-pinned']
+    independent=manuscript['eventId']!=pins[0]['eventId']
+    packet=None;report=None
+    if independent:
+        file_hash=hashlib.sha256(raw).hexdigest()
+        packet=command('source-document-pinned','critique-packet-'+file_hash,{'manuscriptEventId':manuscript['eventId'],
+            'manuscriptSha256':manuscript_hash,'documentRole':'critique-packet','sourceLabel':path.name+' · complete source packet; reported literary assessment, not human acceptance',
+            'content':raw.decode('utf-8'),'sha256':file_hash})
+        receipt_metadata={**receipt_metadata,'assessmentPhase':'independent-new-candidate','packetEventId':event_id(project_id,packet['idempotencyKey'])}
+        report_path=path.with_suffix('.md')
+        if report_path.exists():
+            report_raw=report_path.read_bytes();report_hash=hashlib.sha256(report_raw).hexdigest()
+            report=command('source-document-pinned','critique-report-'+report_hash,{'manuscriptEventId':manuscript['eventId'],
+                'manuscriptSha256':manuscript_hash,'documentRole':'critique-report','sourceLabel':report_path.name+' · complete original public critique report',
+                'content':report_raw.decode('utf-8'),'sha256':report_hash})
+            receipt_metadata.update(reportEventId=event_id(project_id,report['idempotencyKey']),reportSha256=report_hash)
     requests = []
     for record in records:
         card_id = record.get("card_id", record.get("cardId"))
@@ -108,6 +125,19 @@ def prepare_import(store: CritiqueJournal, project_id: str, path: Path, run_id: 
         if external_contract != card["outputContract"]:
             raise CritiqueJournalError(f"{card_id}: exact output contract mismatch")
         outputs, vector = normalize_record(record)
+        record_metadata={**receipt_metadata}
+        if independent:
+            comparison=record.get('comparison',{})
+            reference=record.get('prior_reference',comparison.get('prior_assessment',record.get('reassessment_linkage',{}).get('prior_r0005_review',record.get('post_change_reassessment',{}).get('historical_prior_reference',{}))))
+            prior_file=reference.get('file_sha256',reference.get('sha256',comparison.get('prior_review_sha256')))
+            prior_digest=reference.get('record_sha256',comparison.get('prior_record_digest',comparison.get('prior_record_sha256')))
+            prior_hash=reference.get('prior_manuscript_sha256',reference.get('manuscript_sha256',comparison.get('prior_manuscript_sha256',wrapper.get('prior_manuscript_sha256'))))
+            if prior_file or prior_digest:
+                prior=[e for e in events if e['kind'] in {'assessment-imported','assessment-corrected','reassessment-imported'} and e['data']['cardId']==card_id
+                    and (not prior_file or e['data']['source']['sha256']==prior_file) and (not prior_digest or e['data']['source']['recordDigest']==prior_digest)
+                    and (not prior_hash or e['data']['manuscriptSha256']==prior_hash)]
+                if len(prior)!=1:raise CritiqueJournalError(f'{card_id}: prior-review reference does not resolve to one exact stored judgment')
+                record_metadata['priorReviewEventIds']=[prior[0]['eventId']]
         record_hash = digest(record)
         key = "assessment-" + digest({"file": hashlib.sha256(raw).hexdigest(), "record": record_hash, "run": run_id})
         data = {"cardId": card_id, "cardRevisionId": card["revision"]["revisionId"],
@@ -117,11 +147,11 @@ def prepare_import(store: CritiqueJournal, project_id: str, path: Path, run_id: 
                 "assessmentId": "assessment-" + record_hash[:32], "runId": run_id,
                 "reportedActor": {"label": actor_label, "type": "external-assessment", "verification": "reported-not-runtime-verified"},
                 "source": {"name": path.name, "sha256": hashlib.sha256(raw).hexdigest(),
-                           "recordDigest": record_hash, "wrapper": receipt_metadata},
+                           "recordDigest": record_hash, "wrapper": record_metadata},
                 "outputs": outputs, "vector": vector, "publicRecord": record,
                 "supersedesEventId": None, "responseEventIds": [], "revisionEventId": None}
         requests.append(command("assessment-imported", key, data))
-    return requests
+    return ([packet] if packet else [])+([report] if report else [])+requests
 
 
 def main(argv: list[str] | None = None) -> int:
