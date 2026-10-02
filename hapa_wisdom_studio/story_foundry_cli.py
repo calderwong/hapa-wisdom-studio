@@ -1,0 +1,76 @@
+"""Story Foundry JSON CLI. Import is authored custody, never a worker launch."""
+from __future__ import annotations
+
+import argparse
+import json
+import sqlite3
+import tempfile
+from pathlib import Path
+
+from .db import Database, default_db_path
+from .story_foundry import StoryFoundry, FoundryError, command, text_digest
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--db", default=str(default_db_path()))
+    parser.add_argument("--dry-run", action="store_true")
+    subs = parser.add_subparsers(dest="operation", required=True)
+    for name in ["import", "append", "list", "show", "replay", "export", "resume"]:
+        op = subs.add_parser(name)
+        op.add_argument("--project", required=True)
+        if name in {"import", "append"}:
+            op.add_argument("--file", required=True)
+        if name == "import":
+            op.add_argument("--actor-label", required=True)
+        if name == "show":
+            op.add_argument("--record", required=True)
+    args = parser.parse_args(argv)
+    try:
+        with tempfile.TemporaryDirectory(prefix="wisdom-foundry-dry-") as folder:
+            db_path = Path(args.db).expanduser().resolve()
+            if not db_path.is_file():
+                raise FoundryError("Use an existing Studio database and project")
+            if args.dry_run:
+                target = Path(folder) / "studio.sqlite3"
+                with sqlite3.connect(db_path.as_uri() + "?mode=ro", uri=True) as source, sqlite3.connect(target) as dest:
+                    source.backup(dest)
+                db_path = target
+            with Database(db_path) as db:
+                store = StoryFoundry(db)
+                if args.operation == "import":
+                    raw = Path(args.file).read_bytes().decode("utf-8")
+                    package = json.loads(raw)
+                    request = command("package-imported", "package-" + package["packageId"],
+                                      {"package": package, "sourceDigest": text_digest(raw), "actorLabel": args.actor_label})
+                    result = store.append(args.project, [request])
+                elif args.operation == "append":
+                    packet = json.loads(Path(args.file).read_text())
+                    result = store.append(args.project, packet if isinstance(packet, list) else [packet])
+                elif args.operation == "show":
+                    result = store.detail(args.project, args.record)
+                elif args.operation == "replay":
+                    result = store.replay(args.project)
+                elif args.operation == "resume":
+                    audit = store.replay(args.project)
+                    if not audit["ok"]:
+                        raise FoundryError("Lineage verification failed; inspect replay before continuing", "foundry_integrity_failed", 409)
+                    projection = store.projection(args.project)
+                    result = {"ok": True, "pipeline": projection["pipeline"], "counts": projection["counts"],
+                              "lastCheckpoint": projection["checkpoints"][-1] if projection["checkpoints"] else None,
+                              "tail": projection["tail"], "instruction": "Read the latest record revisions and human answers; continue the next chapter in order. No worker was started."}
+                elif args.operation == "export":
+                    result = {"schemaVersion": "hapa.story-foundry-export.v1", "projection": store.projection(args.project, full=True),
+                              "events": store.events(args.project), "integrity": store.replay(args.project)}
+                else:
+                    result = store.projection(args.project)
+                result["dryRun"] = args.dry_run
+                print(json.dumps(result, ensure_ascii=False, indent=2))
+                return 0 if result.get("ok", True) else 1
+    except (ValueError, KeyError, OSError, sqlite3.Error) as error:
+        print(json.dumps(error.document() if isinstance(error, FoundryError) else {"ok": False, "error": str(error)}))
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,200 @@
+# Story Foundry
+
+Status: local prototype; authored planning and fiction custody. Owner: Hapa
+Wisdom Studio. UI, authenticated API and JSON CLI share `StoryFoundry` and the
+existing Studio database. This is a native section, not a separate application.
+
+Calder requested a third-pass science-fiction narrative, a top-down writing room,
+character development, song and lore seeds, accessible life questions, and a
+pipeline that can recover after interruption. The workspace preserves those
+working materials and the human–author conversation across many revisions.
+
+## UI
+
+Open `/#story-foundry/PROJECT/overview`. The eight sections are Overview, Plot,
+Chapters, Characters, Songs & Lore, Questions, Discussion and Progress. The
+optional final route component selects a stable record ID. A section has a
+searchable outline; character and song/lore sections distinguish story material
+from the full registry/album seed inventory.
+
+Chapter prose is primary. Planning fields, source intake and technical receipts
+remain secondary. Every record supports notes, replies, corrections and an
+attributed content revision. Earlier prose can be selected and compared. Questions
+have human answer forms with append-only revisions; a changed question makes an
+older answer visibly due for review. Human-edited records cannot be silently
+replaced by later package imports without an exact current digest binding.
+
+Notes save only on explicit submission. Unsaved notes/answers stay in page memory
+while navigating, and a page-exit warning protects dirty input. The interface
+reports loading, saving, errors and conflicts. It does not automatically retry
+an ambiguous failed mutation: the form retains its idempotency key for an
+explicit retry. Source references are inert text, never filesystem read requests.
+
+## Package contract
+
+```json
+{
+  "schemaVersion": "hapa.story-foundry-package.v1",
+  "packageId": "story-third-pass-plan-v1",
+  "title": "The Story of Hapa — Third pass",
+  "summary": "The narrative premise and current writing intention.",
+  "records": [
+    {
+      "id": "chapter-01",
+      "type": "chapter",
+      "title": "The First Crossing",
+      "content": "Actual authored Markdown prose goes here.",
+      "status": "drafted",
+      "order": 1,
+      "fields": {"pov": "Calder", "prerequisites": []},
+      "links": []
+    }
+  ],
+  "sources": []
+}
+```
+
+Required package fields: schemaVersion, packageId, title, records. Optional:
+summary, sources, expectedRecordDigests. Each record requires id, type, title,
+content; status defaults to reference, order to zero, fields to an empty object,
+and links to an empty array. IDs are stable opaque ASCII identifiers (letters,
+digits, dot, dash and underscore; 200 characters maximum).
+
+Record types: plan, act, chapter, character, song, lore, concept, question,
+critique, source and checkpoint. Statuses: planned, drafting, drafted, reviewed,
+needs-revision, open and reference. `answered` is reserved; question completion
+comes from actual human answer events. `reviewed` is an authored workflow label,
+not an assertion of independent acceptance or a literary quality verdict.
+
+Character fields can include origin, motivation, honor, invariant, humor, arc,
+memories and relationships. Chapter fields can include act, pov, songIds,
+characterIds, conceptIds, loreIds, prerequisites, causalTurn and exitState. Public
+structured metadata remains flexible; hidden model reasoning is not stored.
+Links resolve to actual records in the package or the existing project. Chapter
+orders are positive and unique. Prerequisites name earlier chapters only.
+
+Each source entry has exactly label, path and sha256. The path is an inert local
+reference; neither import nor HTTP reads dereference it. The CLI records the
+exact imported file's SHA-256 separately. Inputs are local authored material;
+the Studio does not claim it independently verified a registry or performed a
+provider invocation.
+
+One package accepts up to 2,000 records. A record allows up to 4 MiB of content
+and 1 MiB of metadata; the HTTP transport allows 16 MiB per request. These are
+bounded request limits, not a novel word-count cap. Successive packages can add
+arbitrary further chapters and revisions. Main list projections omit full prose
+and heavy source metadata; opening a record retrieves its detail/history.
+
+Use a new packageId for a genuine revision. An exact retry of the same package
+and imported actor label deduplicates; reusing its key with changed bytes or
+attribution fails. When replacing a record last edited by the human browser,
+include `expectedRecordDigests: {"record-id":"CURRENT_RECORD_SHA256"}` after
+reading and integrating that revision. A supplied stale digest always fails.
+
+## Owner interfaces
+
+Authenticated HTTP:
+
+* `GET /v1/projects/PROJECT/story-foundry` — current compact projection.
+* `GET .../records/RECORD` — full record, every revision, diffs and discussion.
+* `GET .../replay` — read-only integrity audit.
+* `GET .../export` — full projection and immutable event history.
+* `POST .../story-foundry` — exactly `{ "commands": [...] }`.
+
+Each command is `{schemaVersion:"hapa.story-foundry-command.v1",kind,
+idempotencyKey,data}`. Supported kinds are package-imported, record-revised,
+note-added, answer-added and checkpoint-added. Package imports carry
+`{package,sourceDigest,actorLabel}`. Record revisions carry
+`{record,expectedRecordDigest,reason}`. Notes carry
+`{recordId,body,supersedesEventId,replyToEventId?}`; null recordId addresses the
+whole story. Answers additionally require questionRecordDigest and bind the
+latest answer with supersedesEventId. Only the authenticated browser human can
+write a personal answer. API/CLI authors may add notes, never impersonate the
+user. Checkpoints carry `{label,summary,nextAction,recordIds,expectedTailDigest}`.
+
+```bash
+python -m hapa_wisdom_studio.story_foundry_cli --db DB import \
+  --project PROJECT --file authored-package.json --actor-label "Codex author"
+python -m hapa_wisdom_studio.story_foundry_cli --db DB --dry-run import \
+  --project PROJECT --file authored-package.json --actor-label "Codex author"
+python -m hapa_wisdom_studio.story_foundry_cli --db DB list --project PROJECT
+python -m hapa_wisdom_studio.story_foundry_cli --db DB show --project PROJECT --record chapter-01
+python -m hapa_wisdom_studio.story_foundry_cli --db DB resume --project PROJECT
+python -m hapa_wisdom_studio.story_foundry_cli --db DB replay --project PROJECT
+python -m hapa_wisdom_studio.story_foundry_cli --db DB export --project PROJECT
+python -m hapa_wisdom_studio.story_foundry_cli --db DB append --project PROJECT --file commands.json
+```
+
+Dry-run uses a consistent temporary SQLite backup. The original store is not
+initialized or written. CLI commands require an existing Studio database/project.
+
+## Durability and recovery
+
+`story_foundry_events` is an append-only owner table in the real Studio database.
+SQL triggers forbid updates/deletes. Every command binds an idempotency key,
+authenticated actor, request digest, previous event digest and exact payload.
+The corresponding Studio event contains only event identity, sequence and
+digest. A transaction appends the entire command batch or nothing. Projections
+can be reconstructed by replaying events in order; replay also checks lineage
+and the mirrored owner event. Drafts and plans never move the accepted manuscript
+head, rewrite a prior manuscript, promote canon, accept a critique or claim
+Avatar participation.
+
+Each changed chapter records the prerequisite revision digests present when
+it was written. Later changes make affected downstream chapters visibly stale.
+The resume projection identifies the latest written chapter, first unfinished
+or stale chapter, unfinished prerequisites, open questions and checkpoint.
+Resume performs verification and returns instructions; it launches no worker,
+schedule, model, service or background process. A supplied chapter marked
+drafted/reviewed/needs-revision must actually contain text. There is no word-count
+or quality inference from a status label.
+
+The external file authoring pipeline can prepare chapters and packages, then
+import through this canonical writer. File artifacts are source inputs; this
+SQLite history owns the shared UI conversation and saved projections. Read the
+current human responses before generating another package.
+
+## Browser safety
+
+Foundry uses an empty-body `POST /session/first-party`, requiring a literal
+loopback Host, exact matching Origin, `Sec-Fetch-Site: same-origin` and
+`X-Hapa-Intent: first-party-session`. It issues the existing bounded HttpOnly,
+SameSite=Strict session and session-bound CSRF cookie. A session secret never
+enters JavaScript, static files, URLs, status or logs. Browser writes keep
+Origin/CSRF checks. API/CLI use bearer authority without human impersonation.
+Only a typed pre-dispatch authentication/CSRF rejection allows one coalesced
+session refresh and retry. Transport/server failures do not trigger retries.
+Legacy Studio bootstrap behavior remains outside this new route's scope.
+
+## Installation and verification
+
+`scripts/install_story_foundry.py` stages or installs narrowly matched server,
+index and boot additions plus the three owner modules and three UI assets.
+It preserves unrelated installed-release code. Installation requires a fresh
+private backup directory, backs up every replaced file and uses atomic file
+replacement with an exact before/after hash receipt. It does not restart the
+service or write the database. Coordinate a verified service restart separately.
+Before live import, create a consistent SQLite backup and test the package on it.
+
+Verification covers transaction rollback, exact retries, SQL immutability,
+project isolation, no manuscript/Card mutation, restart recovery, note replies,
+human-only answer corrections, question drift, human-edit conflict protection,
+chapter dependency drift, diff history, heavy-catalog lazy projection, CLI
+dry-run and recovery, first-party bootstrap failures, CSRF and actor binding.
+
+Process review: the implementation/CLI/installer create no subprocess or worker.
+The HTTP fixtures create one loopback serve thread and at most one simultaneous
+request thread, with sequential requests and five-second deadlines. Cleanup
+shuts down/closes the server, joins within three seconds, asserts return to the
+original thread baseline and removes its temporary database. Tests are file
+based; no inline evaluator spawns workers. Sandbox socket binding needed a
+readily approved bounded escalation; source-only tests ran without it.
+
+Standards receipt: shared grounding, Agent Start, Hapa Protocol Standards and
+Process Boundary Safety were freshly read on 2026-10-02. Canonical source was
+clean at `1a99f0c`; work took place in a dedicated local clone under the active
+third-pass task's `studio` directory. Owner README/AGENTS were read in full.
+Scoped team ownership and root integration are recorded in the task's pipeline
+documents. Overwatch reconciliation, canonical delivery, runtime installation
+and Second Brain indexing are separate delivery states; this document does not
+claim those operations occurred.

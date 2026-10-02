@@ -1,0 +1,202 @@
+/* Native Story Foundry. All durable changes use the Studio owner writer. */
+const foundry = {project:null, tab:'overview', selected:null, data:null, detail:null, revision:null, load:0, bound:false, session:null, drafts:{}};
+const foundryTabs = {overview:'Overview',plot:'Plot',chapters:'Chapters',characters:'Characters',world:'Songs & Lore',questions:'Questions',discussion:'Discussion',progress:'Progress'};
+const foundryTypes = {plot:['plan','act','critique'],chapters:['chapter'],characters:['character'],world:['song','lore','concept'],questions:['question']};
+const foundryRoot = () => `/v1/projects/${encodeURIComponent(foundry.project)}/story-foundry`;
+const foundryHash = (tab='overview',record='') => '#story-foundry/'+[foundry.project,tab,record].map(v=>encodeURIComponent(v||'')).join('/');
+const foundryRecords = () => foundry.data?.records || [];
+const foundryRecord = id => foundryRecords().find(r=>r.id===id);
+const foundryTabFor = r => r?.type==='chapter'?'chapters':r?.type==='character'?'characters':r?.type==='question'?'questions':['song','lore','concept'].includes(r?.type)?'world':'plot';
+const foundryStamp = v => new Date(v).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const foundryHuman = actor => actor==='human:authenticated-operator';
+
+async function foundrySession() {
+  if (!foundry.session) foundry.session=(async()=>{
+    const response=await fetch('/session/first-party',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'X-Hapa-Intent':'first-party-session'}});
+    if(!response.ok)throw new Error('The local writing session could not be established. Reload the Studio on its loopback address.');
+  })().finally(()=>{foundry.session=null;});
+  return foundry.session;
+}
+async function foundryApi(path, options={}, retry=true) {
+  const method=options.method||'GET', headers={'Content-Type':'application/json',...(options.headers||{})};
+  if(method!=='GET')headers['X-Hapa-CSRF']=browserCsrfToken();
+  const response=await fetch(path,{...options,method,headers,credentials:'same-origin',cache:'no-store'});
+  const result=await response.json().catch(()=>({}));
+  if(retry&&((response.status===401&&result.code==='authentication_required')||(response.status===403&&result.code==='csrf_validation_failed'))){await foundrySession();return foundryApi(path,options,false);}
+  if(!response.ok){const error=new Error(result.error||`Request failed (${response.status})`);error.code=result.code;throw error;}
+  return result;
+}
+function foundryStatus(message,error=false){const node=$('#foundry-status');node.textContent=message;node.classList.toggle('is-error',error);}
+function foundryParts(){try{const p=location.hash.slice(1).split('/');return p[0]==='story-foundry'?p.slice(1).map(decodeURIComponent):null;}catch{return null;}}
+function foundrySafeLink(raw){try{const u=new URL(raw,location.origin);return ['http:','https:'].includes(u.protocol)?u.href:null;}catch{return null;}}
+function foundryInline(value){
+  return esc(value).replace(/\[([^\]]+)\]\(([^)]+)\)/g,(_,label,url)=>{const href=foundrySafeLink(url.replaceAll('&amp;','&'));return href?`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label}</a>`:label;})
+    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/`([^`]+)`/g,'<code>$1</code>');
+}
+function foundryMarkdown(value){
+  const lines=String(value||'').replaceAll('\r\n','\n').split('\n');let out=[],para=[],list=null,code=null;
+  const flush=()=>{if(para.length){out.push('<p>'+foundryInline(para.join('\n')).replaceAll('\n','<br>')+'</p>');para=[];}if(list){out.push(`<${list.type}>${list.items.map(t=>'<li>'+foundryInline(t)+'</li>').join('')}</${list.type}>`);list=null;}};
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i];
+    if(line.startsWith('```')){flush();if(code){out.push('<pre><code>'+esc(code.join('\n'))+'</code></pre>');code=null;}else code=[];continue;}
+    if(code){code.push(line);continue;}
+    if(!line.trim()){flush();continue;}
+    const heading=/^(#{1,6})\s+(.+)$/.exec(line);if(heading){flush();const n=Math.min(heading[1].length+1,4);out.push(`<h${n}>${foundryInline(heading[2])}</h${n}>`);continue;}
+    if(/^\s*(---+|\*\s*\*\s*\*)\s*$/.test(line)){flush();out.push('<hr>');continue;}
+    if(line.startsWith('|')&&/^\|?[\s:|-]+\|\s*$/.test(lines[i+1]||'')){
+      flush();const cells=s=>s.trim().replace(/^\||\|$/g,'').split('|').map(s=>s.trim());let rows=[];const head=cells(line);i+=1;
+      while(i+1<lines.length&&lines[i+1].startsWith('|'))rows.push(cells(lines[++i]));
+      out.push('<table><thead><tr>'+head.map(c=>'<th>'+foundryInline(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+foundryInline(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>');continue;
+    }
+    const li=/^\s*(?:([-*])|\d+\.)\s+(.+)$/.exec(line);if(li){if(para.length)flush();const type=li[1]?'ul':'ol';if(list&&list.type!==type)flush();if(!list)list={type,items:[]};list.items.push(li[2]);continue;}
+    if(line.startsWith('> ')){flush();out.push('<blockquote>'+foundryInline(line.slice(2))+'</blockquote>');continue;}
+    if(list)flush();para.push(line);
+  }
+  flush();if(code)out.push('<pre><code>'+esc(code.join('\n'))+'</code></pre>');return out.join('');
+}
+function foundryValue(value){
+  if(Array.isArray(value))return '<ul>'+value.map(v=>'<li>'+foundryValue(v)+'</li>').join('')+'</ul>';
+  if(value&&typeof value==='object')return '<dl>'+Object.entries(value).map(([k,v])=>'<dt>'+esc(k.replace(/([a-z])([A-Z])/g,'$1 $2'))+'</dt><dd>'+foundryValue(v)+'</dd>').join('')+'</dl>';
+  const ref=typeof value==='string'?foundryRecord(value):null;
+  return ref?`<a href="${foundryHash(foundryTabFor(ref),ref.id)}">${esc(ref.title)}</a>`:`<span>${foundryInline(String(value??''))}</span>`;
+}
+function foundryFeatured(record) {
+  if(record.type==='character')return record.id.startsWith('char-')||!record.id.startsWith('registry-')&&record.status!=='reference';
+  const used=new Set(foundryRecords().filter(r=>r.type==='chapter').flatMap(r=>[...(r.fields.songIds||[]),...(r.fields.characterIds||[]),...(r.fields.conceptIds||[]),...(r.fields.loreIds||[]),...r.links]));
+  return used.has(record.id)||record.status!=='reference';
+}
+function foundryFilterList(){
+  const query=($('#foundry-filter')?.value||'').toLowerCase(),mode=$('#foundry-seed-filter')?.value||'all';
+  $$('[data-foundry-record]').forEach(a=>{const r=foundryRecord(a.dataset.foundryRecord),featured=foundryFeatured(r);a.hidden=!a.textContent.toLowerCase().includes(query)||(mode==='featured'&&!featured)||(mode==='seeds'&&featured);});
+}
+function foundryLabel(r){return r.type==='chapter'&&!/^\d{1,3}\s*[.·:-]/.test(r.title)?`${String(r.order).padStart(2,'0')} · ${r.title}`:r.title;}
+function foundryTag(r){const status=r.type==='question'?(foundry.data.pipeline.openQuestionIds.includes(r.id)?'open':'answer saved'):r.status;return `<span class="foundry-tag ${esc(status)}">${esc(status.replaceAll('-',' '))}</span>`;}
+function foundryCardLink(r){return `<a class="foundry-list-link" href="${foundryHash(foundryTabFor(r),r.id)}">${esc(foundryLabel(r))}<small>${esc(r.type)} · ${esc(r.status)}${r.type==='chapter'?` · ${r.wordCount.toLocaleString()} words`:''}</small></a>`;}
+function foundryReadLink(){const next=foundryRecords().find(r=>r.type==='chapter'&&['drafted','reviewed','needs-revision'].includes(r.status));return next?foundryHash('chapters',next.id):foundryHash('plot');}
+
+async function bootStoryFoundry(){
+  if(!foundry.bound){
+    foundry.bound=true;
+    $('[data-view="story-foundry"]').addEventListener('click',()=>{if(!foundryParts())location.hash=foundryHash();else routeStoryFoundry();});
+    $('#foundry-tabs').addEventListener('click',event=>{const button=event.target.closest('[data-foundry-tab]');if(button)location.hash=foundryHash(button.dataset.foundryTab);});
+    $('#foundry-refresh').addEventListener('click',()=>routeStoryFoundry(true));
+    $('#foundry-project').addEventListener('change',event=>{foundry.project=event.target.value;location.hash=foundryHash();});
+    window.addEventListener('hashchange',()=>{if(foundryParts())routeStoryFoundry();});
+    $$('.nav-item:not([data-view="story-foundry"])').forEach(b=>b.addEventListener('click',()=>{if(foundry.project)state.projectId=foundry.project;if(b.dataset.view==='read-review'&&typeof initStoryReview==='function'&&!storyReview.initializing)initStoryReview().then(openIntendedStoryReview);else if(!state.capabilities&&b.dataset.view!=='read-review')refreshAll();}));
+    window.addEventListener('beforeunload',event=>{if(Object.values(foundry.drafts).some(Boolean)){event.preventDefault();event.returnValue='';}});
+  }
+  if(foundryParts()){await routeStoryFoundry();return true;}return false;
+}
+async function routeStoryFoundry(force=false){
+  const parts=foundryParts();if(!parts)return;
+  const token=++foundry.load;foundryStatus('Loading the writing room…');$('#foundry-body').setAttribute('aria-busy','true');
+  $$('.nav-item').forEach(b=>{const selected=b.dataset.view==='story-foundry';b.classList.toggle('active',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  $$('.view').forEach(v=>{const selected=v.id==='view-story-foundry';v.hidden=!selected;v.classList.toggle('active',selected);});
+  $('#ai-readiness').hidden=true;
+  try{
+    if(!foundry.projects){await foundrySession();const projects=await foundryApi('/v1/projects');foundry.projects=projects.items;}
+    foundry.project=parts[0]||foundry.project||state.projectId||foundry.projects[0]?.id;
+    $('#foundry-project').innerHTML=foundry.projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');$('#foundry-project').value=foundry.project||'';
+    if(!foundry.project)throw new Error('Create a Studio writing project first.');
+    const tab=foundryTabs[parts[1]]?parts[1]:'overview';
+    if(force||!foundry.data||foundry.data.projectId!==foundry.project)foundry.data=await foundryApi(foundryRoot());
+    if(token!==foundry.load)return;
+    foundry.tab=tab;foundry.selected=parts[2]||null;foundry.detail=null;foundry.revision=null;
+    $$('#foundry-tabs button').forEach(b=>{if(b.dataset.foundryTab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+    $('#view-story-foundry-title').textContent='Story Foundry';$('#health-label').textContent='Local writing room · saved in Wisdom Studio';
+    $('#active-project-name').textContent=foundry.projects.find(p=>p.id===foundry.project)?.name||'Writing project';$('#active-project-kind').textContent='Third pass · collaborative fiction';
+    if(foundryTypes[tab]){
+      const items=foundryRecords().filter(r=>foundryTypes[tab].includes(r.type));
+      if(!items.some(r=>r.id===foundry.selected))foundry.selected=(['characters','world'].includes(tab)?items.find(foundryFeatured):null)?.id||items[0]?.id||null;
+      if(foundry.selected)foundry.detail=await foundryApi(foundryRoot()+'/records/'+encodeURIComponent(foundry.selected));
+    }
+    if(token!==foundry.load)return;
+    renderFoundry();foundryStatus(`Saved through checkpoint ${foundry.data.tail?.sequence||0} · ${foundry.data.counts.writtenChapters} of ${foundry.data.counts.chapters} chapters drafted · ${foundry.data.counts.openQuestions} questions open`);
+  }catch(error){if(token===foundry.load)foundryStatus(error.message,true);}finally{if(token===foundry.load)$('#foundry-body').setAttribute('aria-busy','false');}
+}
+function renderFoundry(){
+  const body=$('#foundry-body'),data=foundry.data;
+  if(!data.packages.length){body.innerHTML='<div class="foundry-empty"><h3>A place to build the story together</h3><p>The first planning package has not been imported yet. Authored plans, chapters, characters and questions will appear here as soon as they are saved through Wisdom Studio.</p></div>';return;}
+  if(foundry.tab==='overview')body.innerHTML=renderFoundryOverview();
+  else if(foundry.tab==='progress')body.innerHTML=renderFoundryProgress();
+  else if(foundry.tab==='discussion')body.innerHTML=`<div class="foundry-box"><h3>The writing conversation</h3><p>Notes stay attached to the plan, chapter or character they concern. Use this space for the whole story.</p>${renderFoundryDiscussion(null)}</div><div class="foundry-box"><h3>Across the writing room</h3>${data.notes.filter(n=>n.recordId).slice().reverse().map(n=>renderFoundryNote(n,true)).join('')||'<p>No record-specific notes yet.</p>'}</div>`;
+  else {
+    const items=foundryRecords().filter(r=>foundryTypes[foundry.tab].includes(r.type));
+    body.innerHTML=`${foundry.tab==='plot'?renderFoundryPlotBoard():''}<div class="foundry-layout ${foundry.tab==='chapters'?'foundry-reading':''}"><nav class="foundry-outline" aria-label="${esc(foundryTabs[foundry.tab])}"><h3>${esc(foundryTabs[foundry.tab])} <span>${items.length}</span></h3><label class="visually-hidden" for="foundry-filter">Filter ${esc(foundryTabs[foundry.tab])}</label><input id="foundry-filter" type="search" placeholder="Find in this section…">${['characters','world'].includes(foundry.tab)?`<label class="visually-hidden" for="foundry-seed-filter">Seed filter</label><select id="foundry-seed-filter"><option value="featured">${foundry.tab==='characters'?'Story cast':'Used in this story'}</option><option value="seeds">${foundry.tab==='characters'?'Registry seeds':'Other seeds'}</option><option value="all">All records</option></select>`:''}${items.map(r=>`<a data-foundry-record="${esc(r.id)}" href="${foundryHash(foundry.tab,r.id)}" ${r.id===foundry.selected?'aria-current="page"':''}>${esc(foundryLabel(r))}<small>${r.type==='question'?(data.pipeline.openQuestionIds.includes(r.id)?'Awaiting your answer':'Answer saved'):esc(r.status.replaceAll('-',' '))}</small></a>`).join('')}</nav><div class="foundry-detail" id="foundry-detail">${foundry.detail?renderFoundryDetail():`<div class="foundry-empty">No ${esc(foundryTabs[foundry.tab].toLowerCase())} have been added yet.</div>`}</div></div>`;
+  }
+  bindFoundryBody();
+}
+function renderFoundryOverview(){
+  const d=foundry.data,c=d.counts,cast=foundryRecords().filter(r=>r.type==='character'&&!r.id.startsWith('registry-')).length,seeds=foundryRecords().filter(r=>r.type==='character'&&r.id.startsWith('registry-')).length,plans=foundryRecords().filter(r=>['plan','act'].includes(r.type));
+  const questions=foundryRecords().filter(r=>r.type==='question'&&d.pipeline.openQuestionIds.includes(r.id)),next=d.pipeline.nextChapter;
+  return `<div class="foundry-hero"><p class="foundry-kicker">The third pass · a novel in the making</p><h3>${esc(d.title)}</h3><p>${esc(d.summary)}</p><div class="foundry-hero-actions"><a class="foundry-link primary" href="${foundryReadLink()}">Read the narrative</a><a class="foundry-link" href="${foundryHash('plot')}">Explore the big picture</a><a class="foundry-link" href="${foundryHash('questions')}">Answer the author’s questions</a></div></div>
+    <div class="foundry-metrics">${[[c.draftWords.toLocaleString(),'words in drafted chapters'],[`${c.writtenChapters} / ${c.chapters}`,'chapters drafted'],[`${cast} + ${seeds}`,'story cast + registry seeds'],[c.openQuestions,'questions awaiting your voice']].map(([value,label])=>`<div class="foundry-metric"><strong>${value}</strong><span>${label}</span></div>`).join('')}</div>
+    <div class="foundry-overview-grid"><div class="foundry-box"><h3>The shape of the story</h3>${plans.slice(0,8).map(foundryCardLink).join('')||'<p>High-level planning is being prepared.</p>'}</div><div><div class="foundry-box"><h3>Where we pick up</h3><p>${next?`Next in the linear draft: <a href="${foundryHash('chapters',next.id)}">${esc(foundryLabel(next))}</a>.`:'All planned chapters have drafted prose. Readthrough and revision can continue.'}</p><p>${d.pipeline.unresolvedPrerequisites.length?`Unfinished prerequisites: ${d.pipeline.unresolvedPrerequisites.map(esc).join(', ')}.`:'The latest saved chapters, character records and answers are ready to recover.'}</p><a class="foundry-link" href="${foundryHash('progress')}">Open progress &amp; checkpoints</a></div><div class="foundry-box"><h3>Your voice in the next pass</h3>${questions.slice(0,4).map(foundryCardLink).join('')||'<p>All current questions have answers. You can revise any answer.</p>'}</div></div></div>`;
+}
+function renderFoundryPlotBoard(){
+  const acts=foundryRecords().filter(r=>r.type==='act'),chapters=foundryRecords().filter(r=>r.type==='chapter');
+  return `<details class="foundry-box"><summary>See the plot as a chapter sequence</summary>${acts.length?acts.map(act=>`<section class="foundry-act"><h3><a href="${foundryHash('plot',act.id)}">${esc(act.title)}</a></h3>${chapters.filter(c=>c.fields.act===act.id||c.fields.act===act.title||c.links.includes(act.id)).map(foundryCardLink).join('')||'<p>Chapter links are being mapped to this act.</p>'}</section>`).join(''):chapters.map(foundryCardLink).join('')}</details>`;
+}
+function renderFoundryDetail(){
+  const detail=foundry.detail,r=detail.history.find(h=>h.revisionId===foundry.revision)||detail.record;
+  const history=detail.history,fields=Object.entries(r.fields||{}),links=r.links.map(foundryRecord).filter(Boolean);
+  const prior=history[history.findIndex(h=>h.revisionId===r.revisionId)-1];
+  const comparison=detail.comparisons.find(c=>c.afterRevisionId===r.revisionId);
+  const chapters=foundryRecords().filter(x=>x.type==='chapter'),index=chapters.findIndex(x=>x.id===r.id);
+  return `<header class="foundry-detail-heading"><div><span class="foundry-tag">${esc(r.type)}</span>${foundryTag(r)}<h3>${esc(foundryLabel(r))}</h3></div></header>
+    <div class="foundry-record-tools"><label for="foundry-revision">Revision</label><select id="foundry-revision">${history.slice().reverse().map(h=>`<option value="${esc(h.revisionId)}" ${h.revisionId===r.revisionId?'selected':''}>${h.revisionNumber===detail.record.revisionNumber?'Current · ':''}v${h.revisionNumber} · ${esc(foundryStamp(h.recordedAt))}</option>`).join('')}</select><span>${r.wordCount.toLocaleString()} words${r.type==='chapter'?' · authored draft':''}</span><a href="${foundryHash(foundry.tab,r.id)}">Link to this ${esc(r.type)}</a></div>
+    ${r.revisionId!==detail.record.revisionId?'<p class="foundry-status">Viewing a preserved earlier revision. Discussion and answers below remain current.</p>':''}
+    <article class="foundry-prose" aria-label="${esc(r.title)}">${r.content?foundryMarkdown(r.content):'<p>This chapter is planned. Its prose has not been drafted yet.</p>'}</article>
+    ${r.type==='chapter'?`<nav class="foundry-page-turn" aria-label="Chapter navigation">${index>0?`<a href="${foundryHash('chapters',chapters[index-1].id)}">← ${esc(chapters[index-1].title)}</a>`:'<span></span>'}${index+1<chapters.length?`<a href="${foundryHash('chapters',chapters[index+1].id)}">${esc(chapters[index+1].title)} →</a>`:''}</nav>`:''}
+    ${r.type==='question'?renderFoundryAnswer(detail):''}
+    ${fields.length?`<${r.type==='chapter'?'details':'section'} class="foundry-record-context">${r.type==='chapter'?'<summary>Chapter intentions, characters &amp; connections</summary>':''}<div class="foundry-fields">${fields.map(([k,v])=>`<div class="foundry-field"><h4>${esc(k.replace(/([a-z])([A-Z])/g,'$1 $2').replaceAll('_',' '))}</h4>${foundryValue(v)}</div>`).join('')}</div></${r.type==='chapter'?'details':'section'}>`:''}
+    ${links.length?`<div class="foundry-chip-row">${links.map(l=>`<a href="${foundryHash(foundryTabFor(l),l.id)}">${esc(l.title)}</a>`).join('')}</div>`:''}
+    ${comparison?`<details><summary>Compare v${prior.revisionNumber} → v${r.revisionNumber}</summary><pre class="foundry-diff">${esc(comparison.diff||'Prose is unchanged. Structured planning fields or status changed.')}</pre></details>`:''}
+    <details><summary>Revise this record</summary><p class="foundry-status">Save an attributed revision. Earlier versions remain available.</p><form class="foundry-form" id="foundry-edit"><label>Title<input name="title" value="${esc(detail.record.title)}" required maxlength="500"></label><label>Text<textarea name="content" rows="15">${esc(detail.record.content)}</textarea></label><label>Status<select name="status">${['planned','drafting','drafted','reviewed','needs-revision','open','reference'].map(s=>`<option ${s===detail.record.status?'selected':''}>${s}</option>`).join('')}</select></label><label>Reason for this revision<input name="reason" required placeholder="What changed, and why?"></label><button class="primary" type="submit">Save a new revision</button><div class="foundry-form-status" role="status"></div></form></details>
+    ${renderFoundryDiscussion(r.id)}
+    <details class="foundry-sources"><summary>Saved record details</summary><p>Revision ${r.revisionNumber} · ${esc(r.actorId)} · ${esc(r.recordedAt)}</p><code>${esc(r.recordDigest)}</code><p>Fiction and working plans remain revisable. Saving here does not certify the draft’s quality or promote ecosystem canon.</p></details>`;
+}
+function renderFoundryAnswer(detail){
+  const last=detail.answers.at(-1);
+  return `<section class="foundry-answer"><h4>${last?'Your saved answer':'Your answer'}</h4>${last&&last.questionRecordDigest!==detail.record.recordDigest?'<p>The question has changed since this answer. Review and save it again if it still fits.</p>':''}<p>You can be brief, tell the longer story, or say you would rather leave this fictional. Every saved revision stays in the history.</p><form id="foundry-answer" class="foundry-form"><label for="foundry-answer-text">What would you like the author to know?</label><textarea id="foundry-answer-text" name="body" required>${esc(foundry.drafts['answer-'+detail.record.id]??last?.body??'')}</textarea><button class="primary" type="submit">${last?'Save revised answer':'Save my answer'}</button><div class="foundry-form-status" role="status"></div></form>${detail.answers.length?`<details><summary>Answer history (${detail.answers.length})</summary>${detail.answers.slice().reverse().map(a=>`<div class="foundry-note human"><small>${esc(foundryStamp(a.recordedAt))} · Your answer</small><p>${esc(a.body)}</p></div>`).join('')}</details>`:''}</section>`;
+}
+function renderFoundryNote(note,link=false){
+  const superseded=foundry.data.notes.some(n=>n.supersedesEventId===note.eventId),ref=note.recordId?foundryRecord(note.recordId):null;
+  return `<article class="foundry-note ${foundryHuman(note.actorId)?'human':''} ${superseded?'is-superseded':''}"><small>${foundryHuman(note.actorId)?'You':'Author / imported note'} · ${esc(foundryStamp(note.recordedAt))}${superseded?' · revised below':''}${note.replyToEventId?' · reply':''}</small>${link&&ref?`<p><a href="${foundryHash(foundryTabFor(ref),ref.id)}">${esc(ref.title)}</a></p>`:''}<p>${esc(note.body)}</p>${!link&&!superseded?`<button type="button" class="ghost" data-foundry-reply="${esc(note.eventId)}">Reply</button>${foundryHuman(note.actorId)?` <button type="button" class="ghost" data-foundry-correct="${esc(note.eventId)}">Revise my note</button>`:''}`:''}</article>`;
+}
+function renderFoundryDiscussion(recordId){
+  const notes=foundry.data.notes.filter(n=>n.recordId===recordId);
+  return `<section class="foundry-discussion"><h4>${recordId?'Notes & discussion on this record':'Whole-story discussion'}</h4>${notes.map(n=>renderFoundryNote(n)).join('')||'<p class="foundry-status">No notes yet. Leave a thought, correction, question or direction for the next pass.</p>'}<form class="foundry-form" id="foundry-note" data-record="${esc(recordId||'')}"><label>Note<textarea name="body" required placeholder="What should we keep, change, explore or remember?">${esc(foundry.drafts['note-'+(recordId||'all')]||'')}</textarea></label><input type="hidden" name="supersedesEventId"><input type="hidden" name="replyToEventId"><span id="foundry-reply-label" class="foundry-status"></span><button type="submit" class="primary">Save note</button><div class="foundry-form-status" role="status"></div></form></section>`;
+}
+function renderFoundryProgress(){
+  const d=foundry.data,p=d.pipeline,chapters=foundryRecords().filter(r=>r.type==='chapter'),checkpoints=[...d.checkpoints,...foundryRecords().filter(r=>r.type==='checkpoint').map(r=>({label:r.title,summary:r.fields.summary||r.content||'',nextAction:r.fields.nextAction||'',recordedAt:r.recordedAt}))];
+  return `<div class="foundry-overview-grid"><div><div class="foundry-box"><h3>Continue from the saved work</h3><p><b>Latest written chapter:</b> ${p.lastWrittenChapter?esc(foundryLabel(p.lastWrittenChapter)):'None yet'}</p><p><b>Next chapter:</b> ${p.nextChapter?esc(foundryLabel(p.nextChapter)):'All planned chapters have prose'}</p>${p.staleChapterIds.length?`<p><b>Earlier revisions affect:</b> ${p.staleChapterIds.map(id=>esc(foundryRecord(id)?.title||id)).join(', ')}. Read these chapters again against the changed foundations.</p>`:''}<p><b>Unfinished prerequisites:</b> ${p.unresolvedPrerequisites.length?p.unresolvedPrerequisites.map(esc).join(', '):'None for the next chapter'}</p><p>Progress is saved after each authored package or chapter revision. On resumption, the author reads these checkpoints, current character states and your latest answers before continuing. No background writer is running.</p><button class="ghost" id="foundry-verify" type="button">Verify saved history</button> <button class="ghost" id="foundry-export" type="button">Export this writing room</button><p id="foundry-verify-result" class="foundry-form-status" role="status"></p></div><div class="foundry-box"><h3>Linear chapter sequence</h3>${chapters.map(c=>`<div class="foundry-progress-line"><a href="${foundryHash('chapters',c.id)}">${esc(foundryLabel(c))}</a><small>${esc(c.status)} · ${c.wordCount.toLocaleString()} words</small></div>`).join('')}</div></div><div><div class="foundry-box"><h3>Checkpoints</h3>${checkpoints.length?checkpoints.slice().reverse().map(c=>`<article class="foundry-note"><small>${esc(foundryStamp(c.recordedAt))}</small><h4>${esc(c.label)}</h4><p>${esc(c.summary)}</p>${c.nextAction?`<p><b>Next:</b> ${esc(c.nextAction)}</p>`:''}</article>`).join(''):'<p>Each imported package is already an atomic checkpoint. Additional handoff notes can be saved below.</p>'}<form class="foundry-form" id="foundry-checkpoint"><label>Checkpoint title<input name="label" required></label><label>Where we are<textarea name="summary" required></textarea></label><label>Next action<textarea name="nextAction" required></textarea></label><button class="primary" type="submit">Save checkpoint</button><div class="foundry-form-status" role="status"></div></form></div><details class="foundry-box foundry-sources"><summary>Package history &amp; source intake</summary>${d.packages.slice().reverse().map(p=>`<h4>${esc(p.packageId)}</h4><p>${esc(p.actorLabel)} · ${esc(foundryStamp(p.recordedAt))} · ${p.recordCount} records</p><code>${esc(p.sourceDigest)}</code>${p.sources.map(s=>`<p>${esc(s.label)}</p><span>${esc(s.path)}</span><code>${esc(s.sha256)}</code>`).join('')}`).join('')}</details></div></div>`;
+}
+async function foundrySave(form,kind,data){
+  const button=form.querySelector('button[type="submit"]'),status=form.querySelector('.foundry-form-status'),old=button.textContent;
+  button.disabled=true;button.textContent='Saving…';status.classList.remove('is-error');status.textContent='Saving to Wisdom Studio…';
+  // The key stays on this form across an ambiguous network failure. Exact retry is safe.
+  const signature=JSON.stringify({kind,data});if(form.dataset.requestBody!==signature){form.dataset.requestBody=signature;form.dataset.requestKey='browser-'+crypto.randomUUID();}
+  try{
+    const result=await foundryApi(foundryRoot(),{method:'POST',body:JSON.stringify({commands:[{schemaVersion:'hapa.story-foundry-command.v1',kind,idempotencyKey:form.dataset.requestKey,data}]})});
+    status.textContent='Saved. Your previous versions remain in history.';
+    const draftKey=form.dataset.draftKey;if(draftKey)delete foundry.drafts[draftKey];
+    await routeStoryFoundry(true);toast('Saved in the writing room');return result;
+  }catch(error){status.textContent=error.message;status.classList.add('is-error');}
+  finally{button.disabled=false;button.textContent=old;}
+}
+function bindFoundryBody(){
+  $('#foundry-filter')?.addEventListener('input',foundryFilterList);
+  $('#foundry-seed-filter')?.addEventListener('change',foundryFilterList);
+  const seedFilter=$('#foundry-seed-filter');if(seedFilter&&foundry.selected&&!foundryFeatured(foundryRecord(foundry.selected)))seedFilter.value='all';
+  foundryFilterList();
+  $('#foundry-revision')?.addEventListener('change',e=>{foundry.revision=e.target.value;$('#foundry-detail').innerHTML=renderFoundryDetail();bindFoundryBody();});
+  const answer=$('#foundry-answer');if(answer){const key='answer-'+foundry.detail.record.id;answer.dataset.draftKey=key;answer.elements.body.addEventListener('input',()=>{foundry.drafts[key]=answer.elements.body.value;});answer.addEventListener('submit',e=>{e.preventDefault();foundrySave(answer,'answer-added',{recordId:foundry.detail.record.id,body:answer.elements.body.value,questionRecordDigest:foundry.detail.record.recordDigest,supersedesEventId:foundry.detail.answers.at(-1)?.eventId||null});});}
+  const note=$('#foundry-note');if(note){const key='note-'+(note.dataset.record||'all');note.dataset.draftKey=key;note.elements.body.addEventListener('input',()=>{foundry.drafts[key]=note.elements.body.value;});note.addEventListener('submit',e=>{e.preventDefault();foundrySave(note,'note-added',{recordId:note.dataset.record||null,body:note.elements.body.value,supersedesEventId:note.elements.supersedesEventId.value||null,replyToEventId:note.elements.replyToEventId.value||null});});}
+  $$('[data-foundry-reply]').forEach(b=>b.addEventListener('click',()=>{note.elements.replyToEventId.value=b.dataset.foundryReply;note.elements.supersedesEventId.value='';$('#foundry-reply-label').textContent='Replying to the selected note';note.elements.body.focus();}));
+  $$('[data-foundry-correct]').forEach(b=>b.addEventListener('click',()=>{const item=foundry.data.notes.find(n=>n.eventId===b.dataset.foundryCorrect);note.elements.body.value=item.body;note.elements.supersedesEventId.value=item.eventId;note.elements.replyToEventId.value='';$('#foundry-reply-label').textContent='Saving a revision of your note';note.elements.body.focus();}));
+  $('#foundry-edit')?.addEventListener('submit',e=>{e.preventDefault();const form=e.target,original=foundry.detail.record,r=Object.fromEntries(['id','type','title','content','status','order','fields','links'].map(k=>[k,original[k]]));r.title=form.elements.title.value;r.content=form.elements.content.value;r.status=form.elements.status.value;foundrySave(form,'record-revised',{record:r,expectedRecordDigest:original.recordDigest,reason:form.elements.reason.value});});
+  $('#foundry-checkpoint')?.addEventListener('submit',e=>{e.preventDefault();const f=e.target;foundrySave(f,'checkpoint-added',{label:f.elements.label.value,summary:f.elements.summary.value,nextAction:f.elements.nextAction.value,recordIds:[],expectedTailDigest:foundry.data.tail?.digest||null});});
+  $('#foundry-verify')?.addEventListener('click',async e=>{const b=e.target,s=$('#foundry-verify-result');b.disabled=true;s.textContent='Verifying immutable history…';try{const r=await foundryApi(foundryRoot()+'/replay');s.textContent=r.ok?`Verified ${r.eventCount} saved events. The writing room can be rebuilt from its history.`:'History verification found a problem. Preserve the records and inspect the export.';}catch(error){s.textContent=error.message;}finally{b.disabled=false;}});
+  $('#foundry-export')?.addEventListener('click',async e=>{const b=e.target,s=$('#foundry-verify-result');b.disabled=true;s.textContent='Preparing your writing-room export…';try{const r=await foundryApi(foundryRoot()+'/export'),blob=new Blob([JSON.stringify(r,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='story-foundry-'+foundry.project+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);s.textContent='Export prepared with all current records and immutable history.';}catch(error){s.textContent=error.message;}finally{b.disabled=false;}});
+}
