@@ -2,7 +2,7 @@ import json
 import unittest
 import test_critique_journal as fixture
 from hapa_wisdom_studio.critique_cli import event_id,pin_requests
-from hapa_wisdom_studio.critique_journal import command,CritiqueJournalError,text_digest
+from hapa_wisdom_studio.critique_journal import command,CritiqueJournalError,text_digest,digest
 from hapa_wisdom_studio.critique_reader import JournalReader,blocks,chapters
 
 
@@ -67,6 +67,26 @@ class CritiqueReaderTests(unittest.TestCase):
     def test_cross_scope_chapter_and_snapshot_rejected(self):
         with self.assertRaises(CritiqueJournalError):self.reader.manifest(self.other,self.candidate_id)
         with self.assertRaises(CritiqueJournalError):self.reader.chapter(self.project,self.candidate_id,'chapter-99')
+
+    def test_exact_text_reassessment_evidence_resolves_only_unique_pinned_spans(self):
+        request=self.finding();request['kind']='reassessment-imported';request['idempotencyKey']='exact-text-reassessment'
+        d=request['data'];revision_id=event_id(self.project,'reader-revision')
+        d.update(manuscriptEventId=self.candidate_id,manuscriptSha256=text_digest(self.candidate),
+                 supersedesEventId=self.finding_id,responseEventIds=[self.response_id],revisionEventId=revision_id)
+        d['vector']['evidence']=[{'exact_text':'An evidenced candidate. 🌱'},
+                                 {'exact_text':'Absent source sentence.'},{'exact_text':'# '}]
+        d['source']['recordDigest']=digest(d['publicRecord'])
+        reassessment_id=self.store.append_batch(self.project,[request])['eventIds'][0]
+        before=self.db.all('SELECT * FROM critique_journal_events')
+        manifest=self.reader.manifest(self.project)
+        evidence=[a for a in manifest['annotations'] if a['findingEventId']==reassessment_id]
+        self.assertEqual(1,len(evidence))
+        anchor=evidence[0]
+        self.assertEqual('An evidenced candidate. 🌱',self.candidate[anchor['start']:anchor['end']])
+        self.assertEqual(revision_id,anchor['revisionEventId'])
+        self.assertEqual([self.response_id],anchor['responseEventIds'])
+        self.assertEqual(2,len(manifest['unlocatedEvidence']))
+        self.assertEqual(before,self.db.all('SELECT * FROM critique_journal_events'))
 
     def test_fenced_source_text_is_preserved_and_html_not_rendered_by_projection(self):
         text='# 01 Test\n\n```html\n<script>bad()</script>\n\nraw\n```\n\nLast paragraph.\n'

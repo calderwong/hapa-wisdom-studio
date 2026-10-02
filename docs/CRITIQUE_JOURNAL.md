@@ -88,6 +88,11 @@ Selecting an old assessment labels its manuscript and points to the available
 reassessment. Passage markers select evidence overlapping that exact paragraph.
 Evidence quotations without a unique location remain listed separately from
 unresolved revision references, with links back to their assessment.
+The reader recognizes the finalized wrappers' `exact_text` quotation field as
+well as `quote` and `exact_excerpt`. A marker is emitted only when the exact text
+occurs uniquely in the selected immutable manuscript. Reassessment evidence
+markers retain the persisted response and revision references. Ambiguous or
+missing quotations remain unlocated; no fuzzy alignment or success is inferred.
 Stable routes use
 `/#read-review/{projectId}/{manuscriptEventId}/{chapterId}/{cardId}/{findingEventId}/{blockId}`;
 trailing selections may be omitted. A direct reader route boots this workspace

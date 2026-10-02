@@ -77,7 +77,7 @@ class JournalReader:
         def evidence(value):
             if isinstance(value,dict):
                 for key,item in value.items():
-                    if key in {'quote','exact_excerpt','exact_baseline_excerpt','exact_baseline_evidence'} and isinstance(item,str) and item.strip():yield item
+                    if key in {'quote','exact_text','exact_excerpt','exact_baseline_excerpt','exact_baseline_evidence'} and isinstance(item,str) and item.strip():yield item
                     yield from evidence(item)
             elif isinstance(value,list):
                 for item in value:yield from evidence(item)
@@ -87,7 +87,7 @@ class JournalReader:
                 if data['manuscriptEventId']!=pin['eventId']:continue
                 for quote in dict.fromkeys(evidence([data['vector'],data['outputs']['preserve note']])):
                     if content.count(quote)==1:
-                        start=content.index(quote);annotate(data['cardId'],finding['eventId'],start,start+len(quote),'assessment-evidence','Exact evidence quoted by this assessment')
+                        start=content.index(quote);annotate(data['cardId'],finding['eventId'],start,start+len(quote),'assessment-evidence','Exact evidence quoted by this assessment',data['revisionEventId'],data['responseEventIds'])
                     else:unlocated.append({'cardId':data['cardId'],'findingEventId':finding['eventId'],'reason':'Quoted evidence did not resolve uniquely in this snapshot; no exact location claimed.'})
             for revision in (e for e in events if e['kind']=='revision-linked'):
                 data=revision['data'];after=data['manuscriptEventId']==pin['eventId'];before=data['baselineManuscriptEventId']==pin['eventId']
