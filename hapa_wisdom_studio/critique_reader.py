@@ -173,6 +173,29 @@ class JournalReader:
                     'authorReadthrough':review,'deliveryDocuments':bundle.get('deliveryDocuments',[])}
         return None
 
+    @staticmethod
+    def author_responses(events,pin):
+        if not pin:return None
+        for event in reversed(events):
+            if event['kind']!='source-document-pinned' or event['data']['documentRole']!='editorial-response-bundle' or event['data']['manuscriptEventId']!=pin['eventId']:continue
+            try:bundle=json.loads(event['data']['content'])
+            except (ValueError,TypeError):continue
+            if bundle.get('schemaVersion')!='hapa.editorial-response-bundle.v1' or bundle.get('manuscriptSha256')!=pin['data']['sha256']:continue
+            docs={d['path']:d for d in bundle.get('documents',[]) if text_digest(d['content'])==d['sha256']}
+            if not all(path in docs for path in ['SUMMARY.md','PRIORITIZED_PROPOSAL.md','RESPONSES.json','PROPOSALS.json']):continue
+            responses=json.loads(docs['RESPONSES.json']['content']);proposals=json.loads(docs['PROPOSALS.json']['content'])
+            registered=0
+            for response in events:
+                if response['kind']!='response-added':continue
+                try:receipt=json.loads(response['data']['rationale'])
+                except (ValueError,TypeError):continue
+                if isinstance(receipt,dict) and receipt.get('schemaVersion')=='hapa.editorial-author-response-receipt.v1' and receipt.get('sourceBundleEventId')==event['eventId']:registered+=1
+            return {'sourceBundleEventId':event['eventId'],'sourceBundleSha256':event['data']['sha256'],'manuscriptEventId':pin['eventId'],
+                    'authorship':'machine-authored','status':'responses-and-proposals-only; no revision or human acceptance',
+                    'registeredResponseCount':registered,'sourceResponseRecordCount':responses['response_count'],'dispositionCounts':responses['disposition_counts'],
+                    'summary':docs['SUMMARY.md'],'proposal':docs['PRIORITIZED_PROPOSAL.md'],'proposals':proposals['proposals']}
+        return None
+
     def manifest(self,project: str,manuscript_id: str|None=None) -> dict[str,Any]:
         events,pins,pin=self._context(project,manuscript_id)
         project_row=self.journal.db.one('SELECT id,name FROM projects WHERE id=?',(project,))
@@ -262,14 +285,17 @@ class JournalReader:
             timeline.append({'kind':'intended-narrative-draft','label':'Current full narrative draft; independent Card reviews','wordCount':narrative['narrativeWordCount'],'manuscriptEventId':narrative['manuscriptEventId'],'revisionLabel':narrative['revisionLabel']})
         summary={**summary,'assessmentsForSelectedRevision':sum(pin is not None and f['data']['manuscriptEventId']==pin['eventId'] for f in findings),
                  'assessedCardsForSelectedRevision':len({f['data']['cardId'] for f in findings if pin and f['data']['manuscriptEventId']==pin['eventId']}),
-                 'selectedRevisionOutstandingFindings':sum(pin is not None and f['data']['manuscriptEventId']==pin['eventId'] and not any(e['kind'] in {'response-added','decision-recorded'} and e['data']['findingEventId']==f['eventId'] for e in events) for f in findings),
+                 'selectedRevisionResponses':sum(e['kind']=='response-added' and by_id[e['data']['findingEventId']]['data']['manuscriptEventId']==pin['eventId'] for e in events) if pin else 0,
+                 'selectedRevisionMissingResponses':sum(pin is not None and f['data']['manuscriptEventId']==pin['eventId'] and not any(e['kind']=='response-added' and e['data']['findingEventId']==f['eventId'] for e in events) for f in findings),
+                 'selectedRevisionMissingHumanDecisions':sum(pin is not None and f['data']['manuscriptEventId']==pin['eventId'] and not any(e['kind']=='decision-recorded' and e['data']['findingEventId']==f['eventId'] for e in events) for f in findings),
+                 'selectedRevisionOutstandingFindings':sum(pin is not None and by_id[o['findingEventId']]['data']['manuscriptEventId']==pin['eventId'] for o in journal_projection['outstanding']),
                  'revisionLinks':sum(e['kind']=='revision-linked' for e in events),'exactPassageLinks':len(annotations),'unresolvedAnchors':len(unresolved)}
         return {'schemaVersion':'hapa.critique-reader.v1','projectId':project,'projectName':project_row['name'],
                 'manuscripts':summaries,'selectedManuscriptEventId':pin['eventId'] if pin else None,
                 'sha256':pin['data']['sha256'] if pin else None,'revisionLabel':pin['data']['revisionLabel'] if pin else None,
                 'viewedManuscript':viewed,
                 'chapters':sections,'annotations':annotations,'cards':cards,'unresolvedAnchors':unresolved,
-                'unlocatedEvidence':unlocated,'summary':summary,'editorialProposals':self.editorial_proposals(events,pin),
+                'authorResponses':self.author_responses(events,pin),'unlocatedEvidence':unlocated,'summary':summary,'editorialProposals':self.editorial_proposals(events,pin),
                 'previewEntry':preview,'preview':preview if pin and preview and pin['eventId']==preview['manuscriptEventId'] else None,
                 'narrativeDraftEntry':narrative,'narrativeDraft':narrative if pin and narrative and pin['eventId']==narrative['manuscriptEventId'] else None,
                 'readingTarget':target,'viewingIntendedDraft':bool(target and pin and target['manuscriptEventId']==pin['eventId']),'historyTimeline':timeline,

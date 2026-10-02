@@ -312,3 +312,28 @@ The UI can lazily retrieve the complete immutable JSON packet and public report
 through authenticated journal event GETs. Current-version coverage and outstanding
 responses are separate from historical totals; responses and explicit human
 accept/reject/defer decisions still use the canonical append writer.
+
+A finalized machine author-response delivery uses the `editorial-response-bundle`
+role on the same source-document kind. `hapa.editorial-response-bundle.v1` retains
+exact public JSON/Markdown documents, per-document hashes and manuscript binding.
+Build scripts can remain source-file hash references rather than UI content.
+The summary and consolidated proposal remain source documents with unperformed
+edits; importing them creates no applied revision, reassessment or human decision.
+
+Each individual `response-added` event carries a typed public
+`hapa.editorial-author-response-receipt.v1` rationale. The canonical writer checks
+its exact source record/digest, actual finding, Card/contract pins, manuscript,
+disposition, substantive rationale and unexecuted/unaccepted status. The source
+bundle participates in replay lineage. Machine response receipts cannot be
+attributed to the authenticated human operator or used as human decision events.
+Null registration IDs in original source documents remain unchanged; returned
+journal response IDs are separate canonical receipts.
+
+The reader exposes saved machine responses beside their exact current critiques,
+with the readable summary/proposal and immutable full source bundle. Registered
+response counts derive from events, separately from source-document record counts.
+Missing responses, missing human decisions and outstanding findings are distinct
+current-version measures. A response alone does not close a finding: a finding
+remains outstanding when either its response or its explicit human decision is
+missing, matching the existing canonical journal projection. Human action
+decisions still do not accept manuscript prose or record literary test results.

@@ -174,12 +174,26 @@ class CritiqueJournal:
             manuscript = self._reference(project_id, data["manuscriptEventId"], {"manuscript-pinned"})
             if manuscript["data"]["sha256"] != data["manuscriptSha256"]:
                 raise CritiqueJournalError("Supporting document manuscript binding mismatch")
-            if data["documentRole"] not in {"source-notes-and-author-readthrough", "critique-packet", "critique-report"}:
+            if data["documentRole"] not in {"source-notes-and-author-readthrough", "critique-packet", "critique-report", "editorial-response-bundle"}:
                 raise CritiqueJournalError("Unknown supporting document role")
             text(data["sourceLabel"], "sourceLabel", 500)
             text(data["content"], "supporting document content", 16 * 1024 * 1024)
             if text_digest(data["content"]) != data["sha256"]:
                 raise CritiqueJournalError("Supporting document digest mismatch")
+            if data['documentRole']=='editorial-response-bundle':
+                bundle=json_load(data['content'],{});docs=bundle.get('documents',[])
+                if bundle.get('schemaVersion')!='hapa.editorial-response-bundle.v1' or bundle.get('authorship')!='machine-authored' or bundle.get('manuscriptSha256')!=data['manuscriptSha256'] or not isinstance(docs,list):
+                    raise CritiqueJournalError('Invalid public machine response bundle')
+                paths=[]
+                for doc in docs:
+                    exact(doc,{'path','content','sha256'},'response source document');text(doc['path'],'document.path',500)
+                    if not isinstance(doc['content'],str) or text_digest(doc['content'])!=doc['sha256']:raise CritiqueJournalError('Response source document digest mismatch')
+                    if doc['path'].endswith('.json'):public_material(json_load(doc['content'],{}))
+                    paths.append(doc['path'])
+                if len(paths)!=len(set(paths)) or not {'SUMMARY.md','PRIORITIZED_PROPOSAL.md','RESPONSES.json','PROPOSALS.json'}<=set(paths):raise CritiqueJournalError('Machine response bundle documents incomplete or duplicated')
+                by_path={d['path']:d for d in docs}
+                for path,key in [('RESPONSES.json','responses'),('PROPOSALS.json','proposals')]:
+                    if not isinstance(json_load(by_path[path]['content'],{}).get(key),list):raise CritiqueJournalError('Invalid machine response/proposal source records')
         elif kind == "reading-target-selected":
             exact(data, {"manuscriptEventId", "manuscriptSha256", "narrativeWordCount", "wordCountMethod",
                          "stage", "summary", "rationale", "supersedesEventId"}, kind)
@@ -288,6 +302,29 @@ class CritiqueJournal:
             finding = self._reference(project_id, data["findingEventId"], {"assessment-imported", "assessment-corrected", "reassessment-imported"})
             text(data["summary"], "summary")
             text(data["rationale"], "rationale")
+            receipt=json_load(data['rationale'],{})
+            if isinstance(receipt,dict) and receipt.get('schemaVersion')=='hapa.editorial-author-response-receipt.v1':
+                if kind!='response-added' or actor==HUMAN or receipt.get('authorship')!='machine-authored':
+                    raise CritiqueJournalError('Typed machine responses cannot be human decisions or attributed to the human operator')
+                bundle=self._reference(project_id,receipt.get('sourceBundleEventId'),{'source-document-pinned'})['data']
+                if bundle['documentRole']!='editorial-response-bundle' or bundle['sha256']!=receipt.get('sourceBundleSha256') or bundle['manuscriptEventId']!=finding['data']['manuscriptEventId'] or bundle['manuscriptSha256']!=finding['data']['manuscriptSha256']:
+                    raise CritiqueJournalError('Machine response bundle binding mismatch')
+                payload=json_load(bundle['content'],{})
+                if payload.get('schemaVersion')!='hapa.editorial-response-bundle.v1' or payload.get('manuscriptSha256')!=finding['data']['manuscriptSha256']:raise CritiqueJournalError('Machine response bundle schema/manuscript mismatch')
+                document=next((d for d in payload.get('documents',[]) if d.get('path')==receipt.get('sourceDocumentPath')),None)
+                if not document or text_digest(document['content'])!=document['sha256'] or document['sha256']!=receipt.get('sourceDocumentSha256'):
+                    raise CritiqueJournalError('Machine response source document digest mismatch')
+                records=json_load(document['content'],{}).get('responses',[]);index=receipt.get('sourceRecordIndex')
+                if type(index)!=int or not 0<=index<len(records):raise CritiqueJournalError('Machine response record outside its source')
+                record=records[index]
+                if digest(record)!=receipt.get('sourceRecordDigest') or record.get('actual_finding_event_id')!=finding['eventId'] or record.get('card_id')!=finding['data']['cardId'] or record.get('manuscript_sha256')!=finding['data']['manuscriptSha256'] or record.get('author_response')!=receipt.get('publicResponse'):
+                    raise CritiqueJournalError('Machine response record/finding binding mismatch')
+                binding=record.get('card_binding',{});source=record.get('source',{})
+                if binding.get('card_revision_id')!=finding['data']['cardRevisionId'] or binding.get('output_contract_digest')!=finding['data']['outputContractDigest'] or binding.get('source_digest_as_recorded')!=finding['data']['cardSourceDigest'] or source.get('packet_sha256')!=finding['data']['source']['sha256'] or source.get('record_canonical_sha256')!=finding['data']['source']['recordDigest']:
+                    raise CritiqueJournalError('Machine response Card/assessment source mismatch')
+                response=record['author_response']
+                if receipt.get('basisManuscriptEventId')!=finding['data']['manuscriptEventId'] or receipt.get('basisManuscriptSha256')!=finding['data']['manuscriptSha256'] or receipt.get('disposition')!=response.get('disposition') or receipt.get('rationale')!=response.get('rationale') or response.get('authorship')!='machine-authored' or response.get('revision_executed') is not False or response.get('human_decision') is not False or response.get('formal_gain_accepted') is not False or response.get('candidate_sha256') is not None:
+                    raise CritiqueJournalError('Machine response must retain its unexecuted, unaccepted public rationale')
             if data["supersedesEventId"]:
                 previous = self._reference(project_id, data["supersedesEventId"], {kind})
                 if previous["data"]["findingEventId"] != finding["eventId"]:
@@ -431,6 +468,8 @@ class CritiqueJournal:
                                      "supersedesEventId", "revisionEventId", "responseEventId"]]
         wrapper=d.get('source',{}).get('wrapper',{})
         references=([wrapper[k] for k in ['packetEventId','reportEventId'] if wrapper.get(k)]+wrapper.get('priorReviewEventIds',[])) if isinstance(wrapper,dict) else []
+        receipt=json_load(d.get('rationale',''),{})
+        if isinstance(receipt,dict) and receipt.get('schemaVersion')=='hapa.editorial-author-response-receipt.v1':references += [receipt['sourceBundleEventId']]
         return [v for v in values if v] + d.get("findingEventIds", []) + d.get("responseEventIds", [])+references
 
     def projection(self, project_id: str) -> dict[str, Any]:
