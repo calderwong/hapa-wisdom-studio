@@ -1,8 +1,9 @@
 import json
 import unittest
+import copy
 import test_critique_journal as fixture
 from hapa_wisdom_studio.critique_cli import event_id,pin_requests
-from hapa_wisdom_studio.critique_journal import command,CritiqueJournalError,text_digest,digest
+from hapa_wisdom_studio.critique_journal import command,CritiqueJournalError,text_digest,digest,HUMAN
 from hapa_wisdom_studio.critique_reader import JournalReader,blocks,chapters,evidence_locations
 
 
@@ -42,6 +43,44 @@ class CritiqueReaderTests(unittest.TestCase):
         anchor['manuscript_sha256']='a'*64
         self.assertEqual('source-mismatch',list(evidence_locations(anchor,content,text_digest(content)))[0][3])
         self.assertEqual('ambiguous',list(evidence_locations({'quote':'Same.'},content,text_digest(content)))[0][3])
+
+    def test_machine_response_keeps_human_decision_pending_and_preserves_source(self):
+        finding=self.finding();finding['idempotencyKey']='responded-candidate'
+        d=finding['data'];d.update(manuscriptEventId=self.candidate_id,manuscriptSha256=text_digest(self.candidate))
+        fid=self.store.append_batch(self.project,[finding])['eventIds'][0]
+        public={'authorship':'machine-authored','disposition':'retain','rationale':'Keep this strength; testing remains unperformed.',
+                'proposal_labels':[],'revision_executed':False,'candidate_sha256':None,'human_decision':False,'formal_gain_accepted':False}
+        record={'actual_finding_event_id':fid,'card_id':d['cardId'],'manuscript_sha256':d['manuscriptSha256'],'author_response':public,
+                'card_binding':{'card_revision_id':d['cardRevisionId'],'output_contract_digest':d['outputContractDigest'],'source_digest_as_recorded':d['cardSourceDigest']},
+                'source':{'packet_sha256':d['source']['sha256'],'record_canonical_sha256':d['source']['recordDigest']}}
+        sources={'RESPONSES.json':json.dumps({'responses':[record],'response_count':1,'disposition_counts':{'retain':1}}),
+                 'PROPOSALS.json':json.dumps({'proposals':[]}), 'SUMMARY.md':'Machine response; no revision.', 'PRIORITIZED_PROPOSAL.md':'No proposed edit applied.'}
+        documents=[{'path':path,'content':content,'sha256':text_digest(content)} for path,content in sources.items()]
+        bundle=json.dumps({'schemaVersion':'hapa.editorial-response-bundle.v1','manuscriptSha256':d['manuscriptSha256'],'authorship':'machine-authored','documents':documents})
+        doc=command('source-document-pinned','response-bundle',{'manuscriptEventId':self.candidate_id,'manuscriptSha256':d['manuscriptSha256'],
+                    'documentRole':'editorial-response-bundle','sourceLabel':'Public machine fixture','content':bundle,'sha256':text_digest(bundle)})
+        bid=self.store.append_batch(self.project,[doc])['eventIds'][0]
+        self.assertEqual(0,self.reader.manifest(self.project)['authorResponses']['registeredResponseCount'])
+        receipt={'schemaVersion':'hapa.editorial-author-response-receipt.v1','authorship':'machine-authored','disposition':'retain','rationale':public['rationale'],'publicResponse':public,
+                 'basisManuscriptEventId':self.candidate_id,'basisManuscriptSha256':d['manuscriptSha256'], 'sourceBundleEventId':bid,'sourceBundleSha256':text_digest(bundle),
+                 'sourceDocumentPath':'RESPONSES.json','sourceDocumentSha256':text_digest(sources['RESPONSES.json']),'sourceRecordIndex':0,'sourceRecordDigest':digest(record)}
+        response=command('response-added','machine-response',{'findingEventId':fid,'summary':'Machine retain response; human decision pending.','rationale':json.dumps(receipt),'supersedesEventId':None})
+        rid=self.store.append_batch(self.project,[response])['eventIds'][0]
+        self.assertEqual(1,self.store.append_batch(self.project,[response])['deduplicated'])
+        m=self.reader.manifest(self.project)
+        self.assertEqual(1,m['authorResponses']['registeredResponseCount']);self.assertEqual(sources['SUMMARY.md'],m['authorResponses']['summary']['content'])
+        self.assertEqual(1,m['summary']['selectedRevisionResponses']);self.assertEqual(0,m['summary']['selectedRevisionMissingResponses'])
+        self.assertEqual(1,m['summary']['selectedRevisionMissingHumanDecisions']);self.assertEqual(1,m['summary']['selectedRevisionOutstandingFindings'])
+        bad=copy.deepcopy(response);bad['idempotencyKey']='wrong-source-response';receipt['disposition']='accept';bad['data']['rationale']=json.dumps(receipt)
+        with self.assertRaises(CritiqueJournalError):self.store.append_batch(self.project,[bad])
+        bad=copy.deepcopy(response);bad['idempotencyKey']='wrong-human-attribution'
+        with self.assertRaises(CritiqueJournalError):self.store.append_batch(self.project,[bad],actor=HUMAN)
+        decision=command('decision-recorded','actual-human-defer',{'findingEventId':fid,'summary':'Fixture human choice','rationale':'Defer the proposed action.',
+                         'supersedesEventId':None,'decision':'defer','responseEventId':rid})
+        self.store.append_batch(self.project,[decision],actor=HUMAN)
+        self.assertEqual(0,self.reader.manifest(self.project)['summary']['selectedRevisionOutstandingFindings'])
+        self.assertTrue(self.store.replay(self.project)['ok'])
+        self.assertEqual(bundle,self.store.get(self.project,bid)['data']['content'])
 
     def test_independent_candidate_keeps_prior_reference_without_fake_revision_chain(self):
         request=self.finding();request['idempotencyKey']='independent-candidate'
