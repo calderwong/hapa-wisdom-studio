@@ -70,15 +70,14 @@ def journal_index_extension(source: str) -> str:
 def index_extension(source: str) -> str:
     source=journal_index_extension(source)
     if 'id="view-read-review"' in source:
-        if 'id="story-review-editorial"' not in source:
-            marker='        <div class="story-review-grid">'
-            if source.count(marker)!=1:raise ValueError('Runtime reader editorial marker changed')
-            source=source.replace(marker,'        <section id="story-review-editorial" class="reader-editorial" aria-label="Unapplied editorial proposals" hidden></section>\n'+marker)
-        return source
+        start=source.index('      <section class="view story-review" id="view-read-review"')
+        end=source.index('\n      </section>',start)+len('\n      </section>')
+        source=source[:start]+(ROOT/'web/story-review-panel.html').read_text().rstrip()+source[end:]
+        return source.replace('Read &amp; review</button>','Read current draft</button>')
     panel=(ROOT/'web/story-review-panel.html').read_text()
     edits=[
         ('  <link rel="stylesheet" href="/critique-journal.css">','  <link rel="stylesheet" href="/critique-journal.css">\n  <link rel="stylesheet" href="/story-review.css">'),
-        ('      <div class="rail-note">','      <button class="nav-item story-review-nav" type="button" data-view="read-review" aria-controls="view-read-review"><span aria-hidden="true">R</span>Read &amp; review</button>\n      <div class="rail-note">'),
+        ('      <div class="rail-note">','      <button class="nav-item story-review-nav" type="button" data-view="read-review" aria-controls="view-read-review"><span aria-hidden="true">R</span>Read current draft</button>\n      <div class="rail-note">'),
         ('      <section class="view active" id="view-studio"',panel+'\n      <section class="view active" id="view-studio"'),
         ('        <article class="provider-panel"','        <div class="story-project-entry" id="story-project-entry"><b>Read manuscripts with their Wisdom review</b><p>Loading pinned projects…</p></div>\n        <article class="provider-panel"'),
         ('  <script src="/critique-journal.js" defer></script>','  <script src="/critique-journal.js" defer></script>\n  <script src="/story-review.js" defer></script>'),

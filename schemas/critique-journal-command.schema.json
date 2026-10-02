@@ -25,7 +25,8 @@
         "response-added",
         "action-proposed",
         "decision-recorded",
-        "revision-linked"
+        "revision-linked",
+        "reading-target-selected"
       ]
     },
     "idempotencyKey": {
@@ -177,6 +178,22 @@
         "properties": {
           "data": {
             "$ref": "#/$defs/revision-linked"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "reading-target-selected"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/reading-target-selected"
           }
         }
       }
@@ -1235,6 +1252,60 @@
               }
             }
           }
+        }
+      }
+    },
+    "reading-target-selected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manuscriptEventId",
+        "manuscriptSha256",
+        "narrativeWordCount",
+        "wordCountMethod",
+        "stage",
+        "summary",
+        "rationale",
+        "supersedesEventId"
+      ],
+      "properties": {
+        "manuscriptEventId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "manuscriptSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "narrativeWordCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "wordCountMethod": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "stage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "supersedesEventId": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
       }
     }

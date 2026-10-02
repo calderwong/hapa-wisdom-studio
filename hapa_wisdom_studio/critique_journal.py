@@ -21,7 +21,7 @@ EVENT = "hapa.critique-journal-event.v1"
 PROJECTION = "hapa.critique-journal-projection.v1"
 HUMAN = "human:authenticated-operator"
 KINDS = {"catalog-pinned", "manuscript-pinned", "assessment-imported", "assessment-corrected", "response-added",
-         "decision-recorded", "action-proposed", "revision-linked", "reassessment-imported"}
+         "decision-recorded", "action-proposed", "revision-linked", "reassessment-imported", "reading-target-selected"}
 ARTIFACTS = {"Diagnosis", "priority score", "one recommended action", "preserve note", "success test"}
 AUTHORITY = {"owner": "hapa-wisdom-studio", "custody": "local-append-only-sqlite",
              "cardBoundary": "immutable-pin-of-source-owned-card-revision",
@@ -169,6 +169,18 @@ class CritiqueJournal:
             text(data["content"], "manuscript content", 16 * 1024 * 1024)
             if text_digest(data["content"]) != data["sha256"]:
                 raise CritiqueJournalError("Manuscript snapshot digest mismatch")
+        elif kind == "reading-target-selected":
+            exact(data, {"manuscriptEventId", "manuscriptSha256", "narrativeWordCount", "wordCountMethod",
+                         "stage", "summary", "rationale", "supersedesEventId"}, kind)
+            manuscript = self._reference(project_id, data["manuscriptEventId"], {"manuscript-pinned"})
+            if manuscript["data"]["sha256"] != data["manuscriptSha256"]:
+                raise CritiqueJournalError("Reading target manuscript binding mismatch")
+            if isinstance(data["narrativeWordCount"], bool) or not isinstance(data["narrativeWordCount"], int) or data["narrativeWordCount"] < 1:
+                raise CritiqueJournalError("Reading target requires a positive attributed narrative word count")
+            for field in ["wordCountMethod", "stage", "summary", "rationale"]:
+                text(data[field], field)
+            if data["supersedesEventId"]:
+                self._reference(project_id, data["supersedesEventId"], {kind})
         elif kind in {"assessment-imported", "assessment-corrected", "reassessment-imported"}:
             exact(data, {"cardId", "cardRevisionId", "cardSourceDigest", "cardSnapshotDigest", "catalogEventId",
                          "outputContractDigest", "manuscriptEventId", "manuscriptSha256", "assessmentId",
@@ -312,6 +324,10 @@ class CritiqueJournal:
                 raise CritiqueJournalError("Idempotency key already binds different content/actor", "critique_idempotency_conflict", 409)
             return json_load(existing["payload_json"], {}), False
         self._validate(project_id, request["kind"], request["data"], actor)
+        if request["kind"] == "reading-target-selected":
+            previous = next((e for e in reversed(self.events(project_id)) if e["kind"] == request["kind"]), None)
+            if request["data"]["supersedesEventId"] != (previous["eventId"] if previous else None):
+                raise CritiqueJournalError("Reading target must reference the previous target selection")
         tail = cx.execute("SELECT sequence,event_digest FROM critique_journal_events WHERE project_id=? ORDER BY sequence DESC LIMIT 1", (project_id,)).fetchone()
         event_id = "critique-" + digest({"project": project_id, "key": request["idempotencyKey"]})[:32]
         event = {"schemaVersion": EVENT, "eventId": event_id, "projectId": project_id,
@@ -420,6 +436,8 @@ class CritiqueJournal:
                             "reassessments": sum(e["kind"] == "reassessment-imported" for e in events),
                             "outstandingFindings": len(outstanding)},
                 "items": items, "outstanding": outstanding,
+                "readingTarget": next(({"eventId":e["eventId"],"actorId":e["actorId"],"recordedAt":e["recordedAt"],**e["data"]}
+                                        for e in reversed(events) if e["kind"] == "reading-target-selected"), None),
                 "manuscripts": [{"eventId": e["eventId"], "revisionLabel": e["data"]["revisionLabel"], "sha256": e["data"]["sha256"]} for e in events if e["kind"] == "manuscript-pinned"],
                 "tail": {"sequence": events[-1]["sequence"], "digest": events[-1]["eventDigest"]} if events else None}
 

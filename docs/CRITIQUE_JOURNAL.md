@@ -66,6 +66,28 @@ fixture stores and are explicitly labeled as tests.
 
 ## Surfaces
 
+**Read the current draft** defaults to a project-scoped intended reading target.
+`reading-target-selected` is an additive command kind in the existing append-only
+journal, naming the exact manuscript pin/hash, attributed narrative word count,
+count method, stage and rationale. It never accepts prose or canon. Actor and
+selection history are retained; a later selection references the previous one.
+No SQL migration or mutable preference row is needed. A later manuscript pin or
+proposal does not move the target. Existing projects without a selection remain
+explicitly unselected and retain their prior snapshot fallback.
+
+The persistent **Intended reading draft** banner shows revision, length, stage
+and whether the current view is that target or a historical/other snapshot. A
+compact actual-event timeline distinguishes initial draft, initial reviews,
+rewritten target, reassessments and unapplied alternatives. Historical snapshot
+selection preserves the target; returning to the current draft and sidebar entry
+use the target. Reading intent is separate from human approval and canon.
+
+Readable chapter text stays primary. Wisdom/critique and exact chapter notes /
+references occupy the side panel; prose citation buttons link to those pinned
+notes. Missing source aliases remain explicit rather than opening guessed files.
+Optional trailing `/{referenceAlias}` on a reader deep link recovers the notes
+selection on reload. Full record counters and provenance remain expandable.
+
 **Read & review** is the unified manuscript workspace. Its visible Studio project
 entry opens the exact pinned manuscript chapter by chapter beside its source
 Cards, five assessment outputs, response rationale and immutable history. Revision

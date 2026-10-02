@@ -81,7 +81,9 @@ class JournalReader:
 
     def _context(self,project: str,manuscript_id: str|None):
         events=self.journal.events(project);pins=[e for e in events if e['kind']=='manuscript-pinned']
-        pin=next((e for e in pins if e['eventId']==manuscript_id),None) if manuscript_id else (pins[-1] if pins else None)
+        target=next((e for e in reversed(events) if e['kind']=='reading-target-selected'),None)
+        selected=manuscript_id or (target['data']['manuscriptEventId'] if target else None)
+        pin=next((e for e in pins if e['eventId']==selected),None) if selected else (pins[-1] if pins else None)
         if manuscript_id and pin is None:raise CritiqueJournalError('Manuscript snapshot outside this project','critique_scope_unknown',404)
         if pin and text_digest(pin['data']['content'])!=pin['data']['sha256']:raise CritiqueJournalError('Manuscript snapshot digest mismatch','critique_source_mismatch',409)
         return events,pins,pin
@@ -149,7 +151,20 @@ class JournalReader:
             section['anchorCount']=sum(section['start']<=a['start']<section['end'] for a in annotations)
         summaries=[{'eventId':e['eventId'],'revisionLabel':e['data']['revisionLabel'],'sha256':e['data']['sha256'],
                     'chapterCount':sum(not c['frontMatter'] for c in chapters(e['data']['content']))} for e in pins]
-        summary=self.journal.projection(project)['summary']
+        journal_projection=self.journal.projection(project);summary=journal_projection['summary']
+        target=journal_projection['readingTarget'];target_pin=by_id.get(target['manuscriptEventId']) if target else None
+        if target:
+            target={**target,'revisionLabel':target_pin['data']['revisionLabel'],'chapterCount':sum(not c['frontMatter'] for c in chapters(target_pin['data']['content'])),'authority':'reading-intent-only; no approval or canon acceptance'}
+        initial=pins[0] if pins else None
+        timeline=[]
+        if initial:
+            timeline.append({'kind':'initial-draft','label':'Initial short draft','revisionLabel':initial['data']['revisionLabel'],'manuscriptEventId':initial['eventId']})
+            timeline.append({'kind':'initial-critiques','label':'Initial Wisdom reviews','count':sum(f['kind']=='assessment-imported' for f in findings),'manuscriptEventId':initial['eventId']})
+        if target:
+            timeline.append({'kind':'intended-draft','label':'Rewritten and expanded reading draft','revisionLabel':target['revisionLabel'],'wordCount':target['narrativeWordCount'],'manuscriptEventId':target['manuscriptEventId']})
+            timeline.append({'kind':'reassessments','label':'Reviews of the expanded draft','count':sum(f['kind']=='reassessment-imported' and f['data']['manuscriptEventId']==target['manuscriptEventId'] for f in findings),'manuscriptEventId':target['manuscriptEventId']})
+            proposals=self.editorial_proposals(events,target_pin)
+            timeline.append({'kind':'unapplied-proposals','label':'Unapplied editorial proposals','count':sum(len(p['alternatives']) for p in proposals),'manuscriptEventId':target['manuscriptEventId']})
         summary={**summary,'assessmentsForSelectedRevision':sum(pin is not None and f['data']['manuscriptEventId']==pin['eventId'] for f in findings),
                  'revisionLinks':sum(e['kind']=='revision-linked' for e in events),'exactPassageLinks':len(annotations),'unresolvedAnchors':len(unresolved)}
         return {'schemaVersion':'hapa.critique-reader.v1','projectId':project,'projectName':project_row['name'],
@@ -157,6 +172,7 @@ class JournalReader:
                 'sha256':pin['data']['sha256'] if pin else None,'revisionLabel':pin['data']['revisionLabel'] if pin else None,
                 'chapters':sections,'annotations':annotations,'cards':cards,'unresolvedAnchors':unresolved,
                 'unlocatedEvidence':unlocated,'summary':summary,'editorialProposals':self.editorial_proposals(events,pin),
+                'readingTarget':target,'viewingIntendedDraft':bool(target and pin and target['manuscriptEventId']==pin['eventId']),'historyTimeline':timeline,
                 'status':'pinned-private-review-snapshot' if pin else 'no-journal-manuscript',
                 'acceptedHeadMutationPerformed':False,'readModelRebuiltFromEvents':True}
 
