@@ -2,11 +2,11 @@
 const critiqueState = {project:null, projection:null, card:null, finding:null, detail:null, pending:null, load:0};
 const critiquePretty = value => typeof value === 'string' ? value : JSON.stringify(value, null, 2);
 const critiqueRoot = () => `/v1/projects/${encodeURIComponent(critiqueState.project)}/critique-journal`;
-const critiqueLink = (card, event='') => `#critique/${encodeURIComponent(critiqueState.project)}/${encodeURIComponent(card)}/${encodeURIComponent(event)}`;
+const critiqueLink = (card, event='') => `#${location.hash.startsWith('#journal/')?'journal':'critique'}/${encodeURIComponent(critiqueState.project)}/${encodeURIComponent(card)}/${encodeURIComponent(event)}`;
 const critiqueStatus = message => { $('#critique-status').textContent = message; };
 function critiqueParts() {
   const parts = location.hash.slice(1).split('/');
-  try { return parts[0] === 'critique' ? parts.slice(1).map(decodeURIComponent) : []; } catch { return []; }
+  try { return ['critique','journal'].includes(parts[0]) ? parts.slice(1).map(decodeURIComponent) : []; } catch { return []; }
 }
 async function loadCritiqueProjects() {
   try {
@@ -108,6 +108,7 @@ async function appendCritiqueResponse(event) {
 async function routeCritiqueLink() {
   const [project,card,finding] = critiqueParts();
   if(!project) return;
+  if(typeof openStoryReviewCritique==='function'&&await openStoryReviewCritique(project,card,finding))return;
   $('[data-view="lineage"]')?.click();
   if(critiqueState.project!==project) { critiqueState.project=project; $('#critique-project').value=project; await loadCritiqueJournal(); }
   else if(card) await openCritiqueCard(card,finding);
@@ -124,6 +125,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
     try { const result=await api(`${critiqueRoot()}/replay`,{cache:'no-store'}); critiqueStatus(result.ok ? `${result.eventCount} events replayed and verified.` : `Replay found invalid events: ${result.failures.join(', ')}`); }
     catch(error) { critiqueStatus(`Replay unavailable: ${error.message}`); } finally {button.disabled=false;}
   });
+  if(critiqueParts().length&&typeof openStoryReviewCritique==='function'&&await openStoryReviewCritique(...critiqueParts()))return;
   await loadCritiqueProjects(); await routeCritiqueLink();
 });
 window.addEventListener('hashchange',routeCritiqueLink);

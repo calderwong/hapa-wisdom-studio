@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import tempfile
 from datetime import datetime, timezone
@@ -89,10 +90,18 @@ def index_extension(source: str) -> str:
 
 
 def app_extension(source: str) -> str:
-    if 'await bootStoryReview(); return;' not in source:
+    previous="  if (typeof bootStoryReview === 'function' && location.hash.startsWith('#read-review/')) { await bootStoryReview(); return; }"
+    current="  if (typeof bootStoryReview === 'function' && await bootStoryReview()) return;"
+    if previous in source:source=source.replace(previous,current)
+    elif current not in source:
         old='  bindNavigation(); bindForms();\n'
         if source.count(old)!=1:raise ValueError('Runtime boot marker changed')
-        source=source.replace(old,old+"  if (typeof bootStoryReview === 'function' && location.hash.startsWith('#read-review/')) { await bootStoryReview(); return; }\n")
+        source=source.replace(old,old+current+'\n')
+    old="await refreshAll();focusSoon($$('.project-row')"
+    new="if(typeof openStoryReviewProject==='function'&&await openStoryReviewProject(state.projectId))return;"+old
+    if new not in source:
+        if source.count(old)!=1:raise ValueError('Runtime project-entry marker changed')
+        source=source.replace(old,new)
     if "typeof updateStoryReviewSidebar === 'function'" not in source:
         start=source.index('function updateActiveProject(){');end=source.index('\n',start)
         line=source[start:end]
@@ -102,8 +111,11 @@ def app_extension(source: str) -> str:
 
 
 def files(package: Path, web: Path) -> dict[Path, bytes]:
+    index=index_extension((web/'index.html').read_text())
+    for asset in ['app.js','story-review.js','story-review.css','critique-journal.js']:
+        index=re.sub(r'"/'+re.escape(asset)+r'(?:\?[^"]*)?"','"/'+asset+'?v=reader-clarity-1"',index)
     changes = {package / 'server.py': server_extension((package/'server.py').read_text()).encode(),
-               web / 'index.html': index_extension((web/'index.html').read_text()).encode(),
+               web / 'index.html': index.encode(),
                web / 'app.js': app_extension((web/'app.js').read_text()).encode()}
     for name in ['critique_journal.py','critique_cli.py','critique_reader.py']:
         changes[package/name]=(ROOT/'hapa_wisdom_studio'/name).read_bytes()

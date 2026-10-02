@@ -213,3 +213,29 @@ replay, scope/source mismatches, correction and reassessment supersession,
 linked manuscript diffs, bearer versus browser human authority, CSRF rejection,
 manual-response persistence, and dry-run isolation. Native separate-tab QA checks
 160-card coverage, source/vector inspection, deep-link reload and saved response.
+
+## Manuscript entry and original/current evidence
+
+The default entry for a project with an intended reading target opens its chapter
+text without selecting a Card. Review controls and source machinery remain
+secondary, and the sidebar distinguishes readable immutable journal snapshots
+from native manuscript records. A legacy `#critique/{project}/{card}/{finding}`
+link preserves its selected finding while opening the intended reading manuscript
+with a labeled source-context panel. `#journal/...` retains explicit access to
+the full journal record.
+
+Authenticated GET `/reader/comparisons/{findingEventId}` is a replayable read
+model only. It walks assessment supersession to the original critique, labels
+the selected assessment's actual manuscript, and returns exact original quotes,
+unique source locations and surrounding context. Only a unique unchanged exact
+quote in the current reading target is labeled a direct retained match. Existing
+revision-linked passage pairs remain related current context with replacement
+alignment explicitly unclaimed. Missing or ambiguous quote locations never gain
+fabricated links. No durable event, native manuscript, acceptance or word count
+changes when this projection is read.
+
+An optional eighth hash field identifies `initial-reviews`, `reassessments`,
+`proposals` or an explicitly opened `wisdom` panel. Timeline entries therefore
+open distinct original-draft, initial-assessment, rewritten-draft, reassessment
+and unapplied-proposal destinations. Earlier deep links remain readable. These
+are local display states, not approvals or new draft selections.

@@ -121,6 +121,40 @@ class CritiqueReaderTests(unittest.TestCase):
         self.assertEqual(2,len(manifest['unlocatedEvidence']))
         self.assertEqual(before,self.db.all('SELECT * FROM critique_journal_events'))
 
+    def test_original_current_comparison_keeps_exact_evidence_and_does_not_infer_replacement(self):
+        before=self.db.all('SELECT * FROM critique_journal_events')
+        comparison=self.reader.comparison(self.project,self.finding_id)
+        self.assertEqual(self.manuscript_id,comparison['assessedVersion']['manuscriptEventId'])
+        self.assertEqual(self.candidate_id,comparison['current']['manuscriptEventId'])
+        evidence=comparison['originalEvidence'][0]
+        self.assertEqual('A baseline passage.',evidence['originalLocation']['quote'])
+        self.assertIn('A baseline passage. 🌱',evidence['originalLocation']['context'])
+        self.assertEqual('no-direct-match',evidence['currentStatus'])
+        self.assertIsNone(evidence['currentLocation'])
+        related=comparison['relatedCurrentContexts'][0]
+        self.assertFalse(related['directReplacementClaimed'])
+        self.assertEqual('An evidenced candidate.',related['current']['quote'])
+        self.assertEqual('chapter-01',related['original']['chapterId'])
+        self.assertEqual(before,self.db.all('SELECT * FROM critique_journal_events'))
+        with self.assertRaises(CritiqueJournalError):self.reader.comparison(self.other,self.finding_id)
+        with self.assertRaises(CritiqueJournalError):self.reader.comparison(self.project,self.candidate_id)
+
+    def test_reassessment_comparison_walks_to_original_and_marks_only_exact_retained_quotes(self):
+        initial=self.finding();initial['idempotencyKey']='retained-original';initial['data']['vector']['evidence']=[{'exact_excerpt':'# Story'}];initial['data']['source']['recordDigest']=digest(initial['data']['publicRecord'])
+        original=self.store.append_batch(self.project,[initial])['eventIds'][0]
+        request=self.finding();request['kind']='reassessment-imported';request['idempotencyKey']='comparison-reassessment'
+        request['data'].update(manuscriptEventId=self.candidate_id,manuscriptSha256=text_digest(self.candidate),
+                               supersedesEventId=self.finding_id,responseEventIds=[self.response_id],revisionEventId=event_id(self.project,'reader-revision'))
+        selected=self.store.append_batch(self.project,[request])['eventIds'][0]
+        comparison=self.reader.comparison(self.project,selected)
+        self.assertEqual(self.candidate_id,comparison['assessedVersion']['manuscriptEventId'])
+        self.assertEqual(self.finding_id,comparison['originalFindingEventId'])
+        evidence=self.reader.comparison(self.project,original)['originalEvidence'][0]
+        self.assertEqual('retained-exact',evidence['currentStatus'])
+        self.assertEqual('# Story',evidence['originalLocation']['quote'])
+        self.assertEqual('# Story',evidence['currentLocation']['quote'])
+        self.assertEqual(0,self.db.one('SELECT count(*) n FROM manuscript_versions')['n'])
+
     def test_fenced_source_text_is_preserved_and_html_not_rendered_by_projection(self):
         text='# 01 Test\n\n```html\n<script>bad()</script>\n\nraw\n```\n\nLast paragraph.\n'
         result=blocks(text,chapters(text)[0],'fixture-pin')
