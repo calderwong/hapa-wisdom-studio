@@ -147,6 +147,7 @@ async function routeStoryReview(force=false){
   const parts=storyReviewParts();if(!parts.length&&!force)return;
   const [project,pin,chapter,card,finding,block,note,focus]=parts;
   const token=++storyReview.load;
+  $('.reader-history-menu').open=false;
   if($('#view-read-review').hidden){storyReview.routingView=true;$('[data-view="read-review"]').click();storyReview.routingView=false;}
   storyReview.project=project||storyReview.project;storyReview.card=card||null;storyReview.finding=finding||null;storyReview.block=block||null;storyReview.note=/^[A-Z][A-Z0-9]{0,15}$/.test(note||'')?note:null;storyReview.focus=['initial-reviews','reassessments','proposals','wisdom'].includes(focus)?focus:null;
   if(!storyReview.project)return;
