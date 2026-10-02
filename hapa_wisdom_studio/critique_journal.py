@@ -21,7 +21,7 @@ EVENT = "hapa.critique-journal-event.v1"
 PROJECTION = "hapa.critique-journal-projection.v1"
 HUMAN = "human:authenticated-operator"
 KINDS = {"catalog-pinned", "manuscript-pinned", "assessment-imported", "assessment-corrected", "response-added",
-         "decision-recorded", "action-proposed", "revision-linked", "reassessment-imported", "reading-target-selected"}
+         "decision-recorded", "action-proposed", "revision-linked", "reassessment-imported", "reading-target-selected", "source-document-pinned"}
 ARTIFACTS = {"Diagnosis", "priority score", "one recommended action", "preserve note", "success test"}
 AUTHORITY = {"owner": "hapa-wisdom-studio", "custody": "local-append-only-sqlite",
              "cardBoundary": "immutable-pin-of-source-owned-card-revision",
@@ -169,6 +169,17 @@ class CritiqueJournal:
             text(data["content"], "manuscript content", 16 * 1024 * 1024)
             if text_digest(data["content"]) != data["sha256"]:
                 raise CritiqueJournalError("Manuscript snapshot digest mismatch")
+        elif kind == "source-document-pinned":
+            exact(data, {"manuscriptEventId", "manuscriptSha256", "documentRole", "sourceLabel", "content", "sha256"}, kind)
+            manuscript = self._reference(project_id, data["manuscriptEventId"], {"manuscript-pinned"})
+            if manuscript["data"]["sha256"] != data["manuscriptSha256"]:
+                raise CritiqueJournalError("Supporting document manuscript binding mismatch")
+            if data["documentRole"] != "source-notes-and-author-readthrough":
+                raise CritiqueJournalError("Unknown supporting document role")
+            text(data["sourceLabel"], "sourceLabel", 500)
+            text(data["content"], "supporting document content", 16 * 1024 * 1024)
+            if text_digest(data["content"]) != data["sha256"]:
+                raise CritiqueJournalError("Supporting document digest mismatch")
         elif kind == "reading-target-selected":
             exact(data, {"manuscriptEventId", "manuscriptSha256", "narrativeWordCount", "wordCountMethod",
                          "stage", "summary", "rationale", "supersedesEventId"}, kind)

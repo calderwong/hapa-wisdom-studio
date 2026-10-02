@@ -19,6 +19,7 @@ from hapa_wisdom_studio.server import (
     SESSION_COOKIE_NAME,
     ServerSecurityConfiguration,
     WisdomHTTPServer,
+    WisdomHandler,
     server_security_configuration,
 )
 
@@ -27,6 +28,15 @@ TOKEN = "studio-test-token-that-is-long-and-never-public-123456"
 
 
 class WebSecurityBoundaryTests(unittest.TestCase):
+    def test_narrative_bearer_word_preserved_and_credentials_redacted(self) -> None:
+        from types import SimpleNamespace
+        handler=object.__new__(WisdomHandler)
+        handler.server=SimpleNamespace(sensitive_values={TOKEN,'knownplainsecret'})
+        prose='The immense power did not give its bearer an ending. Its bearer stopped on a dry strip.'
+        self.assertEqual(prose,handler._redact_sensitive_text(prose))
+        for value in ['Bearer tiny','authorization: bearer tiny','bearer token-123','bearer abcdefghijklmnopqrstuvwxyz','bearer abc.def.ghi','bearer knownplainsecret',TOKEN,'?token=tiny']:
+            with self.subTest(value=value):self.assertIn('[REDACTED]',handler._redact_sensitive_text(value))
+
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
         self.db_path = Path(self.temp.name) / "security.sqlite3"

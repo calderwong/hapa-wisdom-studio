@@ -50,6 +50,7 @@ Event kinds:
 | --- | --- |
 | `catalog-pinned` | Exact source-owned Card revision snapshots and catalog digest |
 | `manuscript-pinned` | Exact content/hash, source label, revision label |
+| `source-document-pinned` | Exact public source notes/author-readthrough bundle, digest and role, linked to its exact manuscript pin/hash; no assessment, proposal or human decision |
 | `assessment-imported` | Card/revision/source/contract/catalog/manuscript bindings; assessment/run/actor; five outputs, full vector, exact public source record and file receipt |
 | `response-added` | Exact finding link, summary and public rationale; optional prior-response supersession |
 | `action-proposed` | Proposed action and rationale linked to the finding; never a human decision |
@@ -269,3 +270,23 @@ The prominent viewed-draft counts and sidebar describe the displayed version.
 When the intended target differs, its counts appear in a separate explicitly
 labeled target line and return control. Reading a historical version changes no
 durable records or reading intention.
+
+A full narrative reading selection uses the existing target/pin contracts and
+the additive `source-document-pinned` kind in the same immutable journal table;
+there is no SQL migration. Its `source-notes-and-author-readthrough` role retains
+the exact25 sidecars, public author continuity reading and delivery receipts in
+a digest-bound `hapa.narrative-companion-bundle.v1` document. This avoids the
+20,000-character rationale limit without misclassifying notes as responses or
+assessments. `hapa.narrative-draft-reading-target.v1` links the bundle, complete
+section order, attributed word count and historical target references. Notes
+and the author reading replay beside their actual narrative snapshot. The author
+reading is labeled separately from independent Card review and human acceptance.
+
+Numbered headings accept middle-dot separators; registered interludes receive
+stable suffix IDs in manuscript order, such as `chapter-20a`. Chapter and interlude
+counts remain separate. Exact section slices partition the entire pinned text.
+Historical preview/rewrite/source-assessment records retain their own counts and
+review bindings. Independent new-candidate judgments may use `assessment-imported`
+without response/revision/supersession links, retaining prior-review references
+inside their exact public source records; they never imply applied revisions.
+Current-candidate Card coverage counts only distinct Cards assessed for that pin.
