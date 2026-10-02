@@ -1,0 +1,11 @@
+{
+  "contract": "hapa.protocol-index/v1",
+  "owner": "hapa-wisdom-studio",
+  "documents": [
+    {
+      "slug": "hapa-wisdom-studio-story-foundry-v1",
+      "title": "Hapa Wisdom Studio Story Foundry: native writing room and recovery contract",
+      "path": "docs/STORY_FOUNDRY.md"
+    }
+  ]
+}
