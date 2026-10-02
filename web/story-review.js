@@ -70,10 +70,10 @@ function openIntendedStoryReview(){
   if(location.hash===link)routeStoryReview(true);else location.hash=link;
 }
 function renderReadingTarget(){
-  const m=storyReview.manifest,t=m.readingTarget;
+  const m=storyReview.manifest,t=m.readingTarget,v=m.viewedManuscript;
   $('#view-read-review-title').textContent=m.viewingIntendedDraft?`Current reading draft — rewritten ${m.revisionLabel}`:`${m.manuscripts[0]?.eventId===m.selectedManuscriptEventId?'Original draft':'Historical draft'} — ${m.revisionLabel}`;
   $('#story-open-original').textContent=`Original draft · ${m.manuscripts[0]?.revisionLabel||''}`;$('#story-open-current').textContent=`Current rewritten draft · ${t?.revisionLabel||''}`;
-  $('#story-reading-target-label').innerHTML=t?`<h3>Intended reading draft: ${esc(t.revisionLabel)}</h3><p><b>${t.narrativeWordCount.toLocaleString()} narrative words · ${t.chapterCount} chapters</b> · Private working draft</p><p class="reading-view-state">${m.viewingIntendedDraft?'You are reading the intended current draft.':`You are viewing a historical/other snapshot: ${esc(m.revisionLabel)}. The intended reading draft remains ${esc(t.revisionLabel)}.`}</p><small>Reading intent only. Human approval and canon acceptance remain separate.</small>`:'<h3>No intended reading target selected</h3><p>This project currently shows a pinned snapshot.</p>';
+  $('#story-reading-target-label').innerHTML=v?`<h3>Viewed draft: ${esc(v.revisionLabel)}</h3><p class="reading-viewed-counts" title="${esc(v.wordCountMethod)}"><b>${v.narrativeWordCount.toLocaleString()} ${v.wordCountBasis==='recorded-reading-target'?'narrative words':'legacy words before source notes'} · ${v.chapterCount} chapters</b> · Private working draft</p>${t&&!m.viewingIntendedDraft?`<p class="reading-intended-target"><b>Intended reading target:</b> ${esc(t.revisionLabel)} · ${t.narrativeWordCount.toLocaleString()} narrative words · ${t.chapterCount} ${m.previewEntry?.manuscriptEventId===t.manuscriptEventId?'samples':'chapters'}</p>`:''}<small>Reading intent only. Human approval and canon acceptance remain separate.</small>`:'<h3>No pinned manuscript selected</h3>';
   const preview=m.previewEntry,isPreview=Boolean(m.preview);
   $('#view-read-review .section-header .eyebrow').textContent=isPreview?'THE STORY · TWO-SAMPLE NARRATIVE PREVIEW':'THE STORY · FULL MANUSCRIPT';
   $('#story-open-preview').hidden=!preview;
@@ -81,7 +81,7 @@ function renderReadingTarget(){
     $('#story-open-current').textContent=`Prior complete draft · ${preview.priorCompleteRevisionLabel}`;
     if(m.viewingIntendedDraft&&isPreview)$('#view-read-review-title').textContent=`New narrative preview — ${preview.draftRevision} · ${preview.previewId}`;
     if(m.selectedManuscriptEventId===preview.priorCompleteManuscriptEventId)$('#view-read-review-title').textContent=`Prior complete draft — ${m.revisionLabel}`;
-    if(isPreview)$('#story-reading-target-label').innerHTML=`<h3>New narrative preview · ${esc(preview.draftRevision)}</h3><p><b>Work in progress: two samples, full draft still being written.</b></p><p>${preview.narrativeWordCount.toLocaleString()} narrative words · samples 1 and 12 · includes labeled illustrative fiction</p><small>No critique or reassessment applies to this exact preview; older reviews describe prior drafts. Reading intention is separate from acceptance.</small>`;
+    if(isPreview)$('#story-reading-target-label').innerHTML=`<h3>New narrative preview · ${esc(preview.draftRevision)}</h3><p><b>Work in progress: two samples, full draft still being written.</b></p><p class="reading-viewed-counts" title="${esc(v.wordCountMethod)}">${v.narrativeWordCount.toLocaleString()} narrative words · samples 1 and 12 · includes labeled illustrative fiction</p><small>No critique or reassessment applies to this exact preview; older reviews describe prior drafts. Reading intention is separate from acceptance.</small>`;
     $('#story-return-current').textContent='Return to the new narrative preview';
   }
   $('#story-return-current').hidden=!t||m.viewingIntendedDraft;
@@ -113,7 +113,7 @@ function storyReviewProseText(text){
 function updateStoryReviewSidebar(){
   const m=storyReview.manifest;if(!m||state.projectId!==m.projectId)return;
   $('#active-project-name').textContent=m.projectName;
-  $('#active-project-kind').textContent=m.readingTarget?`Intended: ${m.readingTarget.revisionLabel} · ${m.readingTarget.narrativeWordCount.toLocaleString()} words${m.viewingIntendedDraft?'':` · Viewing ${m.revisionLabel}`} · ${m.manuscripts.length} readable journal snapshots · ${state.projects.find(p=>p.id===m.projectId)?.version_count??0} native manuscript records`:`${m.revisionLabel} review snapshot · ${m.chapters.filter(c=>!c.frontMatter).length} chapters`;
+  $('#active-project-kind').textContent=m.viewedManuscript?`Viewing: ${m.revisionLabel} · ${m.viewedManuscript.narrativeWordCount.toLocaleString()} ${m.viewedManuscript.wordCountBasis==='recorded-reading-target'?'narrative':'legacy'} words · ${m.viewedManuscript.chapterCount} chapters${m.readingTarget&&!m.viewingIntendedDraft?` · Intended target: ${m.readingTarget.revisionLabel}`:''} · ${m.manuscripts.length} readable journal snapshots · ${state.projects.find(p=>p.id===m.projectId)?.version_count??0} native manuscript records`:`${m.revisionLabel} review snapshot`;
 }
 function ensureStoryReviewBindings(){
   if(storyReview.initialized)return;storyReview.initialized=true;

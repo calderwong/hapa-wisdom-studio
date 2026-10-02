@@ -113,7 +113,7 @@ def app_extension(source: str) -> str:
 def files(package: Path, web: Path) -> dict[Path, bytes]:
     index=index_extension((web/'index.html').read_text())
     for asset in ['app.js','story-review.js','story-review.css','critique-journal.js']:
-        index=re.sub(r'"/'+re.escape(asset)+r'(?:\?[^"]*)?"','"/'+asset+'?v=narrative-preview-1"',index)
+        index=re.sub(r'"/'+re.escape(asset)+r'(?:\?[^"]*)?"','"/'+asset+'?v=viewed-version-1"',index)
     changes = {package / 'server.py': server_extension((package/'server.py').read_text()).encode(),
                web / 'index.html': index.encode(),
                web / 'app.js': app_extension((web/'app.js').read_text()).encode()}
