@@ -21,6 +21,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def server_extension(source: str) -> str:
     canonical = (ROOT / 'hapa_wisdom_studio/server.py').read_text()
+    redaction_start='    def _redact_sensitive_text('
+    redaction_end='    def _redact_payload('
+    if source.count(redaction_start)!=1 or source.count(redaction_end)!=1:
+        raise ValueError('Runtime redaction helper marker changed')
+    source=source[:source.index(redaction_start)]+canonical[canonical.index(redaction_start):canonical.index(redaction_end)]+source[source.index(redaction_end):]
     get_start = canonical.index('        if suffix == "critique-journal":')
     get_end = canonical.index('        if suffix is None:', get_start)
     post_start = canonical.index('        if len(parts) >= 4 and parts[3] == "critique-journal":')
@@ -113,7 +118,7 @@ def app_extension(source: str) -> str:
 def files(package: Path, web: Path) -> dict[Path, bytes]:
     index=index_extension((web/'index.html').read_text())
     for asset in ['app.js','story-review.js','story-review.css','critique-journal.js']:
-        index=re.sub(r'"/'+re.escape(asset)+r'(?:\?[^"]*)?"','"/'+asset+'?v=viewed-version-1"',index)
+        index=re.sub(r'"/'+re.escape(asset)+r'(?:\?[^"]*)?"','"/'+asset+'?v=full-narrative-1"',index)
     changes = {package / 'server.py': server_extension((package/'server.py').read_text()).encode(),
                web / 'index.html': index.encode(),
                web / 'app.js': app_extension((web/'app.js').read_text()).encode()}

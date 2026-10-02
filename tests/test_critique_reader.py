@@ -221,6 +221,33 @@ class CritiqueReaderTests(unittest.TestCase):
         self.assertTrue(self.store.replay(self.project)['ok']);self.assertEqual(before,self.db.all('SELECT * FROM critique_journal_events'))
         self.assertEqual(0,m['summary']['humanDecisions'])
 
+    def test_full_narrative_interlude_companion_and_independent_assessment(self):
+        prior=self.store.append_batch(self.project,[command('reading-target-selected','full-prior',{'manuscriptEventId':self.candidate_id,'manuscriptSha256':text_digest(self.candidate),'narrativeWordCount':20,'wordCountMethod':'Fixture count','stage':'Prior complete','summary':'Prior complete','rationale':'No acceptance.','supersedesEventId':None})])['eventIds'][0]
+        content='# Story\n\n'+''.join(f'# {i}{" · " if 15<=i<=19 else ". "}Section {i}\n\nExact body {i}. 🌱\n\n'+('# Interlude. Help instead of weather\n\nExact interlude body.\n\n' if i==20 else '') for i in range(1,25))
+        pin=pin_requests(self.cards,content,'r0006-i0002','fixture.md')[1];pin_id=self.store.append_batch(self.project,[pin])['eventIds'][0]
+        sections=chapters(content);ids=[s['id'] for s in sections if not s['frontMatter']]
+        self.assertEqual([f'chapter-{i:02}' for i in range(1,21)]+['chapter-20a']+[f'chapter-{i:02}' for i in range(21,25)],ids)
+        self.assertEqual(content,''.join(content[s['start']:s['end']] for s in sections))
+        note=lambda i:{'chapterId':i,'chapterNumber':i.removeprefix('chapter-'),'path':'notes/'+i.removeprefix('chapter-')+'.source-notes.md','content':'Exact source notes '+i,'sha256':text_digest('Exact source notes '+i)}
+        review='Author continuity reading; no independent literary acceptance.'
+        bundle=json.dumps({'schemaVersion':'hapa.narrative-companion-bundle.v1','sourceNotes':[note(i) for i in ids],'authorReadthrough':{'content':review,'sha256':text_digest(review)},'deliveryDocuments':[]})
+        supporting=command('source-document-pinned','full-support',{'manuscriptEventId':pin_id,'manuscriptSha256':text_digest(content),'documentRole':'source-notes-and-author-readthrough','sourceLabel':'Public fixture source notes and author reading','content':bundle,'sha256':text_digest(bundle)})
+        support_id=self.store.append_batch(self.project,[supporting])['eventIds'][0];self.assertEqual(1,self.store.append_batch(self.project,[supporting])['deduplicated'])
+        wrong=json.loads(json.dumps(supporting));wrong['idempotencyKey']='wrong-support';wrong['data']['manuscriptSha256']='a'*64
+        with self.assertRaises(CritiqueJournalError):self.store.append_batch(self.project,[wrong])
+        receipt={'schemaVersion':'hapa.narrative-draft-reading-target.v1','manuscriptSha256':text_digest(content),'narrativeWordCount':100,'sectionOrder':ids,'supportingDocumentEventId':support_id,'supportingDocumentSha256':text_digest(bundle),'priorCompleteTargetEventId':prior}
+        self.store.append_batch(self.project,[command('reading-target-selected','full-target',{'manuscriptEventId':pin_id,'manuscriptSha256':text_digest(content),'narrativeWordCount':100,'wordCountMethod':'Attributed fixture count','stage':'Full private draft; no acceptance','summary':'Full draft','rationale':json.dumps(receipt),'supersedesEventId':prior})])
+        before=self.db.all('SELECT * FROM critique_journal_events');m=self.reader.manifest(self.project)
+        self.assertEqual(24,m['viewedManuscript']['chapterCount']);self.assertEqual(1,m['viewedManuscript']['interludeCount']);self.assertEqual(0,m['summary']['assessmentsForSelectedRevision'])
+        self.assertEqual(25,len(m['narrativeDraft']['sourceNotes']));self.assertEqual(review,m['narrativeDraft']['authorReadthrough']['content']);self.assertEqual(self.candidate_id,m['historyTimeline'][2]['manuscriptEventId'])
+        for section in sections:
+            chapter=self.reader.chapter(self.project,pin_id,section['id']);self.assertEqual(content[section['start']:section['end']],chapter['text'])
+            for block in chapter['blocks']:self.assertEqual(block['text'],content[block['start']:block['end']])
+        self.assertEqual(before,self.db.all('SELECT * FROM critique_journal_events'));self.assertTrue(self.store.replay(self.project)['ok'])
+        independent=self.finding()['data'];independent['manuscriptEventId']=pin_id;independent['manuscriptSha256']=text_digest(content);independent['assessmentId']='fixture-full-independent';independent['runId']='fixture-full-run';independent['publicRecord']['priorReviewEventIds']=[self.finding_id];independent['source']['recordDigest']=digest(independent['publicRecord'])
+        self.store.append_batch(self.project,[command('assessment-imported','full-independent',independent)])
+        m=self.reader.manifest(self.project);self.assertEqual(1,m['summary']['assessedCardsForSelectedRevision']);self.assertEqual(1,m['summary']['assessmentsForSelectedRevision']);self.assertEqual(0,m['historyTimeline'][1]['count']);self.assertEqual(0,m['summary']['humanDecisions']);self.assertTrue(self.store.replay(self.project)['ok'])
+
     def test_fenced_source_text_is_preserved_and_html_not_rendered_by_projection(self):
         text='# 01 Test\n\n```html\n<script>bad()</script>\n\nraw\n```\n\nLast paragraph.\n'
         result=blocks(text,chapters(text)[0],'fixture-pin')

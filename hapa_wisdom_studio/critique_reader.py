@@ -9,7 +9,7 @@ FINDINGS = {'assessment-imported','assessment-corrected','reassessment-imported'
 
 
 def chapters(content: str) -> list[dict[str, Any]]:
-    headings = list(re.finditer(r'(?m)^#{1,2}\s+(?:Chapter\s+)?(\d{1,3})[ .:—–-]+([^\n]+)', content))
+    headings = list(re.finditer(r'(?m)^#{1,2}\s+(?:(?:Chapter\s+)?(?P<number>\d{1,3})(?P<suffix>[a-z]?)[ .:—–·-]+|(?P<interlude>Interlude)[ .:—–·-]+)(?P<title>[^\n]+)', content))
     numbered=bool(headings)
     if not headings:
         headings = list(re.finditer(r'(?m)^#\s+([^\n]+)', content))
@@ -19,10 +19,17 @@ def chapters(content: str) -> list[dict[str, Any]]:
     result=[]
     if headings[0].start()>0:
         result.append({'id':'front','title':'Front matter','start':0,'end':headings[0].start(),'frontMatter':True})
+    preceding=0;interludes={}
     for number,match in enumerate(headings,1):
         title=match.group(0).lstrip('#').strip()
-        chapter_number=int(match.group(1)) if numbered else number
-        result.append({'id':f'chapter-{chapter_number:02}','title':title,'start':match.start(),
+        if numbered and match.group('interlude'):
+            interludes[preceding]=interludes.get(preceding,0)+1
+            section_id=f'chapter-{preceding:02}'+chr(96+interludes[preceding]);kind='interlude'
+        else:
+            preceding=int(match.group('number')) if numbered else number
+            suffix=match.group('suffix') if numbered else ''
+            section_id=f'chapter-{preceding:02}'+suffix;kind='interlude' if suffix else 'chapter'
+        result.append({'id':section_id,'kind':kind,'title':title,'start':match.start(),
                        'end':headings[number].start() if number<len(headings) else len(content),'frontMatter':False})
     return result
 
@@ -109,6 +116,29 @@ class JournalReader:
         if pin and text_digest(pin['data']['content'])!=pin['data']['sha256']:raise CritiqueJournalError('Manuscript snapshot digest mismatch','critique_source_mismatch',409)
         return events,pins,pin
 
+    @staticmethod
+    def narrative_draft(events):
+        by_id={e['eventId']:e for e in events}
+        for event in reversed(events):
+            if event['kind']!='reading-target-selected':continue
+            try:receipt=json.loads(event['data']['rationale'])
+            except (ValueError,TypeError):continue
+            if not isinstance(receipt,dict) or receipt.get('schemaVersion')!='hapa.narrative-draft-reading-target.v1':continue
+            pin=by_id.get(event['data']['manuscriptEventId']);document=by_id.get(receipt.get('supportingDocumentEventId'));previous=by_id.get(receipt.get('priorCompleteTargetEventId'))
+            if not pin or not document or document['kind']!='source-document-pinned' or document['data']['manuscriptEventId']!=pin['eventId'] or document['data']['sha256']!=receipt.get('supportingDocumentSha256') or receipt.get('manuscriptSha256')!=pin['data']['sha256'] or receipt.get('narrativeWordCount')!=event['data']['narrativeWordCount'] or not previous or previous['kind']!='reading-target-selected':continue
+            try:bundle=json.loads(document['data']['content'])
+            except (ValueError,TypeError):continue
+            if not isinstance(bundle,dict) or bundle.get('schemaVersion')!='hapa.narrative-companion-bundle.v1':continue
+            sections=chapters(pin['data']['content']);section_ids=[c['id'] for c in sections if not c['frontMatter']]
+            notes=bundle.get('sourceNotes',[]);review=bundle.get('authorReadthrough',{})
+            if receipt.get('sectionOrder')!=section_ids or not isinstance(notes,list) or [n.get('chapterId') for n in notes if isinstance(n,dict)]!=section_ids:continue
+            if any(not isinstance(n.get('content'),str) or text_digest(n['content'])!=n.get('sha256') for n in notes) or not isinstance(review,dict) or not isinstance(review.get('content'),str) or text_digest(review['content'])!=review.get('sha256'):continue
+            return {**receipt,'manuscriptEventId':pin['eventId'],'readingTargetEventId':event['eventId'],
+                    'revisionLabel':pin['data']['revisionLabel'],'priorCompleteTarget':previous['data'],
+                    'priorCompleteManuscriptEventId':previous['data']['manuscriptEventId'],'sourceNotes':notes,
+                    'authorReadthrough':review,'deliveryDocuments':bundle.get('deliveryDocuments',[])}
+        return None
+
     def manifest(self,project: str,manuscript_id: str|None=None) -> dict[str,Any]:
         events,pins,pin=self._context(project,manuscript_id)
         project_row=self.journal.db.one('SELECT id,name FROM projects WHERE id=?',(project,))
@@ -172,25 +202,28 @@ class JournalReader:
             section['cardIds']=sorted({a['cardId'] for a in annotations if section['start']<=a['start']<section['end']})
             section['anchorCount']=sum(section['start']<=a['start']<section['end'] for a in annotations)
         summaries=[{'eventId':e['eventId'],'revisionLabel':e['data']['revisionLabel'],'sha256':e['data']['sha256'],
-                    'chapterCount':sum(not c['frontMatter'] for c in chapters(e['data']['content']))} for e in pins]
+                    'chapterCount':sum(not c['frontMatter'] and c.get('kind')!='interlude' for c in chapters(e['data']['content'])),
+                    'interludeCount':sum(c.get('kind')=='interlude' for c in chapters(e['data']['content']))} for e in pins]
         journal_projection=self.journal.projection(project);summary=journal_projection['summary']
         target=journal_projection['readingTarget'];target_pin=by_id.get(target['manuscriptEventId']) if target else None
         if target:
-            target={**target,'revisionLabel':target_pin['data']['revisionLabel'],'chapterCount':sum(not c['frontMatter'] for c in chapters(target_pin['data']['content'])),'authority':'reading-intent-only; no approval or canon acceptance'}
+            target_sections=chapters(target_pin['data']['content'])
+            target={**target,'revisionLabel':target_pin['data']['revisionLabel'],'chapterCount':sum(not c['frontMatter'] and c.get('kind')!='interlude' for c in target_sections),'interludeCount':sum(c.get('kind')=='interlude' for c in target_sections),'authority':'reading-intent-only; no approval or canon acceptance'}
         viewed_count=next((e['data'] for e in reversed(events) if pin and e['kind']=='reading-target-selected' and e['data']['manuscriptEventId']==pin['eventId']),None)
         viewed={'manuscriptEventId':pin['eventId'],'revisionLabel':pin['data']['revisionLabel'],
-                'chapterCount':sum(not c['frontMatter'] for c in sections),
+                'chapterCount':sum(not c['frontMatter'] and c.get('kind')!='interlude' for c in sections),'interludeCount':sum(c.get('kind')=='interlude' for c in sections),
                 'narrativeWordCount':viewed_count['narrativeWordCount'] if viewed_count else sum(len(content[c['start']:c['end']].split('## Source notes')[0].split()) for c in sections if not c['frontMatter']),
                 'wordCountMethod':viewed_count['wordCountMethod'] if viewed_count else 'Calculated legacy count: whitespace words in numbered chapters before Source notes, including chapter headings and citation markers; front matter and source notes excluded.',
                 'wordCountBasis':'recorded-reading-target' if viewed_count else 'calculated-legacy-before-source-notes'} if pin else None
         preview=self.narrative_preview(events)
-        history_target=preview['priorCompleteTarget'] if preview and target and target['manuscriptEventId']==preview['manuscriptEventId'] else target
+        narrative=self.narrative_draft(events)
+        history_target=narrative['priorCompleteTarget'] if narrative and target and target['manuscriptEventId']==narrative['manuscriptEventId'] else preview['priorCompleteTarget'] if preview and target and target['manuscriptEventId']==preview['manuscriptEventId'] else target
         history_pin=by_id.get(history_target['manuscriptEventId']) if history_target else None
         initial=pins[0] if pins else None
         timeline=[]
         if initial:
             timeline.append({'kind':'initial-draft','label':'Initial short draft','revisionLabel':initial['data']['revisionLabel'],'manuscriptEventId':initial['eventId']})
-            timeline.append({'kind':'initial-critiques','label':'Initial Wisdom reviews','count':sum(f['kind']=='assessment-imported' for f in findings),'manuscriptEventId':initial['eventId']})
+            timeline.append({'kind':'initial-critiques','label':'Initial Wisdom reviews','count':sum(f['kind']=='assessment-imported' and f['data']['manuscriptEventId']==initial['eventId'] for f in findings),'manuscriptEventId':initial['eventId']})
         if history_target:
             timeline.append({'kind':'intended-draft','label':'Rewritten and expanded complete draft','revisionLabel':history_pin['data']['revisionLabel'],'wordCount':history_target['narrativeWordCount'],'manuscriptEventId':history_target['manuscriptEventId']})
             timeline.append({'kind':'reassessments','label':'Reviews of the expanded draft','count':sum(f['kind']=='reassessment-imported' and f['data']['manuscriptEventId']==history_target['manuscriptEventId'] for f in findings),'manuscriptEventId':history_target['manuscriptEventId']})
@@ -198,7 +231,10 @@ class JournalReader:
             timeline.append({'kind':'unapplied-proposals','label':'Unapplied editorial proposals','count':sum(len(p['alternatives']) for p in proposals),'manuscriptEventId':history_target['manuscriptEventId']})
         if preview:
             timeline.append({'kind':'narrative-preview','label':'New narrative preview; full draft in progress','wordCount':preview['narrativeWordCount'],'sampleCount':len(preview['sampleChapters']),'manuscriptEventId':preview['manuscriptEventId']})
+        if narrative:
+            timeline.append({'kind':'intended-narrative-draft','label':'Current full narrative draft; Card reassessment pending','wordCount':narrative['narrativeWordCount'],'manuscriptEventId':narrative['manuscriptEventId'],'revisionLabel':narrative['revisionLabel']})
         summary={**summary,'assessmentsForSelectedRevision':sum(pin is not None and f['data']['manuscriptEventId']==pin['eventId'] for f in findings),
+                 'assessedCardsForSelectedRevision':len({f['data']['cardId'] for f in findings if pin and f['data']['manuscriptEventId']==pin['eventId']}),
                  'revisionLinks':sum(e['kind']=='revision-linked' for e in events),'exactPassageLinks':len(annotations),'unresolvedAnchors':len(unresolved)}
         return {'schemaVersion':'hapa.critique-reader.v1','projectId':project,'projectName':project_row['name'],
                 'manuscripts':summaries,'selectedManuscriptEventId':pin['eventId'] if pin else None,
@@ -207,6 +243,7 @@ class JournalReader:
                 'chapters':sections,'annotations':annotations,'cards':cards,'unresolvedAnchors':unresolved,
                 'unlocatedEvidence':unlocated,'summary':summary,'editorialProposals':self.editorial_proposals(events,pin),
                 'previewEntry':preview,'preview':preview if pin and preview and pin['eventId']==preview['manuscriptEventId'] else None,
+                'narrativeDraftEntry':narrative,'narrativeDraft':narrative if pin and narrative and pin['eventId']==narrative['manuscriptEventId'] else None,
                 'readingTarget':target,'viewingIntendedDraft':bool(target and pin and target['manuscriptEventId']==pin['eventId']),'historyTimeline':timeline,
                 'status':'pinned-private-review-snapshot' if pin else 'no-journal-manuscript',
                 'acceptedHeadMutationPerformed':False,'readModelRebuiltFromEvents':True}
