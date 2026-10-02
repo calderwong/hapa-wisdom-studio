@@ -290,3 +290,25 @@ review bindings. Independent new-candidate judgments may use `assessment-importe
 without response/revision/supersession links, retaining prior-review references
 inside their exact public source records; they never imply applied revisions.
 Current-candidate Card coverage counts only distinct Cards assessed for that pin.
+
+Finalized independent candidate imports retain the complete original UTF-8 JSON
+packet and optional companion Markdown report as `source-document-pinned`
+events, with roles `critique-packet` and `critique-report`. Their exact hashes and
+event IDs appear in each assessment's source receipt. The canonical writer
+checks the packet's manuscript/source binding and that the exact public record
+occurs once in the packet. Prior-review IDs resolve from the supplied file,
+record and manuscript hashes to actual historical judgments of the same Card;
+they are references rather than supersession or revision links. Dedupe and replay
+include these source-document references. This adds no SQL schema or accepted
+manuscript mutation.
+
+The reader's `independent-new-candidate` comparison mode presents the selected
+judgment's exact assessed manuscript, evidence locations and prior-review links.
+It does not infer retained passages, replacement alignment, measured gains or
+human acceptance across different editorial scopes. Source-bound Unicode offsets
+can locate repeated quotations when the exact slice and supplied hashes agree.
+Invalid coordinates or ambiguous quotations without coordinates remain unlocated.
+The UI can lazily retrieve the complete immutable JSON packet and public report
+through authenticated journal event GETs. Current-version coverage and outstanding
+responses are separate from historical totals; responses and explicit human
+accept/reject/defer decisions still use the canonical append writer.
