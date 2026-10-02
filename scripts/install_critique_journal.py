@@ -79,11 +79,11 @@ def index_extension(source: str) -> str:
         start=source.index('      <section class="view story-review" id="view-read-review"')
         end=source.index('\n      </section>',start)+len('\n      </section>')
         source=source[:start]+(ROOT/'web/story-review-panel.html').read_text().rstrip()+source[end:]
-        return source.replace('Read &amp; review</button>','Read current draft</button>')
+        return source.replace('Read &amp; review</button>','Drafts &amp; reviews</button>')
     panel=(ROOT/'web/story-review-panel.html').read_text()
     edits=[
         ('  <link rel="stylesheet" href="/critique-journal.css">','  <link rel="stylesheet" href="/critique-journal.css">\n  <link rel="stylesheet" href="/story-review.css">'),
-        ('      <div class="rail-note">','      <button class="nav-item story-review-nav" type="button" data-view="read-review" aria-controls="view-read-review"><span aria-hidden="true">R</span>Read current draft</button>\n      <div class="rail-note">'),
+        ('      <div class="rail-note">','      <button class="nav-item story-review-nav" type="button" data-view="read-review" aria-controls="view-read-review"><span aria-hidden="true">R</span>Drafts &amp; reviews</button>\n      <div class="rail-note">'),
         ('      <section class="view active" id="view-studio"',panel+'\n      <section class="view active" id="view-studio"'),
         ('        <article class="provider-panel"','        <div class="story-project-entry" id="story-project-entry"><b>Read manuscripts with their Wisdom review</b><p>Loading pinned projects…</p></div>\n        <article class="provider-panel"'),
         ('  <script src="/critique-journal.js" defer></script>','  <script src="/critique-journal.js" defer></script>\n  <script src="/story-review.js" defer></script>'),

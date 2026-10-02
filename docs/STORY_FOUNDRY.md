@@ -15,7 +15,10 @@ Open `/#story-foundry/PROJECT/overview`. The eight sections are Overview, Plot,
 Chapters, Characters, Songs & Lore, Questions, Discussion and Progress. The
 optional final route component selects a stable record ID. A section has a
 searchable outline; character and song/lore sections distinguish story material
-from the full registry/album seed inventory.
+from the full registry/album seed inventory. Plot defaults to plans and acts,
+with separate Wisdom-findings and all-record filters. The existing reader is
+labeled **Drafts & reviews**; its historical routes remain available beside the
+new authored writing room.
 
 Chapter prose is primary. Planning fields, source intake and technical receipts
 remain secondary. Every record supports notes, replies, corrections and an
@@ -152,7 +155,12 @@ or quality inference from a status label.
 The external file authoring pipeline can prepare chapters and packages, then
 import through this canonical writer. File artifacts are source inputs; this
 SQLite history owns the shared UI conversation and saved projections. Read the
-current human responses before generating another package.
+current human responses before generating another package. A fresh head digest
+only prevents a race; it is not permission to overwrite a human edit already
+present. A file author should compare the proposed record, current owner head
+and last actually imported authored record, preserve human-only changes, and
+report concurrent author/human changes for integration before binding the new
+expected digest. Notes and answers remain independent event records.
 
 ## Browser safety
 
@@ -198,3 +206,18 @@ Scoped team ownership and root integration are recorded in the task's pipeline
 documents. Overwatch reconciliation, canonical delivery, runtime installation
 and Second Brain indexing are separate delivery states; this document does not
 claim those operations occurred.
+
+## Scoped discovery indexing
+
+`docs/story-foundry-index.json` selects this source-owned contract for the
+existing Second Brain `protocol_catalog.py` owner CLI. Run its read-only
+dry-run, then bounded apply, check and exact article readback. The retrieval
+slug is `hapa-wisdom-studio-story-foundry-v1`; source Markdown stays authoritative.
+The catalog path launches no worker or broad corpus refresh. Task-specific
+manuscript counts, deployment receipts and private source paths belong in a
+separate local handoff rather than this public-source contract.
+
+Delivery note, 2026-10-02: the native section was integrated into the canonical
+Studio source and installed into the existing local runtime. This describes a
+local prototype with focused verification, not literary acceptance, canon
+promotion, Overwind acknowledgement or a production-readiness guarantee.
