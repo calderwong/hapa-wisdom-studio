@@ -10,6 +10,7 @@ FINDINGS = {'assessment-imported','assessment-corrected','reassessment-imported'
 
 def chapters(content: str) -> list[dict[str, Any]]:
     headings = list(re.finditer(r'(?m)^#{1,2}\s+(?:Chapter\s+)?(\d{1,3})[ .:—–-]+([^\n]+)', content))
+    numbered=bool(headings)
     if not headings:
         headings = list(re.finditer(r'(?m)^#\s+([^\n]+)', content))
         if len(headings)>1: headings=headings[1:]
@@ -20,7 +21,8 @@ def chapters(content: str) -> list[dict[str, Any]]:
         result.append({'id':'front','title':'Front matter','start':0,'end':headings[0].start(),'frontMatter':True})
     for number,match in enumerate(headings,1):
         title=match.group(0).lstrip('#').strip()
-        result.append({'id':f'chapter-{number:02}','title':title,'start':match.start(),
+        chapter_number=int(match.group(1)) if numbered else number
+        result.append({'id':f'chapter-{chapter_number:02}','title':title,'start':match.start(),
                        'end':headings[number].start() if number<len(headings) else len(content),'frontMatter':False})
     return result
 
@@ -78,6 +80,25 @@ class JournalReader:
             group.update(alternatives=list(group['alternatives'].values()),beforeAfterText=text if complete else None,comparisonStatus='complete-exact-source' if complete else 'missing-or-incomplete',readModelRebuiltFromEvents=True)
             output.append(group)
         return output
+
+    @staticmethod
+    def narrative_preview(events):
+        for event in reversed(events):
+            if event['kind']!='reading-target-selected':continue
+            try:receipt=json.loads(event['data']['rationale'])
+            except (ValueError,TypeError):continue
+            if not isinstance(receipt,dict) or receipt.get('schemaVersion')!='hapa.narrative-preview-reading-target.v1':continue
+            pin=next((e for e in events if e['eventId']==event['data']['manuscriptEventId'] and e['kind']=='manuscript-pinned'),None)
+            if not pin or receipt.get('manuscriptSha256')!=pin['data']['sha256'] or receipt.get('completeBook') is not False or receipt.get('narrativeWordCount')!=event['data']['narrativeWordCount'] or receipt.get('priorCompleteTargetEventId')!=event['data']['supersedesEventId']:continue
+            notes=receipt.get('sourceNotes',[])
+            if not isinstance(notes,list) or any(not isinstance(n,dict) or not isinstance(n.get('content'),str) or text_digest(n['content'])!=n.get('sha256') for n in notes):continue
+            previous=next((e for e in events if e['eventId']==receipt.get('priorCompleteTargetEventId') and e['kind']=='reading-target-selected'),None)
+            prior=next((e for e in events if previous and e['eventId']==previous['data']['manuscriptEventId'] and e['kind']=='manuscript-pinned'),None)
+            if not prior:continue
+            return {**receipt,'manuscriptEventId':pin['eventId'],'readingTargetEventId':event['eventId'],
+                    'revisionLabel':pin['data']['revisionLabel'],'priorCompleteManuscriptEventId':prior['eventId'],
+                    'priorCompleteRevisionLabel':prior['data']['revisionLabel'],'priorCompleteTarget':previous['data']}
+        return None
 
     def _context(self,project: str,manuscript_id: str|None):
         events=self.journal.events(project);pins=[e for e in events if e['kind']=='manuscript-pinned']
@@ -143,6 +164,7 @@ class JournalReader:
             cards.append({'cardId':card['cardId'],'name':card['name'],'deck':card['deck'],
                           'findingEventId':latest['eventId'] if latest else None,
                           'assessmentManuscriptEventId':latest['data']['manuscriptEventId'] if latest else None,
+                          'reassessmentManuscriptEventId':next((f['data']['manuscriptEventId'] for f in reversed(linked) if f['kind']=='reassessment-imported'),None),
                           'priority':latest['data']['outputs']['priority score'] if latest else None,
                           'exactAnchorCount':sum(a['cardId']==card['cardId'] for a in annotations),
                           'findingEventIds':[f['eventId'] for f in linked]})
@@ -155,16 +177,21 @@ class JournalReader:
         target=journal_projection['readingTarget'];target_pin=by_id.get(target['manuscriptEventId']) if target else None
         if target:
             target={**target,'revisionLabel':target_pin['data']['revisionLabel'],'chapterCount':sum(not c['frontMatter'] for c in chapters(target_pin['data']['content'])),'authority':'reading-intent-only; no approval or canon acceptance'}
+        preview=self.narrative_preview(events)
+        history_target=preview['priorCompleteTarget'] if preview and target and target['manuscriptEventId']==preview['manuscriptEventId'] else target
+        history_pin=by_id.get(history_target['manuscriptEventId']) if history_target else None
         initial=pins[0] if pins else None
         timeline=[]
         if initial:
             timeline.append({'kind':'initial-draft','label':'Initial short draft','revisionLabel':initial['data']['revisionLabel'],'manuscriptEventId':initial['eventId']})
             timeline.append({'kind':'initial-critiques','label':'Initial Wisdom reviews','count':sum(f['kind']=='assessment-imported' for f in findings),'manuscriptEventId':initial['eventId']})
-        if target:
-            timeline.append({'kind':'intended-draft','label':'Rewritten and expanded reading draft','revisionLabel':target['revisionLabel'],'wordCount':target['narrativeWordCount'],'manuscriptEventId':target['manuscriptEventId']})
-            timeline.append({'kind':'reassessments','label':'Reviews of the expanded draft','count':sum(f['kind']=='reassessment-imported' and f['data']['manuscriptEventId']==target['manuscriptEventId'] for f in findings),'manuscriptEventId':target['manuscriptEventId']})
-            proposals=self.editorial_proposals(events,target_pin)
-            timeline.append({'kind':'unapplied-proposals','label':'Unapplied editorial proposals','count':sum(len(p['alternatives']) for p in proposals),'manuscriptEventId':target['manuscriptEventId']})
+        if history_target:
+            timeline.append({'kind':'intended-draft','label':'Rewritten and expanded complete draft','revisionLabel':history_pin['data']['revisionLabel'],'wordCount':history_target['narrativeWordCount'],'manuscriptEventId':history_target['manuscriptEventId']})
+            timeline.append({'kind':'reassessments','label':'Reviews of the expanded draft','count':sum(f['kind']=='reassessment-imported' and f['data']['manuscriptEventId']==history_target['manuscriptEventId'] for f in findings),'manuscriptEventId':history_target['manuscriptEventId']})
+            proposals=self.editorial_proposals(events,history_pin)
+            timeline.append({'kind':'unapplied-proposals','label':'Unapplied editorial proposals','count':sum(len(p['alternatives']) for p in proposals),'manuscriptEventId':history_target['manuscriptEventId']})
+        if preview:
+            timeline.append({'kind':'narrative-preview','label':'New narrative preview; full draft in progress','wordCount':preview['narrativeWordCount'],'sampleCount':len(preview['sampleChapters']),'manuscriptEventId':preview['manuscriptEventId']})
         summary={**summary,'assessmentsForSelectedRevision':sum(pin is not None and f['data']['manuscriptEventId']==pin['eventId'] for f in findings),
                  'revisionLinks':sum(e['kind']=='revision-linked' for e in events),'exactPassageLinks':len(annotations),'unresolvedAnchors':len(unresolved)}
         return {'schemaVersion':'hapa.critique-reader.v1','projectId':project,'projectName':project_row['name'],
@@ -172,6 +199,7 @@ class JournalReader:
                 'sha256':pin['data']['sha256'] if pin else None,'revisionLabel':pin['data']['revisionLabel'] if pin else None,
                 'chapters':sections,'annotations':annotations,'cards':cards,'unresolvedAnchors':unresolved,
                 'unlocatedEvidence':unlocated,'summary':summary,'editorialProposals':self.editorial_proposals(events,pin),
+                'previewEntry':preview,'preview':preview if pin and preview and pin['eventId']==preview['manuscriptEventId'] else None,
                 'readingTarget':target,'viewingIntendedDraft':bool(target and pin and target['manuscriptEventId']==pin['eventId']),'historyTimeline':timeline,
                 'status':'pinned-private-review-snapshot' if pin else 'no-journal-manuscript',
                 'acceptedHeadMutationPerformed':False,'readModelRebuiltFromEvents':True}
@@ -187,9 +215,9 @@ class JournalReader:
                 'blocks':blocks(content,section,manuscript_id),'annotations':anchors,
                 'text':content[section['start']:section['end']],'textSha256':text_digest(content[section['start']:section['end']])}
 
-    def comparison(self,project: str,finding_id: str) -> dict[str,Any]:
+    def comparison(self,project: str,finding_id: str,manuscript_id: str|None=None) -> dict[str,Any]:
         """Exact original evidence and attributed current context, without inferred alignment."""
-        events,pins,current=self._context(project,None)
+        events,pins,current=self._context(project,manuscript_id)
         by_id={e['eventId']:e for e in events};selected=self.journal.get(project,finding_id)
         if selected['kind'] not in FINDINGS:
             raise CritiqueJournalError('Comparison requires an assessment','critique_scope_unknown',404)
@@ -232,10 +260,46 @@ class JournalReader:
                 related.append({'revisionEventId':revision['eventId'],'label':passage['label'],'directReplacementClaimed':False,
                     'original':location(source,passage['beforeStart'],passage['beforeEnd']),
                     'current':location(current,passage['afterStart'],passage['afterEnd'])})
+        # A whole-book revision link may have no explicit passage pair. The
+        # descendant reassessment's exact current evidence still supplies
+        # related context; it never creates original/replacement equivalence.
+        current_assessments=[];unlocated_current=[]
+        def descends_from_original(finding):
+            cursor=finding;visited=set()
+            while cursor['eventId'] not in visited:
+                if cursor['eventId']==original['eventId']:return True
+                visited.add(cursor['eventId']);previous=by_id.get(cursor['data'].get('supersedesEventId'))
+                if previous is None or previous['kind'] not in FINDINGS:return False
+                cursor=previous
+            return False
+        if current:
+            for finding in events:
+                d=finding['data']
+                if finding['kind'] not in FINDINGS or d['cardId']!=original['data']['cardId'] or d['manuscriptEventId']!=current['eventId'] or finding['eventId']==original['eventId'] or not descends_from_original(finding):continue
+                current_assessments.append(finding['eventId'])
+                for quote in dict.fromkeys(evidence([d['vector'],d['outputs']['preserve note']])):
+                    count=current_text.count(quote)
+                    if count!=1:
+                        unlocated_current.append({'findingEventId':finding['eventId'],'quote':quote,'reason':'Quoted current evidence is not uniquely located in the pinned current manuscript.'})
+                        continue
+                    start=current_text.index(quote);end=start+len(quote)
+                    if any(pair['current']['start']==start and pair['current']['end']==end and pair.get('findingEventId')==finding['eventId'] for pair in related):continue
+                    related.append({'revisionEventId':d['revisionEventId'],'findingEventId':finding['eventId'],
+                        'contextSource':'linked-current-reassessment-evidence','label':'Exact current passage cited by the linked reassessment',
+                        'directReplacementClaimed':False,'original':None,'current':location(current,start,end)})
+        related.sort(key=lambda pair:(pair['current']['start'],pair['current']['end']))
+        direct_count=sum(q['currentLocation'] is not None for q in quotes)
+        if direct_count:
+            reason='Uniquely retained original quotations are identified individually. Additional current contexts are related evidence, not replacement matches.'
+        elif related:
+            reason='No original quotation has a unique unchanged match in the current draft. The recorded revision/reassessment supplies related current passages; no one-to-one replacement alignment is recorded.'
+        else:
+            reason='No original quotation has a unique unchanged match, and no uniquely located current passage is supplied by this judgment’s revision or linked current reassessment. No counterpart is inferred.'
         assessed=by_id[selected['data']['manuscriptEventId']]
         return {'schemaVersion':'hapa.critique-reader-comparison.v1','projectId':project,'cardId':selected['data']['cardId'],
                 'findingEventId':selected['eventId'],'originalFindingEventId':original['eventId'],
                 'assessedVersion':descriptor(assessed),'original':descriptor(source),'current':descriptor(current) if current else None,
-                'originalEvidence':quotes,'relatedCurrentContexts':related,
+                'originalEvidence':quotes,'relatedCurrentContexts':related,'currentAssessmentEventIds':current_assessments,
+                'currentContextReason':reason,'unlocatedCurrentEvidence':unlocated_current,
                 'alignmentLimit':'Only an unchanged unique exact quote is a direct match. Recorded revision contexts are related context, not asserted replacements.',
                 'readModelRebuiltFromEvents':True}

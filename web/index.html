@@ -7,7 +7,7 @@
   <title>Hapa Wisdom Studio</title>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/critique-journal.css">
-  <link rel="stylesheet" href="/story-review.css?v=reader-clarity-1">
+  <link rel="stylesheet" href="/story-review.css?v=narrative-preview-1">
   <link rel="stylesheet" href="/ai-jobs.css">
   <link rel="stylesheet" href="/mode-studio.css">
   <link rel="stylesheet" href="/rewrite-variants.css">
@@ -60,7 +60,7 @@
       <section class="view story-review" id="view-read-review" aria-labelledby="view-read-review-title" hidden>
         <div class="section-header"><div><p class="eyebrow">THE STORY · FULL MANUSCRIPT</p><h2 id="view-read-review-title" tabindex="-1">Current reading draft — rewritten r0005</h2></div><button class="ghost compact" id="story-review-refresh" type="button">Refresh</button></div>
         <section class="reading-target-banner" id="story-reading-target" aria-label="Intended reading draft"><div id="story-reading-target-label"></div><button type="button" id="story-return-current" class="ghost">Return to current rewritten draft</button></section>
-        <div class="reader-primary-tools"><button type="button" id="story-open-original" class="ghost compact">Read original draft</button><button type="button" id="story-open-current" class="ghost compact">Read current rewritten draft</button><button type="button" id="story-toggle-context" class="ghost compact" aria-expanded="false">Wisdom, critiques &amp; notes</button><details class="reader-history-menu"><summary>Draft history &amp; review controls</summary><p id="story-review-description"></p><ol id="story-reading-timeline" class="reading-timeline" aria-label="How this draft developed"></ol>
+        <div class="reader-primary-tools"><button type="button" id="story-open-preview" class="primary compact" hidden>Read the new narrative preview</button><button type="button" id="story-open-original" class="ghost compact">Read original draft</button><button type="button" id="story-open-current" class="ghost compact">Read current rewritten draft</button><button type="button" id="story-toggle-context" class="ghost compact" aria-expanded="false">Wisdom, critiques &amp; notes</button><details class="reader-history-menu"><summary>Draft history &amp; review controls</summary><p id="story-review-description"></p><ol id="story-reading-timeline" class="reading-timeline" aria-label="How this draft developed"></ol>
         <div class="story-review-controls">
           <label>Story project<select id="story-review-project"><option value="">Choose a project</option></select></label>
           <label>Snapshot history<select id="story-review-revision"><option value="">Choose a revision</option></select></label>
@@ -786,10 +786,10 @@
     </main>
     <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
   </div>
-  <script src="/app.js?v=reader-clarity-1" defer></script>
+  <script src="/app.js?v=narrative-preview-1" defer></script>
   <script src="/ai-jobs.js" defer></script>
-  <script src="/critique-journal.js?v=reader-clarity-1" defer></script>
-  <script src="/story-review.js?v=reader-clarity-1" defer></script>
+  <script src="/critique-journal.js?v=narrative-preview-1" defer></script>
+  <script src="/story-review.js?v=narrative-preview-1" defer></script>
   <script src="/mode-studio.js" defer></script>
   <script src="/rewrite-variants.js" defer></script>
   <script src="/tool-authority.js" defer></script>

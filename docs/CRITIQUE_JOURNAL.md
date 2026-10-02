@@ -239,3 +239,23 @@ An optional eighth hash field identifies `initial-reviews`, `reassessments`,
 open distinct original-draft, initial-assessment, rewritten-draft, reassessment
 and unapplied-proposal destinations. Earlier deep links remain readable. These
 are local display states, not approvals or new draft selections.
+
+The comparison projection also supports authenticated GET
+`/reader/{manuscriptEventId}/comparisons/{findingEventId}`. A Card panel uses its
+actual reassessed manuscript as the comparison basis even when a newer partial
+preview is the reading target. Uniquely located quotations from a linked
+descendant reassessment supply attributed related passages; they never assert
+an original-to-replacement equivalence. Missing or ambiguous current quotations
+remain unlocated. NAR001's whole-book revision now exposes its five exact current
+contexts while retaining all seven original quotations and the original judgment.
+
+A frozen partial narrative preview uses existing `manuscript-pinned` and
+`reading-target-selected` events, with no schema migration. A typed public
+`hapa.narrative-preview-reading-target.v1` rationale receipt records the provided
+source manifest, partial status, literal sample chapter numbers, verified source
+notes and hashes, and the prior complete reading target. The read model recovers
+these notes from immutable events. It labels the preview as work in progress,
+keeps the prior complete draft available, and counts only assessments bound to
+the exact preview pin. Numbered chapter links preserve nonconsecutive sample
+numbers. Source-note links reopen the verified notes beside the corresponding
+sample; neither the selection nor its notes imply acceptance or completed review.

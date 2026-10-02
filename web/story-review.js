@@ -74,9 +74,19 @@ function renderReadingTarget(){
   $('#view-read-review-title').textContent=m.viewingIntendedDraft?`Current reading draft — rewritten ${m.revisionLabel}`:`${m.manuscripts[0]?.eventId===m.selectedManuscriptEventId?'Original draft':'Historical draft'} — ${m.revisionLabel}`;
   $('#story-open-original').textContent=`Original draft · ${m.manuscripts[0]?.revisionLabel||''}`;$('#story-open-current').textContent=`Current rewritten draft · ${t?.revisionLabel||''}`;
   $('#story-reading-target-label').innerHTML=t?`<h3>Intended reading draft: ${esc(t.revisionLabel)}</h3><p><b>${t.narrativeWordCount.toLocaleString()} narrative words · ${t.chapterCount} chapters</b> · Private working draft</p><p class="reading-view-state">${m.viewingIntendedDraft?'You are reading the intended current draft.':`You are viewing a historical/other snapshot: ${esc(m.revisionLabel)}. The intended reading draft remains ${esc(t.revisionLabel)}.`}</p><small>Reading intent only. Human approval and canon acceptance remain separate.</small>`:'<h3>No intended reading target selected</h3><p>This project currently shows a pinned snapshot.</p>';
+  const preview=m.previewEntry,isPreview=Boolean(m.preview);
+  $('#view-read-review .section-header .eyebrow').textContent=isPreview?'THE STORY · TWO-SAMPLE NARRATIVE PREVIEW':'THE STORY · FULL MANUSCRIPT';
+  $('#story-open-preview').hidden=!preview;
+  if(preview){
+    $('#story-open-current').textContent=`Prior complete draft · ${preview.priorCompleteRevisionLabel}`;
+    if(m.viewingIntendedDraft&&isPreview)$('#view-read-review-title').textContent=`New narrative preview — ${preview.draftRevision} · ${preview.previewId}`;
+    if(m.selectedManuscriptEventId===preview.priorCompleteManuscriptEventId)$('#view-read-review-title').textContent=`Prior complete draft — ${m.revisionLabel}`;
+    if(isPreview)$('#story-reading-target-label').innerHTML=`<h3>New narrative preview · ${esc(preview.draftRevision)}</h3><p><b>Work in progress: two samples, full draft still being written.</b></p><p>${preview.narrativeWordCount.toLocaleString()} narrative words · samples 1 and 12 · includes labeled illustrative fiction</p><small>No critique or reassessment applies to this exact preview; older reviews describe prior drafts. Reading intention is separate from acceptance.</small>`;
+    $('#story-return-current').textContent='Return to the new narrative preview';
+  }
   $('#story-return-current').hidden=!t||m.viewingIntendedDraft;
   updateStoryReviewReadingOffset();
-  $('#story-reading-timeline').innerHTML=m.historyTimeline.map(item=>`<li><a href="${esc(storyReviewLink({pin:item.manuscriptEventId,chapter:'chapter-01',card:null,finding:null,block:null,note:null,focus:item.kind==='initial-critiques'?'initial-reviews':item.kind==='reassessments'?'reassessments':item.kind==='unapplied-proposals'?'proposals':null}))}">${esc(item.kind==='initial-draft'&&item.revisionLabel==='r0004'?'Initial draft · about 10k words':item.kind==='initial-critiques'?`${item.count} initial Card reviews`:item.kind==='intended-draft'?`Rewritten ${item.revisionLabel} · ${item.wordCount.toLocaleString()} words`:item.kind==='reassessments'?`${item.count} reassessments`:`${item.count} unapplied alternatives`)}</a></li>`).join('');
+  $('#story-reading-timeline').innerHTML=m.historyTimeline.map(item=>`<li><a href="${esc(storyReviewLink({pin:item.manuscriptEventId,chapter:'chapter-01',card:null,finding:null,block:null,note:null,focus:item.kind==='initial-critiques'?'initial-reviews':item.kind==='reassessments'?'reassessments':item.kind==='unapplied-proposals'?'proposals':null}))}">${esc(item.kind==='initial-draft'&&item.revisionLabel==='r0004'?'Initial draft · about 10k words':item.kind==='initial-critiques'?`${item.count} initial Card reviews`:item.kind==='intended-draft'?`Rewritten ${item.revisionLabel} · ${item.wordCount.toLocaleString()} words`:item.kind==='reassessments'?`${item.count} reassessments`:item.kind==='narrative-preview'?`New narrative preview · ${item.sampleCount} samples · work in progress`:`${item.count} unapplied alternatives`)}</a></li>`).join('');
 }
 function updateStoryReviewReadingOffset(){
   const banner=$('#story-reading-target');
@@ -92,11 +102,12 @@ function showStoryReviewContext(mode){
 }
 function renderStoryReviewNotes(){
   const data=storyReview.chapterData;const index=data.blocks.findIndex(b=>b.kind==='heading'&&b.title.toLowerCase()==='source notes');
-  const notes=index<0?[]:data.blocks.slice(index+1);$('#story-context-notes-body').innerHTML=`<h3>Chapter notes & references</h3><p>Exact notes in ${esc(data.revisionLabel)} · ${esc(data.chapter.title)}</p>`+notes.map(b=>`<article id="reader-note-${esc(b.id)}" class="reader-note">${storyReviewDocument(b.text)}</article>`).join('')+(notes.length?'':'<p>This chapter contains no source-notes section. Card sources remain in the Wisdom panel.</p>');
-  if(storyReview.note){showStoryReviewContext('notes');const note=notes.find(b=>new RegExp('(^|[^A-Za-z0-9])'+storyReview.note+'([^A-Za-z0-9]|$)').test(b.text));if(note){const e=document.getElementById('reader-note-'+note.id);e.classList.add('is-selected');const panel=e.closest('.story-review-inspector');panel.scrollTop+=e.getBoundingClientRect().top-panel.getBoundingClientRect().top-60;}else $('#story-context-notes-body').innerHTML+=`<p>Reference ${esc(storyReview.note)} is not located in this chapter’s pinned notes. No external source match is inferred.</p>`;}else{ $('#story-context-notes-body').hidden=true;$('#story-review-inspector').hidden=false;if(storyReview.card||storyReview.focus==='wisdom')showStoryReviewContext('card');else hideStoryReviewContext();}
+  const previewNote=storyReview.manifest.preview?.sourceNotes.find(n=>parseInt(n.chapterNumber,10)===parseInt(data.chapter.id.replace('chapter-',''),10));
+  const notes=previewNote?[{id:'preview-notes-'+previewNote.chapterNumber,text:previewNote.content}]:index<0?[]:data.blocks.slice(index+1);$('#story-context-notes-body').innerHTML=`<h3>Chapter notes & references</h3><p>Exact notes in ${esc(data.revisionLabel)} · ${esc(data.chapter.title)}</p>`+notes.map(b=>`<article id="reader-note-${esc(b.id)}" class="reader-note">${storyReviewDocument(b.text)}</article>`).join('')+(notes.length?'':'<p>This chapter contains no source-notes section. Card sources remain in the Wisdom panel.</p>');
+  if(storyReview.note){showStoryReviewContext('notes');const note=storyReview.note.startsWith('PREVIEW')?(previewNote&&storyReview.note==='PREVIEW'+previewNote.chapterNumber?notes[0]:null):notes.find(b=>new RegExp('(^|[^A-Za-z0-9])'+storyReview.note+'([^A-Za-z0-9]|$)').test(b.text));if(note){const e=document.getElementById('reader-note-'+note.id);e.classList.add('is-selected');const panel=e.closest('.story-review-inspector');panel.scrollTop+=e.getBoundingClientRect().top-panel.getBoundingClientRect().top-60;}else $('#story-context-notes-body').innerHTML+=`<p>Reference ${esc(storyReview.note)} is not located in this chapter’s pinned notes. No external source match is inferred.</p>`;}else{ $('#story-context-notes-body').hidden=true;$('#story-review-inspector').hidden=false;if(storyReview.card||storyReview.focus==='wisdom')showStoryReviewContext('card');else hideStoryReviewContext();}
 }
 function storyReviewProseText(text){
-  return storyReviewText(text).replace(/\[([A-Z][A-Z0-9]*\d(?:\s*,\s*[A-Z][A-Z0-9]*\d)*)\]/g,(whole,ids)=>`<button type="button" class="reader-reference-link" data-reader-reference="${esc(ids.split(',')[0].trim())}">${whole}</button>`);
+  return storyReviewText(text).replace(/\[([^\]]+)\]\((notes\/[0-9]+\.source-notes\.md)\)/g,(whole,label,path)=>`<button type="button" class="reader-reference-link" data-reader-source-note="${esc(path)}">${label}</button>`).replace(/\[([A-Z][A-Z0-9]*\d(?:\s*,\s*[A-Z][A-Z0-9]*\d)*)\]/g,(whole,ids)=>`<button type="button" class="reader-reference-link" data-reader-reference="${esc(ids.split(',')[0].trim())}">${whole}</button>`);
 }
 
 function updateStoryReviewSidebar(){
@@ -112,7 +123,8 @@ function ensureStoryReviewBindings(){
   $('#story-review-refresh').addEventListener('click',()=>routeStoryReview(true));
   $('[data-view="read-review"]').addEventListener('click',()=>{if(!storyReview.routingView)openIntendedStoryReview();});
   $('#story-return-current').addEventListener('click',openIntendedStoryReview);
-  $('#story-open-current').addEventListener('click',openIntendedStoryReview);
+  $('#story-open-current').addEventListener('click',()=>{const preview=storyReview.manifest.previewEntry;if(preview)location.hash=storyReviewLink({pin:preview.priorCompleteManuscriptEventId,chapter:'chapter-01',card:null,finding:null,block:null,note:null,focus:null});else openIntendedStoryReview();});
+  $('#story-open-preview').addEventListener('click',()=>{location.hash=storyReviewLink({pin:storyReview.manifest.previewEntry.manuscriptEventId,chapter:'chapter-01',card:null,finding:null,block:null,note:null,focus:null});});
   $('#story-open-original').addEventListener('click',()=>{location.hash=storyReviewLink({pin:storyReview.manifest.manuscripts[0]?.eventId,chapter:'chapter-01',card:null,finding:null,block:null,note:null,focus:null});});
   $('#story-toggle-context').addEventListener('click',()=>{if(storyReview.contextOpen)hideStoryReviewContext();else showStoryReviewContext('card');});
   $('[data-view="manuscript"]').addEventListener('click',()=>openStoryReviewProject(state.projectId));
@@ -199,6 +211,7 @@ function renderStoryReviewProse(){
   }
   if(notes)html+='</details>';
   $('#story-review-prose').innerHTML=html;
+  $$('#story-review-prose [data-reader-source-note]').forEach(b=>b.addEventListener('click',()=>{const note=storyReview.manifest.preview?.sourceNotes.find(n=>n.path===b.dataset.readerSourceNote);if(note)location.hash=storyReviewLink({note:'PREVIEW'+note.chapterNumber,focus:null});}));
   $$('#story-review-prose [data-reader-reference]').forEach(b=>b.addEventListener('click',()=>{location.hash=storyReviewLink({note:b.dataset.readerReference,focus:null});}));
   $$('#story-review-prose [data-passage-card]').forEach(b=>b.addEventListener('click',()=>{const block=data.blocks.find(p=>p.id===b.dataset.passageBlock);const matches=data.annotations.filter(a=>a.cardId===b.dataset.passageCard&&a.start<block.end&&a.end>block.start);const a=matches.find(a=>a.kind==='assessment-evidence')||matches[0];location.hash=storyReviewLink({card:b.dataset.passageCard,finding:a.findingEventId,block:b.dataset.passageBlock,note:null});}));
 }
@@ -207,7 +220,8 @@ async function loadStoryReviewCard(card,finding,token){
   const detail=await api(`${storyReviewRoot()}/cards/${encodeURIComponent(card)}`,{cache:'no-store'});if(token!==storyReview.load)return;
   storyReview.detail=detail;const findings=detail.history.filter(e=>['assessment-imported','assessment-corrected','reassessment-imported'].includes(e.kind));
   const chosen=findings.find(f=>f.eventId===finding)||findings.findLast(f=>f.data.manuscriptEventId===storyReview.pin)||findings.at(-1);storyReview.finding=chosen?.eventId||null;
-  detail.comparison=chosen?await api(`${storyReviewRoot()}/reader/comparisons/${encodeURIComponent(chosen.eventId)}`,{cache:'no-store'}):null;if(token!==storyReview.load)return;
+  const comparisonPin=storyReview.manifest.cards.find(c=>c.cardId===card)?.reassessmentManuscriptEventId||storyReview.manifest.readingTarget?.manuscriptEventId||storyReview.pin;
+  detail.comparison=chosen?await api(`${storyReviewRoot()}/reader/${encodeURIComponent(comparisonPin)}/comparisons/${encodeURIComponent(chosen.eventId)}`,{cache:'no-store'}):null;if(token!==storyReview.load)return;
   renderStoryReviewInspector(chosen);renderStoryReviewNavigation();
 }
 function renderUnselectedStoryReview(){
@@ -219,10 +233,12 @@ function storyReviewComparisonLink(location,finding){
 }
 function renderStoryReviewComparison(c){
   if(!c)return '<p>Passage comparison is unavailable.</p>';
-  const m=storyReview.manifest,currentFinding=m.cards.find(card=>card.cardId===storyReview.card)?.findingEventId;
-  let html=`<p class="reader-notice">This critique assesses ${c.assessedVersion.manuscriptEventId===c.original.manuscriptEventId?'the original draft':'the current rewritten draft'} · ${esc(c.assessedVersion.revisionLabel)}. Reading ${esc(m.revisionLabel)}.</p><details class="reader-version-comparison" open><summary>Original draft ${esc(c.original.revisionLabel)} ↔ Current rewritten draft ${esc(c.current?.revisionLabel||'unavailable')} · exact passage context</summary>`;
+  const m=storyReview.manifest,currentFinding=c.currentAssessmentEventIds?.at(-1)||m.cards.find(card=>card.cardId===storyReview.card)?.findingEventId;
+  let html=`<p class="reader-notice">This critique assesses ${c.assessedVersion.manuscriptEventId===c.original.manuscriptEventId?'the original draft':'the current rewritten draft'} · ${esc(c.assessedVersion.revisionLabel)}. Reading ${esc(m.revisionLabel)}.</p><details class="reader-version-comparison" open><summary>Original draft ${esc(c.original.revisionLabel)} ↔ ${c.current?.manuscriptEventId===m.readingTarget?.manuscriptEventId?'Current rewritten draft':'Compared revised draft'} ${esc(c.current?.revisionLabel||'unavailable')} · exact passage context</summary>`;
+  html+=`<p class="reader-current-context-reason">${storyReviewText(c.currentContextReason||c.alignmentLimit)}</p>`;
+  if(c.relatedCurrentContexts.length)html+='<nav class="reader-current-context-links" aria-label="Verified related current passages"><b>Current related passages</b>'+c.relatedCurrentContexts.map(pair=>`<a data-reader-current-context href="${esc(storyReviewComparisonLink(pair.current,pair.findingEventId||currentFinding))}" title="${esc(pair.current.chapterTitle)} · ${esc(pair.label)}">${esc(pair.current.chapterId.replace('chapter-','Ch. '))}</a>`).join('')+'</nav>';
   html+=c.originalEvidence.map(item=>`<article><h4>Original quoted evidence</h4><blockquote>${storyReviewText(item.quote)}</blockquote>${item.originalLocation?`<p>${esc(item.originalLocation.chapterTitle)} · <a href="${esc(storyReviewComparisonLink(item.originalLocation,c.originalFindingEventId))}">Read original passage in its chapter</a></p><details><summary>Exact original surrounding context</summary><p>${storyReviewText(item.originalLocation.context)}</p></details>`:`<p>Original quote is ${esc(item.originalStatus)}; no unique location is claimed.</p>`}${item.currentLocation?`<h4>Current rewritten draft: exact retained passage</h4><p>${storyReviewText(item.currentLocation.context)}</p><a href="${esc(storyReviewComparisonLink(item.currentLocation,currentFinding))}">Read the exact current passage</a>`:'<p>Current rewritten draft: no direct match for this quotation. Related revision context below is not a claimed replacement.</p>'}</article>`).join('')||'<p>This critique supplies no exact original quotation. Read the original chapter or inspect its complete evidence in the critique.</p>';
-  html+=c.relatedCurrentContexts.map(pair=>`<article><h4>Related current revision context</h4><p>${esc(pair.label)}. Direct replacement alignment is unclaimed.</p><p>${storyReviewText(pair.current.context)}</p><a href="${esc(storyReviewComparisonLink(pair.current,currentFinding))}">Read related current context · ${esc(pair.current.chapterTitle)}</a></article>`).join('');
+  html+=c.relatedCurrentContexts.length?'<details><summary>Exact related current quotations and surrounding context</summary>'+c.relatedCurrentContexts.map(pair=>`<article><h4>Related current context</h4><p>${esc(pair.label)}. Direct replacement alignment is unclaimed.</p><p>${storyReviewText(pair.current.context)}</p><a href="${esc(storyReviewComparisonLink(pair.current,pair.findingEventId||currentFinding))}">Read related current context · ${esc(pair.current.chapterTitle)}</a></article>`).join('')+'</details>':'';
   return html+'</details>';
 }
 function renderStoryReviewInspector(finding){
