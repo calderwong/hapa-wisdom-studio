@@ -2775,7 +2775,20 @@ class WisdomHandler(BaseHTTPRequestHandler):
         suffix = parts[3] if len(parts) > 3 else None
         if suffix == "story-foundry":
             self._require_empty_experience_get_body()
-            self._json(HTTPStatus.OK, get_foundry(studio.db, parts, query))
+            result = get_foundry(studio.db, parts, query)
+            if len(parts) == 5 and parts[4] == "book.epub":
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "application/epub+zip")
+                self.send_header("Content-Length", str(len(result.content)))
+                self.send_header("Content-Disposition", f'attachment; filename="{result.filename}"')
+                self.send_header("X-Story-Chapters", str(result.chapter_count))
+                self.send_header("X-Story-Snapshot", result.snapshot_digest)
+                self._send_standard_headers()
+                self.end_headers()
+                if self.command != "HEAD":
+                    self.wfile.write(result.content)
+            else:
+                self._json(HTTPStatus.OK, result)
             return
         if suffix == "critique-journal":
             if query:

@@ -5,8 +5,10 @@ requests have five-second deadlines; finally shutdown, close and join own the
 server. Temporary database cleanup is registered before server startup.
 """
 import json
+import io
 import threading
 import unittest
+import zipfile
 import urllib.error
 import urllib.request
 from http.cookies import SimpleCookie
@@ -39,7 +41,9 @@ class FoundryHttpTests(unittest.TestCase):
         headers={'Authorization':'Bearer synthetic-foundry-test-only','Content-Type':'application/json'} if headers is None else headers
         req=urllib.request.Request(self.base+path,method=method,data=json.dumps(body).encode() if body is not None else None,headers=headers)
         try:
-            with urllib.request.urlopen(req,timeout=5) as response:return response.status,json.loads(response.read()),response.headers
+            with urllib.request.urlopen(req,timeout=5) as response:
+                data=response.read()
+                return response.status,(data if response.headers.get_content_type()=='application/epub+zip' else json.loads(data)),response.headers
         except urllib.error.HTTPError as error:return error.code,json.loads(error.read()),error.headers
 
     def test_first_party_bootstrap_strict_session_and_answer_custody(self):
@@ -76,6 +80,22 @@ class FoundryHttpTests(unittest.TestCase):
         status,detail,_=self.request(self.root+'/records/blue');self.assertEqual(200,status);self.assertIn('bridge',detail['record']['content'])
         self.assertNotIn('synthetic-foundry-test-only',json.dumps(projection))
         status,_,_=self.request(self.root,'POST',{'commands':[],'actorId':HUMAN});self.assertEqual(400,status)
+
+    def test_epub_authenticated_attachment_and_project_scope(self):
+        status,_,_=self.request(self.root+'/book.epub',headers={});self.assertEqual(401,status)
+        status,body,_=self.request(self.root+'/book.epub');self.assertEqual(409,status);self.assertEqual('foundry_epub_incomplete',body['code'])
+        chapter={'id':'ch-2','type':'chapter','title':'The other bank','order':2,'status':'drafted','content':'The actual ending.'}
+        self.store.append(self.project,[fixture.package_request('finish',[chapter])])
+        before=self.store.events(self.project)
+        status,body,headers=self.request(self.root+'/book.epub');self.assertEqual(200,status)
+        self.assertTrue(headers['Content-Disposition'].startswith('attachment; filename="'))
+        self.assertEqual('2',headers['X-Story-Chapters']);self.assertEqual(str(len(body)),headers['Content-Length'])
+        self.assertIn('no-store',headers['Cache-Control'])
+        with zipfile.ZipFile(io.BytesIO(body)) as book:self.assertIn(b'The actual ending.',book.read('EPUB/chapters/0002.xhtml'))
+        self.assertEqual(before,self.store.events(self.project))
+        for query in ['?output=/tmp/stolen.epub','?unknown=']:
+            status,_,_=self.request(self.root+'/book.epub'+query);self.assertEqual(400,status)
+        status,body,_=self.request(f'/v1/projects/{self.other}/story-foundry/book.epub');self.assertEqual(409,status);self.assertEqual('foundry_epub_empty',body['code'])
 
 
 if __name__=='__main__':unittest.main()

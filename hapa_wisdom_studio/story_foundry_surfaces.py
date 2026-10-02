@@ -1,11 +1,14 @@
 """Closed authenticated HTTP routes, called after Studio security dispatch."""
 from .story_foundry import StoryFoundry, FoundryError, HUMAN, fields
+from .story_foundry_epub import export_epub
 
 
 def get_foundry(db, parts, query):
     if query:
         raise FoundryError("Story Foundry reads accept no query fields")
     store, project = StoryFoundry(db), parts[2]
+    if len(parts) == 5 and parts[4] == "book.epub":
+        return export_epub(db, project)
     if len(parts) == 4:
         return store.projection(project)
     if len(parts) == 5 and parts[4] == "replay":

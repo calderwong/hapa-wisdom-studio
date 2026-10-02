@@ -33,6 +33,42 @@ reports loading, saving, errors and conflicts. It does not automatically retry
 an ambiguous failed mutation: the form retains its idempotency key for an
 explicit retry. Source references are inert text, never filesystem read requests.
 
+### Kindle / EPUB download
+
+**Download EPUB** in the toolbar exports the current saved chapter revisions in
+their linear order, with part headings, a linked table of contents, chapter
+breaks and reflowable typography. Use the resulting `.epub` with Amazon's
+[Send to Kindle](https://www.amazon.com/sendtokindle). EPUB is an accepted
+Send to Kindle format; direct USB EPUB support is not asserted. Export does not
+upload anything or contact Amazon. The existing Progress JSON export still
+contains the complete writing room and history.
+
+The book contains chapter prose and titles plus referenced part titles. It
+excludes plans, questions, answers, discussions, critiques, character dossiers,
+registry inventories and source paths. Unsaved form edits are not included.
+Every planned chapter must have nonempty prose and a drafted, reviewed or
+needs-revision status; an unfinished sequence returns a clear error instead of
+silently omitting chapters. Dependency drift remains a revision concern and
+does not prevent exporting the current draft.
+
+The shared builder takes a consistent read snapshot, verifies saved history,
+and generates a self-contained EPUB 3 ZIP in memory. It preserves paragraph
+and stanza breaks, emphasis, scene breaks, headings, basic lists/tables and
+literal code. Raw HTML remains inert text; Markdown links/images export their
+visible label without fetching or embedding resources. Duplicate first chapter
+headings are removed only when their normalized text matches the saved title.
+Unsupported XML control characters fail visibly. This is a bounded Markdown
+renderer, not a full CommonMark or illustrated-book conversion engine.
+
+EPUB navigation includes both EPUB 3 nav/landmarks and an NCX. Each chapter has
+its own XHTML spine item. The filename includes a content snapshot digest so
+successive exports can be distinguished. No author identity is inferred from
+characters or project names. Export performs no manuscript or record mutation.
+Verification covers XML/ZIP structure, resource/spine/TOC completeness, Unicode,
+privacy boundaries, exact current revisions, concurrent-save consistency, CLI
+dry-run/no-overwrite behavior and authenticated browser download. Actual Kindle
+device rendering and Amazon conversion require a separate reader test.
+
 ## Package contract
 
 ```json
@@ -102,6 +138,9 @@ Authenticated HTTP:
 * `GET .../records/RECORD` — full record, every revision, diffs and discussion.
 * `GET .../replay` — read-only integrity audit.
 * `GET .../export` — full projection and immutable event history.
+* `GET .../book.epub` — current manuscript as an authenticated EPUB attachment;
+  no query fields or request body. Response includes `X-Story-Chapters` and
+  `X-Story-Snapshot`. Errors remain typed JSON, including empty/incomplete books.
 * `POST .../story-foundry` — exactly `{ "commands": [...] }`.
 
 Each command is `{schemaVersion:"hapa.story-foundry-command.v1",kind,
@@ -125,11 +164,15 @@ python -m hapa_wisdom_studio.story_foundry_cli --db DB show --project PROJECT --
 python -m hapa_wisdom_studio.story_foundry_cli --db DB resume --project PROJECT
 python -m hapa_wisdom_studio.story_foundry_cli --db DB replay --project PROJECT
 python -m hapa_wisdom_studio.story_foundry_cli --db DB export --project PROJECT
+python -m hapa_wisdom_studio.story_foundry_cli --db DB epub --project PROJECT --output novel.epub
 python -m hapa_wisdom_studio.story_foundry_cli --db DB append --project PROJECT --file commands.json
 ```
 
 Dry-run uses a consistent temporary SQLite backup. The original store is not
 initialized or written. CLI commands require an existing Studio database/project.
+EPUB CLI output is a JSON receipt; `--output` writes the binary book to a new
+operator-selected file and refuses to overwrite any existing file. With the
+global `--dry-run`, it validates/generates in memory without writing that file.
 
 ## Durability and recovery
 
@@ -177,7 +220,7 @@ Legacy Studio bootstrap behavior remains outside this new route's scope.
 ## Installation and verification
 
 `scripts/install_story_foundry.py` stages or installs narrowly matched server,
-index and boot additions plus the three owner modules and three UI assets.
+index and boot additions plus the four owner modules and three UI assets.
 It preserves unrelated installed-release code. Installation requires a fresh
 private backup directory, backs up every replaced file and uses atomic file
 replacement with an exact before/after hash receipt. It does not restart the
