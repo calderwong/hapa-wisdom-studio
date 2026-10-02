@@ -1416,3 +1416,11 @@ revisions and reassessment links through the Studio's append-only writer. Missin
 assessments and outstanding responses remain visible. See
 [the journal contract and CLI](docs/CRITIQUE_JOURNAL.md) for ownership, recovery,
 deep links, finalized imports and response packets.
+
+## Story Foundry
+
+The native **Story Foundry** writing room brings top-down planning, chapters,
+character development, songs/lore, human questions, discussion and resumable
+progress into the same Studio. Authored packages and each note, answer and
+revision use an append-only owner writer; earlier manuscripts and their reviews
+remain intact. See [the Foundry UI/API/CLI contract](docs/STORY_FOUNDRY.md).

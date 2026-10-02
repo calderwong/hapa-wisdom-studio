@@ -78,6 +78,8 @@ from .cards import digest_text
 from .db import Database, default_db_path, json_load, utc_now
 from .critique_journal import CritiqueJournal, CritiqueJournalError, HUMAN as CRITIQUE_HUMAN
 from .critique_reader import JournalReader
+from .story_foundry import FoundryError
+from .story_foundry_surfaces import get_foundry, post_foundry
 from .distillation_service import SemanticDistillationService
 from .distillation_store import StaleDistillationReviewError
 from .experience_store import ExperienceIntegrityError, ExperienceStore
@@ -176,6 +178,7 @@ CAPABILITIES = {
     "nodeId": "hapa-wisdom-studio",
     "version": __version__,
     "features": [
+        "story-foundry-planning-characters-chapters-discussion-checkpoints",
         "wisdom-card-catalog", "text-manuscript-ingestion", "deterministic-candidate-extraction",
         "explicit-card-route-validation", "verified-semantic-card-routing", "honest-no-card-routing",
         "avatar-role-templates", "revision-transaction-packaging", "story-object-revisions",
@@ -1307,6 +1310,7 @@ class WisdomHandler(BaseHTTPRequestHandler):
             path.endswith("/ingest")
             or "/content-artifacts" in path
             or "/critique-journal" in path
+            or "/story-foundry" in path
             or path == "/v1/quality/semantic-extraction/evaluate"
         )
         return int(self.server.body_limits["large" if large else "default"])
@@ -1396,7 +1400,7 @@ class WisdomHandler(BaseHTTPRequestHandler):
         return value
 
     def _request_scope(self, path: str) -> str:
-        if path in {"/", "/index.html", "/session"}:
+        if path in {"/", "/index.html", "/session", "/session/first-party"}:
             return "session"
         if path == "/health":
             return "public-read"
@@ -2175,12 +2179,16 @@ class WisdomHandler(BaseHTTPRequestHandler):
                 or "/mode-runs" in path
                 or "/tool-authority" in path
                 or "/heuristic-semantic-" in path
+                or "/story-foundry" in path
             ):
                 query = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
             if path == "/health":
                 with Database(self.server.db_path) as db:
                     avatar_status = HermesAvatarExecutor(db).status(probe=False)
                     self._json(HTTPStatus.OK, {"ok": True, "nodeId": "hapa-wisdom-studio", "version": __version__, "time": utc_now(), "storage": "local-private", "counts": db.counts(), "readiness": readiness_document(self.server.provider_registry, self.server.agent_registry, avatar_status), "runtimeSettings": runtime_settings_document(self.server.provider_registry)})
+                return
+            if path == "/session/first-party":
+                self._json(HTTPStatus.METHOD_NOT_ALLOWED, {"ok": False, "code": "method_not_allowed", "error": "Use the empty first-party POST"})
                 return
             if path == "/session":
                 self._json(
@@ -2661,6 +2669,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
             self._json(error.status, error.document())
         except ContinuitySentinelError as error:
             self._json(error.status, error.document())
+        except FoundryError as error:
+            self._json(error.status, error.document())
         except CritiqueJournalError as error:
             self._json(error.status, error.document())
         except SemanticReviewError as error:
@@ -2763,6 +2773,10 @@ class WisdomHandler(BaseHTTPRequestHandler):
             return
         project_id = parts[2]
         suffix = parts[3] if len(parts) > 3 else None
+        if suffix == "story-foundry":
+            self._require_empty_experience_get_body()
+            self._json(HTTPStatus.OK, get_foundry(studio.db, parts, query))
+            return
         if suffix == "critique-journal":
             if query:
                 raise CritiqueJournalError("Critique reads do not accept query fields")
@@ -3577,6 +3591,21 @@ class WisdomHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         try:
             parsed = self._prepare_request()
+            if parsed.path == "/session/first-party":
+                host = self.headers.get("Host", "")
+                origin = self.headers.get("Origin", "")
+                try:
+                    literal = ipaddress.ip_address(urllib.parse.urlsplit("http://" + host).hostname or "")
+                    same_authority = origin == "http://" + host
+                except ValueError:
+                    literal, same_authority = None, False
+                if (not self.server.security_config.loopback or not literal or not literal.is_loopback
+                    or not same_authority or parsed.query or self.headers.get("Sec-Fetch-Site") != "same-origin"
+                    or self.headers.get("X-Hapa-Intent") != "first-party-session"
+                    or self.headers.get("Content-Length", "0") != "0"):
+                    raise RequestSecurityError(HTTPStatus.FORBIDDEN, "first_party_session_rejected", "First-party session requirements were not met")
+                self._json(HTTPStatus.OK, {"ok": True, "csrfHeader": CSRF_HEADER_NAME}, self._session_cookie_headers())
+                return
             if not self._require_auth():
                 return
             path = parsed.path
@@ -4134,6 +4163,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
             self._json(error.status, error.document())
         except ContinuitySentinelError as error:
             self._json(error.status, error.document())
+        except FoundryError as error:
+            self._json(error.status, error.document())
         except CritiqueJournalError as error:
             self._json(error.status, error.document())
         except SemanticReviewError as error:
@@ -4239,6 +4270,9 @@ class WisdomHandler(BaseHTTPRequestHandler):
         distillation: SemanticDistillationService,
     ) -> dict[str, Any]:
         parts = path.strip("/").split("/")
+        if len(parts) >= 4 and parts[3] == "story-foundry":
+            context, _ = self._authorization_context()
+            return post_foundry(studio.db, parts, urllib.parse.urlsplit(self.path).query, body, context == "session")
         if len(parts) >= 4 and parts[3] == "critique-journal":
             if len(parts) != 4 or urllib.parse.urlsplit(self.path).query:
                 raise CritiqueJournalError("Unknown critique mutation route", "critique_route_unknown", 404)

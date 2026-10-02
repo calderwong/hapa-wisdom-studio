@@ -140,7 +140,7 @@ function ensureStoryReviewBindings(){
   $('#story-context-card').addEventListener('click',()=>{if(storyReview.note)location.hash=storyReviewLink({note:null,focus:storyReview.card?null:'wisdom'});else showStoryReviewContext('card');});
   $('#story-context-notes').addEventListener('click',()=>showStoryReviewContext('notes'));
   new ResizeObserver(updateStoryReviewReadingOffset).observe($('#story-reading-target'));
-  $$('.nav-item:not([data-view="read-review"])').forEach(b=>b.addEventListener('click',()=>{if(!state.capabilities)refreshAll();}));
+  $$('.nav-item:not([data-view="read-review"]):not([data-view="story-foundry"])').forEach(b=>b.addEventListener('click',()=>{if(!state.capabilities)refreshAll();}));
 }
 async function initStoryReview(){
   ensureStoryReviewBindings();

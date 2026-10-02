@@ -112,3 +112,12 @@ Whenever an agent picks up, resumes, or receives a handoff for a new application
 - Review the diff and keep credentials, runtime state, generated build output, and unrelated operator data out of Git.
 - Commit completed work before handoff unless the user explicitly asks for an uncommitted draft.
 - Use the repository's configured identity; never change global Git identity as part of a task.
+
+## Story Foundry work
+
+Use `StoryFoundry` / `story_foundry_cli` for authored plot, character, chapter,
+question and discussion custody. Read `docs/STORY_FOUNDRY.md` for the package
+contract and recovery route. A saved answer must come from the actual human;
+machine authors add attributed notes. Read the current human revisions before
+importing another package. Source file paths are inert references. Resume is
+read-only verification, not permission to launch a worker or promote a draft.

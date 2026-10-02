@@ -419,6 +419,7 @@
     }
   },
   "capabilities": [
+    "story-foundry-planning-characters-chapters-discussion-checkpoints",
     "wisdom-card-catalog",
     "versioned-wisdom-card-preserve-success-contracts",
     "immutable-source-registry",
