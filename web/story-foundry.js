@@ -1,5 +1,5 @@
 /* Native Story Foundry. All durable changes use the Studio owner writer. */
-const foundry = {project:null, tab:'overview', selected:null, data:null, detail:null, revision:null, load:0, bound:false, session:null, drafts:{}};
+const foundry = {project:null, tab:'overview', selected:null, data:null, detail:null, revision:null, load:0, bound:false, session:null, drafts:{}, routing:false, epubBusy:false};
 const foundryTabs = {overview:'Overview',plot:'Plot',chapters:'Chapters',characters:'Characters',world:'Songs & Lore',questions:'Questions',discussion:'Discussion',progress:'Progress'};
 const foundryTypes = {plot:['plan','act','critique'],chapters:['chapter'],characters:['character'],world:['song','lore','concept','source'],questions:['question']};
 const foundryRoot = () => `/v1/projects/${encodeURIComponent(foundry.project)}/story-foundry`;
@@ -25,6 +25,45 @@ async function foundryApi(path, options={}, retry=true) {
   if(retry&&((response.status===401&&result.code==='authentication_required')||(response.status===403&&result.code==='csrf_validation_failed'))){await foundrySession();return foundryApi(path,options,false);}
   if(!response.ok){const error=new Error(result.error||`Request failed (${response.status})`);error.code=result.code;throw error;}
   return result;
+}
+function foundryEpubReady(){const d=foundry.data;return Boolean(d&&d.projectId===foundry.project&&d.counts.chapters>0&&d.counts.writtenChapters===d.counts.chapters);}
+function updateFoundryEpubButton(){
+  const button=$('#foundry-download-epub');
+  button.disabled=foundry.routing||foundry.epubBusy||!foundryEpubReady();
+  button.textContent=foundry.epubBusy?'Preparing EPUB…':'Download EPUB';
+  button.setAttribute('aria-busy',String(foundry.epubBusy));
+  button.title=foundryEpubReady()?'Download the latest saved chapters, without notes or planning records. Read on Kindle using Send to Kindle.':'Finish drafting every planned chapter to download the complete sequence.';
+}
+function foundryEpubFilename(disposition){
+  const encoded=/filename\*=UTF-8''([^;]+)/i.exec(disposition||''),plain=/filename\s*=\s*(?:"([^"]*)"|([^;]+))/i.exec(disposition||'');
+  let name=plain?.[1]||plain?.[2]||'story-of-hapa.epub';
+  if(encoded){try{name=decodeURIComponent(encoded[1].trim());}catch{/* Use the plain filename when encoding is malformed. */}}
+  name=name.replace(/[\\/:*?"<>|\x00-\x1f\x7f]/g,'_').replace(/[\u202a-\u202e\u2066-\u2069]/g,'').replace(/^[.\s]+|[.\s]+$/g,'').slice(0,180);
+  if(!name)name='story-of-hapa';
+  return /\.epub$/i.test(name)?name:name+'.epub';
+}
+async function foundryEpubResponse(path,retry=true){
+  const response=await fetch(path,{method:'GET',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/epub+zip'}});
+  if(!response.ok){
+    const result=await response.json().catch(()=>({}));
+    if(retry&&response.status===401&&result.code==='authentication_required'){await foundrySession();return foundryEpubResponse(path,false);}
+    throw new Error(result.error||`EPUB download failed (${response.status}). Try again.`);
+  }
+  if((response.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase()!=='application/epub+zip')throw new Error('The Studio did not return an EPUB. Try the download again.');
+  return response;
+}
+async function downloadFoundryEpub(){
+  if(foundry.routing||foundry.epubBusy||!foundryEpubReady())return;
+  const path=foundryRoot()+'/book.epub',title=foundry.data.title||'This story',status=$('#foundry-epub-status');
+  foundry.epubBusy=true;updateFoundryEpubButton();status.classList.remove('is-error');status.textContent=`Preparing the saved chapters of ${title}…`;
+  try{
+    const response=await foundryEpubResponse(path),blob=await response.blob();
+    if(!blob.size)throw new Error('The EPUB was empty. Try the download again.');
+    const filename=foundryEpubFilename(response.headers.get('Content-Disposition')),count=response.headers.get('X-Story-Chapters'),url=URL.createObjectURL(blob),link=document.createElement('a');
+    try{link.href=url;link.download=filename;document.body.appendChild(link);link.click();}finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);}
+    const chapters=/^[1-9]\d*$/.test(count||'')?` · ${count} saved chapter${count==='1'?'':'s'}`:'';
+    status.textContent=`Download started: ${filename}${chapters}. Open the EPUB with Send to Kindle. Notes and planning records are excluded.`;
+  }catch(error){status.classList.add('is-error');status.textContent=error.message;}finally{foundry.epubBusy=false;updateFoundryEpubButton();}
 }
 function foundryStatus(message,error=false){const node=$('#foundry-status');node.textContent=message;node.classList.toggle('is-error',error);}
 function foundryParts(){try{const p=location.hash.slice(1).split('/');return p[0]==='story-foundry'?p.slice(1).map(decodeURIComponent):null;}catch{return null;}}
@@ -80,6 +119,7 @@ async function bootStoryFoundry(){
     $('[data-view="story-foundry"]').addEventListener('click',()=>{if(!foundryParts())location.hash=foundryHash();else routeStoryFoundry();});
     $('#foundry-tabs').addEventListener('click',event=>{const button=event.target.closest('[data-foundry-tab]');if(button)location.hash=foundryHash(button.dataset.foundryTab);});
     $('#foundry-refresh').addEventListener('click',()=>routeStoryFoundry(true));
+    $('#foundry-download-epub').addEventListener('click',downloadFoundryEpub);
     $('#foundry-project').addEventListener('change',event=>{foundry.project=event.target.value;location.hash=foundryHash();});
     window.addEventListener('hashchange',()=>{if(foundryParts())routeStoryFoundry();});
     $$('.nav-item:not([data-view="story-foundry"])').forEach(b=>b.addEventListener('click',()=>{if(foundry.project)state.projectId=foundry.project;if(b.dataset.view==='read-review'&&typeof initStoryReview==='function'&&!storyReview.initializing)initStoryReview().then(openIntendedStoryReview);else if(!state.capabilities&&b.dataset.view!=='read-review')refreshAll();}));
@@ -89,7 +129,7 @@ async function bootStoryFoundry(){
 }
 async function routeStoryFoundry(force=false){
   const parts=foundryParts();if(!parts)return;
-  const token=++foundry.load;foundryStatus('Loading the writing room…');$('#foundry-body').setAttribute('aria-busy','true');
+  const token=++foundry.load;foundry.routing=true;updateFoundryEpubButton();foundryStatus('Loading the writing room…');$('#foundry-body').setAttribute('aria-busy','true');
   $$('.nav-item').forEach(b=>{const selected=b.dataset.view==='story-foundry';b.classList.toggle('active',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   $$('.view').forEach(v=>{const selected=v.id==='view-story-foundry';v.hidden=!selected;v.classList.toggle('active',selected);});
   $('#ai-readiness').hidden=true;
@@ -112,7 +152,7 @@ async function routeStoryFoundry(force=false){
     }
     if(token!==foundry.load)return;
     renderFoundry();foundryStatus(`Saved through checkpoint ${foundry.data.tail?.sequence||0} · ${foundry.data.counts.writtenChapters} of ${foundry.data.counts.chapters} chapters drafted · ${foundry.data.counts.openQuestions} questions open`);
-  }catch(error){if(token===foundry.load)foundryStatus(error.message,true);}finally{if(token===foundry.load)$('#foundry-body').setAttribute('aria-busy','false');}
+  }catch(error){if(token===foundry.load)foundryStatus(error.message,true);}finally{if(token===foundry.load){foundry.routing=false;updateFoundryEpubButton();$('#foundry-body').setAttribute('aria-busy','false');}}
 }
 function renderFoundry(){
   const body=$('#foundry-body'),data=foundry.data;
