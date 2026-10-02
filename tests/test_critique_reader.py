@@ -1,0 +1,80 @@
+import json
+import unittest
+import test_critique_journal as fixture
+from hapa_wisdom_studio.critique_cli import event_id,pin_requests
+from hapa_wisdom_studio.critique_journal import command,CritiqueJournalError,text_digest
+from hapa_wisdom_studio.critique_reader import JournalReader,blocks,chapters
+
+
+class CritiqueReaderTests(unittest.TestCase):
+    setUpFixture=fixture.CritiqueJournalTests.setUp
+    tearDown=fixture.CritiqueJournalTests.tearDown
+    finding=fixture.CritiqueJournalTests.finding
+    add_finding=fixture.CritiqueJournalTests.add_finding
+    response=fixture.CritiqueJournalTests.response
+
+    def setUp(self):
+        self.setUpFixture()
+        self.baseline='# Story\n\n# 01 Opening\n\nA baseline passage. 🌱\n\n# 02 Return\n\nA second line.\n'
+        pin=pin_requests(self.cards,self.baseline,'r0004','fixture.md')[1]
+        self.store.append_batch(self.project,[pin]);self.manuscript_id=event_id(self.project,pin['idempotencyKey'])
+        self.finding_id=self.add_finding();response=self.response(self.finding_id);self.store.append_batch(self.project,[response])
+        self.response_id=event_id(self.project,response['idempotencyKey'])
+        self.candidate='# Story\n\n# 01 Opening\n\nAn evidenced candidate. 🌱\n\n## Source notes\n\n[S01] Source remains qualified.\n\n# 02 Return\n\nThe return changes a choice.\n'
+        pin=pin_requests(self.cards,self.candidate,'r0005','fixture.md')[1]
+        self.store.append_batch(self.project,[pin]);self.candidate_id=event_id(self.project,pin['idempotencyKey'])
+        before=self.baseline.index('A baseline passage.');after=self.candidate.index('An evidenced candidate.')
+        data={'manuscriptEventId':self.candidate_id,'baselineManuscriptEventId':self.manuscript_id,
+              'findingEventIds':[self.finding_id],'responseEventIds':[self.response_id],
+              'summary':'Private revised candidate; improvement not yet assessed.',
+              'rationale':json.dumps({'schemaVersion':'hapa.editorial-revision-link-receipt.v1','unresolvedSpanLinks':[{'proposal_reference':'missing-source','reason':'No unique span found.'}]}),
+              'passages':[{'label':'Whole manuscript comparison; action completion and gain unclaimed','beforeStart':0,'beforeEnd':len(self.baseline),'afterStart':0,'afterEnd':len(self.candidate)},
+                          {'label':'NAR-001 exact candidate context; replacement alignment unclaimed','beforeStart':before,'beforeEnd':before+len('A baseline passage.'),'afterStart':after,'afterEnd':after+len('An evidenced candidate.')}]}
+        self.store.append_batch(self.project,[command('revision-linked','reader-revision',data)])
+        self.reader=JournalReader(self.store)
+
+    def test_full_chapter_text_and_annotations_rebuild_without_writes(self):
+        before=self.db.all('SELECT * FROM critique_journal_events')
+        manifest=self.reader.manifest(self.project)
+        self.assertEqual(self.candidate_id,manifest['selectedManuscriptEventId'])
+        self.assertEqual(2,len([c for c in manifest['chapters'] if not c['frontMatter']]))
+        self.assertEqual(0,manifest['summary']['assessmentsForSelectedRevision'])
+        self.assertEqual(1,manifest['summary']['responses'])
+        self.assertEqual(1,len(manifest['annotations']))
+        self.assertEqual('missing-source',manifest['unresolvedAnchors'][0]['proposal_reference'])
+        chapter=self.reader.chapter(self.project,self.candidate_id,'chapter-01')
+        self.assertIn('An evidenced candidate. 🌱',chapter['text'])
+        self.assertEqual(text_digest(chapter['text']),chapter['textSha256'])
+        for block in chapter['blocks']:self.assertEqual(block['text'],self.candidate[block['start']:block['end']])
+        anchor=chapter['annotations'][0]
+        self.assertEqual('An evidenced candidate.',self.candidate[anchor['start']:anchor['end']])
+        self.assertEqual(self.finding_id,anchor['findingEventId'])
+        self.assertEqual([self.response_id],anchor['responseEventIds'])
+        self.assertEqual(before,self.db.all('SELECT * FROM critique_journal_events'))
+        self.assertEqual(0,self.db.one('SELECT count(*) n FROM manuscript_versions')['n'])
+
+    def test_revision_selection_preserves_original_evidence_and_stable_block_links(self):
+        manifest=self.reader.manifest(self.project,self.manuscript_id)
+        self.assertEqual(1,manifest['summary']['assessmentsForSelectedRevision'])
+        self.assertTrue(any(a['kind']=='assessment-evidence' for a in manifest['annotations']))
+        a=self.reader.chapter(self.project,self.manuscript_id,'chapter-01')
+        b=self.reader.chapter(self.project,self.manuscript_id,'chapter-01')
+        self.assertEqual([x['id'] for x in a['blocks']],[x['id'] for x in b['blocks']])
+        self.assertIn('A baseline passage. 🌱',a['text'])
+        self.assertNotIn('An evidenced candidate.',a['text'])
+        self.assertTrue(self.store.replay(self.project)['ok'])
+
+    def test_cross_scope_chapter_and_snapshot_rejected(self):
+        with self.assertRaises(CritiqueJournalError):self.reader.manifest(self.other,self.candidate_id)
+        with self.assertRaises(CritiqueJournalError):self.reader.chapter(self.project,self.candidate_id,'chapter-99')
+
+    def test_fenced_source_text_is_preserved_and_html_not_rendered_by_projection(self):
+        text='# 01 Test\n\n```html\n<script>bad()</script>\n\nraw\n```\n\nLast paragraph.\n'
+        result=blocks(text,chapters(text)[0],'fixture-pin')
+        code=next(b for b in result if b['kind']=='code')
+        self.assertIn('<script>bad()</script>',code['text'])
+        self.assertIn('\n\nraw',code['text'])
+        self.assertEqual(code['text'],text[code['start']:code['end']])
+
+
+if __name__=='__main__':unittest.main()

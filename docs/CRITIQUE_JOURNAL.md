@@ -66,6 +66,26 @@ fixture stores and are explicitly labeled as tests.
 
 ## Surfaces
 
+**Read & review** is the unified manuscript workspace. Its visible Studio project
+entry opens the exact pinned manuscript chapter by chapter beside its source
+Cards, five assessment outputs, response rationale and immutable history. Revision
+selection retains the original manuscript and judgments. Paragraph markers open
+the applicable Card; Card passage links return to the exact chapter and block.
+Unresolved references remain visible. Candidate context links do not assert that
+an action succeeded. The sidebar reports the selected review snapshot's chapters
+independently of native accepted manuscript versions.
+
+The read-only `JournalReader` builds `/reader`, `/reader/{manuscriptEventId}` and
+`/reader/{manuscriptEventId}/chapters/{chapterId}` under the authenticated journal
+route. It uses the same durable events, adds no table or writer, and returns exact
+pinned chapter text with Unicode offsets and stable block identifiers. The UI
+escapes source content, renders chapters as prose and keeps full receipts folded.
+Its response form uses the same canonical append writer and session authority.
+Stable routes use
+`/#read-review/{projectId}/{manuscriptEventId}/{chapterId}/{cardId}/{findingEventId}/{blockId}`;
+trailing selections may be omitted. A direct reader route boots this workspace
+without requiring unrelated capability/provider panels to load first.
+
 | Surface | Read / write |
 | --- | --- |
 | GET journal root | 160-card roster when pinned; missing assessments, response/decision counts, outstanding **historical** findings, manuscript pins, journal tail |

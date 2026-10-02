@@ -19,16 +19,22 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def server_extension(source: str) -> str:
-    if 'from .critique_journal import ' in source:
-        return source
     canonical = (ROOT / 'hapa_wisdom_studio/server.py').read_text()
     get_start = canonical.index('        if suffix == "critique-journal":')
     get_end = canonical.index('        if suffix is None:', get_start)
     post_start = canonical.index('        if len(parts) >= 4 and parts[3] == "critique-journal":')
     post_end = canonical.index('        if len(parts) >= 4 and parts[3] == "storyboard-workbench":', post_start)
+    if 'from .critique_journal import ' in source:
+        start=source.index('        if suffix == "critique-journal":')
+        end=source.index('        if suffix is None:',start)
+        source=source[:start]+canonical[get_start:get_end]+source[end:]
+        if 'from .critique_reader import JournalReader' not in source:
+            source=source.replace('from .critique_journal import CritiqueJournal, CritiqueJournalError, HUMAN as CRITIQUE_HUMAN\n',
+                                  'from .critique_journal import CritiqueJournal, CritiqueJournalError, HUMAN as CRITIQUE_HUMAN\nfrom .critique_reader import JournalReader\n')
+        return source
     edits = [
         ('from .db import Database, default_db_path, json_load, utc_now\n',
-         'from .db import Database, default_db_path, json_load, utc_now\nfrom .critique_journal import CritiqueJournal, CritiqueJournalError, HUMAN as CRITIQUE_HUMAN\n'),
+         'from .db import Database, default_db_path, json_load, utc_now\nfrom .critique_journal import CritiqueJournal, CritiqueJournalError, HUMAN as CRITIQUE_HUMAN\nfrom .critique_reader import JournalReader\n'),
         ('            or "/content-artifacts" in path\n', '            or "/content-artifacts" in path\n            or "/critique-journal" in path\n'),
         ('        suffix = parts[3] if len(parts) > 3 else None\n',
          '        suffix = parts[3] if len(parts) > 3 else None\n' + canonical[get_start:get_end]),
@@ -45,7 +51,7 @@ def server_extension(source: str) -> str:
     return source.replace(old, '        except CritiqueJournalError as error:\n            self._json(error.status, error.document())\n' + old)
 
 
-def index_extension(source: str) -> str:
+def journal_index_extension(source: str) -> str:
     if 'id="critique-journal"' in source:
         return source
     panel = (ROOT / 'web/critique-journal-panel.html').read_text()
@@ -61,12 +67,43 @@ def index_extension(source: str) -> str:
     return source
 
 
+def index_extension(source: str) -> str:
+    source=journal_index_extension(source)
+    if 'id="view-read-review"' in source:return source
+    panel=(ROOT/'web/story-review-panel.html').read_text()
+    edits=[
+        ('  <link rel="stylesheet" href="/critique-journal.css">','  <link rel="stylesheet" href="/critique-journal.css">\n  <link rel="stylesheet" href="/story-review.css">'),
+        ('      <div class="rail-note">','      <button class="nav-item story-review-nav" type="button" data-view="read-review" aria-controls="view-read-review"><span aria-hidden="true">R</span>Read &amp; review</button>\n      <div class="rail-note">'),
+        ('      <section class="view active" id="view-studio"',panel+'\n      <section class="view active" id="view-studio"'),
+        ('        <article class="provider-panel"','        <div class="story-project-entry" id="story-project-entry"><b>Read manuscripts with their Wisdom review</b><p>Loading pinned projects…</p></div>\n        <article class="provider-panel"'),
+        ('  <script src="/critique-journal.js" defer></script>','  <script src="/critique-journal.js" defer></script>\n  <script src="/story-review.js" defer></script>'),
+    ]
+    for old,new in edits:
+        if source.count(old)!=1:raise ValueError('Runtime reader UI marker changed')
+        source=source.replace(old,new)
+    return source
+
+
+def app_extension(source: str) -> str:
+    if 'await bootStoryReview(); return;' not in source:
+        old='  bindNavigation(); bindForms();\n'
+        if source.count(old)!=1:raise ValueError('Runtime boot marker changed')
+        source=source.replace(old,old+"  if (typeof bootStoryReview === 'function' && location.hash.startsWith('#read-review/')) { await bootStoryReview(); return; }\n")
+    if "typeof updateStoryReviewSidebar === 'function'" not in source:
+        start=source.index('function updateActiveProject(){');end=source.index('\n',start)
+        line=source[start:end]
+        if not line.endswith(' }'):raise ValueError('Runtime active-project marker changed')
+        source=source[:start]+line[:-2]+" if (typeof updateStoryReviewSidebar === 'function') updateStoryReviewSidebar(); }"+source[end:]
+    return source
+
+
 def files(package: Path, web: Path) -> dict[Path, bytes]:
     changes = {package / 'server.py': server_extension((package/'server.py').read_text()).encode(),
-               web / 'index.html': index_extension((web/'index.html').read_text()).encode()}
-    for name in ['critique_journal.py','critique_cli.py']:
+               web / 'index.html': index_extension((web/'index.html').read_text()).encode(),
+               web / 'app.js': app_extension((web/'app.js').read_text()).encode()}
+    for name in ['critique_journal.py','critique_cli.py','critique_reader.py']:
         changes[package/name]=(ROOT/'hapa_wisdom_studio'/name).read_bytes()
-    for name in ['critique-journal.js','critique-journal.css','critique-journal-panel.html']:
+    for name in ['critique-journal.js','critique-journal.css','critique-journal-panel.html','story-review.js','story-review.css','story-review-panel.html']:
         changes[web/name]=(ROOT/'web'/name).read_bytes()
     return changes
 

@@ -55,6 +55,7 @@ function currentProject() { return state.projects.find(project => project.id ===
 
 async function boot() {
   bindNavigation(); bindForms();
+  if (typeof bootStoryReview === 'function' && location.hash.startsWith('#read-review/')) { await bootStoryReview(); return; }
   await refreshAll();
 }
 async function refreshAll() {
@@ -774,7 +775,7 @@ function renderStudio(health) {
     [counts.cards,'Wisdom Cards'],[state.projects.length,'Writing Projects'],[Object.values(objects).reduce((a,b)=>a+b,0),'Story Objects'],[counts.card_experiences,'Experience Events']
   ].map(([value,label])=>`<div class="metric" role="listitem"><b>${formatNumber(value)}</b><span>${esc(label)}</span></div>`).join('');
 }
-function updateActiveProject(){ const project=currentProject(); $('#active-project-name').textContent=project?.name || 'No project selected'; $('#active-project-kind').textContent=project ? `${project.kind} · ${project.version_count} manuscript version${project.version_count===1?'':'s'}` : 'Create or choose a writing project'; }
+function updateActiveProject(){ const project=currentProject(); $('#active-project-name').textContent=project?.name || 'No project selected'; $('#active-project-kind').textContent=project ? `${project.kind} · ${project.version_count} manuscript version${project.version_count===1?'':'s'}` : 'Create or choose a writing project'; if (typeof updateStoryReviewSidebar === 'function') updateStoryReviewSidebar(); }
 function renderProjectList(){ $('#project-list').innerHTML = state.projects.length ? state.projects.map(project=>`<button class="project-row ${project.id===state.projectId?'selected':''}" type="button" data-project="${esc(project.id)}" aria-pressed="${project.id===state.projectId}"><b>${esc(project.name)}</b><small>${esc(project.kind)}</small><span>${project.object_count} objects</span></button>`).join('') : '<div class="empty-state">No writing worlds yet.</div>'; $$('.project-row').forEach(row=>row.addEventListener('click',async()=>{state.projectId=row.dataset.project;localStorage.setItem('hapa-wisdom-project',state.projectId);await refreshAll();focusSoon($$('.project-row').find(item=>item.dataset.project===state.projectId));})); }
 function sortedTagRegistryItems(items, label = 'label') { return [...(items || [])].sort((left, right) => String(left[label] || '').localeCompare(String(right[label] || ''))); }
 function tagRegistryEntry(collection, id, key) { return (state.tagRegistry?.[collection] || []).find(item => item[key] === id); }
