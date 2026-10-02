@@ -96,5 +96,39 @@ class CritiqueReaderTests(unittest.TestCase):
         self.assertIn('\n\nraw',code['text'])
         self.assertEqual(code['text'],text[code['start']:code['end']])
 
+    def test_unapplied_editorial_history_recovers_complete_documents_and_preserves_selection(self):
+        common={'proposalId':'fixture-p1','proposalSourceSha256':'a'*64,'basisManuscriptEventId':self.candidate_id,
+                'basisSha256':text_digest(self.candidate),'status':'unapplied-unaccepted-unreassessed'}
+        document='## Before\n\nAn evidenced candidate. 🌱\n\n## Proposed\n\nA shorter alternative.\n'
+        def append(kind,key,receipt):
+            return self.store.append_batch(self.project,[command(kind,key,{'findingEventId':self.finding_id,
+                'summary':'Unapplied machine proposal fixture','rationale':json.dumps(receipt),'supersedesEventId':None})])
+        alternative={**common,'schemaVersion':'hapa.editorial-alternative-receipt.v1','changeId':'EP01',
+                     'before':{'text':'An evidenced candidate. 🌱'},'after':{'text':'A shorter alternative.'}}
+        first=append('action-proposed','editorial-case',alternative)
+        self.assertEqual(1,append('action-proposed','editorial-case',alternative)['deduplicated'])
+        append('response-added','editorial-plan',{**common,'schemaVersion':'hapa.editorial-plan-receipt.v1',
+               'planText':'Public plan, not acceptance.','beforeAfterSha256':text_digest(document)})
+        halfway=len(document)//2
+        for number,text in [(1,document[:halfway]),(2,document[halfway:])]:
+            if number==2:
+                incomplete=self.reader.manifest(self.project)['editorialProposals'][0]
+                self.assertIsNone(incomplete['beforeAfterText'])
+                self.assertEqual('missing-or-incomplete',incomplete['comparisonStatus'])
+            append('response-added','editorial-document-'+str(number),{**common,'schemaVersion':'hapa.editorial-document-part.v1',
+                   'part':number,'parts':2,'documentSha256':text_digest(document),'text':text})
+        before=self.db.all('SELECT * FROM critique_journal_events')
+        manifest=self.reader.manifest(self.project);proposal=manifest['editorialProposals'][0]
+        self.assertEqual(self.candidate_id,manifest['selectedManuscriptEventId'])
+        self.assertEqual(document,proposal['beforeAfterText'])
+        self.assertEqual('complete-exact-source',proposal['comparisonStatus'])
+        self.assertEqual(1,len(proposal['alternatives']))
+        self.assertEqual(first['eventIds'],proposal['alternatives'][0]['actionEventIds'])
+        self.assertEqual([],self.reader.manifest(self.project,self.manuscript_id)['editorialProposals'])
+        self.assertEqual(before,self.db.all('SELECT * FROM critique_journal_events'))
+        self.assertTrue(self.store.replay(self.project)['ok'])
+        self.assertEqual(0,manifest['summary']['humanDecisions'])
+        self.assertEqual(0,self.db.one('SELECT count(*) n FROM manuscript_versions')['n'])
+
 
 if __name__=='__main__':unittest.main()

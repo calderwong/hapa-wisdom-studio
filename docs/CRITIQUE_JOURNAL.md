@@ -93,6 +93,17 @@ well as `quote` and `exact_excerpt`. A marker is emitted only when the exact tex
 occurs uniquely in the selected immutable manuscript. Reassessment evidence
 markers retain the persisted response and revision references. Ambiguous or
 missing quotations remain unlocated; no fuzzy alignment or success is inferred.
+
+Unapplied editorial alternatives use the existing `action-proposed` contract;
+machine author feedback and bounded plan/comparison document parts use existing
+`response-added`. Public JSON rationale receipts preserve exact before/after
+prose, source hashes, the pinned basis, actual reassessment lineage, preservation
+notes and open decisions. No new durable table/event kind or manuscript pin is
+needed. These records never imply applied prose, human choice or reassessment.
+The same reader folds them into **Unapplied editorial proposals** and readable
+Card history. Full comparison parts are joined only when all parts and their
+exact source digest validate. Partial documents remain explicitly unavailable.
+Opening a plan/alternative preserves the selected chapter and manuscript.
 Stable routes use
 `/#read-review/{projectId}/{manuscriptEventId}/{chapterId}/{cardId}/{findingEventId}/{blockId}`;
 trailing selections may be omitted. A direct reader route boots this workspace
