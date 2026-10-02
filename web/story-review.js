@@ -62,7 +62,7 @@ async function openStoryReviewCritique(project,card,finding){
   await initStoryReview();const entry=storyReview.entries.find(e=>e.project.id===project&&e.manifest.readingTarget);
   if(!entry)return false;
   const m=entry.manifest,anchor=m.annotations.find(a=>a.cardId===card&&a.findingEventId===finding);
-  storyReview.project=project;history.replaceState(null,'',storyReviewLink({project,pin:m.readingTarget.manuscriptEventId,chapter:anchor?.chapterId||'chapter-01',card:card||null,finding:finding||null,block:null,note:null}));
+  storyReview.project=project;history.replaceState(null,'',storyReviewLink({project,pin:m.readingTarget.manuscriptEventId,chapter:anchor?.chapterId||'chapter-01',card:card||null,finding:finding||null,block:null,note:null,focus:null}));
   await routeStoryReview();return true;
 }
 function openIntendedStoryReview(){
@@ -113,7 +113,7 @@ function ensureStoryReviewBindings(){
   $('[data-view="read-review"]').addEventListener('click',()=>{if(!storyReview.routingView)openIntendedStoryReview();});
   $('#story-return-current').addEventListener('click',openIntendedStoryReview);
   $('#story-open-current').addEventListener('click',openIntendedStoryReview);
-  $('#story-open-original').addEventListener('click',()=>{location.hash=storyReviewLink({pin:storyReview.manifest.manuscripts[0]?.eventId,chapter:'chapter-01',card:null,finding:null,block:null,note:null});});
+  $('#story-open-original').addEventListener('click',()=>{location.hash=storyReviewLink({pin:storyReview.manifest.manuscripts[0]?.eventId,chapter:'chapter-01',card:null,finding:null,block:null,note:null,focus:null});});
   $('#story-toggle-context').addEventListener('click',()=>{if(storyReview.contextOpen)hideStoryReviewContext();else showStoryReviewContext('card');});
   $('[data-view="manuscript"]').addEventListener('click',()=>openStoryReviewProject(state.projectId));
   $('#story-context-card').addEventListener('click',()=>{if(storyReview.note)location.hash=storyReviewLink({note:null,focus:storyReview.card?null:'wisdom'});else showStoryReviewContext('card');});
