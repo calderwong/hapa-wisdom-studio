@@ -61,7 +61,12 @@ function renderReadingTarget(){
   const m=storyReview.manifest,t=m.readingTarget;
   $('#story-reading-target-label').innerHTML=t?`<h3>Intended reading draft: ${esc(t.revisionLabel)}</h3><p><b>${t.narrativeWordCount.toLocaleString()} narrative words · ${t.chapterCount} chapters</b> · ${esc(t.stage)}</p><p class="reading-view-state">${m.viewingIntendedDraft?'You are reading the intended current draft.':`You are viewing a historical/other snapshot: ${esc(m.revisionLabel)}. The intended reading draft remains ${esc(t.revisionLabel)}.`}</p><small>Reading intent only. Human approval and canon acceptance remain separate.</small>`:'<h3>No intended reading target selected</h3><p>This project currently shows a pinned snapshot.</p>';
   $('#story-return-current').hidden=!t||m.viewingIntendedDraft;
+  updateStoryReviewReadingOffset();
   $('#story-reading-timeline').innerHTML=m.historyTimeline.map(item=>`<li><a href="${esc(storyReviewLink({pin:item.manuscriptEventId,chapter:'chapter-01',card:null,finding:null,block:null,note:null}))}">${esc(item.kind==='initial-draft'&&item.revisionLabel==='r0004'?'Initial draft · about 10k words':item.kind==='initial-critiques'?`${item.count} initial Card reviews`:item.kind==='intended-draft'?`Rewritten ${item.revisionLabel} · ${item.wordCount.toLocaleString()} words`:item.kind==='reassessments'?`${item.count} reassessments`:`${item.count} unapplied alternatives`)}</a></li>`).join('');
+}
+function updateStoryReviewReadingOffset(){
+  const banner=$('#story-reading-target');
+  $('#view-read-review').style.setProperty('--story-reading-offset',`${parseFloat(getComputedStyle(banner).top)+banner.offsetHeight+14}px`);
 }
 function showStoryReviewContext(mode){
   $('#story-context-notes-body').hidden=mode!=='notes';$('#story-review-inspector').hidden=mode==='notes';
@@ -70,7 +75,7 @@ function showStoryReviewContext(mode){
 function renderStoryReviewNotes(){
   const data=storyReview.chapterData;const index=data.blocks.findIndex(b=>b.kind==='heading'&&b.title.toLowerCase()==='source notes');
   const notes=index<0?[]:data.blocks.slice(index+1);$('#story-context-notes-body').innerHTML=`<h3>Chapter notes & references</h3><p>Exact notes in ${esc(data.revisionLabel)} · ${esc(data.chapter.title)}</p>`+notes.map(b=>`<article id="reader-note-${esc(b.id)}" class="reader-note">${storyReviewDocument(b.text)}</article>`).join('')+(notes.length?'':'<p>This chapter contains no source-notes section. Card sources remain in the Wisdom panel.</p>');
-  if(storyReview.note){showStoryReviewContext('notes');const note=notes.find(b=>new RegExp('(^|[^A-Za-z0-9])'+storyReview.note+'([^A-Za-z0-9]|$)').test(b.text));if(note){const e=document.getElementById('reader-note-'+note.id);e.classList.add('is-selected');e.scrollIntoView({block:'nearest'});}else $('#story-context-notes-body').innerHTML+=`<p>Reference ${esc(storyReview.note)} is not located in this chapter’s pinned notes. No external source match is inferred.</p>`;}else showStoryReviewContext('card');
+  if(storyReview.note){showStoryReviewContext('notes');const note=notes.find(b=>new RegExp('(^|[^A-Za-z0-9])'+storyReview.note+'([^A-Za-z0-9]|$)').test(b.text));if(note){const e=document.getElementById('reader-note-'+note.id);e.classList.add('is-selected');const panel=e.closest('.story-review-inspector');panel.scrollTop+=e.getBoundingClientRect().top-panel.getBoundingClientRect().top-60;}else $('#story-context-notes-body').innerHTML+=`<p>Reference ${esc(storyReview.note)} is not located in this chapter’s pinned notes. No external source match is inferred.</p>`;}else showStoryReviewContext('card');
 }
 function storyReviewProseText(text){
   return storyReviewText(text).replace(/\[([A-Z][A-Z0-9]*\d(?:\s*,\s*[A-Z][A-Z0-9]*\d)*)\]/g,(whole,ids)=>`<button type="button" class="reader-reference-link" data-reader-reference="${esc(ids.split(',')[0].trim())}">${whole}</button>`);
@@ -91,6 +96,7 @@ function ensureStoryReviewBindings(){
   $('#story-return-current').addEventListener('click',openIntendedStoryReview);
   $('#story-context-card').addEventListener('click',()=>{if(storyReview.note)location.hash=storyReviewLink({note:null});else showStoryReviewContext('card');});
   $('#story-context-notes').addEventListener('click',()=>showStoryReviewContext('notes'));
+  new ResizeObserver(updateStoryReviewReadingOffset).observe($('#story-reading-target'));
   $$('.nav-item:not([data-view="read-review"])').forEach(b=>b.addEventListener('click',()=>{if(!state.capabilities)refreshAll();}));
 }
 async function initStoryReview(){
@@ -112,7 +118,7 @@ async function routeStoryReview(force=false){
   const parts=storyReviewParts();if(!parts.length&&!force)return;
   const [project,pin,chapter,card,finding,block,note]=parts;
   const token=++storyReview.load;
-  storyReview.routingView=true;$('[data-view="read-review"]').click();storyReview.routingView=false;
+  if($('#view-read-review').hidden){storyReview.routingView=true;$('[data-view="read-review"]').click();storyReview.routingView=false;}
   storyReview.project=project||storyReview.project;storyReview.card=card||null;storyReview.finding=finding||null;storyReview.block=block||null;storyReview.note=/^[A-Z][A-Z0-9]{0,15}$/.test(note||'')?note:null;
   if(!storyReview.project)return;
   $('#story-review-status').textContent='Loading the pinned manuscript and linked Wisdom review…';
@@ -137,7 +143,9 @@ async function routeStoryReview(force=false){
     storyReview.chapterData=data;renderStoryReviewProse();renderStoryReviewNotes();
     $('#story-review-status').textContent=`${manifest.revisionLabel} source snapshot · ${manifest.sha256}. ${s.assessmentsForSelectedRevision?`${s.assessmentsForSelectedRevision} assessments bind this exact revision.`:'Reassessment of this revision is pending; earlier scores remain labeled with their original manuscript.'}`;
     if(storyReview.card){await loadStoryReviewCard(storyReview.card,storyReview.finding,token);}else $('#story-review-inspector').innerHTML='<h3>Wisdom beside the manuscript</h3><p>Choose a passage marker or a Card. Every source Card and finding remains available, including those with only a book-level comparison.</p>';
-    if(storyReview.block){const target=document.getElementById(storyReview.block);scrollToElement(target,'center');}else scrollToElement($('#view-read-review-title'),'start');
+    if(token!==storyReview.load)return;
+    if(storyReview.block)document.getElementById(storyReview.block)?.scrollIntoView({behavior:'instant',block:'center'});else if(!storyReview.note)$('#view-read-review-title').scrollIntoView({behavior:'instant',block:'start'});
+    storyReview.readyLoad=token;
   }catch(error){if(token===storyReview.load)$('#story-review-status').textContent=`Read & review unavailable: ${error.message}`;}
 }
 function renderStoryReviewNavigation(){
