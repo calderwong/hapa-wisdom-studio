@@ -163,6 +163,57 @@ class CritiqueReaderTests(unittest.TestCase):
         self.assertEqual('# Story',evidence['currentLocation']['quote'])
         self.assertEqual(0,self.db.one('SELECT count(*) n FROM manuscript_versions')['n'])
 
+    def test_nar001_whole_book_revision_exposes_five_current_reassessment_contexts(self):
+        source_quotes=['A baseline passage.','A second line.','# Story','# 01 Opening','# 02 Return','A baseline passage. 🌱','# Story\n\n# 01 Opening']
+        initial=self.finding();initial['idempotencyKey']='nar001-original-route'
+        initial['data']['vector']['evidence']=[{'quote':q} for q in source_quotes]
+        initial['data']['source']['recordDigest']=digest(initial['data']['publicRecord'])
+        original=self.store.append_batch(self.project,[initial])['eventIds'][0]
+        response=self.response(original,'nar001-response');response_id=self.store.append_batch(self.project,[response])['eventIds'][0]
+        candidate='# Rewritten story\n\n'+''.join(f'# {n:02}. Rewritten chapter {n}\n\nCurrent passage for chapter {n}. 🌱\n\n' for n in range(1,29))
+        pin=pin_requests(self.cards,candidate,'r0005','nar001-case.md')[1];candidate_id=self.store.append_batch(self.project,[pin])['eventIds'][0]
+        revision=command('revision-linked','nar001-whole-book-only',{'manuscriptEventId':candidate_id,'baselineManuscriptEventId':self.manuscript_id,
+            'findingEventIds':[original],'responseEventIds':[response_id],'summary':'Whole-book link; no literal pair.', 'rationale':'No one-to-one passage replacement is recorded.',
+            'passages':[{'label':'Whole manuscript comparison; action completion and gain unclaimed','beforeStart':0,'beforeEnd':len(self.baseline),'afterStart':0,'afterEnd':len(candidate)}]})
+        revision_id=self.store.append_batch(self.project,[revision])['eventIds'][0]
+        current=self.finding();current['kind']='reassessment-imported';current['idempotencyKey']='nar001-current-route'
+        d=current['data'];d.update(manuscriptEventId=candidate_id,manuscriptSha256=text_digest(candidate),supersedesEventId=original,responseEventIds=[response_id],revisionEventId=revision_id)
+        d['vector']['evidence']=[{'quote':f'Current passage for chapter {n}. 🌱'} for n in [1,13,17,26,28]]+[{'quote':'Current passage'}]
+        d['source']['recordDigest']=digest(d['publicRecord']);current_id=self.store.append_batch(self.project,[current])['eventIds'][0]
+        before=self.db.all('SELECT * FROM critique_journal_events')
+        for selected in [original,current_id]:
+            comparison=self.reader.comparison(self.project,selected,candidate_id)
+            self.assertEqual(7,len(comparison['originalEvidence']))
+            self.assertTrue(all(q['currentLocation'] is None for q in comparison['originalEvidence']))
+            contexts=comparison['relatedCurrentContexts'];self.assertEqual(5,len(contexts))
+            self.assertEqual(['chapter-01','chapter-13','chapter-17','chapter-26','chapter-28'],[c['current']['chapterId'] for c in contexts])
+            self.assertEqual([current_id],comparison['currentAssessmentEventIds'])
+            self.assertEqual(1,len(comparison['unlocatedCurrentEvidence']))
+            self.assertIn('no one-to-one',comparison['currentContextReason'])
+            for context in contexts:
+                self.assertEqual(current_id,context['findingEventId']);self.assertEqual(revision_id,context['revisionEventId'])
+                self.assertFalse(context['directReplacementClaimed']);self.assertIsNone(context['original'])
+                location=context['current'];self.assertEqual(location['quote'],candidate[location['start']:location['end']])
+        self.assertEqual(before,self.db.all('SELECT * FROM critique_journal_events'))
+
+    def test_frozen_partial_preview_recovers_notes_and_preserves_prior_complete_history(self):
+        initial_target=command('reading-target-selected','prior-complete',{'manuscriptEventId':self.candidate_id,'manuscriptSha256':text_digest(self.candidate),'narrativeWordCount':20,'wordCountMethod':'Fixture count','stage':'Prior complete draft','summary':'Read prior draft','rationale':'No acceptance.', 'supersedesEventId':None})
+        prior=self.store.append_batch(self.project,[initial_target])['eventIds'][0]
+        preview='# Story\n\n# 1. First sample\n\nA new narrative sample.\n\n# 12. Second sample\n\nExplicit illustrative fiction.\n'
+        pin=pin_requests(self.cards,preview,'r0006-preview-p0001','preview.md')[1];preview_id=self.store.append_batch(self.project,[pin])['eventIds'][0]
+        note='Exact source and fiction notes. 🌱'
+        receipt={'schemaVersion':'hapa.narrative-preview-reading-target.v1','draftRevision':'r0006','previewId':'p0001','manuscriptSha256':text_digest(preview),'sampleChapters':['01','12'],'completeBook':False,'accepted':False,'narrativeWordCount':8,'priorCompleteTargetEventId':prior,'sourceNotes':[{'path':'notes/01.source-notes.md','chapterNumber':'01','content':note,'sha256':text_digest(note)}]}
+        target=command('reading-target-selected','preview-reading',{'manuscriptEventId':preview_id,'manuscriptSha256':text_digest(preview),'narrativeWordCount':8,'wordCountMethod':'Fixture attributed sample count','stage':'Work in progress: two samples; full draft pending','summary':'Read new narrative preview','rationale':json.dumps(receipt),'supersedesEventId':prior})
+        self.store.append_batch(self.project,[target]);before=self.db.all('SELECT * FROM critique_journal_events')
+        m=self.reader.manifest(self.project)
+        self.assertEqual(preview_id,m['selectedManuscriptEventId']);self.assertFalse(m['preview']['completeBook'])
+        self.assertEqual(['chapter-01','chapter-12'],[c['id'] for c in m['chapters'] if not c['frontMatter']])
+        self.assertEqual(note,m['preview']['sourceNotes'][0]['content']);self.assertEqual(0,m['summary']['assessmentsForSelectedRevision'])
+        self.assertEqual(self.candidate_id,m['previewEntry']['priorCompleteManuscriptEventId'])
+        self.assertEqual(6,len(m['historyTimeline']));self.assertIsNone(self.reader.manifest(self.project,self.candidate_id)['preview'])
+        self.assertTrue(self.store.replay(self.project)['ok']);self.assertEqual(before,self.db.all('SELECT * FROM critique_journal_events'))
+        self.assertEqual(0,m['summary']['humanDecisions'])
+
     def test_fenced_source_text_is_preserved_and_html_not_rendered_by_projection(self):
         text='# 01 Test\n\n```html\n<script>bad()</script>\n\nraw\n```\n\nLast paragraph.\n'
         result=blocks(text,chapters(text)[0],'fixture-pin')

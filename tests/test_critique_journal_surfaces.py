@@ -76,6 +76,8 @@ class CritiqueJournalSurfaceTests(unittest.TestCase):
         status,_,_=self.request(self.root+'/reader/comparisons/'+self.finding_id,headers={});self.assertEqual(401,status)
         status,comparison,_=self.request(self.root+'/reader/comparisons/'+self.finding_id);self.assertEqual(200,status)
         self.assertEqual('A baseline passage.',comparison['originalEvidence'][0]['originalLocation']['quote'])
+        status,compared,_=self.request(self.root+f'/reader/{pin}/comparisons/{self.finding_id}');self.assertEqual(200,status)
+        self.assertEqual(pin,compared['current']['manuscriptEventId'])
         status,_,_=self.request(f'/v1/projects/{self.other}/critique-journal/reader/comparisons/{self.finding_id}');self.assertEqual(404,status)
         status,_,_=self.request(self.root+'/reader/comparisons/'+self.finding_id+'?unknown=true');self.assertEqual(400,status)
         status,_,_=self.request(f'/v1/projects/{self.other}/critique-journal/reader/{pin}');self.assertEqual(404,status)
