@@ -136,6 +136,14 @@ class CritiqueReaderTests(unittest.TestCase):
         self.assertEqual('An evidenced candidate.',related['current']['quote'])
         self.assertEqual('chapter-01',related['original']['chapterId'])
         self.assertEqual(before,self.db.all('SELECT * FROM critique_journal_events'))
+        unlocated=self.finding();unlocated['idempotencyKey']='unlocated-original-quote'
+        unlocated['data']['vector']['evidence']=[{'exact_excerpt':'An evidenced candidate.'}]
+        unlocated['data']['source']['recordDigest']=digest(unlocated['data']['publicRecord'])
+        unlocated_id=self.store.append_batch(self.project,[unlocated])['eventIds'][0]
+        quoted=self.reader.comparison(self.project,unlocated_id)['originalEvidence'][0]
+        self.assertEqual('not-located',quoted['originalStatus'])
+        self.assertEqual('no-direct-match',quoted['currentStatus'])
+        self.assertIsNone(quoted['currentLocation'])
         with self.assertRaises(CritiqueJournalError):self.reader.comparison(self.other,self.finding_id)
         with self.assertRaises(CritiqueJournalError):self.reader.comparison(self.project,self.candidate_id)
 

@@ -218,7 +218,7 @@ class JournalReader:
         quotes=[];source_text=source['data']['content'];current_text=current['data']['content'] if current else ''
         for quote in dict.fromkeys(evidence([original['data']['vector'],original['data']['outputs']['preserve note']])):
             count=source_text.count(quote);source_location=location(source,source_text.index(quote),source_text.index(quote)+len(quote)) if count==1 else None
-            retained=current is not None and current_text.count(quote)==1
+            retained=count==1 and current is not None and current_text.count(quote)==1
             current_location=location(current,current_text.index(quote),current_text.index(quote)+len(quote)) if retained else None
             quotes.append({'quote':quote,'originalLocation':source_location,'originalStatus':'exact-unique' if count==1 else 'ambiguous' if count else 'not-located',
                            'currentLocation':current_location,'currentStatus':'retained-exact' if retained else 'no-direct-match'})
