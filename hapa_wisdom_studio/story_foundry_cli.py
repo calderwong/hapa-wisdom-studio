@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .db import Database, default_db_path
 from .story_foundry import StoryFoundry, FoundryError, command, text_digest
+from .story_foundry_epub import export_epub
 
 
 def main(argv=None):
@@ -16,7 +17,7 @@ def main(argv=None):
     parser.add_argument("--db", default=str(default_db_path()))
     parser.add_argument("--dry-run", action="store_true")
     subs = parser.add_subparsers(dest="operation", required=True)
-    for name in ["import", "append", "list", "show", "replay", "export", "resume"]:
+    for name in ["import", "append", "list", "show", "replay", "export", "epub", "resume"]:
         op = subs.add_parser(name)
         op.add_argument("--project", required=True)
         if name in {"import", "append"}:
@@ -25,6 +26,8 @@ def main(argv=None):
             op.add_argument("--actor-label", required=True)
         if name == "show":
             op.add_argument("--record", required=True)
+        if name == "epub":
+            op.add_argument("--output", required=True, help="New EPUB path; existing files are never overwritten")
     args = parser.parse_args(argv)
     try:
         with tempfile.TemporaryDirectory(prefix="wisdom-foundry-dry-") as folder:
@@ -62,6 +65,18 @@ def main(argv=None):
                 elif args.operation == "export":
                     result = {"schemaVersion": "hapa.story-foundry-export.v1", "projection": store.projection(args.project, full=True),
                               "events": store.events(args.project), "integrity": store.replay(args.project)}
+                elif args.operation == "epub":
+                    book = export_epub(db, args.project)
+                    output = Path(args.output).expanduser().resolve()
+                    if output.exists():
+                        raise FoundryError("Choose a new EPUB output path; the existing file was preserved.", "foundry_epub_output_exists", 409)
+                    if not args.dry_run:
+                        # Exclusive creation protects operator-owned files and the DB.
+                        with output.open("xb") as handle:
+                            handle.write(book.content)
+                    result = {"ok": True, "format": "EPUB 3", "output": str(output),
+                              "chapterCount": book.chapter_count, "snapshotDigest": book.snapshot_digest,
+                              "byteCount": len(book.content), "written": not args.dry_run}
                 else:
                     result = store.projection(args.project)
                 result["dryRun"] = args.dry_run

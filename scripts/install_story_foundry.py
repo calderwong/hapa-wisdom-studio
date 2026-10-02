@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import tempfile
 from datetime import datetime, timezone
@@ -33,6 +34,12 @@ def server_extension(source):
                   '        except FoundryError as error:\n            self._json(error.status, error.document())\n        except CritiqueJournalError as error:',2)
     source=insert(source,'        if suffix == "critique-journal":',
                   '        if suffix == "story-foundry":\n            self._require_empty_experience_get_body()\n            self._json(HTTPStatus.OK, get_foundry(studio.db, parts, query))\n            return\n        if suffix == "critique-journal":')
+    # Upgrade only the already-owned Foundry GET block, including binary EPUB.
+    start=source.index('        if suffix == "story-foundry":')
+    end=source.index('        if suffix == "critique-journal":',start)
+    canonical_start=canonical.index('        if suffix == "story-foundry":')
+    canonical_end=canonical.index('        if suffix == "critique-journal":',canonical_start)
+    source=source[:start]+canonical[canonical_start:canonical_end]+source[end:]
     source=insert(source,'        if len(parts) >= 4 and parts[3] == "critique-journal":',
                   '        if len(parts) >= 4 and parts[3] == "story-foundry":\n            context, _ = self._authorization_context()\n            return post_foundry(studio.db, parts, urllib.parse.urlsplit(self.path).query, body, context == "session")\n        if len(parts) >= 4 and parts[3] == "critique-journal":')
     source=insert(source,'    "features": [','    "features": [\n        "story-foundry-planning-characters-chapters-discussion-checkpoints",')
@@ -52,6 +59,10 @@ def index_extension(source):
     source=insert(source,'      <div class="rail-note">','      <button class="nav-item" type="button" data-view="story-foundry" aria-controls="view-story-foundry"><span aria-hidden="true">F</span>Story Foundry</button>\n      <div class="rail-note">')
     if 'id="view-story-foundry"' not in source:
         source=insert(source,'      <section class="view story-review"',(ROOT/'web/story-foundry-panel.html').read_text()+'\n      <section class="view story-review"')
+    else:
+        source,count=re.subn(r'      <section class="view story-foundry".*?</section>',
+                             lambda _: (ROOT/'web/story-foundry-panel.html').read_text().rstrip(),source,count=1,flags=re.S)
+        if count!=1:raise ValueError('Native Foundry panel marker changed')
     if 'src="/story-foundry.js' not in source:
         marker=next((line for line in source.splitlines() if '<script src="/app.js' in line),None)
         if not marker:raise ValueError('Native app script marker missing')
@@ -73,7 +84,7 @@ def changes(package,web):
             web/'app.js':app_extension((web/'app.js').read_text()).encode()}
     reader=(web/'story-review.js').read_text()
     result[web/'story-review.js']=reader.replace('.nav-item:not([data-view="read-review"])\'', '.nav-item:not([data-view="read-review"]):not([data-view="story-foundry"])\'').encode()
-    for name in ['story_foundry.py','story_foundry_cli.py','story_foundry_surfaces.py']:
+    for name in ['story_foundry.py','story_foundry_cli.py','story_foundry_surfaces.py','story_foundry_epub.py']:
         result[package/name]=(ROOT/'hapa_wisdom_studio'/name).read_bytes()
     for name in ['story-foundry.js','story-foundry.css','story-foundry-panel.html']:
         result[web/name]=(ROOT/'web'/name).read_bytes()
