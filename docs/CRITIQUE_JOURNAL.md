@@ -81,6 +81,13 @@ route. It uses the same durable events, adds no table or writer, and returns exa
 pinned chapter text with Unicode offsets and stable block identifiers. The UI
 escapes source content, renders chapters as prose and keeps full receipts folded.
 Its response form uses the same canonical append writer and session authority.
+Full Card protocols, assessment vectors, immutable receipt JSON and manuscript
+diffs render when their details are opened. The initial inspector renders the
+five outputs and history summaries; full durable records remain inspectable.
+Selecting an old assessment labels its manuscript and points to the available
+reassessment. Passage markers select evidence overlapping that exact paragraph.
+Evidence quotations without a unique location remain listed separately from
+unresolved revision references, with links back to their assessment.
 Stable routes use
 `/#read-review/{projectId}/{manuscriptEventId}/{chapterId}/{cardId}/{findingEventId}/{blockId}`;
 trailing selections may be omitted. A direct reader route boots this workspace
