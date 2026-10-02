@@ -77,6 +77,7 @@ from .blind_evaluation_surfaces import (
 from .cards import digest_text
 from .db import Database, default_db_path, json_load, utc_now
 from .critique_journal import CritiqueJournal, CritiqueJournalError, HUMAN as CRITIQUE_HUMAN
+from .critique_reader import JournalReader
 from .distillation_service import SemanticDistillationService
 from .distillation_store import StaleDistillationReviewError
 from .experience_store import ExperienceIntegrityError, ExperienceStore
@@ -2769,6 +2770,12 @@ class WisdomHandler(BaseHTTPRequestHandler):
                 item = journal.card_detail(project_id, parts[5])
             elif len(parts) == 6 and parts[4] == "events":
                 item = journal.get(project_id, parts[5])
+            elif len(parts) == 5 and parts[4] == "reader":
+                item = JournalReader(journal).manifest(project_id)
+            elif len(parts) == 6 and parts[4] == "reader":
+                item = JournalReader(journal).manifest(project_id, parts[5])
+            elif len(parts) == 8 and parts[4] == "reader" and parts[6] == "chapters":
+                item = JournalReader(journal).chapter(project_id, parts[5], parts[7])
             else:
                 raise CritiqueJournalError("Unknown critique route", "critique_route_unknown", 404)
             self._json(HTTPStatus.OK, item)

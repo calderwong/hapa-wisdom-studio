@@ -1,0 +1,131 @@
+/* Readable source text and review lineage use the canonical journal API/writer. */
+const storyReview={project:null,pin:null,chapter:null,card:null,finding:null,block:null,manifest:null,chapterData:null,detail:null,projects:[],pending:null,load:0,initialized:false,initializing:null};
+const storyReviewParts=()=>{try{const p=location.hash.slice(1).split('/');return p[0]==='read-review'?p.slice(1).map(decodeURIComponent):[];}catch{return [];}};
+const storyReviewRoot=()=>`/v1/projects/${encodeURIComponent(storyReview.project)}/critique-journal`;
+const storyReviewLink=(changes={})=>{const s={...storyReview,...changes};return '#read-review/'+[s.project,s.pin,s.chapter,s.card,s.finding,s.block].map(v=>encodeURIComponent(v||'')).join('/');};
+const storyReviewText=text=>esc(text).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*\n]+)\*/g,'<em>$1</em>').replace(/`([^`]+)`/g,'<code>$1</code>');
+function storyReviewValue(value){
+  if(value===null)return '<p>Not supplied</p>';
+  if(typeof value==='string')return `<p>${storyReviewText(value)}</p>`;
+  if(Array.isArray(value))return `<ul>${value.map(v=>`<li>${storyReviewValue(v)}</li>`).join('')}</ul>`;
+  if(typeof value==='object')return '<dl>'+Object.entries(value).map(([key,v])=>`<dt>${esc(key.replaceAll('_',' '))}</dt><dd>${storyReviewValue(v)}</dd>`).join('')+'</dl>';
+  return `<p>${esc(value)}</p>`;
+}
+function updateStoryReviewSidebar(){
+  const m=storyReview.manifest;if(!m||state.projectId!==m.projectId)return;
+  $('#active-project-name').textContent=m.projectName;
+  $('#active-project-kind').textContent=`${m.revisionLabel} review snapshot · ${m.chapters.filter(c=>!c.frontMatter).length} chapters`;
+}
+function ensureStoryReviewBindings(){
+  if(storyReview.initialized)return;storyReview.initialized=true;
+  $('#story-review-project').addEventListener('change',e=>{location.hash=storyReviewLink({project:e.target.value,pin:null,chapter:null,card:null,finding:null,block:null});});
+  $('#story-review-revision').addEventListener('change',e=>{location.hash=storyReviewLink({pin:e.target.value,chapter:null,block:null});});
+  $('#story-review-search').addEventListener('input',renderStoryReviewNavigation);
+  $('#story-review-refresh').addEventListener('click',()=>routeStoryReview(true));
+  $('[data-view="read-review"]').addEventListener('click',()=>{if(!storyReviewParts().length)location.hash=storyReviewLink();});
+  $$('.nav-item:not([data-view="read-review"])').forEach(b=>b.addEventListener('click',()=>{if(!state.capabilities)refreshAll();}));
+}
+async function initStoryReview(){
+  ensureStoryReviewBindings();
+  if(storyReview.initializing)return storyReview.initializing;
+  storyReview.initializing=(async()=>{
+    const data=await api('/v1/projects');storyReview.projects=data.items;state.projects=data.items;
+    $('#story-review-project').innerHTML='<option value="">Choose a project</option>'+data.items.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+    const entries=await Promise.all(data.items.map(async p=>{try{return {project:p,manifest:await api(`/v1/projects/${encodeURIComponent(p.id)}/critique-journal/reader`,{cache:'no-store'})};}catch{return null;}}));
+    const pinned=entries.filter(e=>e?.manifest.selectedManuscriptEventId);
+    $('#story-project-entry').innerHTML=pinned.length?'<b>Read manuscripts with their Wisdom review</b>'+pinned.map(e=>`<p><a href="#read-review/${esc(e.project.id)}/${esc(e.manifest.selectedManuscriptEventId)}/chapter-01">${esc(e.project.name)} · ${esc(e.manifest.revisionLabel)} · ${e.manifest.chapters.filter(c=>!c.frontMatter).length} chapters · ${e.manifest.summary.pinnedCards} Cards</a></p>`).join(''):'<p>No journal manuscript is pinned yet.</p>';
+    if(!storyReview.project)storyReview.project=storyReviewParts()[0]||pinned[0]?.project.id||data.items[0]?.id||null;
+    if(storyReviewParts().length)await routeStoryReview();
+  })().catch(error=>{$('#story-review-status').textContent=`Read & review unavailable: ${error.message}`;});
+  return storyReview.initializing;
+}
+async function bootStoryReview(){await initStoryReview();}
+async function routeStoryReview(force=false){
+  const parts=storyReviewParts();if(!parts.length&&!force)return;
+  const [project,pin,chapter,card,finding,block]=parts;
+  const token=++storyReview.load;
+  $('[data-view="read-review"]').click();
+  storyReview.project=project||storyReview.project;storyReview.card=card||null;storyReview.finding=finding||null;storyReview.block=block||null;
+  if(!storyReview.project)return;
+  $('#story-review-status').textContent='Loading the pinned manuscript and linked Wisdom review…';
+  try{
+    const root=storyReviewRoot();const manifest=await api(root+'/reader'+(pin?'/'+encodeURIComponent(pin):''),{cache:'no-store'});if(token!==storyReview.load)return;
+    storyReview.manifest=manifest;storyReview.pin=manifest.selectedManuscriptEventId;
+    state.projectId=storyReview.project;localStorage.setItem('hapa-wisdom-project',storyReview.project);updateStoryReviewSidebar();
+    $('#health-label').textContent=`Local review ready · ${manifest.summary.pinnedCards} source Cards`;
+    $('#story-review-project').value=storyReview.project;
+    $('#story-review-revision').innerHTML=manifest.manuscripts.map(m=>`<option value="${esc(m.eventId)}">${esc(m.revisionLabel)} · ${m.chapterCount} chapters · ${esc(m.sha256.slice(0,12))}</option>`).join('');$('#story-review-revision').value=storyReview.pin||'';
+    if(!storyReview.pin){$('#story-review-prose').innerHTML='<p>This project has no pinned manuscript.</p>';return;}
+    storyReview.chapter=manifest.chapters.find(c=>c.id===chapter)?.id||manifest.chapters.find(c=>!c.frontMatter)?.id||manifest.chapters[0].id;
+    if(!storyReview.card)storyReview.card=manifest.chapters.find(c=>c.id===storyReview.chapter)?.cardIds[0]||manifest.cards.find(c=>c.cardId==='NAR-001')?.cardId||manifest.cards[0]?.cardId||null;
+    const s=manifest.summary;
+    $('#story-review-summary').innerHTML=[[manifest.chapters.filter(c=>!c.frontMatter).length,'chapters'],[s.pinnedCards,'source Cards'],[s.findingRecords,'assessment records'],[s.assessmentsForSelectedRevision,`assessments of ${manifest.revisionLabel}`],[s.responses,'responses'],[s.humanDecisions,'human decisions'],[s.exactPassageLinks,'exact context links'],[s.unresolvedAnchors,'unresolved references']].map(([n,t])=>`<span><b>${n}</b> ${esc(t)}</span>`).join('');
+    $('#story-review-description').textContent=`${manifest.projectName} · ${manifest.revisionLabel} · private pinned manuscript for review. Read a chapter, choose its passage marker, and inspect the applied Card and recoverable rationale beside it.`;
+    $('#story-review-unresolved').innerHTML=manifest.unresolvedAnchors.map(u=>`<p><a href="${esc(storyReviewLink({card:u.cardId,finding:u.findingEventId,block:null}))}">${esc(u.cardId)}</a> · ${esc(typeof u.proposal_reference==='string'?u.proposal_reference:JSON.stringify(u.proposal_reference))}: ${esc(u.reason||'Exact location unresolved.')}</p>`).join('')||'<p>No unresolved revision references recorded.</p>';
+    renderStoryReviewNavigation();
+    const data=await api(`${root}/reader/${encodeURIComponent(storyReview.pin)}/chapters/${encodeURIComponent(storyReview.chapter)}`,{cache:'no-store'});if(token!==storyReview.load)return;
+    storyReview.chapterData=data;renderStoryReviewProse();
+    $('#story-review-status').textContent=`${manifest.revisionLabel} source snapshot · ${manifest.sha256}. ${s.assessmentsForSelectedRevision?`${s.assessmentsForSelectedRevision} assessments bind this exact revision.`:'Reassessment of this revision is pending; earlier scores remain labeled with their original manuscript.'}`;
+    if(storyReview.card){await loadStoryReviewCard(storyReview.card,storyReview.finding,token);}else $('#story-review-inspector').innerHTML='<h3>Wisdom beside the manuscript</h3><p>Choose a passage marker or a Card. Every source Card and finding remains available, including those with only a book-level comparison.</p>';
+    if(storyReview.block){const target=document.getElementById(storyReview.block);scrollToElement(target,'center');}else scrollToElement($('#view-read-review-title'),'start');
+  }catch(error){if(token===storyReview.load)$('#story-review-status').textContent=`Read & review unavailable: ${error.message}`;}
+}
+function renderStoryReviewNavigation(){
+  const m=storyReview.manifest;if(!m)return;
+  $('#story-review-chapters').innerHTML=m.chapters.map(c=>`<button type="button" data-story-chapter="${esc(c.id)}" aria-current="${c.id===storyReview.chapter}">${esc(c.title)}<small>${c.cardIds.length} Cards with exact locations</small></button>`).join('');
+  $$('#story-review-chapters button').forEach(b=>b.addEventListener('click',()=>{location.hash=storyReviewLink({chapter:b.dataset.storyChapter,block:null});}));
+  const search=$('#story-review-search').value.toLowerCase();
+  $('#story-review-cards').innerHTML=m.cards.filter(c=>`${c.cardId} ${c.name}`.toLowerCase().includes(search)).map(c=>`<button type="button" data-story-card="${esc(c.cardId)}" aria-pressed="${c.cardId===storyReview.card}"><b>${esc(c.cardId)}</b> ${esc(c.name)}<small>${c.exactAnchorCount?`${c.exactAnchorCount} exact context links`:'Book-level comparison; no exact marker'}</small></button>`).join('');
+  $$('#story-review-cards button').forEach(b=>b.addEventListener('click',()=>{const card=m.cards.find(c=>c.cardId===b.dataset.storyCard);location.hash=storyReviewLink({card:card.cardId,finding:card.findingEventId,block:null});}));
+}
+function renderStoryReviewProse(){
+  const data=storyReview.chapterData;let notes=false;let html=`<p class="reader-meta">${esc(data.revisionLabel)} · exact immutable chapter text · ${esc(data.textSha256)}</p>`;
+  for(const b of data.blocks){
+    if(b.kind==='heading'&&b.title.toLowerCase()==='source notes'&&!notes){notes=true;html+='<details class="reader-source-notes"><summary>Source notes and register boundaries</summary>';}
+    const linked=data.annotations.filter(a=>a.start<b.end&&a.end>b.start);
+    const tag=b.kind==='heading'?'h'+Math.min(5,b.level+2):b.kind==='code'?'pre':'p';
+    const value=b.kind==='heading'?esc(b.title):b.kind==='code'?esc(b.text.replace(/^```[^\n]*\n/,'').replace(/\n```$/,'')):storyReviewText(b.text);
+    html+=`<${tag} id="${esc(b.id)}" class="reader-block ${b.id===storyReview.block?'is-selected':''}">${value}${linked.length?`<span class="reader-markers">${[...new Set(linked.map(a=>a.cardId))].map(id=>`<button type="button" data-passage-card="${esc(id)}" data-passage-block="${esc(b.id)}">${esc(id)} · inspect Wisdom</button>`).join('')}</span>`:''}</${tag}>`;
+  }
+  if(notes)html+='</details>';
+  $('#story-review-prose').innerHTML=html;
+  $$('#story-review-prose [data-passage-card]').forEach(b=>b.addEventListener('click',()=>{const a=data.annotations.find(a=>a.cardId===b.dataset.passageCard);location.hash=storyReviewLink({card:b.dataset.passageCard,finding:a.findingEventId,block:b.dataset.passageBlock});}));
+}
+async function loadStoryReviewCard(card,finding,token){
+  $('#story-review-inspector').innerHTML='<p>Loading the exact Card and its review history…</p>';
+  const detail=await api(`${storyReviewRoot()}/cards/${encodeURIComponent(card)}`,{cache:'no-store'});if(token!==storyReview.load)return;
+  storyReview.detail=detail;const findings=detail.history.filter(e=>['assessment-imported','assessment-corrected','reassessment-imported'].includes(e.kind));
+  const chosen=findings.find(f=>f.eventId===finding)||findings.findLast(f=>f.data.manuscriptEventId===storyReview.pin)||findings.at(-1);storyReview.finding=chosen?.eventId||null;
+  renderStoryReviewInspector(chosen);renderStoryReviewNavigation();
+}
+function renderStoryReviewInspector(finding){
+  const detail=storyReview.detail,m=storyReview.manifest;
+  const snapshot=detail.cardSnapshots.find(s=>s.catalogEventId===finding?.data.catalogEventId)||detail;const card=snapshot.cardSnapshot;
+  let html=`<label>Wisdom Card lens<select id="story-review-card-select">${m.cards.map(c=>`<option value="${esc(c.cardId)}" ${c.cardId===detail.cardId?'selected':''}>${esc(c.cardId)} · ${esc(c.name)}</option>`).join('')}</select></label><h3>${esc(detail.cardId)} · ${esc(card.name)}</h3><p class="reader-badge">Source Card · ${esc(card.revision.revisionId)}</p><details><summary>Full source Card, protocol and citations</summary>${storyReviewValue(card)}<p>Snapshot ${esc(snapshot.cardSnapshotDigest)}</p></details>`;
+  if(finding){
+    const d=finding.data;const original=m.manuscripts.find(p=>p.eventId===d.manuscriptEventId);
+    html+=`<label>Assessment history<select id="story-review-finding">${detail.history.filter(e=>['assessment-imported','assessment-corrected','reassessment-imported'].includes(e.kind)).map(e=>`<option value="${esc(e.eventId)}" ${e.eventId===finding.eventId?'selected':''}>#${e.sequence} · ${esc(e.kind)} · ${esc(m.manuscripts.find(p=>p.eventId===e.data.manuscriptEventId)?.revisionLabel||e.data.manuscriptSha256.slice(0,10))}</option>`).join('')}</select></label><p>${esc(d.reportedActor.label)}</p><p class="reader-notice">Assessment of ${esc(original?.revisionLabel||d.manuscriptSha256)}. Reading ${esc(m.revisionLabel)}.${d.manuscriptEventId!==storyReview.pin?' Revised-draft reassessment is still pending.':''}</p><p>Quality ${esc(d.vector.quality_score)} · priority ${esc(d.outputs['priority score'])} · confidence ${esc(d.vector.confidence)}</p>`;
+    for(const name of ['Diagnosis','one recommended action','preserve note','success test'])html+=`<div class="reader-output"><h4>${esc(name)}</h4>${storyReviewValue(d.outputs[name])}</div>`;
+    html+=`<details><summary>Full assessment vector, evidence and uncertainty</summary>${storyReviewValue(d.vector)}</details>`;
+    const anchors=m.annotations.filter(a=>a.cardId===detail.cardId);
+    html+='<h4>Linked passages in this manuscript</h4><div class="reader-links">'+(anchors.map(a=>`<a href="${esc(storyReviewLink({chapter:a.chapterId,card:a.cardId,finding:a.findingEventId,block:storyReview.chapterData.chapter.id===a.chapterId?storyReview.chapterData.blocks.find(b=>b.start<a.end&&b.end>a.start)?.id:null}))}" data-reader-anchor="${esc(a.id)}">${esc(m.chapters.find(c=>c.id===a.chapterId)?.title||a.chapterId)} · ${esc(a.kind)}</a>`).join('')||'<p>No exact candidate marker is linked. The whole-book revision comparison is preserved; literal action completion remains unclaimed.</p>')+'</div>';
+    html+='<h4>Responses and recoverable history</h4><div class="reader-history">'+detail.history.map(e=>`<article><b>#${e.sequence} · ${esc(e.kind)}</b><p>${esc(e.actorId==='human:authenticated-operator'?'Authenticated human operator':e.actorId==='requester:local-cli'?'Assistant/local requester':e.actorId)} · ${esc(e.recordedAt)}</p>${e.data.summary?`<p>${storyReviewText(e.data.summary)}</p>`:''}${e.kind==='response-added'||e.kind==='action-proposed'||e.kind==='decision-recorded'?`<p>${storyReviewText(e.data.rationale)}</p>`:''}${e.kind==='decision-recorded'?`<p>Human decision: ${esc(e.data.decision)}</p>`:''}<details><summary>Immutable event and lineage receipt</summary><pre>${esc(JSON.stringify(e,null,2))}</pre></details></article>`).join('')+'</div>';
+    html+=`<details><summary>Baseline → revised manuscript diff</summary>${detail.diffs.map(d=>`<pre>${esc(d.diff)}</pre>`).join('')||'<p>No revision comparison recorded.</p>'}</details><p><a href="#critique/${esc(m.projectId)}/${esc(detail.cardId)}/${esc(finding.eventId)}">Open full journal record</a></p>`;
+    html+=`<form id="story-review-response"><h4>Add your response</h4><label>Response summary<textarea name="summary" required maxlength="20000"></textarea></label><label>Public rationale<textarea name="rationale" required maxlength="20000"></textarea></label><label>Your decision<select name="decision"><option value="">Response only; decision pending</option><option value="accept">Accept proposed action</option><option value="reject">Reject proposed action</option><option value="defer">Defer proposed action</option></select></label><p>Appends as the authenticated human operator. An action decision does not accept manuscript prose.</p><button type="submit">Append response</button><p id="story-review-response-status" role="status"></p></form>`;
+  }else html+='<p>No assessment is recorded for this source Card.</p>';
+  $('#story-review-inspector').innerHTML=html;
+  $('#story-review-card-select').addEventListener('change',e=>{const chosen=m.cards.find(c=>c.cardId===e.target.value);location.hash=storyReviewLink({card:chosen.cardId,finding:chosen.findingEventId,block:null});});
+  $('#story-review-finding')?.addEventListener('change',e=>{location.hash=storyReviewLink({finding:e.target.value});});
+  $$('#story-review-inspector [data-reader-anchor]').forEach(link=>link.addEventListener('click',async e=>{e.preventDefault();const a=m.annotations.find(a=>a.id===link.dataset.readerAnchor);const data=await api(`${storyReviewRoot()}/reader/${encodeURIComponent(storyReview.pin)}/chapters/${encodeURIComponent(a.chapterId)}`);const block=data.blocks.find(b=>b.start<a.end&&b.end>a.start);location.hash=storyReviewLink({chapter:a.chapterId,card:a.cardId,finding:a.findingEventId,block:block?.id||null});}));
+  $('#story-review-response')?.addEventListener('submit',appendStoryReviewResponse);
+}
+async function appendStoryReviewResponse(event){
+  event.preventDefault();const form=event.currentTarget,button=form.querySelector('button'),status=$('#story-review-response-status');button.disabled=true;
+  const data={findingEventId:storyReview.finding,summary:form.elements.summary.value,rationale:form.elements.rationale.value,supersedesEventId:null};const choice=form.elements.decision.value;const fingerprint=JSON.stringify({project:storyReview.project,data,choice});
+  try{
+    if(storyReview.pending?.fingerprint!==fingerprint){const key='reader-response-'+crypto.randomUUID();const commands=[{schemaVersion:'hapa.critique-journal-command.v1',kind:'response-added',idempotencyKey:key,data}];if(choice){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify({key,project:storyReview.project})));const id='critique-'+[...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32);commands.push({schemaVersion:'hapa.critique-journal-command.v1',kind:'decision-recorded',idempotencyKey:'decision-'+key,data:{...data,decision:choice,responseEventId:id}});}storyReview.pending={fingerprint,commands};}
+    status.textContent='Appending your response to immutable history…';const result=await api(storyReviewRoot(),{method:'POST',body:JSON.stringify({commands:storyReview.pending.commands})});if(result.ok!==true)throw new Error('Append was not confirmed');await routeStoryReview(true);$('#story-review-response-status').textContent=`Saved · ${result.appended} appended, ${result.deduplicated} deduplicated.`;
+  }catch(error){status.textContent=`Append not confirmed: ${error.message}. Your text is retained; retry uses the same keys.`;}finally{button.disabled=false;}
+}
+document.addEventListener('DOMContentLoaded',initStoryReview);
+window.addEventListener('hashchange',()=>{if(storyReview.initializing)routeStoryReview();});

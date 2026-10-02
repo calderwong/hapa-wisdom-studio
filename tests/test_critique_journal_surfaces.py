@@ -66,5 +66,15 @@ class CritiqueJournalSurfaceTests(unittest.TestCase):
         missing_csrf={k:v for k,v in human_headers.items() if k!=CSRF_HEADER_NAME}
         status,_,_=self.request(self.root,'POST',{'commands':[self.response(self.finding_id,'csrf-blocked')]},missing_csrf);self.assertEqual(403,status)
 
+    def test_reader_routes_authenticate_and_return_the_exact_pinned_text(self):
+        status,_,_=self.request(self.root+'/reader',headers={});self.assertEqual(401,status)
+        status,manifest,_=self.request(self.root+'/reader');self.assertEqual(200,status)
+        pin=manifest['selectedManuscriptEventId'];chapter=manifest['chapters'][0]['id']
+        status,body,_=self.request(self.root+f'/reader/{pin}/chapters/{chapter}');self.assertEqual(200,status)
+        self.assertEqual(self.baseline,body['text'])
+        self.assertEqual(self.finding_id,body['annotations'][0]['findingEventId'])
+        status,_,_=self.request(f'/v1/projects/{self.other}/critique-journal/reader/{pin}');self.assertEqual(404,status)
+        status,_,_=self.request(self.root+'/reader?unknown=true');self.assertEqual(400,status)
+
 
 if __name__=='__main__':unittest.main()
