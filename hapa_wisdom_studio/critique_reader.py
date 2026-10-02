@@ -177,6 +177,12 @@ class JournalReader:
         target=journal_projection['readingTarget'];target_pin=by_id.get(target['manuscriptEventId']) if target else None
         if target:
             target={**target,'revisionLabel':target_pin['data']['revisionLabel'],'chapterCount':sum(not c['frontMatter'] for c in chapters(target_pin['data']['content'])),'authority':'reading-intent-only; no approval or canon acceptance'}
+        viewed_count=next((e['data'] for e in reversed(events) if pin and e['kind']=='reading-target-selected' and e['data']['manuscriptEventId']==pin['eventId']),None)
+        viewed={'manuscriptEventId':pin['eventId'],'revisionLabel':pin['data']['revisionLabel'],
+                'chapterCount':sum(not c['frontMatter'] for c in sections),
+                'narrativeWordCount':viewed_count['narrativeWordCount'] if viewed_count else sum(len(content[c['start']:c['end']].split('## Source notes')[0].split()) for c in sections if not c['frontMatter']),
+                'wordCountMethod':viewed_count['wordCountMethod'] if viewed_count else 'Calculated legacy count: whitespace words in numbered chapters before Source notes, including chapter headings and citation markers; front matter and source notes excluded.',
+                'wordCountBasis':'recorded-reading-target' if viewed_count else 'calculated-legacy-before-source-notes'} if pin else None
         preview=self.narrative_preview(events)
         history_target=preview['priorCompleteTarget'] if preview and target and target['manuscriptEventId']==preview['manuscriptEventId'] else target
         history_pin=by_id.get(history_target['manuscriptEventId']) if history_target else None
@@ -197,6 +203,7 @@ class JournalReader:
         return {'schemaVersion':'hapa.critique-reader.v1','projectId':project,'projectName':project_row['name'],
                 'manuscripts':summaries,'selectedManuscriptEventId':pin['eventId'] if pin else None,
                 'sha256':pin['data']['sha256'] if pin else None,'revisionLabel':pin['data']['revisionLabel'] if pin else None,
+                'viewedManuscript':viewed,
                 'chapters':sections,'annotations':annotations,'cards':cards,'unresolvedAnchors':unresolved,
                 'unlocatedEvidence':unlocated,'summary':summary,'editorialProposals':self.editorial_proposals(events,pin),
                 'previewEntry':preview,'preview':preview if pin and preview and pin['eventId']==preview['manuscriptEventId'] else None,

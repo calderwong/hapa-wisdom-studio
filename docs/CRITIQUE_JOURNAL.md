@@ -259,3 +259,13 @@ keeps the prior complete draft available, and counts only assessments bound to
 the exact preview pin. Numbered chapter links preserve nonconsecutive sample
 numbers. Source-note links reopen the verified notes beside the corresponding
 sample; neither the selection nor its notes imply acceptance or completed review.
+
+`viewedManuscript` describes the selected snapshot independently of
+`readingTarget`. Its word count comes from that exact pin's recorded reading
+selection when available, including superseded selections. Otherwise the read
+model calculates and labels the legacy whitespace count of chapters before
+Source notes, including headings/citations and excluding front matter/notes.
+The prominent viewed-draft counts and sidebar describe the displayed version.
+When the intended target differs, its counts appear in a separate explicitly
+labeled target line and return control. Reading a historical version changes no
+durable records or reading intention.

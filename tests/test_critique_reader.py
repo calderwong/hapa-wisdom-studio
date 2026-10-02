@@ -211,6 +211,13 @@ class CritiqueReaderTests(unittest.TestCase):
         self.assertEqual(note,m['preview']['sourceNotes'][0]['content']);self.assertEqual(0,m['summary']['assessmentsForSelectedRevision'])
         self.assertEqual(self.candidate_id,m['previewEntry']['priorCompleteManuscriptEventId'])
         self.assertEqual(6,len(m['historyTimeline']));self.assertIsNone(self.reader.manifest(self.project,self.candidate_id)['preview'])
+        for pin_id,label,words,basis in [(self.manuscript_id,'r0004',13,'calculated-legacy-before-source-notes'),(self.candidate_id,'r0005',20,'recorded-reading-target'),(preview_id,'r0006-preview-p0001',8,'recorded-reading-target')]:
+            with self.subTest(viewed=label):
+                viewed=self.reader.manifest(self.project,pin_id)
+                self.assertEqual(pin_id,viewed['viewedManuscript']['manuscriptEventId']);self.assertEqual(label,viewed['viewedManuscript']['revisionLabel'])
+                self.assertEqual(words,viewed['viewedManuscript']['narrativeWordCount']);self.assertEqual(2,viewed['viewedManuscript']['chapterCount'])
+                self.assertEqual(basis,viewed['viewedManuscript']['wordCountBasis']);self.assertEqual(8,viewed['readingTarget']['narrativeWordCount'])
+                self.assertEqual(preview_id,viewed['readingTarget']['manuscriptEventId']);self.assertEqual(pin_id==preview_id,viewed['viewingIntendedDraft'])
         self.assertTrue(self.store.replay(self.project)['ok']);self.assertEqual(before,self.db.all('SELECT * FROM critique_journal_events'))
         self.assertEqual(0,m['summary']['humanDecisions'])
 
