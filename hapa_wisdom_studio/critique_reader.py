@@ -186,3 +186,56 @@ class JournalReader:
                 'sha256':pin['data']['sha256'],'revisionLabel':pin['data']['revisionLabel'],'chapter':section,
                 'blocks':blocks(content,section,manuscript_id),'annotations':anchors,
                 'text':content[section['start']:section['end']],'textSha256':text_digest(content[section['start']:section['end']])}
+
+    def comparison(self,project: str,finding_id: str) -> dict[str,Any]:
+        """Exact original evidence and attributed current context, without inferred alignment."""
+        events,pins,current=self._context(project,None)
+        by_id={e['eventId']:e for e in events};selected=self.journal.get(project,finding_id)
+        if selected['kind'] not in FINDINGS:
+            raise CritiqueJournalError('Comparison requires an assessment','critique_scope_unknown',404)
+        original=selected;seen=set()
+        while original['data'].get('supersedesEventId'):
+            if original['eventId'] in seen:raise CritiqueJournalError('Assessment lineage cycle')
+            seen.add(original['eventId']);previous=by_id.get(original['data']['supersedesEventId'])
+            if previous is None or previous['kind'] not in FINDINGS:break
+            original=previous
+        source=by_id[original['data']['manuscriptEventId']]
+        def descriptor(pin):
+            return {'manuscriptEventId':pin['eventId'],'revisionLabel':pin['data']['revisionLabel'],'sha256':pin['data']['sha256']}
+        def location(pin,start,end):
+            content=pin['data']['content'];section=next(c for c in chapters(content) if c['start']<=start<c['end'])
+            block=next((b for b in blocks(content,section,pin['eventId']) if b['start']<=start<b['end']),None)
+            left=max(section['start'],start-240);right=min(section['end'],end+240)
+            return {**descriptor(pin),'chapterId':section['id'],'chapterTitle':section['title'],'blockId':block['id'] if block else None,
+                    'start':start,'end':end,'quote':content[start:end],'context':content[left:right],'contextStart':left,'contextEnd':right}
+        def evidence(value):
+            if isinstance(value,dict):
+                for key,item in value.items():
+                    if key in {'quote','exact_text','exact_excerpt','exact_baseline_excerpt','exact_baseline_evidence'} and isinstance(item,str) and item.strip():yield item
+                    yield from evidence(item)
+            elif isinstance(value,list):
+                for item in value:yield from evidence(item)
+        quotes=[];source_text=source['data']['content'];current_text=current['data']['content'] if current else ''
+        for quote in dict.fromkeys(evidence([original['data']['vector'],original['data']['outputs']['preserve note']])):
+            count=source_text.count(quote);source_location=location(source,source_text.index(quote),source_text.index(quote)+len(quote)) if count==1 else None
+            retained=current is not None and current_text.count(quote)==1
+            current_location=location(current,current_text.index(quote),current_text.index(quote)+len(quote)) if retained else None
+            quotes.append({'quote':quote,'originalLocation':source_location,'originalStatus':'exact-unique' if count==1 else 'ambiguous' if count else 'not-located',
+                           'currentLocation':current_location,'currentStatus':'retained-exact' if retained else 'no-direct-match'})
+        related=[]
+        for revision in events:
+            if revision['kind']!='revision-linked' or not current:continue
+            d=revision['data']
+            if original['eventId'] not in d['findingEventIds'] or d['baselineManuscriptEventId']!=source['eventId'] or d['manuscriptEventId']!=current['eventId']:continue
+            for passage in d['passages']:
+                if passage['label'].startswith('Whole manuscript comparison') or (passage['afterStart']==0 and passage['afterEnd']==len(current_text)):continue
+                related.append({'revisionEventId':revision['eventId'],'label':passage['label'],'directReplacementClaimed':False,
+                    'original':location(source,passage['beforeStart'],passage['beforeEnd']),
+                    'current':location(current,passage['afterStart'],passage['afterEnd'])})
+        assessed=by_id[selected['data']['manuscriptEventId']]
+        return {'schemaVersion':'hapa.critique-reader-comparison.v1','projectId':project,'cardId':selected['data']['cardId'],
+                'findingEventId':selected['eventId'],'originalFindingEventId':original['eventId'],
+                'assessedVersion':descriptor(assessed),'original':descriptor(source),'current':descriptor(current) if current else None,
+                'originalEvidence':quotes,'relatedCurrentContexts':related,
+                'alignmentLimit':'Only an unchanged unique exact quote is a direct match. Recorded revision contexts are related context, not asserted replacements.',
+                'readModelRebuiltFromEvents':True}

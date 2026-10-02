@@ -21,7 +21,7 @@ class DurableAIJobUITests(unittest.TestCase):
         self.assertRegex(
             self.html,
             re.compile(
-                r'<script src="/app\.js" defer></script>\s*'
+                r'<script src="/app\.js(?:\?[^"<>]+)?" defer></script>\s*'
                 r'<script src="/ai-jobs\.js" defer></script>'
             ),
         )

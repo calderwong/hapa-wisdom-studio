@@ -2772,6 +2772,8 @@ class WisdomHandler(BaseHTTPRequestHandler):
                 item = journal.get(project_id, parts[5])
             elif len(parts) == 5 and parts[4] == "reader":
                 item = JournalReader(journal).manifest(project_id)
+            elif len(parts) == 7 and parts[4] == "reader" and parts[5] == "comparisons":
+                item = JournalReader(journal).comparison(project_id, parts[6])
             elif len(parts) == 6 and parts[4] == "reader":
                 item = JournalReader(journal).manifest(project_id, parts[5])
             elif len(parts) == 8 and parts[4] == "reader" and parts[6] == "chapters":
