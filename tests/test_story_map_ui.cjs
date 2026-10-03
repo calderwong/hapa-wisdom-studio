@@ -9,7 +9,7 @@ function node(){return {innerHTML:'',textContent:'',hidden:false,value:'',datase
 for(const id of ['group','type','truth','query','list','count','more','connections','more-edges'])nodes.set('#foundry-map-'+id,node());
 const detail=node();detail.innerHTML='Unsaved record form';nodes.set('#foundry-detail',detail);
 const context=vm.createContext({console,esc,$:id=>nodes.get(id)||null});
-vm.runInContext(source+'\nglobalThis.ui={foundry,foundryMap,foundryMapState,foundryMapModel,foundryMapScope,foundryMapMatches,foundryMapKind,renderFoundryMap,renderFoundryMapConnections,updateFoundryMap,bindFoundryMap,bindFoundryFormDraft,renderFoundryDiscussion};',context);
+vm.runInContext(source+'\nglobalThis.ui={foundry,foundryMap,foundryMapState,foundryMapModel,foundryMapScope,foundryMapMatches,foundryMapKind,renderFoundryMap,renderFoundryMapConnections,updateFoundryMap,bindFoundryMap,bindFoundryFormDraft,renderFoundryDiscussion,renderFoundryDetail};',context);
 const ui=context.ui;
 const rec=(id,type,fields={},links=[])=>({id,type,title:id,content:'',order:1,status:'planned',fields,links});
 const hostile='<img src=x onerror=alert(1)>';
@@ -56,6 +56,14 @@ settings.edgeLimit=80;html=ui.renderFoundryMapConnections(manyModel,ui.foundryMa
 // Oversized graph fields are visible as omissions, with a native detail route.
 many[0].mapMetadataOmitted=['relationships'];const omitted=ui.foundryMapModel(many);
 html=ui.renderFoundryMapConnections(omitted,ui.foundryMapScope(omitted,'all'),settings);assert.match(html,/metadata too large/);
+// On the map, bulky metadata stays collapsed while prose and discussion remain available.
+ui.foundry.project='project-a';ui.foundry.tab='map';
+const selected={...rec('map-record','concept',{summary:'Useful story context',evidence:['long source metadata']}),content:'Readable proposal',wordCount:2,revisionId:'r1',revisionNumber:1,recordedAt:'2026-01-01T00:00:00Z',recordDigest:'digest'};
+ui.foundry.data.records=[selected];ui.foundry.detail={record:selected,history:[selected],comparisons:[],answers:[]};
+html=ui.renderFoundryDetail();assert.match(html,/<details class="foundry-record-context"><summary>Record context &amp; source evidence<\/summary>/);
+assert.ok(html.indexOf('Readable proposal')<html.indexOf('foundry-record-context'));assert.match(html,/Notes &amp; discussion on this record|Notes & discussion on this record/);
+ui.foundry.tab='world';html=ui.renderFoundryDetail();assert.match(html,/<section class="foundry-record-context">/);
+ui.foundry.tab='map';
 // Unsaved revision forms survive navigation and retain their original optimistic digest.
 function form(){return {dataset:{},elements:Object.fromEntries(['title','content','status','reason'].map(k=>[k,{value:k}])),listeners:{},addEventListener(k,f){this.listeners[k]=f;}};}
 let edit=form();ui.bindFoundryFormDraft(edit,'edit-chapter',['title','content','status','reason'],'old-head');edit.elements.content.value='Unsaved revision';edit.listeners.input();
@@ -63,4 +71,4 @@ let restored=form();ui.bindFoundryFormDraft(restored,'edit-chapter',['title','co
 ui.foundry.project='project-b';let other=form();ui.bindFoundryFormDraft(other,'edit-chapter',['title','content','status','reason'],'other-head');assert.equal(other.elements.content.value,'content');
 assert.match(fs.readFileSync(path.join(root,'web/story-foundry.css'),'utf8'),/prefers-reduced-motion/);
 assert.match(source,/Explore connections/);
-console.log(JSON.stringify({ok:true,checks:['panel-parity','explicit-typed-link-dedupe','legacy-relations-compatible','incoming-edges','group-isolation','scene-proposal-role','escaped-evidence','association-labels','single-control-bind','selected-outside-filters','filters-preserve-form-DOM','project-filter-isolation','existing-discussion-target','bounded-nodes-and-edges','visible-omissions','revision-draft-and-old-digest-preserved']}));
+console.log(JSON.stringify({ok:true,checks:['panel-parity','explicit-typed-link-dedupe','legacy-relations-compatible','incoming-edges','group-isolation','scene-proposal-role','escaped-evidence','association-labels','single-control-bind','selected-outside-filters','filters-preserve-form-DOM','project-filter-isolation','existing-discussion-target','bounded-nodes-and-edges','visible-omissions','collapsed-map-metadata-and-readable-discussion','revision-draft-and-old-digest-preserved']}));
