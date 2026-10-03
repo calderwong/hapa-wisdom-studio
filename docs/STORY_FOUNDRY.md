@@ -270,14 +270,18 @@ promotion, Overwind acknowledgement or a production-readiness guarantee.
 The Foundry toolbar includes **Send to Kindle** and **Kindle settings**, alongside
 Download EPUB. A separate `hapa.story-delivery.v1` owner stream stores preferences,
 immutable EPUB attachments, per-recipient queues and Gmail receipts. Manual
-requests queue the saved book; optional automatic discovery queues only new,
-complete full-book packages matching current chapter heads. Repeated discovery
+requests queue the saved book; optional automatic queuing happens only at an
+explicit `draft-completed` event binding current chapter heads and book snapshot.
+Package imports and ordinary saves do not declare completion. Repeated completion
 and clicks deduplicate by project, book snapshot and recipient. An interrupted
 send is never automatically repeated.
 
-A separately configured Codex heartbeat supplies the Gmail transport. Studio
-does not start a sender or establish a scheduler when a checkbox is saved. Sent
-means Gmail accepted the message, not verified Kindle-device delivery. The
+The active writing workflow supplies the Gmail transport once when finishing
+the manuscript. The previous Codex heartbeat was removed at Calder's request;
+do not use recurring chat jobs or replacement polling for app completion events.
+Studio records the trigger/outbox but cannot call the Codex Gmail connection on
+its own. Queued requests require an active authorized handoff. Sent means Gmail
+accepted the message, not verified Kindle-device delivery. The
 operator's recurring project/account/destination authorization is a named
 Kindle-only scope, not an expansion of generic Tool Authority. See
 [Kindle delivery](KINDLE_DELIVERY.md) for the shared UI/API/CLI contract,

@@ -1,24 +1,29 @@
 # Story Foundry Kindle delivery
 
 Contract: `hapa.story-delivery.v1`. Status: local prototype.
-Owner: Wisdom Studio's `kindle_delivery.py`; transport: a separately configured
-Codex heartbeat using the signed-in Gmail connector.
+Owner: Wisdom Studio's Foundry completion event and `kindle_delivery.py` outbox.
+Transport: one bounded handoff to the active writing workflow's authorized Gmail
+connector. No recurring Codex chat job, timer or polling loop is used.
 
 ## Operator flow
 
-Story Foundry has **Download EPUB**, **Send to Kindle**, and **Kindle settings**.
+Story Foundry has **Download EPUB**, **Send to Kindle**, explicit draft completion,
+and **Kindle settings**.
 Save the sender and Kindle destinations, then use Send to Kindle to queue the
-current saved chapters. Enable **Automatically send completed drafts** to queue
-future complete book packages. Delivery status and refresh are in the same panel.
-The send button queues mail; the configured Codex heartbeat drains that queue.
-The Studio server does not contain SMTP credentials or a hidden mail worker.
+current saved chapters. Enable automatic completed-draft queuing to freeze the
+EPUB when an explicit completion event is committed. Delivery status and refresh
+are in the same panel. The active writer/integrator handles the authorized Gmail
+handoff once after completing the draft, as part of that work. Studio does not
+contain SMTP credentials or call the Codex connector independently.
 
-The heartbeat must be configured and able to run, with access to Studio's local
-database and the correct Gmail account. Its cadence is managed in Codex; Studio
-does not claim scheduler health. A saved checkbox alone cannot establish a
-scheduler. Disable the checkbox to stop future automatic discovery and cancel
-still-queued automatic deliveries. Remove destinations to cancel their queued
-mail. A message already accepted by Gmail cannot be recalled through this UI.
+The 2026-10-02 chat heartbeat was removed at Calder's request. Do not restore it
+or replace it with another poller. Native completion records and the outbox are
+durable; they do not wake this chat. Queued manual or completion deliveries wait
+for an active authorized mail handoff. Unattended Studio-only sending would
+require a separate app-accessible mail transport and is not claimed here.
+Disable the checkbox to stop completion-triggered queuing and cancel still-
+queued automatic deliveries. Remove destinations to cancel their queued mail.
+A message already accepted by Gmail cannot be recalled through this UI.
 
 **Sent** means Gmail returned a message ID. It does not assert Amazon conversion
 or appearance on a Kindle. Amazon may require approval of the sender or an
@@ -45,17 +50,24 @@ comparison is case-insensitive while display spelling is preserved.
 
 ## Completion and duplicate handling
 
-Automatic discovery starts at the current Foundry event cursor when enabled;
-historical drafts are not mailed as a side effect of enabling the setting.
-Only a later full-book `package-imported` event qualifies: all current chapter
-heads must exactly match that package, the draft must be complete, and its
-prerequisites must be current. Individual chapter saves, notes, critiques,
-partial checkpoints and reads do not trigger mail. Authors must import a final
-complete package after the draft is finished. Manual sending snapshots the
-current saved book independently of this completion gate.
+An explicit `draft-completed` Foundry command binds the exact current history
+tail, book snapshot and full chapter-head digest map. It checks that the saved
+book is complete and its prerequisites are current. The completion event and
+eligible frozen delivery records commit atomically. Package imports, chapter
+saves, notes, critiques, partial checkpoints and reads do not declare completion.
+The former `discover` inference is retired. Enabling a setting never catches up
+historical editions. Manual sending snapshots the saved book independently of
+the completion gate.
+
+At the end of an authorized writing pass: import the final book, verify the
+saved chapter heads and human edits, submit the explicit completion, then handle
+the newly queued destinations through claim/payload/Gmail/result once. Report
+the actual provider result before the author's final handoff. Do not create a
+schedule to finish that step later. If no authorized connector is available,
+preserve queued status and name the missing transport instead of claiming sent.
 
 Every queued item freezes the EPUB bytes and binds project, book snapshot and
-recipient. Repeated clicks/discovery cannot enqueue that same combination
+recipient. Repeated clicks/completion requests cannot enqueue that same combination
 again. Each destination has its own attempt and receipt so one success does not
 hide another failure. Neither a later chapter edit nor a later export can alter
 the frozen attachment. The first externally sent edition can be recorded with
@@ -72,6 +84,22 @@ settings are checked; it is never part of the automatic loop.
 
 ## Shared API and CLI
 
+Completion uses the existing authenticated Foundry owner:
+
+- `GET /v1/projects/PROJECT/story-foundry/completion-template` returns a consistent
+  preview with `data: {label, expectedTailDigest, snapshotDigest, chapterDigests}`,
+  `chapterCount` and `wordCount`.
+- `POST /v1/projects/PROJECT/story-foundry/complete` takes
+  `{idempotencyKey, data: preview.data}`. It rejects a stale preview and atomically
+  records completion plus eligible delivery rows. The response includes current
+  `completion` and a `delivery` receipt; `transportDispatched: false` truthfully
+  identifies the remaining active-workflow email step.
+- CLI prefix `python -B -m hapa_wisdom_studio.story_foundry_cli --db DB` supports
+  `completion-template --project PROJECT` and
+  `complete --project PROJECT --file request.json`. Global `--dry-run` rehearses
+  against a consistent temporary copy. Do not submit the template after another
+  actor has changed the saved book or discussion tail; refresh deliberately.
+
 Authenticated base route:
 `/v1/projects/PROJECT/story-delivery`. Browser writes retain same-origin session
 and CSRF checks. CLI uses the local operator boundary. Every mutation requires
@@ -82,7 +110,7 @@ an idempotency key; a conflicting reuse fails closed.
 | Settings, queue and history | `GET` base | `status` |
 | Save exact preferences | `POST /config` | `config --file command.json` |
 | Queue current saved book | `POST /enqueue` | `enqueue --file command.json` |
-| Discover a new complete package | `POST /discover` | `discover --file command.json` |
+| Legacy discovery (retired; never queues) | `POST /discover` | `discover --file command.json` |
 | Claim one queued delivery | `POST /claim` | `claim --file command.json` |
 | Record transport outcome | `POST /result` | `result --file command.json` |
 | Explicit safe-state retry | `POST /requeue` | `requeue --file command.json` |
@@ -120,6 +148,10 @@ General Studio events contain only delivery event identity and digests. This
 domain does not revise Foundry records, accepted manuscript heads or Card work.
 Replay verifies chain, mirror and attachment integrity. Native settings and
 delivery receipts survive server and model-context restarts.
+
+The completion event itself is an additional append-only Foundry record; it
+does not change chapter prose, accepted manuscript heads or canon. Its chapter
+digests make an earlier completion historical when the book is revised.
 
 Backend, CLI and relay do not create processes, workers, threads or network
 requests. Tests use synthetic books, temporary databases, bounded concurrent

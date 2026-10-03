@@ -121,3 +121,15 @@ contract and recovery route. A saved answer must come from the actual human;
 machine authors add attributed notes. Read the current human revisions before
 importing another package. Source file paths are inert references. Resume is
 read-only verification, not permission to launch a worker or promote a draft.
+
+### Completion-triggered delivery
+
+Calder's 2026-10-02 correction: do not use a Codex chat as a cron job for
+application completion events. Do not create a heartbeat, recurring chat wakeup,
+or replacement polling loop for Kindle delivery. Use an explicit manuscript
+completion event, preserving the exact book snapshot and existing send receipts.
+At the end of an authorized writing pass, import and verify the final saved book,
+record completion, then perform the bounded Kindle handoff once through the
+available authorized mail transport. Partial checkpoints and ordinary saves are
+not completion. See `docs/KINDLE_DELIVERY.md` for the transport boundary and
+recovery. A queued event alone is not evidence that email was sent.
