@@ -1428,6 +1428,9 @@ character development, songs/lore, human questions, discussion and resumable
 progress into the same Studio. Authored packages and each note, answer and
 revision use an append-only owner writer; earlier manuscripts and their reviews
 remain intact. See [the Foundry UI/API/CLI contract](docs/STORY_FOUNDRY.md).
+The Concept map follows saved concepts into songs, characters, source records and
+next-pass scene proposals, with incoming links, evidence labels and discussion.
+Planning remains separate from the current prose.
 The toolbar also downloads the latest saved manuscript as a reflowable EPUB 3
 with linked contents for Send to Kindle; planning records and correspondence
 stay in the writing room. The authenticated API and CLI use the same exporter.

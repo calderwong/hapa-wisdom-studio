@@ -158,6 +158,30 @@ class FoundryTests(unittest.TestCase):
         self.assertEqual(3,len(self.store.detail(self.project,'blue')['history']))
         self.assertTrue(self.store.replay(self.project)['ok'])
 
+    def test_map_metadata_is_bounded_read_only_and_keeps_legacy_dossiers_lazy(self):
+        self.store.append(self.project, [package_request()])
+        before_chapter = self.store.detail(self.project, "ch-1")
+        concept = {"id": "concept-map", "type": "concept", "title": "Shared curiosity", "content": "Authored proposal.",
+                   "links": ["blue", "ch-1"], "fields": {"graphGroup": "next-pass", "truthLabel": "inference",
+                       "chapterIds": ["ch-1"], "relationships": [{"targetId": "blue", "relation": "embodied by",
+                       "rationale": "A creative suggestion.", "truthLabel": "proposal"}]}}
+        large = {"id": "scene-map", "type": "plan", "title": "A proposed scene", "content": "Unabridged detail.",
+                 "fields": {"graphGroup": "next-pass", "kind": "scene-proposal", "relationships": [
+                     {"targetId": "ch-1", "relation": "might follow", "rationale": "x" * 11000}]}}
+        legacy = {"id": "registry-map", "type": "character", "title": "Legacy seed", "content": "Source dossier.",
+                  "fields": {"relationships": [{"characterId": "blue", "relationship": "Source text"}]}}
+        self.store.append(self.project, [package_request("map-package", [concept, large, legacy])])
+        before_events = self.store.events(self.project)
+        projected = {r["id"]: r for r in self.store.projection(self.project)["records"]}
+        self.assertEqual(concept["fields"], projected["concept-map"]["fields"])
+        self.assertEqual(["relationships"], projected["scene-map"]["mapMetadataOmitted"])
+        self.assertNotIn("relationships", projected["scene-map"]["fields"])
+        self.assertNotIn("relationships", projected["registry-map"]["fields"])
+        self.assertEqual(large["fields"], self.store.detail(self.project, "scene-map")["record"]["fields"])
+        self.assertEqual(before_chapter, self.store.detail(self.project, "ch-1"))
+        self.assertEqual(before_events, self.store.events(self.project))
+        self.assertTrue(self.store.replay(self.project)["ok"])
+
     def test_catalog_metadata_is_lazy_in_main_projection(self):
         seed={'id':'registry-fixture','type':'character','title':'Registry seed','content':'Private local source text. '*20000,
               'fields':{'rawRegistryEntry':{'large':'source data '*20000}},'status':'reference'}
