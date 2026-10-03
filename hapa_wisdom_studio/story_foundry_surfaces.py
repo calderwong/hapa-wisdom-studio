@@ -4,6 +4,9 @@ from .story_foundry_epub import export_epub
 
 
 def get_foundry(db, parts, query):
+    if len(parts) >= 5 and parts[4] == "continuity":
+        from .story_continuity_surfaces import get_continuity
+        return get_continuity(db, parts[2], parts[5:], query)
     if query:
         raise FoundryError("Story Foundry reads accept no query fields")
     store, project = StoryFoundry(db), parts[2]
@@ -24,6 +27,9 @@ def get_foundry(db, parts, query):
 
 
 def post_foundry(db, parts, query, body, browser_session=False):
+    if len(parts) >= 5 and parts[4] == "continuity":
+        from .story_continuity_surfaces import post_continuity
+        return post_continuity(db, parts[2], parts[5:], query, body, browser_session)
     if not query and len(parts) == 5 and parts[4] == "complete":
         return StoryFoundry(db).complete(parts[2], body,
                                         actor=HUMAN if browser_session else "requester:authenticated-api")

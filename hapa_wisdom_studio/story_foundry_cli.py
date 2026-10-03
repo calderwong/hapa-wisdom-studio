@@ -10,6 +10,8 @@ from pathlib import Path
 from .db import Database, default_db_path
 from .story_foundry import StoryFoundry, FoundryError, command, text_digest
 from .story_foundry_epub import export_epub
+from .story_continuity import StoryContinuity, JsonlExport
+from .story_continuity_surfaces import get_continuity
 
 
 def main(argv=None):
@@ -17,15 +19,18 @@ def main(argv=None):
     parser.add_argument("--db", default=str(default_db_path()))
     parser.add_argument("--dry-run", action="store_true")
     subs = parser.add_subparsers(dest="operation", required=True)
-    for name in ["import", "append", "list", "show", "replay", "export", "epub", "resume", "completion-template", "complete"]:
+    for name in ["import", "append", "list", "show", "replay", "export", "epub", "resume", "completion-template", "complete", "continuity", "continuity-show", "continuity-state", "continuity-export", "continuity-review-template", "continuity-validate"]:
         op = subs.add_parser(name)
         op.add_argument("--project", required=True)
-        if name in {"import", "append", "complete"}:
+        if name in {"import", "append", "complete", "continuity-validate"}:
             op.add_argument("--file", required=True)
         if name == "import":
             op.add_argument("--actor-label", required=True)
-        if name == "show":
+        if name in {"show", "continuity-show"}:
             op.add_argument("--record", required=True)
+        if name.startswith("continuity"):
+            for flag in ("edition", "as-of-sequence", "book", "chapter", "scene", "character", "cut", "sequence", "format"):
+                op.add_argument("--" + flag)
         if name == "epub":
             op.add_argument("--output", required=True, help="New EPUB path; existing files are never overwritten")
     args = parser.parse_args(argv)
@@ -41,7 +46,18 @@ def main(argv=None):
                 db_path = target
             with Database(db_path) as db:
                 store = StoryFoundry(db)
-                if args.operation == "import":
+                if args.operation.startswith("continuity"):
+                    if args.operation == "continuity-validate":
+                        packet = json.loads(Path(args.file).read_text())
+                        result = StoryContinuity(db).validate(args.project, packet if isinstance(packet, list) else packet["records"])
+                    else:
+                        query = {target: [getattr(args, source)] for source, target in [("edition", "editionId"), ("as_of_sequence", "asOfSequence"), ("book", "book"), ("chapter", "chapter"), ("scene", "scene"), ("character", "characterId"), ("cut", "cut"), ("sequence", "sequence"), ("format", "format")] if getattr(args, source) is not None}
+                        route = [] if args.operation == "continuity" else ["records", args.record] if args.operation == "continuity-show" else [args.operation.removeprefix("continuity-")]
+                        result = get_continuity(db, args.project, route, query)
+                        if isinstance(result, JsonlExport):
+                            print(result.content.decode("utf-8"), end="")
+                            return 0
+                elif args.operation == "import":
                     raw = Path(args.file).read_bytes().decode("utf-8")
                     package = json.loads(raw)
                     request = command("package-imported", "package-" + package["packageId"],

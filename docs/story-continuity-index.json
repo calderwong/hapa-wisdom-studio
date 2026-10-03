@@ -1,0 +1,21 @@
+{
+  "contract": "hapa.protocol-index/v1",
+  "owner": "hapa-wisdom-studio",
+  "documents": [
+    {
+      "slug": "hapa-wisdom-studio-readme-v1",
+      "title": "Hapa Wisdom Studio: source-owned README and current local capability guide",
+      "path": "README.md"
+    },
+    {
+      "slug": "hapa-wisdom-studio-story-foundry-v1",
+      "title": "Hapa Wisdom Studio Story Foundry: native writing room and recovery contract",
+      "path": "docs/STORY_FOUNDRY.md"
+    },
+    {
+      "slug": "hapa-wisdom-studio-story-continuity-v1",
+      "title": "Hapa Wisdom Studio: coordinates, character progression and living wiki",
+      "path": "docs/STORY_CONTINUITY.md"
+    }
+  ]
+}

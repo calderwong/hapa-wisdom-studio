@@ -1469,6 +1469,21 @@
     "Hapa Worldbuilding Wiki",
     "Hapa Second Brain"
   ],
+  "storyContinuity": {
+    "status": "local-prototype",
+    "owner": "hapa-wisdom-studio",
+    "contract": "hapa.story-continuity.v1",
+    "docs": "docs/STORY_CONTINUITY.md",
+    "ui": "/#story-foundry/{projectId}/continuity",
+    "api": "/v1/projects/{projectId}/story-foundry/continuity",
+    "cli": "python3 -m hapa_wisdom_studio.story_foundry_cli --help",
+    "custody": "existing-foundry-append-only-owner-stream",
+    "scope": "authored coordinates, state replay, wiki and explicit tracked-book review gates",
+    "automaticExtraction": false,
+    "generalClockConversion": false,
+    "canonMutationAllowed": false,
+    "backgroundWorkerStarted": false
+  },
   "coordination": {
     "kanbanProjectId": "hapa-app-hapa-wisdom-studio",
     "appRoot": "$HAPA_DESKTOP_ROOT/hapa-wisdom-studio",

@@ -133,3 +133,23 @@ record completion, then perform the bounded Kindle handoff once through the
 available authorized mail transport. Partial checkpoints and ordinary saves are
 not completion. See `docs/KINDLE_DELIVERY.md` for the transport boundary and
 recovery. A queued event alone is not evidence that email was sent.
+
+
+### Writing stewardship and continuity
+
+For new tracked manuscript passes, read `docs/STORY_CONTINUITY.md` and the
+project’s current writing-protocol records before writing. Maintain event
+coordinates, character-state deltas and typed wiki pages in the same coherent
+scene checkpoint as the prose. Distinguish local time, causal order, personal
+experience, reader disclosure and editorial revision. Do not infer XP or skills
+from silence, copy physical resources to a fork, or treat proposed end states
+as already earned. Register new skills, mechanics, places and consequential
+names; preserve unknowns, exact evidence and history.
+
+At each authorized book close, pin the actual book and declared series context,
+assess all 160 current Wisdom Card revisions at book and series scales, record
+macro synthesis and reasoned action dispositions, revise, and reassess changed
+evidence. Never substitute a filled template for a performed literary review.
+Use the owner validator/replay and current human discussion. Explicit tracked
+edition gates apply only to their declared books; do not silently opt in or
+retcon an earlier draft. No recurring chat job or background writer is implied.

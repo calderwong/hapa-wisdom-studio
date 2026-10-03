@@ -80,6 +80,7 @@ from .critique_journal import CritiqueJournal, CritiqueJournalError, HUMAN as CR
 from .critique_reader import JournalReader
 from .story_foundry import FoundryError
 from .story_foundry_surfaces import get_foundry, post_foundry
+from .story_continuity import JsonlExport
 from .kindle_delivery import get_delivery, post_delivery
 from .distillation_service import SemanticDistillationService
 from .distillation_store import StaleDistillationReviewError
@@ -2783,7 +2784,16 @@ class WisdomHandler(BaseHTTPRequestHandler):
         if suffix == "story-foundry":
             self._require_empty_experience_get_body()
             result = get_foundry(studio.db, parts, query)
-            if len(parts) == 5 and parts[4] == "book.epub":
+            if isinstance(result, JsonlExport):
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+                self.send_header("Content-Length", str(len(result.content)))
+                self.send_header("Content-Disposition", 'attachment; filename="story-continuity.jsonl"')
+                self._send_standard_headers()
+                self.end_headers()
+                if self.command != "HEAD":
+                    self.wfile.write(result.content)
+            elif len(parts) == 5 and parts[4] == "book.epub":
                 self.send_response(HTTPStatus.OK)
                 self.send_header("Content-Type", "application/epub+zip")
                 self.send_header("Content-Length", str(len(result.content)))

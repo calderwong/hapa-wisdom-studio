@@ -30,6 +30,8 @@ def server_extension(source):
     source=insert(source,'from .critique_reader import JournalReader',
                   'from .critique_reader import JournalReader\nfrom .story_foundry import FoundryError\nfrom .story_foundry_surfaces import get_foundry, post_foundry')
     source=insert(source,'from .story_foundry_surfaces import get_foundry, post_foundry',
+                  'from .story_foundry_surfaces import get_foundry, post_foundry\nfrom .story_continuity import JsonlExport')
+    source=insert(source,'from .story_foundry_surfaces import get_foundry, post_foundry',
                   'from .story_foundry_surfaces import get_foundry, post_foundry\nfrom .kindle_delivery import get_delivery, post_delivery')
     source=insert(source,'            or "/critique-journal" in path','            or "/critique-journal" in path\n            or "/story-foundry" in path')
     source=insert(source,'        except CritiqueJournalError as error:',
@@ -95,6 +97,7 @@ def changes(package,web):
     reader=(web/'story-review.js').read_text()
     result[web/'story-review.js']=reader.replace('.nav-item:not([data-view="read-review"])\'', '.nav-item:not([data-view="read-review"]):not([data-view="story-foundry"])\'').encode()
     for name in ['story_foundry.py','story_foundry_cli.py','story_foundry_surfaces.py','story_foundry_epub.py',
+                 'story_continuity.py','story_continuity_surfaces.py',
                  'kindle_delivery.py','kindle_delivery_cli.py']:
         result[package/name]=(ROOT/'hapa_wisdom_studio'/name).read_bytes()
     for name in ['story-foundry.js','story-foundry.css','story-foundry-panel.html']:

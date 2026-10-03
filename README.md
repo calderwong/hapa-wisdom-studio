@@ -1438,3 +1438,14 @@ establish runtime capabilities, issue Cards or alter the current manuscript.
 The toolbar also downloads the latest saved manuscript as a reflowable EPUB 3
 with linked contents for Send to Kindle; planning records and correspondence
 stay in the writing room. The authenticated API and CLI use the same exporter.
+
+
+## Continuity and living wiki
+
+Story Foundry’s **Continuity & Wiki** workspace adds explicit multiverse/clock
+coordinates, causal and personal event order, replayable character sheets,
+typed wiki pages, per-book 160-Card review manifests and protocol/media seed
+references. Reader cuts and saved editorial history are distinct. New tracked
+editions can opt into scene/review completion gates; rehearsal examples and
+legacy drafts remain separate. See [the contract, limitations and writer
+workflow](docs/STORY_CONTINUITY.md).

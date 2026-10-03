@@ -113,3 +113,31 @@
 @media(max-width:1100px) { .foundry-system-sections { grid-template-columns:repeat(3,minmax(0,1fr)); }.foundry-system-layout { grid-template-columns:240px minmax(0,1fr); }.foundry-system-hero { gap:22px; } }
 @media(max-width:760px) { .foundry-system-hero { grid-template-columns:1fr; }.foundry-system-path { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 15px; padding:10px 0 0; border-left:0; border-top:1px solid #5c777b; }.foundry-system-path li { font-size:12px; gap:7px; }.foundry-system-sections { grid-template-columns:repeat(2,minmax(0,1fr)); }.foundry-system-sections button { padding:14px 12px; }.foundry-system-layout { display:block; }.foundry-system-layout .foundry-outline { max-height:380px; }.foundry-system-layout .foundry-prose { font-size:15px; } }
 @media(max-width:380px) { .foundry-system-sections,.foundry-system-path { grid-template-columns:1fr; } }
+
+/* Quiet reference workspace: stationary, keyboard-accessible and responsive. */
+.foundry-continuity-nav { display:flex; gap:8px; flex-wrap:wrap; margin:20px 0; }
+.foundry-continuity-nav button[aria-pressed="true"] { background:#263a40; border-color:#9dd5c4; color:#e1f5ed; }
+.foundry-continuity-controls { display:flex; flex-wrap:wrap; gap:12px; align-items:end; padding:18px; background:#121d2a; border:1px solid #3b4b5c; border-radius:10px; margin:16px 0 12px; }
+.foundry-continuity-controls label,.foundry-continuity-cut label { display:grid; gap:7px; color:#bfcedb; font-size:12px; min-width:95px; flex:1; }
+.foundry-continuity-controls label:first-child { flex:3; min-width:220px; }
+.foundry-continuity-controls input,.foundry-continuity-controls select { width:100%; min-width:0; }
+.foundry-continuity-controls input { max-width:160px; }
+.foundry-continuity-cut { display:flex; flex-wrap:wrap; gap:12px; }
+.foundry-continuity-layout { grid-template-columns:270px minmax(0,1fr); }
+.foundry-continuity-layout .foundry-outline label { display:block; font-size:12px; margin:12px 0 7px; }
+.foundry-continuity-layout .foundry-outline select { width:100%; }
+.foundry-continuity-layout .foundry-outline strong { display:block; font-size:13px; line-height:1.55; }
+.foundry-continuity-row span { display:block; color:#aebdcb; font-size:12px; line-height:1.65; margin-top:6px; }
+.foundry-continuity-coordinates { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.foundry-continuity-coordinates dt { color:#9db8cb; font-size:11px; text-transform:uppercase; letter-spacing:.05em; }
+.foundry-continuity-coordinates dd { margin:6px 0 0; color:#d8e6ec; overflow-wrap:anywhere; }
+.foundry-continuity a { color:#c6dcec; }
+.foundry-continuity-table { width:100%; border-collapse:collapse; font-size:13px; line-height:1.6; }
+.foundry-continuity-table th { color:#b7d6d3; text-align:left; }
+.foundry-continuity-table th,.foundry-continuity-table td { vertical-align:top; border-bottom:1px solid #36495a; padding:12px; overflow-wrap:anywhere; }
+.foundry-continuity-table td { min-width:105px; }
+.foundry-continuity-layout .foundry-prose { font:16px/1.85 system-ui,sans-serif; padding:clamp(22px,3vw,42px); }
+.foundry-continuity-layout .foundry-prose a { color:#664493; }
+.foundry-continuity :is(a,button,input,select,textarea,summary):focus-visible { outline:2px solid #b3e8d6; outline-offset:3px; }
+@media(max-width:900px) { .foundry-continuity-layout { grid-template-columns:210px minmax(0,1fr); }.foundry-continuity .foundry-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:760px) { .foundry-continuity-layout { display:block; }.foundry-continuity-controls label:first-child { flex-basis:100%; min-width:0; }.foundry-continuity-controls input { max-width:none; }.foundry-continuity-layout .foundry-outline { max-height:330px; }.foundry-continuity-coordinates { grid-template-columns:1fr; } }

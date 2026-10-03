@@ -11,8 +11,8 @@ working materials and the human–author conversation across many revisions.
 
 ## UI
 
-Open `/#story-foundry/PROJECT/overview`. The ten sections are Overview, Plot,
-System & progression, Concept map, Chapters, Characters, Songs & Lore, Questions,
+Open `/#story-foundry/PROJECT/overview`. The eleven sections are Overview, Plot,
+System & progression, Continuity & Wiki, Concept map, Chapters, Characters, Songs & Lore, Questions,
 Discussion and Progress. The
 optional final route component selects a stable record ID. A section has a
 searchable outline; character and song/lore sections distinguish story material
@@ -407,3 +407,16 @@ Kindle-only scope, not an expansion of generic Tool Authority. See
 completion gate, cancellation, payload relay and recovery rules. Private
 addresses, manuscript bytes and task-specific provider receipts remain outside
 Git. This domain does not alter Foundry prose, plans, critique or canon.
+
+
+## Continuity and writing stewardship
+
+`/#story-foundry/PROJECT/continuity` adds a native event ledger, historical
+character sheets, typed living wiki, exact-book 160-Card review tracking and
+protocol/seed navigation. Its five typed record kinds remain in this owner
+stream, with validation on both specific and generic write paths. Atomic batches
+can save prose and declared continuity together. Explicitly tracked editions
+can require current scene checkpoints and book reviews before completion;
+rehearsal and legacy work are not silently opted in. See
+[Story continuity](STORY_CONTINUITY.md) for schemas, UI/API/CLI queries,
+disclosure boundaries, process limits and writer duties.

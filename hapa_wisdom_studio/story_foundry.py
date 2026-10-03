@@ -170,6 +170,10 @@ class StoryFoundry:
     def _completion_basis(self, project_id, prior):
         from .story_foundry_epub import build_epub
         model = self._fold(prior)
+        from .story_continuity import completion_issues
+        continuity_blockers = completion_issues(model["records"])
+        if continuity_blockers:
+            raise FoundryError(continuity_blockers[0]["message"], "continuity_completion_not_ready", 409)
         chapters = [r for r in model["records"].values() if r["type"] == "chapter"]
         if not chapters or any(r["status"] not in WRITTEN or not r["content"].strip() or any(
                 model["records"].get(key, {}).get("recordDigest") != pinned for key, pinned in r["prerequisiteDigests"].items()) for r in chapters):
@@ -320,6 +324,10 @@ class StoryFoundry:
             for link in item["links"]:
                 if link not in merged:
                     raise FoundryError(f"Unresolved record link: {link}")
+        from .story_continuity import validate_updates
+        validate_updates(self.db, current, merged, updates,
+                         data["package"].get("expectedRecordDigests", {}) if kind == "package-imported"
+                         else {data["record"]["id"]: data["expectedRecordDigest"]})
         chapters = [r for r in merged.values() if r["type"] == "chapter"]
         if len({c["order"] for c in chapters}) != len(chapters):
             raise FoundryError("Chapter order must be unique")
