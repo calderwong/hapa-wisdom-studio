@@ -1431,6 +1431,10 @@ remain intact. See [the Foundry UI/API/CLI contract](docs/STORY_FOUNDRY.md).
 The Concept map follows saved concepts into songs, characters, source records and
 next-pass scene proposals, with incoming links, evidence labels and discussion.
 Planning remains separate from the current prose.
+The **System & progression** notebook organizes proposed fictional rules,
+character sheets, Card designs, worked encounters and series growth, with
+readable tables and the same notes and revision history. These designs do not
+establish runtime capabilities, issue Cards or alter the current manuscript.
 The toolbar also downloads the latest saved manuscript as a reflowable EPUB 3
 with linked contents for Send to Kindle; planning records and correspondence
 stay in the writing room. The authenticated API and CLI use the same exporter.
