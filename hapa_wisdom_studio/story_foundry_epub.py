@@ -177,6 +177,14 @@ def xhtml(title, body, css="book.css"):
             '<body>' + body + '</body></html>')
 
 
+def book_snapshot(projection):
+    chapters = sorted((r for r in projection["records"] if r["type"] == "chapter"), key=lambda r: (r["order"], r["id"]))
+    return digest({"format": "hapa.story-foundry-epub.v1", "projectId": projection["projectId"], "title": projection["title"],
+                       "chapters": [{k: c[k] for k in ("id", "title", "order", "content")} for c in chapters],
+                       "parts": [{"id": r["id"], "title": r["title"]} for r in projection["records"] if r["type"] == "act"],
+                       "chapterParts": [c["fields"].get("act") for c in chapters]})
+
+
 def build_epub(projection):
     chapters = sorted((r for r in projection["records"] if r["type"] == "chapter"), key=lambda r: (r["order"], r["id"]))
     if not chapters:
@@ -186,10 +194,7 @@ def build_epub(projection):
         raise FoundryError(f"{len(unfinished)} of {len(chapters)} chapters are not drafted yet. Save their prose and mark them drafted before exporting the book.",
                            "foundry_epub_incomplete", 409)
     title = projection["title"]
-    snapshot = digest({"format": "hapa.story-foundry-epub.v1", "projectId": projection["projectId"], "title": title,
-                       "chapters": [{k: c[k] for k in ("id", "title", "order", "content")} for c in chapters],
-                       "parts": [{"id": r["id"], "title": r["title"]} for r in projection["records"] if r["type"] == "act"],
-                       "chapterParts": [c["fields"].get("act") for c in chapters]})
+    snapshot = book_snapshot(projection)
     identifier = "urn:sha256:" + snapshot
     dates = [r["recordedAt"] for r in projection["records"] if r["type"] in {"chapter", "act"}]
     modified = datetime.fromisoformat(max(dates).replace("Z", "+00:00")).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

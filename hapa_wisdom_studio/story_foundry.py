@@ -126,7 +126,7 @@ class StoryFoundry:
             "SELECT payload_json FROM story_foundry_events WHERE project_id=? ORDER BY sequence", (project_id,))]
 
     def _fold(self, events):
-        records, history, notes, answers, packages, checkpoints = {}, {}, [], {}, [], []
+        records, history, notes, answers, packages, checkpoints, completions = {}, {}, [], {}, [], [], []
         for event in events:
             data, kind = event["data"], event["kind"]
             updates = []
@@ -148,6 +148,8 @@ class StoryFoundry:
                     answers.setdefault(data["recordId"], []).append(item)
             elif kind == "checkpoint-added":
                 checkpoints.append({**data, "eventId": event["eventId"], "recordedAt": event["recordedAt"], "actorId": event["actorId"]})
+            elif kind == "draft-completed":
+                completions.append({**data, "eventId": event["eventId"], "recordedAt": event["recordedAt"], "actorId": event["actorId"]})
             incoming = {r["id"]: record(r) for r in updates}
             for raw in updates:
                 current = record(raw)
@@ -163,7 +165,50 @@ class StoryFoundry:
                 records[current["id"]] = revision
                 history.setdefault(current["id"], []).append(revision)
         return {"records": records, "history": history, "notes": notes, "answers": answers,
-                "packages": packages, "checkpoints": checkpoints}
+                "packages": packages, "checkpoints": checkpoints, "completions": completions}
+
+    def _completion_basis(self, project_id, prior):
+        from .story_foundry_epub import build_epub
+        model = self._fold(prior)
+        chapters = [r for r in model["records"].values() if r["type"] == "chapter"]
+        if not chapters or any(r["status"] not in WRITTEN or not r["content"].strip() or any(
+                model["records"].get(key, {}).get("recordDigest") != pinned for key, pinned in r["prerequisiteDigests"].items()) for r in chapters):
+            raise FoundryError("Finish every planned chapter and resolve changed prerequisites before marking the draft complete.",
+                               "foundry_completion_incomplete", 409)
+        projection = {"projectId": project_id, "title": model["packages"][-1]["title"],
+                      "records": sorted(model["records"].values(), key=lambda r: (r["order"], r["id"]))}
+        book = build_epub(projection)
+        return {"label": "Completed draft", "expectedTailDigest": prior[-1]["eventDigest"],
+                "snapshotDigest": book.snapshot_digest, "chapterDigests": {r["id"]: r["recordDigest"] for r in chapters}}
+
+    def completion_template(self, project_id):
+        # One read snapshot: a concurrent save cannot mix tail and chapter heads.
+        self.db.connection.execute("SAVEPOINT foundry_completion_read")
+        try:
+            if not self.replay(project_id)["ok"]:
+                raise FoundryError("Foundry history failed verification", "foundry_integrity_failed", 409)
+            prior = self.events(project_id)
+            basis = self._completion_basis(project_id, prior)
+            records = self._fold(prior)["records"]
+            return {"schemaVersion": "hapa.story-foundry-completion-template.v1", "projectId": project_id,
+                    "data": basis, "chapterCount": len(basis["chapterDigests"]),
+                    "wordCount": sum(records[key]["wordCount"] for key in basis["chapterDigests"])}
+        finally:
+            self.db.connection.execute("RELEASE foundry_completion_read")
+
+    def complete(self, project_id, request, actor="requester:local-cli"):
+        fields(request, {"idempotencyKey", "data"})
+        return self.append(project_id, [command("draft-completed", request["idempotencyKey"], request["data"])], actor)
+
+    @staticmethod
+    def _completion_status(completion, project_id, title, items):
+        if not completion:
+            return None
+        from .story_foundry_epub import book_snapshot
+        result = copy.deepcopy(completion)
+        result["current"] = result["chapterDigests"] == {r["id"]: r["recordDigest"] for r in items if r["type"] == "chapter"} and result["snapshotDigest"] == book_snapshot(
+            {"projectId": project_id, "title": title, "records": items})
+        return result
 
     def _validate(self, request, actor, prior):
         fields(request, {"schemaVersion", "kind", "idempotencyKey", "data"})
@@ -248,6 +293,15 @@ class StoryFoundry:
                 if not reply or reply["recordId"] != data["recordId"]:
                     raise FoundryError("Reply must bind a discussion on the same record")
             return
+        elif kind == "draft-completed":
+            fields(data, {"label", "expectedTailDigest", "snapshotDigest", "chapterDigests"})
+            text(data["label"], "completion label", 500)
+            if not prior or data["expectedTailDigest"] != prior[-1]["eventDigest"]:
+                raise FoundryError("The writing room changed; refresh the completion preview before finishing this draft", "foundry_stale_revision", 409)
+            basis = self._completion_basis(prior[-1]["projectId"], prior)
+            if data["snapshotDigest"] != basis["snapshotDigest"] or data["chapterDigests"] != basis["chapterDigests"]:
+                raise FoundryError("Completion must bind every exact current chapter and book snapshot", "foundry_completion_snapshot_changed", 409)
+            return
         elif kind == "checkpoint-added":
             fields(data, {"label", "summary", "nextAction", "recordIds", "expectedTailDigest"})
             for key in ["label", "summary", "nextAction"]:
@@ -279,7 +333,16 @@ class StoryFoundry:
         self._project(project_id)
         if not isinstance(requests, list) or not 1 <= len(requests) <= 1000:
             raise FoundryError("Submit 1–1000 commands")
-        ids, appended = [], 0
+        completion_requests = [i for i, request in enumerate(requests) if isinstance(request, dict) and request.get("kind") == "draft-completed"]
+        if completion_requests and completion_requests != [len(requests) - 1]:
+            raise FoundryError("A batch may mark the draft complete once, as its final command")
+        delivery_store = None
+        if completion_requests:
+            from .kindle_delivery import KindleDelivery
+            # Both schemas initialize before BEGIN; executescript otherwise
+            # commits SQLite's active transaction and breaks atomic custody.
+            delivery_store = KindleDelivery(self.db)
+        ids, appended, delivery = [], 0, None
         with self.db.transaction() as cx:
             prior = self.events(project_id)
             for request in requests:
@@ -291,6 +354,8 @@ class StoryFoundry:
                     if existing["request_digest"] != identity:
                         raise FoundryError("Idempotency key binds different content or actor", "foundry_conflict", 409)
                     ids.append(existing["id"])
+                    if request["kind"] == "draft-completed":
+                        delivery = delivery_store.queue_completion(project_id, existing["id"], actor)
                     continue
                 self._validate(request, actor, prior)
                 event_id = "foundry-" + digest({"project": project_id, "key": request["idempotencyKey"]})[:32]
@@ -309,8 +374,16 @@ class StoryFoundry:
                 prior.append(event)
                 ids.append(event_id)
                 appended += 1
-        return {"ok": True, "appended": appended, "deduplicated": len(ids) - appended,
-                "eventIds": ids, "authority": AUTHORITY}
+                if request["kind"] == "draft-completed":
+                    delivery = delivery_store.queue_completion(project_id, event_id, actor)
+        result = {"ok": True, "appended": appended, "deduplicated": len(ids) - appended,
+                  "eventIds": ids, "authority": AUTHORITY}
+        if completion_requests:
+            projection = self.projection(project_id, full=True)
+            completed = next(item for item in projection["completions"] if item["eventId"] == ids[-1])
+            result["completion"] = self._completion_status(completed, project_id, projection["title"], projection["records"])
+            result["delivery"] = delivery
+        return result
 
     def projection(self, project_id, full=False):
         events = self.events(project_id)
@@ -331,11 +404,13 @@ class StoryFoundry:
                                 and len(json_dump(v)) <= 10000}
             return result
         open_questions = [r["id"] for r in items if r["type"] == "question" and (not model["answers"].get(r["id"]) or model["answers"][r["id"]][-1].get("questionRecordDigest") != r["recordDigest"])]
+        completion = self._completion_status(model["completions"][-1], project_id, model["packages"][-1]["title"], items) if model["completions"] else None
         return {"schemaVersion": "hapa.story-foundry-projection.v1", "projectId": project_id, "authority": AUTHORITY,
                 "title": model["packages"][-1]["title"] if model["packages"] else "Story Foundry",
                 "summary": model["packages"][-1]["summary"] if model["packages"] else "",
                 "records": items if full else [compact(r) for r in items], "packages": model["packages"],
                 "notes": model["notes"], "answers": model["answers"], "checkpoints": model["checkpoints"],
+                "completions": model["completions"], "completion": completion,
                 "counts": {"records": len(items), "chapters": len(chapters), "writtenChapters": len(written),
                            "draftWords": sum(r["wordCount"] for r in written), "openQuestions": len(open_questions),
                            "characters": sum(r["type"] == "character" for r in items), "notes": len(model["notes"])},

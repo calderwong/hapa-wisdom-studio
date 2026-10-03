@@ -1,7 +1,7 @@
 """Project-scoped Kindle preferences and a durable, connector-drained outbox.
 
 This module never sends mail, launches a worker or performs network I/O. An
-external authorized Codex run claims one delivery before contacting Gmail.
+active writing workflow claims one delivery before contacting its transport.
 An interrupted claim is never automatically reclaimed or retried.
 """
 from __future__ import annotations
@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timezone
 
 from .db import json_dump, json_load, utc_now
-from .story_foundry import FoundryError, StoryFoundry, digest, fields, identifier, record, text
+from .story_foundry import FoundryError, StoryFoundry, digest, fields, identifier, text
 from .story_foundry_epub import build_epub
 
 SCHEMA = "hapa.story-delivery.v1"
@@ -98,7 +98,8 @@ class KindleDelivery:
         return {"schemaVersion": SCHEMA, "projectId": project, "settings": settings,
                 "deliveries": values, "counts": {state: sum(d["status"] == state for d in values) for state in STATES},
                 "transport": {"kind": "codex-gmail", "nativeSender": False,
-                              "schedulerStatus": "managed-by-codex-not-observed-by-studio",
+                              "dispatchMode": "active-workflow", "schedulerStatus": "none",
+                              "polling": False, "trigger": "explicit-draft-completion",
                               "deliveryToDeviceVerified": False},
                 "discovery": {"afterFoundrySequence": cursor},
                 "tail": {"sequence": len(events), "digest": events[-1]["eventDigest"]} if events else None}
@@ -140,40 +141,59 @@ class KindleDelivery:
         return {"deliveries": queued, "queuedCount": len(queued), "deduplicatedCount": deduplicated}
 
     def mutate(self, project, operation, request, actor="requester:local-cli"):
+        require(operation != "completion-trigger", "Completion delivery is owned by the explicit Foundry completion command", "delivery_completion_required", 409)
+        if operation == "discover":
+            raise FoundryError("Package scanning is retired. Mark the exact draft complete through Story Foundry; no polling or chat wakeup is used.",
+                               "delivery_discovery_retired", 410)
+        with self.db.transaction():
+            result = self._append_in_transaction(project, operation, request, actor)
+        result["projection"] = self.status(project)
+        return result
+
+    def _append_in_transaction(self, project, operation, request, actor):
+        require(self.db.connection.in_transaction, "Delivery append requires its owner's active transaction")
         require(isinstance(request, dict), "A delivery command must be a JSON object")
         identifier(request.get("idempotencyKey"), "idempotencyKey")
         text(actor, "authenticated actor", 300)
         require(len(json_dump(request)) <= 32000, "Delivery command is too large")
         request_hash = digest({"operation": operation, "request": request, "actorId": actor})
-        with self.db.transaction():
-            require(self.replay(project)["ok"], "Delivery history failed verification", "delivery_integrity_failed", 409)
-            events = self.events(project)
-            prior = next((e for e in events if e["idempotencyKey"] == request["idempotencyKey"]), None)
-            if prior:
-                require(prior["requestDigest"] == request_hash, "Idempotency key belongs to a different delivery command", "delivery_conflict", 409)
-                result = {"ok": True, "deduplicated": True, **copy.deepcopy(prior["data"]), "eventId": prior["eventId"]}
-                if operation == "claim":
-                    result["claimed"] = None
-                    result["claimAlreadyRecorded"] = True
-            else:
-                settings, deliveries, cursor = self.fold(events)
-                data = self._apply(project, operation, request, settings, deliveries, cursor)
-                event_id = "delivery-event-" + digest({"project": project, "key": request["idempotencyKey"]})[:32]
-                event = {"schemaVersion": SCHEMA, "eventId": event_id, "projectId": project,
-                         "sequence": len(events) + 1, "previousDigest": events[-1]["eventDigest"] if events else None,
-                         "idempotencyKey": request["idempotencyKey"], "requestDigest": request_hash,
-                         "operation": operation, "request": copy.deepcopy(request), "data": data,
-                         "actorId": actor, "recordedAt": utc_now()}
-                event["eventDigest"] = digest(event)
-                self.db.connection.execute("INSERT INTO story_delivery_events VALUES (?,?,?,?,?,?,?,?,?)",
-                                           (event_id, project, event["sequence"], request["idempotencyKey"], request_hash,
-                                            event["previousDigest"], event["eventDigest"], json_dump(event), event["recordedAt"]))
-                self.db.append_event("story-delivery." + operation, "story-delivery", project,
-                                     {"eventId": event_id, "eventDigest": event["eventDigest"], "sequence": event["sequence"]},
-                                     actor_id=actor, connection=self.db.connection)
-                result = {"ok": True, "deduplicated": False, **copy.deepcopy(data), "eventId": event_id}
-        result["projection"] = self.status(project)
+        require(self.replay(project)["ok"], "Delivery history failed verification", "delivery_integrity_failed", 409)
+        events = self.events(project)
+        prior = next((e for e in events if e["idempotencyKey"] == request["idempotencyKey"]), None)
+        if prior:
+            require(prior["requestDigest"] == request_hash, "Idempotency key belongs to a different delivery command", "delivery_conflict", 409)
+            result = {"ok": True, "deduplicated": True, **copy.deepcopy(prior["data"]), "eventId": prior["eventId"]}
+            if operation == "claim":
+                result["claimed"] = None
+                result["claimAlreadyRecorded"] = True
+        else:
+            settings, deliveries, cursor = self.fold(events)
+            data = self._apply(project, operation, request, settings, deliveries, cursor)
+            event_id = "delivery-event-" + digest({"project": project, "key": request["idempotencyKey"]})[:32]
+            event = {"schemaVersion": SCHEMA, "eventId": event_id, "projectId": project,
+                     "sequence": len(events) + 1, "previousDigest": events[-1]["eventDigest"] if events else None,
+                     "idempotencyKey": request["idempotencyKey"], "requestDigest": request_hash,
+                     "operation": operation, "request": copy.deepcopy(request), "data": data,
+                     "actorId": actor, "recordedAt": utc_now()}
+            event["eventDigest"] = digest(event)
+            self.db.connection.execute("INSERT INTO story_delivery_events VALUES (?,?,?,?,?,?,?,?,?)",
+                                       (event_id, project, event["sequence"], request["idempotencyKey"], request_hash,
+                                        event["previousDigest"], event["eventDigest"], json_dump(event), event["recordedAt"]))
+            self.db.append_event("story-delivery." + operation, "story-delivery", project,
+                                 {"eventId": event_id, "eventDigest": event["eventDigest"], "sequence": event["sequence"]},
+                                 actor_id=actor, connection=self.db.connection)
+            result = {"ok": True, "deduplicated": False, **copy.deepcopy(data), "eventId": event_id}
         return result
+
+    def queue_completion(self, project, completion_id, actor):
+        result = self._append_in_transaction(project, "completion-trigger", {
+            "idempotencyKey": "completion-" + completion_id, "completionEventId": completion_id}, actor)
+        return {"queuedCount": 0 if result["deduplicated"] else result["queuedCount"],
+                "deduplicatedCount": result["deduplicatedCount"] + (result["queuedCount"] if result["deduplicated"] else 0),
+                "deliveryIds": [item["deliveryId"] for item in result["deliveries"]],
+                "eventId": result["eventId"], "trigger": "explicit-draft-completion", "transportDispatched": False,
+                "reason": "completion-already-recorded" if result["deduplicated"] else result.get("reason", "queued-for-active-workflow"),
+                "deduplicated": result["deduplicated"]}
 
     def _apply(self, project, operation, request, settings, deliveries, cursor):
         if operation == "config":
@@ -192,38 +212,31 @@ class KindleDelivery:
                    or item["senderEmail"].casefold() != config["senderEmail"].casefold()
                    or (item["trigger"] == "completed-draft" and not config["automaticCompletedDrafts"])):
                     cancelled.append({**item, "status": "cancelled", "completedAt": utc_now(), "error": "Delivery settings changed before sending"})
-            # Enabling never catches up historical drafts. An explicit manual
-            # queue/import records the initially requested edition separately.
+            # Keep old cursor receipts replayable. New queues are driven only
+            # by explicit completion, never scanning this historical cursor.
             after = (self.foundry.projection(project)["tail"] or {}).get("sequence", 0) if not settings or not settings["automaticCompletedDrafts"] else cursor
             return {"settings": config, "deliveries": cancelled, "afterFoundrySequence": after}
         if operation == "enqueue":
             fields(request, {"idempotencyKey"})
             book, _ = self._book(project)
             return self._queue(project, settings, deliveries, book, "manual")
-        if operation == "discover":
-            fields(request, {"idempotencyKey"})
-            require(settings and settings["automaticCompletedDrafts"], "Automatic completed-draft delivery is disabled", "delivery_automatic_disabled", 409)
+        if operation == "completion-trigger":
+            fields(request, {"idempotencyKey", "completionEventId"})
             source_events = self.foundry.events(project)
-            projection = self.foundry.projection(project, full=True)
-            tail = len(source_events)
-            data = {"deliveries": [], "queuedCount": 0, "deduplicatedCount": 0, "afterFoundrySequence": tail,
-                    "discoveryReason": "no-new-completed-package"}
-            chapters = {r["id"]: r for r in projection["records"] if r["type"] == "chapter"}
-            if not projection["pipeline"]["completeDraft"]:
-                data["discoveryReason"] = "draft-incomplete-or-prerequisites-stale"
+            require(source_events and source_events[-1]["eventId"] == request["completionEventId"]
+                    and source_events[-1]["kind"] == "draft-completed",
+                    "Delivery must bind the just-recorded explicit completion", "delivery_completion_required", 409)
+            data = {"deliveries": [], "queuedCount": 0, "deduplicatedCount": 0,
+                    "completionEventId": request["completionEventId"], "reason": "automatic-delivery-disabled"}
+            if not settings or not settings["automaticCompletedDrafts"]:
                 return data
-            for event in reversed(source_events[cursor:]):
-                if event["kind"] != "package-imported":
-                    continue
-                chapter_records = {r["id"]: r for r in event["data"]["package"]["records"] if r["type"] == "chapter"}
-                if set(chapter_records) != set(chapters):
-                    continue
-                if any(digest(record(chapter_records[key])) != chapters[key]["recordDigest"] for key in chapters):
-                    continue
-                book, _ = self._book(project)
-                data.update(self._queue(project, settings, deliveries, book, "completed-draft", event["eventId"]))
-                data["discoveryReason"] = "current-completed-package"
-                break
+            book, projection = self._book(project)
+            require(projection["completion"]["current"] and book.snapshot_digest == source_events[-1]["data"]["snapshotDigest"],
+                    "Completion no longer matches the current book", "delivery_snapshot_conflict", 409)
+            data.update(self._queue(project, settings, deliveries, book, "completed-draft"))
+            for item in data["deliveries"]:
+                item["completionEventId"] = request["completionEventId"]
+            data["reason"] = "queued-for-active-workflow" if data["queuedCount"] else "snapshot-already-recorded"
             return data
         if operation == "claim":
             fields(request, {"idempotencyKey"}, {"deliveryId"})

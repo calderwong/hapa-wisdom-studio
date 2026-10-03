@@ -13,6 +13,8 @@ def get_foundry(db, parts, query):
         return store.projection(project)
     if len(parts) == 5 and parts[4] == "replay":
         return store.replay(project)
+    if len(parts) == 5 and parts[4] == "completion-template":
+        return store.completion_template(project)
     if len(parts) == 5 and parts[4] == "export":
         return {"schemaVersion": "hapa.story-foundry-export.v1", "projection": store.projection(project, full=True),
                 "events": store.events(project), "integrity": store.replay(project)}
@@ -22,6 +24,9 @@ def get_foundry(db, parts, query):
 
 
 def post_foundry(db, parts, query, body, browser_session=False):
+    if not query and len(parts) == 5 and parts[4] == "complete":
+        return StoryFoundry(db).complete(parts[2], body,
+                                        actor=HUMAN if browser_session else "requester:authenticated-api")
     if query or len(parts) != 4:
         raise FoundryError("Unknown Story Foundry mutation route", "foundry_route_unknown", 404)
     fields(body, {"commands"})
