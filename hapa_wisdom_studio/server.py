@@ -80,6 +80,7 @@ from .critique_journal import CritiqueJournal, CritiqueJournalError, HUMAN as CR
 from .critique_reader import JournalReader
 from .story_foundry import FoundryError
 from .story_foundry_surfaces import get_foundry, post_foundry
+from .kindle_delivery import get_delivery, post_delivery
 from .distillation_service import SemanticDistillationService
 from .distillation_store import StaleDistillationReviewError
 from .experience_store import ExperienceIntegrityError, ExperienceStore
@@ -179,6 +180,7 @@ CAPABILITIES = {
     "version": __version__,
     "features": [
         "story-foundry-planning-characters-chapters-discussion-checkpoints",
+        "story-foundry-kindle-preferences-and-connector-drained-outbox",
         "wisdom-card-catalog", "text-manuscript-ingestion", "deterministic-candidate-extraction",
         "explicit-card-route-validation", "verified-semantic-card-routing", "honest-no-card-routing",
         "avatar-role-templates", "revision-transaction-packaging", "story-object-revisions",
@@ -2180,6 +2182,7 @@ class WisdomHandler(BaseHTTPRequestHandler):
                 or "/tool-authority" in path
                 or "/heuristic-semantic-" in path
                 or "/story-foundry" in path
+                or "/story-delivery" in path
             ):
                 query = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
             if path == "/health":
@@ -2773,6 +2776,10 @@ class WisdomHandler(BaseHTTPRequestHandler):
             return
         project_id = parts[2]
         suffix = parts[3] if len(parts) > 3 else None
+        if suffix == "story-delivery":
+            self._require_empty_experience_get_body()
+            self._json(HTTPStatus.OK, get_delivery(studio.db, parts, query))
+            return
         if suffix == "story-foundry":
             self._require_empty_experience_get_body()
             result = get_foundry(studio.db, parts, query)
@@ -4283,6 +4290,9 @@ class WisdomHandler(BaseHTTPRequestHandler):
         distillation: SemanticDistillationService,
     ) -> dict[str, Any]:
         parts = path.strip("/").split("/")
+        if len(parts) >= 4 and parts[3] == "story-delivery":
+            context, _ = self._authorization_context()
+            return post_delivery(studio.db, parts, urllib.parse.urlsplit(self.path).query, body, context == "session")
         if len(parts) >= 4 and parts[3] == "story-foundry":
             context, _ = self._authorization_context()
             return post_foundry(studio.db, parts, urllib.parse.urlsplit(self.path).query, body, context == "session")
