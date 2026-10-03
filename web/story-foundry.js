@@ -1,12 +1,12 @@
 /* Native Story Foundry. All durable changes use the Studio owner writer. */
 const foundry = {project:null, tab:'overview', selected:null, data:null, detail:null, revision:null, load:0, bound:false, session:null, drafts:{}, routing:false, epubBusy:false};
-const foundryTabs = {overview:'Overview',plot:'Plot',map:'Concept map',chapters:'Chapters',characters:'Characters',world:'Songs & Lore',questions:'Questions',discussion:'Discussion',progress:'Progress'};
+const foundryTabs = {overview:'Overview',plot:'Plot',system:'System & progression',map:'Concept map',chapters:'Chapters',characters:'Characters',world:'Songs & Lore',questions:'Questions',discussion:'Discussion',progress:'Progress'};
 const foundryTypes = {plot:['plan','act','critique'],chapters:['chapter'],characters:['character'],world:['song','lore','concept','source'],questions:['question']};
 const foundryRoot = () => `/v1/projects/${encodeURIComponent(foundry.project)}/story-foundry`;
 const foundryHash = (tab='overview',record='') => '#story-foundry/'+[foundry.project,tab,record].map(v=>encodeURIComponent(v||'')).join('/');
 const foundryRecords = () => foundry.data?.records || [];
 const foundryRecord = id => foundryRecords().find(r=>r.id===id);
-const foundryTabFor = r => r?.type==='chapter'?'chapters':r?.type==='character'?'characters':r?.type==='question'?'questions':['song','lore','concept','source'].includes(r?.type)?'world':'plot';
+const foundryTabFor = r => foundrySystemRecord(r)?'system':r?.type==='chapter'?'chapters':r?.type==='character'?'characters':r?.type==='question'?'questions':['song','lore','concept','source'].includes(r?.type)?'world':'plot';
 const foundryStamp = v => new Date(v).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const foundryHuman = actor => actor==='human:authenticated-operator';
 
@@ -72,6 +72,19 @@ function foundryInline(value){
   return esc(value).replace(/\[([^\]]+)\]\(([^)]+)\)/g,(_,label,url)=>{const href=foundrySafeLink(url.replaceAll('&amp;','&'));return href?`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${label}</a>`:label;})
     .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/`([^`]+)`/g,'<code>$1</code>');
 }
+function foundryTableCells(line){
+  const cells=[];let cell='',code=false;
+  for(let i=0;i<line.length;i++){
+    const c=line[i];
+    if(c==='\\'&&line[i+1]==='|'){cell+='|';i++;continue;}
+    if(c==='`')code=!code;
+    if(c==='|'&&!code){cells.push(cell.trim());cell='';}else cell+=c;
+  }
+  cells.push(cell.trim());
+  if(line.trimStart().startsWith('|'))cells.shift();
+  if(line.trimEnd().endsWith('|')&&cells.at(-1)==='')cells.pop();
+  return cells;
+}
 function foundryMarkdown(value){
   const lines=String(value||'').replaceAll('\r\n','\n').split('\n');let out=[],para=[],list=null,code=null;
   const flush=()=>{if(para.length){out.push('<p>'+foundryInline(para.join('\n')).replaceAll('\n','<br>')+'</p>');para=[];}if(list){out.push(`<${list.type}>${list.items.map(t=>'<li>'+foundryInline(t)+'</li>').join('')}</${list.type}>`);list=null;}};
@@ -82,10 +95,11 @@ function foundryMarkdown(value){
     if(!line.trim()){flush();continue;}
     const heading=/^(#{1,6})\s+(.+)$/.exec(line);if(heading){flush();const n=Math.min(heading[1].length+1,4);out.push(`<h${n}>${foundryInline(heading[2])}</h${n}>`);continue;}
     if(/^\s*(---+|\*\s*\*\s*\*)\s*$/.test(line)){flush();out.push('<hr>');continue;}
-    if(line.startsWith('|')&&/^\|?[\s:|-]+\|\s*$/.test(lines[i+1]||'')){
-      flush();const cells=s=>s.trim().replace(/^\||\|$/g,'').split('|').map(s=>s.trim());let rows=[];const head=cells(line);i+=1;
-      while(i+1<lines.length&&lines[i+1].startsWith('|'))rows.push(cells(lines[++i]));
-      out.push('<table><thead><tr>'+head.map(c=>'<th>'+foundryInline(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+foundryInline(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>');continue;
+    const divider=foundryTableCells(lines[i+1]||''),head=foundryTableCells(line);
+    if(line.includes('|')&&head.length>1&&divider.length===head.length&&divider.every(c=>/^:?-{3,}:?$/.test(c))){
+      flush();const rows=[];i+=1;
+      while(i+1<lines.length&&lines[i+1].trim()&&lines[i+1].includes('|'))rows.push(foundryTableCells(lines[++i]));
+      out.push('<div class="foundry-table-scroll" role="region" aria-label="Scrollable table" tabindex="0"><table><thead><tr>'+head.map(c=>'<th scope="col">'+foundryInline(c)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+foundryInline(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>');continue;
     }
     const li=/^\s*(?:([-*])|\d+\.)\s+(.+)$/.exec(line);if(li){if(para.length)flush();const type=li[1]?'ul':'ol';if(list&&list.type!==type)flush();if(!list)list={type,items:[]};list.items.push(li[2]);continue;}
     if(line.startsWith('> ')){flush();out.push('<blockquote>'+foundryInline(line.slice(2))+'</blockquote>');continue;}
@@ -113,10 +127,58 @@ function foundryTag(r){const status=r.type==='question'?(foundry.data.pipeline.o
 function foundryCardLink(r){return `<a class="foundry-list-link" href="${foundryHash(foundryTabFor(r),r.id)}">${esc(foundryLabel(r))}<small>${esc(r.type)} · ${esc(r.status)}${r.type==='chapter'?` · ${r.wordCount.toLocaleString()} words`:''}</small></a>`;}
 function foundryReadLink(){const next=foundryRecords().find(r=>r.type==='chapter'&&['drafted','reviewed','needs-revision'].includes(r.status));return next?foundryHash('chapters',next.id):foundryHash('plot');}
 
+/* System designs remain authored planning records, never live player statistics. */
+const foundrySystemGroup='hapa-progression-v1';
+const foundrySystemKinds={
+  'system-rule':{title:'Rules',singular:'System rule',verb:'Understand',description:'The world’s promises, limits and tradeoffs.'},
+  'character-sheet':{title:'Character sheets',singular:'Character sheet',verb:'Become',description:'Skills, experience and room to grow together.'},
+  'card-design':{title:'Card library',singular:'Card design',verb:'Learn',description:'Collectible techniques, uses and combinations.'},
+  'worked-encounter':{title:'Worked encounters',singular:'Worked encounter',verb:'Practice',description:'Follow choices, costs and changes through a scene.'},
+  'series-progression':{title:'Series growth',singular:'Series progression',verb:'Explore',description:'New horizons across books and worlds.'}
+};
+const foundrySystem={projects:new Map()};
+function foundrySystemRecord(r){return r?.fields?.graphGroup===foundrySystemGroup&&['plan','concept','lore'].includes(r.type);}
+function foundrySystemRecords(){return foundryRecords().filter(foundrySystemRecord);}
+function foundrySystemState(){
+  if(!foundrySystem.projects.has(foundry.project))foundrySystem.projects.set(foundry.project,{kind:'all',query:'',limit:60});
+  return foundrySystem.projects.get(foundry.project);
+}
+function foundrySystemMatches(r,settings){return (settings.kind==='all'||r.fields.kind===settings.kind)&&`${r.title} ${r.id} ${typeof r.fields.summary==='string'?r.fields.summary:''}`.toLowerCase().includes(settings.query.toLowerCase());}
+function renderFoundrySystem(){
+  const records=foundrySystemRecords(),settings=foundrySystemState();
+  return `<header class="foundry-system-hero"><div><p class="foundry-kicker">A world to learn. A team to grow with.</p><h3>System &amp; progression</h3><p>Explore how abilities are learned, what Cards make possible, and how human–agent teams change through experience.</p><span class="foundry-tag">Working designs</span><p class="foundry-system-boundary">${records.length} saved planning records · Proposed fictional rules and initial sheets, open to discussion. These designs do not change the manuscript or establish runtime capabilities or canon.</p></div><ol class="foundry-system-path" aria-label="Explore the system"><li><span>01</span> Learn the rules</li><li><span>02</span> Build a shared repertoire</li><li><span>03</span> Meet a real tradeoff</li><li><span>04</span> Carry the experience forward</li></ol></header>
+    <nav class="foundry-system-sections" aria-label="System design sections">${Object.entries(foundrySystemKinds).map(([kind,s])=>`<button type="button" data-foundry-system-kind="${kind}" aria-pressed="${settings.kind===kind}"><span class="foundry-system-verb">${s.verb}</span><strong>${s.title}</strong><span>${s.description}</span><small>${records.filter(r=>r.fields.kind===kind).length} records <span aria-hidden="true">↗</span></small></button>`).join('')}</nav>
+    <div class="foundry-layout foundry-system-layout"><nav class="foundry-outline" aria-label="System and progression records"><h3>Design notebook</h3><label for="foundry-system-kind">Section</label><select id="foundry-system-kind"><option value="all" ${settings.kind==='all'?'selected':''}>All designs</option>${Object.entries(foundrySystemKinds).map(([k,s])=>`<option value="${k}" ${settings.kind===k?'selected':''}>${s.title}</option>`).join('')}</select><label for="foundry-system-query">Find a design</label><input id="foundry-system-query" type="search" placeholder="Skill, Card, character, encounter…" value="${esc(settings.query)}"><p id="foundry-system-count" class="foundry-status" aria-live="polite"></p><div id="foundry-system-list"></div><button id="foundry-system-more" type="button" class="ghost">Show more designs</button><a class="foundry-system-map-link" data-foundry-system-map href="${foundryHash('map',foundry.selected||'')}">Explore these connections →</a></nav><div class="foundry-detail" id="foundry-detail">${foundry.detail?renderFoundryDetail():`<div class="foundry-empty"><h3>The next layer of the story</h3><p>No system designs have been saved yet. Rules, character sheets, Card designs, worked encounters and series plans will appear here when an authored package is imported.</p><p>Each design will have its own notes and revision history.</p></div>`}</div></div>`;
+}
+function updateFoundrySystem(){
+  if(foundry.tab!=='system')return;
+  const records=foundrySystemRecords(),settings=foundrySystemState(),matching=records.filter(r=>foundrySystemMatches(r,settings));
+  const shown=matching.slice(0,settings.limit),selected=records.find(r=>r.id===foundry.selected);
+  if(selected&&!shown.includes(selected))shown.unshift(selected);
+  $('#foundry-system-list').innerHTML=shown.map(r=>{const outside=r===selected&&!matching.includes(r),summary=typeof r.fields.summary==='string'?r.fields.summary:'';return `<a class="foundry-system-record" href="${foundryHash('system',r.id)}" ${r.id===foundry.selected?'aria-current="page"':''} data-system-kind="${esc(r.fields.kind||'other')}"><small>${esc(foundrySystemKinds[r.fields.kind]?.singular||'Planning record')} · ${esc(r.status.replaceAll('-',' '))}</small><strong>${esc(r.title)}</strong>${summary?`<span>${esc(summary.slice(0,180))}${summary.length>180?'…':''}</span>`:''}${outside?'<small>Selected · outside filters</small>':''}</a>`;}).join('')||'<p class="foundry-status">No designs match. Choose another section or clear your search.</p>';
+  $('#foundry-system-count').textContent=`${matching.length} matching designs${matching.length>settings.limit?` · first ${settings.limit} shown`:''}`;
+  $('#foundry-system-more').hidden=matching.length<=settings.limit;
+  $$('[data-foundry-system-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.foundrySystemKind===settings.kind)));
+  $('#foundry-system-kind').value=settings.kind;
+}
+function bindFoundrySystem(){
+  if(foundry.tab!=='system')return;
+  $$('[data-foundry-system-map]').forEach(a=>{if(!a.dataset.bound){a.dataset.bound='true';a.addEventListener('click',()=>{foundryMapState().group=foundrySystemGroup;});}});
+  const select=$('#foundry-system-kind');if(select.dataset.bound)return;select.dataset.bound='true';
+  const filter=kind=>{const settings=foundrySystemState();settings.kind=kind;settings.limit=60;updateFoundrySystem();};
+  select.addEventListener('change',e=>filter(e.target.value));
+  $$('[data-foundry-system-kind]').forEach(b=>b.addEventListener('click',()=>{filter(b.dataset.foundrySystemKind);$('#foundry-system-list').scrollIntoView({block:'nearest'});}));
+  $('#foundry-system-query').addEventListener('input',e=>{const settings=foundrySystemState();settings.query=e.target.value;settings.limit=60;updateFoundrySystem();});
+  $('#foundry-system-more').addEventListener('click',()=>{foundrySystemState().limit+=60;updateFoundrySystem();});
+  updateFoundrySystem();
+}
+
 /* Concept map is a read-only projection of saved associations, not inferred causality. */
 const foundryMap = {projects:new Map()};
 const foundryMapKinds = {concept:'Concepts',song:'Songs',character:'Characters',chapter:'Chapters',scene:'Scene proposals',plan:'Plans & arcs',source:'Sources',question:'Questions',lore:'Lore',act:'Acts',critique:'Critiques',checkpoint:'Checkpoints'};
 const foundryTruthLabels = {'source-evidence':'Source evidence',inference:'Interpretation',proposal:'Proposed for next pass',fiction:'Fiction / lore',association:'Record association',unclassified:'Not classified'};
+const foundryMapGroupLabel = group => ({'m2m-next-pass':'M2M · next pass','hapa-progression-v1':'Hapa · system & progression'}[group]||group);
+const foundryMapDefaultGroup = model => model.groups.includes(foundrySystemGroup)?foundrySystemGroup:model.groups.includes('m2m-next-pass')?'m2m-next-pass':model.groups.at(-1)||'all';
 function foundryMapState(){
   if(!foundryMap.projects.has(foundry.project))foundryMap.projects.set(foundry.project,{group:null,type:'all',truth:'all',query:'',limit:80,edgeLimit:40});
   return foundryMap.projects.get(foundry.project);
@@ -161,9 +223,9 @@ function foundryMapAnchor(r,extra=''){
 }
 function renderFoundryMap(){
   const model=foundryMapModel(),settings=foundryMapState();
-  if(!settings.group)settings.group=model.groups.includes('m2m-next-pass')?'m2m-next-pass':model.groups.at(-1)||'all';
+  if(!settings.group)settings.group=foundryMapDefaultGroup(model);
   const options=(values,selected)=>Object.entries(values).map(([value,label])=>`<option value="${esc(value)}" ${value===selected?'selected':''}>${esc(label)}</option>`).join('');
-  return `<header class="foundry-map-heading"><p class="foundry-kicker">Next-pass planning</p><h3>Follow an idea into the story</h3><p>Explore how a concept becomes a song, a character’s desire, or a possible scene. Open any connection to read its reasoning, then leave a note on the selected record.</p></header><div class="foundry-map-filters"><label>Planning group<select id="foundry-map-group">${options({all:'All saved records',...Object.fromEntries(model.groups.map(g=>[g,g==='m2m-next-pass'?'M2M · next pass':g]))},settings.group)}</select></label><label>Record type<select id="foundry-map-type">${options({all:'All types',...foundryMapKinds},settings.type)}</select></label><label>Record & connection label<select id="foundry-map-truth">${options({all:'All labels',...foundryTruthLabels},settings.truth)}</select></label><label>Find a record<input type="search" id="foundry-map-query" placeholder="Concept, song, character, scene…" value="${esc(settings.query)}"></label></div><p class="foundry-status">Labels are the author’s distinctions between source evidence, interpretation and creative proposals. Connections are saved references; they do not certify claims or change the manuscript.</p><div class="foundry-layout foundry-map-layout"><nav class="foundry-outline" aria-label="Concept map records"><p id="foundry-map-count" class="foundry-status" aria-live="polite"></p><div id="foundry-map-list"></div><button type="button" id="foundry-map-more" class="ghost">Show more records</button></nav><div><section id="foundry-map-connections" aria-label="Selected record connections"></section><div class="foundry-detail" id="foundry-detail">${foundry.detail?renderFoundryDetail():'<div class="foundry-empty">No mapped records yet. Add a planning package to begin.</div>'}</div></div></div>`;
+  return `<header class="foundry-map-heading"><p class="foundry-kicker">Next-pass planning</p><h3>Follow an idea into the story</h3><p>Explore how a concept becomes a song, a character’s desire, or a possible scene. Open any connection to read its reasoning, then leave a note on the selected record.</p></header><div class="foundry-map-filters"><label>Planning group<select id="foundry-map-group">${options({all:'All saved records',...Object.fromEntries(model.groups.map(g=>[g,foundryMapGroupLabel(g)]))},settings.group)}</select></label><label>Record type<select id="foundry-map-type">${options({all:'All types',...foundryMapKinds},settings.type)}</select></label><label>Record & connection label<select id="foundry-map-truth">${options({all:'All labels',...foundryTruthLabels},settings.truth)}</select></label><label>Find a record<input type="search" id="foundry-map-query" placeholder="Concept, song, character, scene…" value="${esc(settings.query)}"></label></div><p class="foundry-status">Labels are the author’s distinctions between source evidence, interpretation and creative proposals. Connections are saved references; they do not certify claims or change the manuscript.</p><div class="foundry-layout foundry-map-layout"><nav class="foundry-outline" aria-label="Concept map records"><p id="foundry-map-count" class="foundry-status" aria-live="polite"></p><div id="foundry-map-list"></div><button type="button" id="foundry-map-more" class="ghost">Show more records</button></nav><div><section id="foundry-map-connections" aria-label="Selected record connections"></section><div class="foundry-detail" id="foundry-detail">${foundry.detail?renderFoundryDetail():'<div class="foundry-empty">No mapped records yet. Add a planning package to begin.</div>'}</div></div></div>`;
 }
 function renderFoundryMapEvidence(edge,model){
   if(!edge.evidence.length)return '';
@@ -239,9 +301,13 @@ async function routeStoryFoundry(force=false){
     $$('#foundry-tabs button').forEach(b=>{if(b.dataset.foundryTab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
     $('#view-story-foundry-title').textContent='Story Foundry';$('#health-label').textContent='Local writing room · saved in Wisdom Studio';
     $('#active-project-name').textContent=foundry.projects.find(p=>p.id===foundry.project)?.name||'Writing project';$('#active-project-kind').textContent='Collaborative fiction · planning & drafts';
-    if(tab==='map'){
+    if(tab==='system'){
+      const items=foundrySystemRecords();
+      if(!items.some(r=>r.id===foundry.selected))foundry.selected=items.find(r=>r.fields.kind==='system-rule')?.id||items[0]?.id||null;
+      if(foundry.selected)foundry.detail=await foundryApi(foundryRoot()+'/records/'+encodeURIComponent(foundry.selected));
+    }else if(tab==='map'){
       const model=foundryMapModel(),settings=foundryMapState();
-      if(!settings.group)settings.group=model.groups.includes('m2m-next-pass')?'m2m-next-pass':model.groups.at(-1)||'all';
+      if(!settings.group)settings.group=foundryMapDefaultGroup(model);
       if(!model.nodes.has(foundry.selected))foundry.selected=foundryRecords().find(r=>r.type==='concept'&&(settings.group==='all'||r.fields.graphGroup===settings.group))?.id||foundryRecords().find(r=>settings.group==='all'||r.fields.graphGroup===settings.group)?.id||null;
       if(foundry.selected)foundry.detail=await foundryApi(foundryRoot()+'/records/'+encodeURIComponent(foundry.selected));
     }else if(foundryTypes[tab]){
@@ -258,6 +324,7 @@ function renderFoundry(){
   if(!data.packages.length){body.innerHTML='<div class="foundry-empty"><h3>A place to build the story together</h3><p>The first planning package has not been imported yet. Authored plans, chapters, characters and questions will appear here as soon as they are saved through Wisdom Studio.</p></div>';return;}
   if(foundry.tab==='overview')body.innerHTML=renderFoundryOverview();
   else if(foundry.tab==='map')body.innerHTML=renderFoundryMap();
+  else if(foundry.tab==='system')body.innerHTML=renderFoundrySystem();
   else if(foundry.tab==='progress')body.innerHTML=renderFoundryProgress();
   else if(foundry.tab==='discussion')body.innerHTML=`<div class="foundry-box"><h3>The writing conversation</h3><p>Notes stay attached to the plan, chapter or character they concern. Use this space for the whole story.</p>${renderFoundryDiscussion(null)}</div><div class="foundry-box"><h3>Across the writing room</h3>${data.notes.filter(n=>n.recordId).slice().reverse().map(n=>renderFoundryNote(n,true)).join('')||'<p>No record-specific notes yet.</p>'}</div>`;
   else {
@@ -269,7 +336,7 @@ function renderFoundry(){
 function renderFoundryOverview(){
   const d=foundry.data,c=d.counts,cast=foundryRecords().filter(r=>r.type==='character'&&!r.id.startsWith('registry-')).length,seeds=foundryRecords().filter(r=>r.type==='character'&&r.id.startsWith('registry-')).length,plans=foundryRecords().filter(r=>['plan','act'].includes(r.type));
   const questions=foundryRecords().filter(r=>r.type==='question'&&d.pipeline.openQuestionIds.includes(r.id)),next=d.pipeline.nextChapter;
-  return `<div class="foundry-hero"><p class="foundry-kicker">A shared narrative · planning & drafts</p><h3>${esc(d.title)}</h3><p>${esc(d.summary)}</p><div class="foundry-hero-actions"><a class="foundry-link primary" href="${foundryReadLink()}">Read the narrative</a><a class="foundry-link" href="${foundryHash('plot')}">Explore the big picture</a><a class="foundry-link" href="${foundryHash('map')}">Follow the concept map</a><a class="foundry-link" href="${foundryHash('questions')}">Answer the author’s questions</a></div></div>
+  return `<div class="foundry-hero"><p class="foundry-kicker">A shared narrative · planning & drafts</p><h3>${esc(d.title)}</h3><p>${esc(d.summary)}</p><div class="foundry-hero-actions"><a class="foundry-link primary" href="${foundryReadLink()}">Read the narrative</a><a class="foundry-link" href="${foundryHash('plot')}">Explore the big picture</a><a class="foundry-link" href="${foundryHash('map')}">Follow the concept map</a>${foundrySystemRecords().length?`<a class="foundry-link" href="${foundryHash('system')}">Explore the system &amp; progression</a>`:''}<a class="foundry-link" href="${foundryHash('questions')}">Answer the author’s questions</a></div></div>
     <div class="foundry-metrics">${[[c.draftWords.toLocaleString(),'words in drafted chapters'],[`${c.writtenChapters} / ${c.chapters}`,'chapters drafted'],[`${cast} + ${seeds}`,'story cast + registry seeds'],[c.openQuestions,'questions awaiting your voice']].map(([value,label])=>`<div class="foundry-metric"><strong>${value}</strong><span>${label}</span></div>`).join('')}</div>
     <div class="foundry-overview-grid"><div class="foundry-box"><h3>The shape of the story</h3>${plans.slice(0,8).map(foundryCardLink).join('')||'<p>High-level planning is being prepared.</p>'}</div><div><div class="foundry-box"><h3>Where we pick up</h3><p>${next?`Next in the linear draft: <a href="${foundryHash('chapters',next.id)}">${esc(foundryLabel(next))}</a>.`:'All planned chapters have drafted prose. Readthrough and revision can continue.'}</p><p>${d.pipeline.unresolvedPrerequisites.length?`Unfinished prerequisites: ${d.pipeline.unresolvedPrerequisites.map(esc).join(', ')}.`:'The latest saved chapters, character records and answers are ready to recover.'}</p><a class="foundry-link" href="${foundryHash('progress')}">Open progress &amp; checkpoints</a></div><div class="foundry-box"><h3>Your voice in the next pass</h3>${questions.slice(0,4).map(foundryCardLink).join('')||'<p>All current questions have answers. You can revise any answer.</p>'}</div></div></div>`;
 }
@@ -280,12 +347,12 @@ function renderFoundryPlotBoard(){
 function renderFoundryDetail(){
   const detail=foundry.detail,r=detail.history.find(h=>h.revisionId===foundry.revision)||detail.record;
   const history=detail.history,fields=Object.entries(r.fields||{}),links=r.links.map(foundryRecord).filter(Boolean);
-  const foldContext=r.type==='chapter'||foundry.tab==='map';
+  const foldContext=r.type==='chapter'||['map','system'].includes(foundry.tab);
   const prior=history[history.findIndex(h=>h.revisionId===r.revisionId)-1];
   const comparison=detail.comparisons.find(c=>c.afterRevisionId===r.revisionId);
   const chapters=foundryRecords().filter(x=>x.type==='chapter'),index=chapters.findIndex(x=>x.id===r.id);
-  return `<header class="foundry-detail-heading"><div><span class="foundry-tag">${esc(r.type)}</span>${foundryTag(r)}<h3>${esc(foundryLabel(r))}</h3></div></header>
-    <div class="foundry-record-tools"><label for="foundry-revision">Revision</label><select id="foundry-revision">${history.slice().reverse().map(h=>`<option value="${esc(h.revisionId)}" ${h.revisionId===r.revisionId?'selected':''}>${h.revisionNumber===detail.record.revisionNumber?'Current · ':''}v${h.revisionNumber} · ${esc(foundryStamp(h.recordedAt))}</option>`).join('')}</select><span>${r.wordCount.toLocaleString()} words${r.type==='chapter'?' · authored draft':''}</span><a href="${foundryHash(foundry.tab,r.id)}">Link to this ${esc(r.type)}</a>${foundry.tab!=='map'?`<a href="${foundryHash('map',r.id)}">Explore connections</a>`:''}</div>
+  return `<header class="foundry-detail-heading"><div><span class="foundry-tag">${esc(foundrySystemRecord(r)?foundrySystemKinds[r.fields.kind]?.singular||'Planning record':r.type)}</span>${foundryTag(r)}${foundrySystemRecord(r)?`<span class="foundry-tag">${esc(foundryTruthLabels[foundryMapTruth(r.fields.truthLabel)])}</span>`:''}<h3>${esc(foundryLabel(r))}</h3></div></header>
+    <div class="foundry-record-tools"><label for="foundry-revision">Revision</label><select id="foundry-revision">${history.slice().reverse().map(h=>`<option value="${esc(h.revisionId)}" ${h.revisionId===r.revisionId?'selected':''}>${h.revisionNumber===detail.record.revisionNumber?'Current · ':''}v${h.revisionNumber} · ${esc(foundryStamp(h.recordedAt))}</option>`).join('')}</select><span>${r.wordCount.toLocaleString()} words${r.type==='chapter'?' · authored draft':''}</span><a href="${foundryHash(foundry.tab,r.id)}">Link to this ${esc(r.type)}</a>${foundry.tab!=='map'?`<a ${foundry.tab==='system'?'data-foundry-system-map':''} href="${foundryHash('map',r.id)}">Explore connections</a>`:''}</div>
     ${r.revisionId!==detail.record.revisionId?'<p class="foundry-status">Viewing a preserved earlier revision. Discussion and answers below remain current.</p>':''}
     <article class="foundry-prose" aria-label="${esc(r.title)}">${r.content?foundryMarkdown(r.content):'<p>This chapter is planned. Its prose has not been drafted yet.</p>'}</article>
     ${r.type==='chapter'?`<nav class="foundry-page-turn" aria-label="Chapter navigation">${index>0?`<a href="${foundryHash('chapters',chapters[index-1].id)}">← ${esc(chapters[index-1].title)}</a>`:'<span></span>'}${index+1<chapters.length?`<a href="${foundryHash('chapters',chapters[index+1].id)}">${esc(chapters[index+1].title)} →</a>`:''}</nav>`:''}
@@ -338,6 +405,7 @@ function bindFoundryFormDraft(form, key, names, expectedDigest=null){
 }
 function bindFoundryBody(){
   bindFoundryMap();
+  bindFoundrySystem();
   $('#foundry-filter')?.addEventListener('input',foundryFilterList);
   $('#foundry-seed-filter')?.addEventListener('change',foundryFilterList);
   $('#foundry-plot-filter')?.addEventListener('change',foundryFilterList);

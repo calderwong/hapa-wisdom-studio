@@ -1,0 +1,71 @@
+// Synthetic read-only UI proof. No browser, network, process children or real data.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(root,'web/story-foundry.js'),'utf8');
+const panel=fs.readFileSync(path.join(root,'web/story-foundry-panel.html'),'utf8').trim();
+assert.ok(fs.readFileSync(path.join(root,'web/index.html'),'utf8').includes(panel));
+assert.match(panel,/data-foundry-tab="system">System &amp; progression/);
+const nodes=new Map(),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function node(dataset={}){return {innerHTML:'',textContent:'',hidden:false,value:'',dataset,listeners:{},attributes:{},addEventListener(k,f){(this.listeners[k]??=[]).push(f);},setAttribute(k,v){this.attributes[k]=v;},scrollIntoView(){this.scrolled=true;}};}
+for(const id of ['kind','query','list','count','more'])nodes.set('#foundry-system-'+id,node());
+const detail=node();detail.innerHTML='A still-unsaved note';nodes.set('#foundry-detail',detail);
+const kinds=['system-rule','character-sheet','card-design','worked-encounter','series-progression'];
+const tiles=kinds.map(kind=>node({foundrySystemKind:kind})),mapLinks=[node()];
+const context=vm.createContext({console,URL,location:{origin:'http://127.0.0.1:8800'},esc,$:id=>nodes.get(id)||null,$$:query=>query==='[data-foundry-system-kind]'?tiles:query==='[data-foundry-system-map]'?mapLinks:[]});
+vm.runInContext(source+'\nglobalThis.ui={foundry,foundryTabFor,foundrySystemState,foundrySystemRecords,foundrySystemRecord,foundrySystemMatches,renderFoundrySystem,updateFoundrySystem,bindFoundrySystem,foundryMapModel,foundryMapState,foundryMapDefaultGroup,foundryMapGroupLabel,renderFoundryMap,renderFoundryDetail,foundryMarkdown,foundryTableCells};',context);
+const ui=context.ui,hostile='<img src=x onerror=alert(1)>';
+function rec(id,kind,type='plan',group='hapa-progression-v1') {return {id,type,title:id,content:'A proposed design',status:'planned',order:1,fields:{graphGroup:group,kind,truthLabel:'proposal',summary:'Practice together'},links:[],revisionId:'rev-'+id,revisionNumber:1,wordCount:3,recordedAt:'2026-01-01T00:00:00Z',recordDigest:'digest-'+id};}
+const records=kinds.map((kind,i)=>rec('design-'+i,kind));
+records[2].fields.summary=hostile;records.push(rec('unknown-design','future-kind','lore'),rec('m2m','system-rule','concept','m2m-next-pass'),rec('chapter','system-rule','chapter'),rec('character','character-sheet','character'));
+ui.foundry.project='a';ui.foundry.tab='system';ui.foundry.data={records,notes:[],pipeline:{openQuestionIds:[]}};ui.foundry.selected='design-0';ui.foundry.drafts={'note-design-0':'Keep my idea'};
+const snapshot=JSON.stringify(records),drafts=JSON.stringify(ui.foundry.drafts);
+assert.equal(ui.foundrySystemRecords().length,6,'only native plan/concept/lore records in the exact group belong here');
+assert.equal(ui.foundryTabFor(records[0]),'system');assert.equal(ui.foundryTabFor(records.at(-2)),'chapters');assert.equal(ui.foundryTabFor(records.at(-1)),'characters');
+let html=ui.renderFoundrySystem();
+for(const label of ['Rules','Character sheets','Card library','Worked encounters','Series growth'])assert.ok(html.includes(label));
+assert.match(html,/Proposed fictional rules and initial sheets/);assert.match(html,/do not change the manuscript/);assert.ok(!html.includes('Level 1'),'UI must not invent character levels or XP');
+ui.bindFoundrySystem();ui.bindFoundrySystem();assert.equal(nodes.get('#foundry-system-query').listeners.input.length,1,'detail rebinding must not multiply filters');
+assert.match(nodes.get('#foundry-system-list').innerHTML,/&lt;img/);assert.ok(!nodes.get('#foundry-system-list').innerHTML.includes('<img'));
+assert.match(nodes.get('#foundry-system-list').innerHTML,/unknown-design/,'unrecognized design kinds stay visible under All designs');
+tiles[2].listeners.click[0]();assert.equal(ui.foundrySystemState().kind,'card-design');assert.equal(tiles[2].attributes['aria-pressed'],'true');
+assert.match(nodes.get('#foundry-system-list').innerHTML,/Selected · outside filters/);assert.match(nodes.get('#foundry-system-list').innerHTML,/design-2/);assert.ok(!nodes.get('#foundry-system-list').innerHTML.includes('design-3'));
+nodes.get('#foundry-system-query').listeners.input[0]({target:{value:'nothing matches'}});
+assert.equal(nodes.get('#foundry-system-count').textContent,'0 matching designs');assert.match(nodes.get('#foundry-system-list').innerHTML,/design-0/);
+assert.equal(detail.innerHTML,'A still-unsaved note');assert.equal(JSON.stringify(ui.foundry.drafts),drafts);assert.equal(ui.foundry.selected,'design-0');assert.equal(JSON.stringify(records),snapshot);
+ui.foundry.project='b';assert.equal(ui.foundrySystemState().query,'');ui.foundry.project='a';assert.equal(ui.foundrySystemState().query,'nothing matches');
+const model=ui.foundryMapModel();assert.equal(ui.foundryMapDefaultGroup(model),'hapa-progression-v1');
+assert.equal(ui.foundryMapDefaultGroup({groups:['m2m-next-pass']}),'m2m-next-pass');assert.equal(ui.foundryMapDefaultGroup({groups:[]}),'all');
+assert.equal(ui.foundryMapGroupLabel('hapa-progression-v1'),'Hapa · system & progression');
+ui.foundryMapState().group='m2m-next-pass';html=ui.renderFoundryMap();assert.equal(ui.foundryMapState().group,'m2m-next-pass');assert.match(html,/M2M · next pass/);assert.match(html,/Hapa · system &amp; progression/);
+mapLinks[0].listeners.click[0]();assert.equal(ui.foundryMapState().group,'hapa-progression-v1','explicit Explore link chooses the relevant graph');
+mapLinks.push(node());ui.bindFoundrySystem();assert.equal(mapLinks[0].listeners.click.length,1);assert.equal(mapLinks[1].listeners.click.length,1,'new revision detail gets its own map link');
+const settings=ui.foundrySystemState();settings.kind='all';settings.query='';
+ui.foundry.data.records=Array.from({length:90},(_,i)=>rec('design-'+i,'card-design'));ui.foundry.selected='design-89';ui.updateFoundrySystem();
+assert.equal((nodes.get('#foundry-system-list').innerHTML.match(/class="foundry-system-record"/g)||[]).length,61);assert.equal(nodes.get('#foundry-system-more').hidden,false);
+nodes.get('#foundry-system-more').listeners.click[0]();assert.equal(nodes.get('#foundry-system-more').hidden,true);assert.match(nodes.get('#foundry-system-list').innerHTML,/design-88/);
+const sheet=rec('sheet','character-sheet');sheet.links=['design-0'];sheet.content='# Initial sheet\n\n| Skill | Experience |\n| --- | --- |\n| Listening | **Practiced** |';
+ui.foundry.data.records=[sheet,records[0]];ui.foundry.selected=sheet.id;ui.foundry.detail={record:sheet,history:[sheet],comparisons:[],answers:[]};
+html=ui.renderFoundryDetail();assert.match(html,/Character sheet/);assert.match(html,/Proposed for next pass/);assert.match(html,/<details class="foundry-record-context"><summary>Record context &amp; source evidence/);
+assert.match(html,/<th scope="col">Skill/);assert.match(html,/data-record="sheet"/);assert.match(html,/#story-foundry\/a\/system\/design-0/);assert.match(html,/id="foundry-revision"/);assert.match(html,/Revise this record/);
+html=ui.foundryMarkdown('| Action | Cost |\n| --- | --- |\n| <script>bad</script> | **One** step |\n| A\\|B | `C|D` |');
+assert.match(html,/role="region" aria-label="Scrollable table" tabindex="0"/);assert.ok(!html.includes('<script>'));assert.match(html,/&lt;script&gt;/);assert.match(html,/<td>A\|B<\/td><td><code>C\|D<\/code><\/td>/);
+html=ui.foundryMarkdown('Skill | Cost\n--- | ---\nPractice | Time');assert.match(html,/<table>/);
+html=ui.foundryMarkdown('```\n| Not | a table |\n| --- | --- |\n```');assert.ok(!html.includes('<table>'));
+ui.foundry.data.records=[];ui.foundry.detail=null;ui.foundry.selected=null;html=ui.renderFoundrySystem();assert.match(html,/No system designs have been saved yet/);
+const css=fs.readFileSync(path.join(root,'web/story-foundry.css'),'utf8');assert.match(css,/prefers-reduced-motion/);assert.match(css,/foundry-table-scroll \{ overflow-x:auto/);assert.match(css,/foundry-system-sections.*focus-visible/);
+// Exercise the actual deep-link routing branch with a mocked read-only owner.
+(async()=>{
+  const routeNodes=new Map(),reads=[],routeContext=vm.createContext({esc,console,$:id=>{if(!routeNodes.has(id))routeNodes.set(id,node());return routeNodes.get(id);},$$:()=>[],reads,fixtureRecords:records});
+  vm.runInContext(source+`
+    foundry.projects=[{id:'a',name:'Fixture project'}];
+    foundry.data={projectId:'a',records:fixtureRecords,tail:{sequence:1},counts:{writtenChapters:1,chapters:1,openQuestions:0}};
+    foundry.project='a';foundry.drafts={'note-design-2':'Still here'};
+    globalThis.routeRecord='design-2';
+    foundryParts=()=>['a','system',routeRecord];
+    renderFoundryDelivery=()=>{};updateFoundryEpubButton=()=>{};syncFoundryDelivery=()=>{};foundryStatus=()=>{};renderFoundry=()=>{};
+    foundryApi=async (url,options)=>{if(options?.method&&options.method!=='GET')throw new Error('Unexpected write');reads.push(url);const r=fixtureRecords.find(r=>url.endsWith('/'+r.id));return {record:r,history:[r],comparisons:[],answers:[]};};
+    globalThis.routeUI={foundry,routeStoryFoundry};`,routeContext);
+  await routeContext.routeUI.routeStoryFoundry();assert.equal(routeContext.routeUI.foundry.tab,'system');assert.equal(routeContext.routeUI.foundry.detail.record.id,'design-2');assert.equal(reads[0],'/v1/projects/a/story-foundry/records/design-2');
+  routeContext.routeRecord='chapter';await routeContext.routeUI.routeStoryFoundry();assert.equal(routeContext.routeUI.foundry.selected,'design-0','an unrelated chapter is not mislabeled as a system design');
+  assert.equal(routeContext.routeUI.foundry.drafts['note-design-2'],'Still here');assert.equal(reads.length,2);
+  console.log(JSON.stringify({ok:true,checks:['panel-parity','exact-group-and-record-boundary','native-deep-links','five-kind-overview-and-proposal-label','no-invented-statistics','escaped-previews','unknown-kind-visible','single-filter-binding','selected-outside-filters','filters-preserve-form-and-records','project-filter-isolation','new-map-default-and-saved-group','explicit-map-handoff-and-revision-rebinding','bounded-progressive-list','native-revisions-discussion-and-folded-context','safe-accessible-markdown-tables','honest-empty-state','responsive-reduced-motion-focus-styles','actual-native-route-read-and-invalid-target-fallback']}));
+})().catch(error=>{console.error(error);process.exitCode=1;});

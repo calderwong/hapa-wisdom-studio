@@ -11,8 +11,9 @@ working materials and the human–author conversation across many revisions.
 
 ## UI
 
-Open `/#story-foundry/PROJECT/overview`. The nine sections are Overview, Plot,
-Concept map, Chapters, Characters, Songs & Lore, Questions, Discussion and Progress. The
+Open `/#story-foundry/PROJECT/overview`. The ten sections are Overview, Plot,
+System & progression, Concept map, Chapters, Characters, Songs & Lore, Questions,
+Discussion and Progress. The
 optional final route component selects a stable record ID. A section has a
 searchable outline; character and song/lore sections distinguish story material
 from the full registry/album seed inventory. Plot defaults to plans and acts,
@@ -32,6 +33,51 @@ while navigating, and a page-exit warning protects dirty input. The interface
 reports loading, saving, errors and conflicts. It does not automatically retry
 an ambiguous failed mutation: the form retains its idempotency key for an
 explicit retry. Source references are inert text, never filesystem read requests.
+
+### System and progression notebook
+
+Open `/#story-foundry/PROJECT/system/RECORD` for the fictional system's proposed
+rules, character sheets, Card library, worked encounters and series growth.
+Five section tiles show saved-record counts and filter the design notebook.
+Search includes titles and short summaries. Filtering preserves the selected
+record, even outside the filter, and never replaces its active note or revision
+form. The list starts with at most 60 matching records and can show more.
+Each design uses the existing full-content reader, current and previous
+revisions, comparisons, notes and replies. Source metadata starts collapsed.
+
+Reuse native `plan`, `concept` or `lore` records with:
+
+```json
+{
+  "graphGroup": "hapa-progression-v1",
+  "kind": "character-sheet",
+  "truthLabel": "proposal",
+  "summary": "A concise description of this proposed sheet."
+}
+```
+
+The five section kinds are `system-rule`, `character-sheet`, `card-design`,
+`worked-encounter` and `series-progression`. Other kinds in the same group remain
+visible under **All designs**. Use the ordinary `content` field for readable
+Markdown, including sheet or Card-mechanic tables; keep graph links and source
+evidence in the existing fields/links contract below. Tables have column headers
+and a keyboard-focusable horizontal scroll region for narrow screens. Raw HTML
+is escaped. The renderer supports escaped pipes and pipes inside single-backtick
+inline code; it is still a bounded Markdown renderer, not full CommonMark.
+
+The UI labels these as proposed fictional rules and initial sheets. It does not
+derive levels, experience, ownership or permissions; issue collectible Cards;
+alter manuscript prose; or claim runtime capabilities or canon. Card designs in
+this notebook are story proposals, not minted or published Hapa Card objects.
+No new database, backend route or mutation command is introduced. API/CLI use
+the same package and record writer as every other Foundry record.
+
+The Concept map names the group **Hapa · system & progression**. It is the
+default only when present and no group has been selected in this page session.
+The earlier **M2M · next pass** group remains available; a saved group selection
+is preserved. **Explore connections** from the system notebook explicitly opens
+the progression group. Links to existing chapters, characters and songs retain
+their original records and ordinary reading surfaces.
 
 ### Concept map and next-pass planning
 
