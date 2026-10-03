@@ -6,6 +6,11 @@
       "slug": "hapa-wisdom-studio-story-foundry-v1",
       "title": "Hapa Wisdom Studio Story Foundry: native writing room and recovery contract",
       "path": "docs/STORY_FOUNDRY.md"
+    },
+    {
+      "slug": "hapa-wisdom-studio-kindle-delivery-v1",
+      "title": "Hapa Wisdom Studio Kindle delivery: scoped outbox, transport and recovery contract",
+      "path": "docs/KINDLE_DELIVERY.md"
     }
   ]
 }
