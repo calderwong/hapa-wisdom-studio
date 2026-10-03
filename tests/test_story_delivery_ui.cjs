@@ -21,7 +21,7 @@ function node() {
     addEventListener(type,listener){this.listeners[type]=listener;},
     classList:{toggle(name,on){if(on)classes.add(name);else classes.delete(name);},contains:name=>classes.has(name)}};
 }
-for(const id of ['send-kindle','kindle-refresh','kindle-save','kindle-recipients','kindle-sender','kindle-auto','kindle-status','kindle-deliveries','kindle-empty','kindle-saved','kindle-form'])nodes.set('#foundry-'+id,node());
+for(const id of ['complete-draft','completion-status','completion-refresh','send-kindle','kindle-refresh','kindle-save','kindle-recipients','kindle-sender','kindle-auto','kindle-status','kindle-deliveries','kindle-empty','kindle-saved','kindle-form'])nodes.set('#foundry-'+id,node());
 function $(id){assert.ok(nodes.has(id),'Unexpected DOM access (would risk notes): '+id);return nodes.get(id);}
 const listeners = new Map();let serial = 0;
 const context=vm.createContext({$,Response,console,crypto:{randomUUID:()=>`synthetic-key-${++serial}`},browserCsrfToken:()=> 'synthetic-csrf',esc:value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),window:{addEventListener(type,listener){listeners.set(type,listener);}}});
@@ -99,7 +99,7 @@ async function main(){
   const deliveries=states.map((state,index)=>({recipient:'reader@example.test',filename:'<unsafe>.epub',chapterCount:2,status:state,queuedAt:'2026-01-02T03:04:05Z',error:index===3?'<script>bad</script>':undefined}));
   installFetch(()=>json(status('project-a',settings(),deliveries)));await ui.refreshFoundryDelivery();
   const html=$('#foundry-kindle-deliveries').innerHTML;
-  for(const text of ['Queued for Codex mailer','Sending through Gmail','Sent by Gmail','Not sent','Send outcome unknown','Cancelled'])assert.ok(html.includes(text));
+  for(const text of ['Queued — awaiting writing workflow email connection','Sending through Gmail','Sent by Gmail','Not sent','Send outcome unknown','Cancelled'])assert.ok(html.includes(text));
   assert.ok(html.includes('&lt;unsafe&gt;.epub'));assert.ok(!html.includes('<script>'));assert.ok(html.includes('Check Gmail'));
   // Only a typed auth/CSRF preflight rejection may renew and repeat once.
   let requests=0,sessions=0;

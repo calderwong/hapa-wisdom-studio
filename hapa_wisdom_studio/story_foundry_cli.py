@@ -17,10 +17,10 @@ def main(argv=None):
     parser.add_argument("--db", default=str(default_db_path()))
     parser.add_argument("--dry-run", action="store_true")
     subs = parser.add_subparsers(dest="operation", required=True)
-    for name in ["import", "append", "list", "show", "replay", "export", "epub", "resume"]:
+    for name in ["import", "append", "list", "show", "replay", "export", "epub", "resume", "completion-template", "complete"]:
         op = subs.add_parser(name)
         op.add_argument("--project", required=True)
-        if name in {"import", "append"}:
+        if name in {"import", "append", "complete"}:
             op.add_argument("--file", required=True)
         if name == "import":
             op.add_argument("--actor-label", required=True)
@@ -47,6 +47,10 @@ def main(argv=None):
                     request = command("package-imported", "package-" + package["packageId"],
                                       {"package": package, "sourceDigest": text_digest(raw), "actorLabel": args.actor_label})
                     result = store.append(args.project, [request])
+                elif args.operation == "completion-template":
+                    result = store.completion_template(args.project)
+                elif args.operation == "complete":
+                    result = store.complete(args.project, json.loads(Path(args.file).read_text()))
                 elif args.operation == "append":
                     packet = json.loads(Path(args.file).read_text())
                     result = store.append(args.project, packet if isinstance(packet, list) else [packet])

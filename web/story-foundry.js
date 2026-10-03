@@ -141,8 +141,10 @@ async function routeStoryFoundry(force=false){
     if(!foundry.project)throw new Error('Create a Studio writing project first.');
     syncFoundryDelivery(force);
     const tab=foundryTabs[parts[1]]?parts[1]:'overview';
-    if(force||!foundry.data||foundry.data.projectId!==foundry.project)foundry.data=await foundryApi(foundryRoot());
+    const readProjection=force||!foundry.data||foundry.data.projectId!==foundry.project, completionReadVersion=deliveryEntry().completionVersion;
+    if(readProjection)foundry.data=await foundryApi(foundryRoot());
     if(token!==foundry.load)return;
+    if(readProjection)observeFoundryCompletion(foundry.data,completionReadVersion);
     foundry.tab=tab;foundry.selected=parts[2]||null;foundry.detail=null;foundry.revision=null;
     $$('#foundry-tabs button').forEach(b=>{if(b.dataset.foundryTab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
     $('#view-story-foundry-title').textContent='Story Foundry';$('#health-label').textContent='Local writing room · saved in Wisdom Studio';
@@ -248,7 +250,7 @@ function bindFoundryBody(){
 /* Kindle delivery has its own projection and forms: refreshing it never redraws notes. */
 const foundryDelivery = {projects:new Map(), visibleProject:null, bound:false};
 function deliveryEntry(project=foundry.project) {
-  if(!foundryDelivery.projects.has(project))foundryDelivery.projects.set(project,{data:null,draft:null,loading:false,busy:false,uncertain:false,version:0,notice:'',error:false,requests:{}});
+  if(!foundryDelivery.projects.has(project))foundryDelivery.projects.set(project,{data:null,draft:null,loading:false,busy:false,uncertain:false,version:0,notice:'',error:false,requests:{},completion:null,completionLoaded:false,completionLoading:false,completionUncertain:false,completionNotice:'',completionError:false,completionVersion:0});
   return foundryDelivery.projects.get(project);
 }
 const deliveryRoot = project => `/v1/projects/${encodeURIComponent(project)}/story-delivery`;
@@ -259,19 +261,19 @@ function deliverySettingsValues(settings) {
   return {recipients:settings?.recipients||[],senderEmail:settings?.senderEmail||'',automaticCompletedDrafts:Boolean(settings?.automaticCompletedDrafts)};
 }
 function deliveryStateLabel(status) {
-  return {queued:'Queued for Codex mailer',sending:'Sending through Gmail',sent:'Sent by Gmail',failed:'Not sent',unknown:'Send outcome unknown',cancelled:'Cancelled'}[status]||'Delivery state unavailable';
+  return {queued:'Queued — awaiting writing workflow email connection',sending:'Sending through Gmail',sent:'Sent by Gmail',failed:'Not sent',unknown:'Send outcome unknown',cancelled:'Cancelled'}[status]||'Delivery state unavailable';
 }
 function renderFoundryDelivery() {
   const project=foundry.project, entry=deliveryEntry(project), data=entry.data;
-  const available=Boolean(project&&data&&data.projectId===project), pending=Boolean(foundry.routing||entry.loading||entry.busy);
+  const available=Boolean(project&&data&&data.projectId===project), pending=Boolean(foundry.routing||entry.loading||entry.completionLoading||entry.busy);
   const send=$('#foundry-send-kindle');
-  send.disabled=pending||entry.uncertain||!available||!data.settings?.recipients?.length||!foundryEpubReady();
+  send.disabled=pending||entry.uncertain||entry.completionUncertain||!available||!data.settings?.recipients?.length||!foundryEpubReady();
   send.textContent=entry.busy==='enqueue'?'Queueing EPUB…':'Send to Kindle';
   send.setAttribute('aria-busy',String(entry.busy==='enqueue'));
-  send.title=entry.uncertain?'Refresh delivery status before trying again.':!data?.settings?.recipients?.length?'Save a Kindle recipient in delivery settings first.':!foundryEpubReady()?'Finish drafting every planned chapter to send the complete sequence.':'Queue the latest saved EPUB for the saved recipients.';
+  send.title=entry.completionUncertain?'Refresh completion status before queueing another delivery.':entry.uncertain?'Refresh delivery status before trying again.':!data?.settings?.recipients?.length?'Save a Kindle recipient in delivery settings first.':!foundryEpubReady()?'Finish drafting every planned chapter to send the complete sequence.':'Queue the latest saved EPUB for the saved recipients.';
   $('#foundry-kindle-refresh').disabled=!project||Boolean(entry.loading||entry.busy);
-  $('#foundry-kindle-save').disabled=pending||entry.uncertain||!available;
-  for(const id of ['#foundry-kindle-recipients','#foundry-kindle-sender','#foundry-kindle-auto'])$(id).disabled=pending||entry.uncertain||!available;
+  $('#foundry-kindle-save').disabled=pending||entry.uncertain||entry.completionUncertain||!available;
+  for(const id of ['#foundry-kindle-recipients','#foundry-kindle-sender','#foundry-kindle-auto'])$(id).disabled=pending||entry.uncertain||entry.completionUncertain||!available;
   if(foundryDelivery.visibleProject!==project||!entry.draft){
     const values=entry.draft||deliverySettingsValues(data?.settings);
     $('#foundry-kindle-recipients').value=values.recipients.join('\n');
@@ -285,6 +287,7 @@ function renderFoundryDelivery() {
   const list=$('#foundry-kindle-deliveries');
   list.innerHTML=(data?.deliveries||[]).slice(0,6).map(item=>`<li><strong>${esc(deliveryStateLabel(item.status))}</strong><span>${esc(item.recipient)} · ${esc(item.filename)} · ${esc(String(item.chapterCount))} chapters</span><small>${esc(foundryStamp(item.completedAt||item.queuedAt))}${item.error?` · ${esc(item.error)}`:''}${item.status==='unknown'?' · Check Gmail before arranging another send.':''}</small></li>`).join('');
   $('#foundry-kindle-empty').hidden=Boolean(data?.deliveries?.length);
+  renderFoundryCompletion();
   $('#foundry-kindle-saved').textContent=entry.draft?'Unsaved delivery settings':data?.settings?(data.settings.automaticCompletedDrafts?'Completed drafts are authorized to queue automatically.':'Automatic delivery is off.'):'No delivery settings saved for this project.';
 }
 async function refreshFoundryDelivery(project=foundry.project) {
@@ -309,7 +312,7 @@ function syncFoundryDelivery(force=false) {
 }
 async function mutateFoundryDelivery(kind) {
   const project=foundry.project, entry=deliveryEntry(project);
-  if(!project||foundry.routing||entry.loading||entry.busy||entry.uncertain||!entry.data)return;
+  if(!project||foundry.routing||entry.loading||entry.completionLoading||entry.busy||entry.uncertain||entry.completionUncertain||!entry.data)return;
   if(kind==='enqueue'&&(!foundryEpubReady()||!entry.data.settings?.recipients?.length))return;
   const values=kind==='config'?deliveryFormValues():{};
   if(kind==='config')entry.draft=values;
@@ -323,7 +326,7 @@ async function mutateFoundryDelivery(kind) {
     if(!result.ok||result.projection?.projectId!==project)throw new Error('The server did not confirm this request.');
     entry.data=result.projection;delete entry.requests[kind];entry.uncertain=false;
     if(kind==='config'){entry.draft=null;entry.notice='Kindle delivery settings saved.';}
-    else entry.notice=result.queuedCount?`Queued ${result.queuedCount} EPUB ${result.queuedCount===1?'delivery':'deliveries'} for the Codex mailer.`:'This saved EPUB already has a delivery record for the selected recipients. Check its status below.';
+    else entry.notice=result.queuedCount?`Queued ${result.queuedCount} EPUB ${result.queuedCount===1?'delivery':'deliveries'}; awaiting the active writing workflow’s email connection.`:'This saved EPUB already has a delivery record for the selected recipients. Check its status below.';
   }catch(error){
     entry.error=true;entry.uncertain=true;
     entry.notice=`${kind==='enqueue'?'Queueing':'Saving settings'} was not confirmed: ${error.message} Refresh delivery status before trying again. This failure was not retried automatically.`;
@@ -333,9 +336,73 @@ async function mutateFoundryDelivery(kind) {
 }
 function bindFoundryDelivery() {
   if(foundryDelivery.bound)return;foundryDelivery.bound=true;
+  $('#foundry-complete-draft').addEventListener('click',completeFoundryDraft);
+  $('#foundry-completion-refresh').addEventListener('click',()=>refreshFoundryCompletion());
   $('#foundry-send-kindle').addEventListener('click',()=>mutateFoundryDelivery('enqueue'));
   $('#foundry-kindle-refresh').addEventListener('click',()=>refreshFoundryDelivery());
   $('#foundry-kindle-form').addEventListener('submit',event=>{event.preventDefault();void mutateFoundryDelivery('config');});
   $('#foundry-kindle-form').addEventListener('input',()=>{if(foundry.project){deliveryEntry().draft=deliveryFormValues();$('#foundry-kindle-saved').textContent='Unsaved delivery settings';}});
   window.addEventListener('beforeunload',event=>{if([...foundryDelivery.projects.values()].some(entry=>entry.draft)){event.preventDefault();event.returnValue='';}});
+}
+
+function observeFoundryCompletion(projection,expectedVersion) {
+  const entry=deliveryEntry(projection.projectId);
+  if(expectedVersion!==undefined&&expectedVersion!==entry.completionVersion)return;
+  entry.completion=projection.completion||null;
+  entry.completionLoaded=true;entry.completionUncertain=false;entry.completionError=false;entry.completionNotice='';
+  if(entry.completion?.current&&entry.requests.complete?.body.data.snapshotDigest===entry.completion.snapshotDigest)delete entry.requests.complete;
+}
+function renderFoundryCompletion() {
+  const entry=deliveryEntry(), completion=entry.completion, button=$('#foundry-complete-draft');
+  const busy=Boolean(foundry.routing||entry.loading||entry.completionLoading||entry.busy);
+  button.disabled=busy||entry.uncertain||entry.completionUncertain||!entry.completionLoaded||!foundryEpubReady()||Boolean(completion?.current);
+  button.textContent=entry.busy==='complete'?'Marking draft complete…':'Mark draft complete';
+  button.setAttribute('aria-busy',String(entry.busy==='complete'));
+  button.title=completion?.current?'The current saved book is already marked complete.':!foundryEpubReady()?'Draft every planned chapter before marking the saved book complete.':'Mark this saved book complete; enabled Kindle delivery queues its EPUB.';
+  $('#foundry-completion-refresh').disabled=!foundry.project||Boolean(entry.completionLoading||entry.busy);
+  const status=$('#foundry-completion-status');
+  status.classList.toggle('is-error',entry.completionError);
+  status.title=completion?.snapshotDigest?`Saved completion snapshot: ${completion.snapshotDigest}`:'';
+  status.textContent=entry.completionLoading?'Checking saved draft completion…':entry.completionNotice||(!entry.completionLoaded?'Loading draft completion status…':completion?.current?`Current saved draft marked complete · ${Object.keys(completion.chapterDigests||{}).length} chapters · ${foundryStamp(completion.recordedAt)} · version ${completion.snapshotDigest.slice(0,8)}`:completion?'The saved draft has changed since its last completion. Mark it complete when this revision is ready.':'The current saved draft has not been marked complete.');
+}
+async function refreshFoundryCompletion(project=foundry.project) {
+  if(!project)return;
+  const entry=deliveryEntry(project);
+  if(entry.busy||entry.completionLoading)return;
+  const version=entry.completionVersion;
+  entry.completionLoading=true;entry.completionError=false;
+  if(foundry.project===project)renderFoundryDelivery();
+  try{
+    const projection=await foundryApi(`/v1/projects/${encodeURIComponent(project)}/story-foundry`);
+    if(projection.projectId!==project)throw new Error('Completion status belongs to a different project.');
+    observeFoundryCompletion(projection,version);
+  }catch(error){entry.completionUncertain=true;entry.completionError=true;entry.completionNotice=`Could not refresh completion status: ${error.message}`;}
+  finally{entry.completionLoading=false;if(foundry.project===project)renderFoundryDelivery();}
+}
+async function completeFoundryDraft() {
+  const project=foundry.project, entry=deliveryEntry(project);
+  if(!project||foundry.routing||entry.loading||entry.completionLoading||entry.busy||entry.uncertain||entry.completionUncertain||!entry.completionLoaded||entry.completion?.current||!foundryEpubReady())return;
+  const root=`/v1/projects/${encodeURIComponent(project)}/story-foundry`;
+  entry.completionVersion++;entry.busy='complete';entry.completionError=false;entry.completionNotice='Checking the saved book before marking it complete…';
+  renderFoundryDelivery();let posting=false;
+  try{
+    const template=await foundryApi(root+'/completion-template');
+    if(template.schemaVersion!=='hapa.story-foundry-completion-template.v1'||template.projectId!==project||!template.data?.expectedTailDigest||!template.data?.snapshotDigest||!template.data?.chapterDigests)throw new Error('The server did not return a complete draft snapshot.');
+    const signature=JSON.stringify(template.data), previous=entry.requests.complete;
+    const request=previous?.signature===signature?previous:{signature,body:{idempotencyKey:crypto.randomUUID(),data:template.data}};
+    entry.requests.complete=request;entry.completionNotice='Marking this saved book complete…';
+    if(foundry.project===project)renderFoundryDelivery();
+    posting=true;
+    const result=await foundryApi(root+'/complete',{method:'POST',body:JSON.stringify(request.body)});
+    if(!result.ok||!result.completion||result.completion.snapshotDigest!==template.data.snapshotDigest)throw new Error('The server did not confirm this completion.');
+    entry.completion=result.completion;entry.completionLoaded=true;entry.completionUncertain=false;delete entry.requests.complete;
+    const queued=result.delivery?.queuedCount||0;
+    entry.completionNotice=`Saved draft marked complete · version ${result.completion.snapshotDigest.slice(0,8)}. `+(queued?`${queued} EPUB ${queued===1?'delivery is':'deliveries are'} queued for a one-time send by the active writing workflow through its email connection.`:result.delivery?.deduplicatedCount?'This EPUB already has Kindle delivery records; check their status below.':'No new Kindle delivery was queued.');
+  }catch(error){
+    entry.completionError=true;entry.completionUncertain=posting;
+    entry.completionNotice=`${posting?'Draft completion was not confirmed':'Could not prepare draft completion'}: ${error.message}`+(posting?' Refresh completion status before trying again. This failure was not retried automatically.':'');
+    if(['foundry_stale_revision','foundry_completion_snapshot_changed','foundry_conflict','foundry_completion_incomplete'].includes(error.code))delete entry.requests.complete;
+  }finally{entry.completionVersion++;entry.busy=false;if(foundry.project===project)renderFoundryDelivery();}
+  // Read-only status refresh exposes newly queued delivery records without touching notes.
+  if(!entry.completionError)await refreshFoundryDelivery(project);
 }

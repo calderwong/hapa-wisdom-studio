@@ -113,14 +113,19 @@ class DeliveryTests(unittest.TestCase):
         with self.assertRaises(FoundryError): self.delivery.payload(self.project, claim["deliveryId"])
         self.assertIsNone(self.delivery.mutate(self.project, "claim", {"idempotencyKey": "none"})["claimed"])
 
-    def test_automatic_only_current_complete_full_book_package(self):
+    def test_automatic_only_explicit_completion_not_package_or_discovery(self):
         self.config()
-        self.assertEqual(0, self.delivery.mutate(self.project, "discover", {"idempotencyKey": "initial"})["queuedCount"])
+        before = self.delivery.events(self.project)
+        with self.assertRaises(FoundryError) as rejected:
+            self.delivery.mutate(self.project, "discover", {"idempotencyKey": "initial"})
+        self.assertEqual("delivery_discovery_retired", rejected.exception.code)
+        self.assertEqual(before, self.delivery.events(self.project))
         self.store.append(self.project, [fixture.package_request("only-last", [chapters("partial")[1]])])
-        self.assertEqual(0, self.delivery.mutate(self.project, "discover", {"idempotencyKey": "partial"})["queuedCount"])
         self.store.append(self.project, [fixture.package_request("whole", chapters("new"))])
-        self.assertEqual(2, self.delivery.mutate(self.project, "discover", {"idempotencyKey": "whole"})["queuedCount"])
-        self.assertEqual(0, self.delivery.mutate(self.project, "discover", {"idempotencyKey": "no-change"})["queuedCount"])
+        self.assertEqual(0, self.delivery.status(self.project)["counts"]["queued"])
+        request = {"idempotencyKey": "finished", "data": self.store.completion_template(self.project)["data"]}
+        self.assertEqual(2, self.store.complete(self.project, request)["delivery"]["queuedCount"])
+        self.assertEqual(0, self.store.complete(self.project, request)["delivery"]["queuedCount"])
         self.assertEqual(2, self.enqueue("manual-same")["deduplicatedCount"])
         self.config("disable", auto=False)
         self.assertEqual(2, self.delivery.status(self.project)["counts"]["cancelled"])
@@ -132,8 +137,7 @@ class DeliveryTests(unittest.TestCase):
         changed = chapters("individual revision")[1]
         self.store.append(self.project, [command("record-revised", "individual", {
             "record": changed, "expectedRecordDigest": current["recordDigest"], "reason": "An unfinished editing session"})])
-        result = self.delivery.mutate(self.project, "discover", {"idempotencyKey": "edited"})
-        self.assertEqual(0, result["queuedCount"])
+        self.assertEqual(0, self.delivery.status(self.project)["counts"]["queued"])
 
     def test_imported_send_truth_and_no_resending(self):
         self.config()
