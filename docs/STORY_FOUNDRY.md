@@ -264,3 +264,23 @@ Delivery note, 2026-10-02: the native section was integrated into the canonical
 Studio source and installed into the existing local runtime. This describes a
 local prototype with focused verification, not literary acceptance, canon
 promotion, Overwind acknowledgement or a production-readiness guarantee.
+
+## Kindle mail delivery
+
+The Foundry toolbar includes **Send to Kindle** and **Kindle settings**, alongside
+Download EPUB. A separate `hapa.story-delivery.v1` owner stream stores preferences,
+immutable EPUB attachments, per-recipient queues and Gmail receipts. Manual
+requests queue the saved book; optional automatic discovery queues only new,
+complete full-book packages matching current chapter heads. Repeated discovery
+and clicks deduplicate by project, book snapshot and recipient. An interrupted
+send is never automatically repeated.
+
+A separately configured Codex heartbeat supplies the Gmail transport. Studio
+does not start a sender or establish a scheduler when a checkbox is saved. Sent
+means Gmail accepted the message, not verified Kindle-device delivery. The
+operator's recurring project/account/destination authorization is a named
+Kindle-only scope, not an expansion of generic Tool Authority. See
+[Kindle delivery](KINDLE_DELIVERY.md) for the shared UI/API/CLI contract,
+completion gate, cancellation, payload relay and recovery rules. Private
+addresses, manuscript bytes and task-specific provider receipts remain outside
+Git. This domain does not alter Foundry prose, plans, critique or canon.

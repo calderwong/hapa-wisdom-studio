@@ -29,6 +29,8 @@ def server_extension(source):
     canonical=(ROOT/'hapa_wisdom_studio/server.py').read_text()
     source=insert(source,'from .critique_reader import JournalReader',
                   'from .critique_reader import JournalReader\nfrom .story_foundry import FoundryError\nfrom .story_foundry_surfaces import get_foundry, post_foundry')
+    source=insert(source,'from .story_foundry_surfaces import get_foundry, post_foundry',
+                  'from .story_foundry_surfaces import get_foundry, post_foundry\nfrom .kindle_delivery import get_delivery, post_delivery')
     source=insert(source,'            or "/critique-journal" in path','            or "/critique-journal" in path\n            or "/story-foundry" in path')
     source=insert(source,'        except CritiqueJournalError as error:',
                   '        except FoundryError as error:\n            self._json(error.status, error.document())\n        except CritiqueJournalError as error:',2)
@@ -40,11 +42,19 @@ def server_extension(source):
     canonical_start=canonical.index('        if suffix == "story-foundry":')
     canonical_end=canonical.index('        if suffix == "critique-journal":',canonical_start)
     source=source[:start]+canonical[canonical_start:canonical_end]+source[end:]
+    source=insert(source,'        if suffix == "story-foundry":',
+                  '        if suffix == "story-delivery":\n            self._require_empty_experience_get_body()\n            self._json(HTTPStatus.OK, get_delivery(studio.db, parts, query))\n            return\n        if suffix == "story-foundry":')
     source=insert(source,'        if len(parts) >= 4 and parts[3] == "critique-journal":',
                   '        if len(parts) >= 4 and parts[3] == "story-foundry":\n            context, _ = self._authorization_context()\n            return post_foundry(studio.db, parts, urllib.parse.urlsplit(self.path).query, body, context == "session")\n        if len(parts) >= 4 and parts[3] == "critique-journal":')
     source=insert(source,'    "features": [','    "features": [\n        "story-foundry-planning-characters-chapters-discussion-checkpoints",')
+    source=insert(source,'        "story-foundry-planning-characters-chapters-discussion-checkpoints",',
+                  '        "story-foundry-planning-characters-chapters-discussion-checkpoints",\n        "story-foundry-kindle-preferences-and-connector-drained-outbox",')
     source=insert(source,'        if path in {"/", "/index.html", "/session"}:','        if path in {"/", "/index.html", "/session", "/session/first-party"}:')
     source=insert(source,'                or "/heuristic-semantic-" in path','                or "/heuristic-semantic-" in path\n                or "/story-foundry" in path')
+    source=insert(source,'                or "/story-foundry" in path',
+                  '                or "/story-foundry" in path\n                or "/story-delivery" in path')
+    source=insert(source,'        if len(parts) >= 4 and parts[3] == "story-foundry":',
+                  '        if len(parts) >= 4 and parts[3] == "story-delivery":\n            context, _ = self._authorization_context()\n            return post_delivery(studio.db, parts, urllib.parse.urlsplit(self.path).query, body, context == "session")\n        if len(parts) >= 4 and parts[3] == "story-foundry":')
     start=canonical.index('            if parsed.path == "/session/first-party":')
     end=canonical.index('            if not self._require_auth():',start)
     marker='    def do_POST(self) -> None:\n        try:\n            parsed = self._prepare_request()\n'
@@ -84,7 +94,8 @@ def changes(package,web):
             web/'app.js':app_extension((web/'app.js').read_text()).encode()}
     reader=(web/'story-review.js').read_text()
     result[web/'story-review.js']=reader.replace('.nav-item:not([data-view="read-review"])\'', '.nav-item:not([data-view="read-review"]):not([data-view="story-foundry"])\'').encode()
-    for name in ['story_foundry.py','story_foundry_cli.py','story_foundry_surfaces.py','story_foundry_epub.py']:
+    for name in ['story_foundry.py','story_foundry_cli.py','story_foundry_surfaces.py','story_foundry_epub.py',
+                 'kindle_delivery.py','kindle_delivery_cli.py']:
         result[package/name]=(ROOT/'hapa_wisdom_studio'/name).read_bytes()
     for name in ['story-foundry.js','story-foundry.css','story-foundry-panel.html']:
         result[web/name]=(ROOT/'web'/name).read_bytes()

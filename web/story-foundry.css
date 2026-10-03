@@ -25,3 +25,16 @@
 @media(max-width:1100px) { .foundry-layout { grid-template-columns:190px minmax(0,1fr); gap:16px; }.foundry-overview-grid { grid-template-columns:1fr; }.foundry-metrics { grid-template-columns:repeat(2,1fr); } }
 @media(max-width:760px) { .foundry-layout { display:block; }.foundry-outline { position:static; max-height:260px; margin-bottom:20px; }.foundry-fields { grid-template-columns:1fr; }.foundry-detail-heading { display:block; }.foundry-top-actions { flex-wrap:wrap; }.foundry-prose { font-size:17px; }.foundry-hero { padding:24px; }.foundry-tabs { gap:0; }.foundry-tabs button { padding:8px 9px; font-size:12px; } }
 @media(prefers-reduced-motion:reduce) { .story-foundry *, .story-foundry *::before, .story-foundry *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
+
+.foundry-top-actions { flex-wrap:wrap; justify-content:flex-end; }
+.foundry-kindle-settings { border:1px solid var(--border,#343849); border-radius:10px; padding:8px 18px; background:#111723; }
+.foundry-kindle-settings > p,.foundry-kindle-settings small { color:var(--muted,#a0a8be); font-size:12px; line-height:1.6; }
+.foundry-kindle-settings .foundry-form { max-width:720px; }
+.foundry-kindle-settings textarea { min-height:76px; }
+.foundry-kindle-settings .foundry-kindle-toggle { display:flex; align-items:center; gap:10px; }
+.foundry-kindle-toggle input { width:auto; }
+.foundry-kindle-history-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.foundry-kindle-history-heading h3 { font-size:14px; }
+.foundry-kindle-deliveries { list-style:none; margin:0; padding:0; }
+.foundry-kindle-deliveries li { display:grid; gap:5px; padding:12px 0; border-top:1px solid var(--border,#343849); overflow-wrap:anywhere; font-size:12px; }
+.foundry-kindle-deliveries strong { color:#d5c4f1; }

@@ -59,6 +59,10 @@ experience records.
 
 ## What works now
 
+- Story Foundry can queue the saved EPUB for Kindle email manually and after a
+  newly completed full-book package, with per-recipient deduplication and visible
+  receipts. A separately configured Codex heartbeat supplies Gmail transport;
+  Studio does not start a mail worker. See [Kindle delivery](docs/KINDLE_DELIVERY.md).
 - Imports all 160 cards from `hapa_card_catalog.csv` without rewriting the
   original source.
 - Publishes the frozen `hapa.source-registry.v1` mapping for S1–S6, exact
