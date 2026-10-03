@@ -41,3 +41,33 @@
 
 .foundry-completion-line { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
 .foundry-completion-line .foundry-status { margin:0; flex:1; min-width:240px; }
+
+/* A stationary, focused graph keeps dense source inventories readable. */
+.foundry-map-heading { max-width:840px; margin-bottom:22px; }
+.foundry-map-heading h3 { font:32px/1.2 Georgia,serif; margin:8px 0 12px; }
+.foundry-map-heading p { color:#b9c5d7; line-height:1.65; }
+.foundry-map-heading .foundry-kicker { color:var(--foundry-violet); font-size:11px; letter-spacing:.15em; text-transform:uppercase; }
+.foundry-map-filters { display:grid; grid-template-columns:repeat(3,minmax(140px,1fr)) minmax(180px,1.4fr); gap:12px; margin:20px 0; }
+.foundry-map-filters label { display:grid; gap:7px; font-size:12px; color:#c6cede; }
+.foundry-map-filters select,.foundry-map-filters input { min-width:0; width:100%; }
+.foundry-map-node { display:block; padding:12px; margin:8px 0; background:#182233; border:1px solid #38475c; border-radius:8px; color:#dee7f5; text-decoration:none; overflow-wrap:anywhere; }
+.foundry-map-node strong { font-size:13px; font-weight:550; line-height:1.4; display:block; }
+.foundry-map-node small { display:block; color:#a6b8ce; font-size:11px; line-height:1.5; margin-top:6px; }
+.foundry-map-node[aria-current="page"] { background:#2d2543; border-color:#bfa7ff; }
+.foundry-map-diagram { display:grid; grid-template-columns:minmax(0,1fr) minmax(160px,.85fr) minmax(0,1fr); gap:14px; align-items:center; margin-top:22px; }
+.foundry-map-column h4 { color:#b6c9de; font-size:12px; letter-spacing:.04em; margin:0 0 12px; }
+.foundry-map-column h4 span { color:#e3dbf8; }
+.foundry-map-column p { color:#99abc1; font-size:12px; }
+.foundry-map-focus { display:flex; align-items:center; gap:7px; color:#bfa7ff; }
+.foundry-map-focus .foundry-map-node { flex:1; min-width:0; }
+.foundry-map-focus > span { font-size:23px; }
+.foundry-map-edges { display:grid; gap:12px; }
+.foundry-map-edge { padding:16px; border:1px solid #354155; border-radius:8px; background:#141d2b; overflow-wrap:anywhere; }
+.foundry-map-edge h4 { font-size:14px; line-height:1.7; margin:8px 0; }
+.foundry-map-edge a { color:#d4c0fb; }
+.foundry-map-edge p,.foundry-map-edge blockquote { font-size:13px; line-height:1.65; white-space:pre-wrap; }
+.foundry-map-evidence blockquote { margin:10px 0; border-left:2px solid #827399; padding-left:15px; color:#c1cdde; }
+.foundry-map-layout :is(a,button,input,select):focus-visible { outline:2px solid #d9c7ff; outline-offset:3px; }
+.foundry-map-filters :is(input,select):focus-visible { outline:2px solid #d9c7ff; outline-offset:3px; }
+@media(max-width:1100px) { .foundry-map-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }.foundry-map-diagram { grid-template-columns:1fr; }.foundry-map-focus { justify-content:center; }.foundry-map-focus > span { transform:rotate(90deg); }.foundry-map-focus .foundry-map-node { max-width:420px; } }
+@media(max-width:760px) { .foundry-map-filters { grid-template-columns:1fr; }.foundry-map-heading h3 { font-size:27px; }.foundry-map-layout .foundry-outline { max-height:330px; }.foundry-map-layout .foundry-box { padding:16px; } }

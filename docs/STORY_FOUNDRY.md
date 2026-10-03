@@ -11,8 +11,8 @@ working materials and the human–author conversation across many revisions.
 
 ## UI
 
-Open `/#story-foundry/PROJECT/overview`. The eight sections are Overview, Plot,
-Chapters, Characters, Songs & Lore, Questions, Discussion and Progress. The
+Open `/#story-foundry/PROJECT/overview`. The nine sections are Overview, Plot,
+Concept map, Chapters, Characters, Songs & Lore, Questions, Discussion and Progress. The
 optional final route component selects a stable record ID. A section has a
 searchable outline; character and song/lore sections distinguish story material
 from the full registry/album seed inventory. Plot defaults to plans and acts,
@@ -32,6 +32,79 @@ while navigating, and a page-exit warning protects dirty input. The interface
 reports loading, saving, errors and conflicts. It does not automatically retry
 an ambiguous failed mutation: the form retains its idempotency key for an
 explicit retry. Source references are inert text, never filesystem read requests.
+
+### Concept map and next-pass planning
+
+Open `/#story-foundry/PROJECT/map/RECORD` to follow a saved idea into songs,
+characters, chapter references, proposed scenes and source conversations. The
+focused graph shows incoming and outgoing connections; selecting an existing
+chapter or character exposes new proposals without revising that existing record.
+The expandable relationship list supplies the relation, rationale and optional
+source pointers while keeping the record text and discussion easy to reach. It never infers causality from co-occurrence or record order.
+
+Group, record-type, truth-label and text filters narrow the browser. The selected
+record stays pinned when outside those filters, and its full detail, revision
+history, questions and discussion remain available below the graph. Filtering
+changes only the graph, preserving active forms. Revision and checkpoint drafts
+also survive in-page navigation with their original optimistic digest; they are
+not rebased silently onto newer source. Drafts remain page-memory only. The map
+uses ordinary keyboard links, visible focus, stationary graphics, responsive
+columns and progressive record/connection lists. There is no animated layout,
+background discovery, provider invocation or manuscript mutation.
+
+Planning packages reuse the existing record contract. Scene briefs are `plan`
+records with `fields.kind: "scene-proposal"`; chapters keep their existing IDs.
+A concept or brief can carry:
+
+```json
+{
+  "graphGroup": "m2m-next-pass",
+  "truthLabel": "inference",
+  "summary": "A short explanation of the idea.",
+  "conceptIds": [],
+  "songIds": ["song-example"],
+  "characterIds": ["character-example"],
+  "chapterIds": ["chapter-example"],
+  "sourceIds": ["source-example"],
+  "relationships": [{
+    "targetId": "song-example",
+    "relation": "suggests a shared invitation",
+    "rationale": "The proposed scene develops this interpretation.",
+    "truthLabel": "proposal",
+    "evidence": [{
+      "sourceId": "source-example",
+      "locator": "Message 2, paragraph 3",
+      "quote": "A short source excerpt, when appropriate."
+    }]
+  }]
+}
+```
+
+Put referenced IDs in the record's existing `links` array so the owner validates
+project membership. Explicit relationship labels are `source-evidence`,
+`inference`, `proposal` or `fiction`. They are author classifications, not an
+independent fact check, literary acceptance or canon promotion. Typed ID arrays
+and plain links receive the weaker **Record association** label. If an explicit
+relationship already joins the same pair, these generic references do not add a
+duplicate. Legacy narrative/registry `relationships` fields without the graph
+`targetId` contract remain ordinary dossier metadata; they are not reinterpreted.
+Unresolved or malformed graph references are visibly counted rather than guessed.
+Source excerpts and locators are escaped inert text; the browser neither fetches
+external material nor reads paths from metadata.
+
+The shared compact Foundry projection exposes these map fields with the existing
+10,000 serialized-character limit per field. Longer content stays in full record
+detail. `mapMetadataOmitted` names oversized map fields, and the UI warns that the
+map is incomplete and links the affected records. Keep relationship arrays small
+and put extended analysis in `content`. No new table, mutation route or graph
+shadow store exists. API/CLI packages, current projection and record detail share
+the same append-only writer, recovery and human-edit guards.
+
+Focused synthetic verification covers incoming links, explicit/association
+separation, group isolation, legacy dossiers, inert hostile text, visible
+omissions, bounded lists, selected-record retention, discussion targets and
+unsaved revision digests. These checks do not validate the author's interpretation
+of a source conversation.
 
 ### Kindle / EPUB download
 

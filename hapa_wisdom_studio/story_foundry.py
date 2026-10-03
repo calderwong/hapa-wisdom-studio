@@ -400,8 +400,16 @@ class StoryFoundry:
         def compact(r):
             result = {k: v for k, v in r.items() if k not in {"content", "fields"}}
             result["fields"] = {k: v for k, v in r["fields"].items()
-                                if k in {"act", "pov", "songIds", "conceptIds", "characterIds", "loreIds", "prerequisites", "summary", "nextAction"}
+                                if k in {"act", "pov", "songIds", "conceptIds", "characterIds", "loreIds", "prerequisites", "summary", "nextAction",
+                                         "graphGroup", "kind", "truthLabel", "chapterIds", "sourceIds", "relationships"}
+                                and (k != "relationships" or r["fields"].get("graphGroup")
+                                     or isinstance(v, list) and any(isinstance(e, dict) and "targetId" in e for e in v))
                                 and len(json_dump(v)) <= 10000}
+            map_fields = {"graphGroup", "kind", "truthLabel", "conceptIds", "songIds", "characterIds", "chapterIds", "sourceIds", "loreIds", "relationships"}
+            omitted = sorted(k for k in r["fields"] if k in map_fields and len(json_dump(r["fields"][k])) > 10000
+                             and (k != "relationships" or r["fields"].get("graphGroup")))
+            if omitted:
+                result["mapMetadataOmitted"] = omitted
             return result
         open_questions = [r["id"] for r in items if r["type"] == "question" and (not model["answers"].get(r["id"]) or model["answers"][r["id"]][-1].get("questionRecordDigest") != r["recordDigest"])]
         completion = self._completion_status(model["completions"][-1], project_id, model["packages"][-1]["title"], items) if model["completions"] else None
