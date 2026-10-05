@@ -578,6 +578,8 @@ class StoryContinuity:
             if not visible(r, cut): continue
             safe = reader_safe_record(r, visible_typed_ids) if cut is not None else r
             item = {key: copy.deepcopy(value) for key, value in safe.items() if key != "content"}
+            if kind(r) == "continuity-wiki":
+                item["searchText"] = safe["content"]
             # Edition membership and references can reveal future titles via IDs;
             # reader views retain only chapter positions up to the selected cut.
             if cut is not None and kind(r) == "continuity-edition":

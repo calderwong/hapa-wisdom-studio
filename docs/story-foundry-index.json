@@ -11,6 +11,11 @@
       "slug": "hapa-wisdom-studio-kindle-delivery-v1",
       "title": "Hapa Wisdom Studio Kindle delivery: scoped outbox, transport and recovery contract",
       "path": "docs/KINDLE_DELIVERY.md"
+    },
+    {
+      "slug": "hapa-wisdom-studio-write-time-knowledge-v1",
+      "title": "Writing with current story knowledge: source-linked transactions and review boundaries",
+      "path": "docs/WRITE_TIME_KNOWLEDGE.md"
     }
   ]
 }

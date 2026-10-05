@@ -28,6 +28,13 @@ class ContinuityHttpTests(unittest.TestCase):
             self.assertEqual('application/x-ndjson',response.headers.get_content_type());raw=response.read().decode();self.assertIn('no-store',response.headers['Cache-Control']);self.assertIn('attachment',response.headers['Content-Disposition'])
         self.assertEqual(2,len([json.loads(line) for line in raw.splitlines()]));self.assertEqual(before,self.store.events(self.project))
 
+    def test_writing_packet_authenticated_closed_and_readonly(self):
+        self.seed();path=self.root+'/continuity/writing-packet?editionId=edition&chapterId=ch-1';before=self.store.events(self.project)
+        self.assertEqual(401,self.request(path,headers={})[0])
+        status,packet,_=self.request(path);self.assertEqual(200,status,packet)
+        self.assertEqual('author-only-not-a-character-packet',packet['perspective']);self.assertFalse(packet['coverage']['truncated'])
+        self.assertEqual(400,self.request(path+'&unexpected=yes')[0]);self.assertEqual(before,self.store.events(self.project))
+
     def test_browser_csrf_and_derived_actor_on_same_owner_writer(self):
         self.seed();path=self.root+'/continuity'
         first={'Origin':self.base,'Sec-Fetch-Site':'same-origin','X-Hapa-Intent':'first-party-session'}

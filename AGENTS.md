@@ -153,3 +153,15 @@ evidence. Never substitute a filled template for a performed literary review.
 Use the owner validator/replay and current human discussion. Explicit tracked
 edition gates apply only to their declared books; do not silently opt in or
 retcon an earlier draft. No recurring chat job or background writer is implied.
+
+
+### Write-time knowledge transactions
+
+Read `docs/WRITE_TIME_KNOWLEDGE.md` before a new tracked writing pass. Retrieve
+current owner state, record all relied-on construction changes and coverage at
+scene/chapter boundaries, append one coherent package, verify readback, then
+retrieve the updated basis before dependent continuation. Explicit prospective
+policies enforce exact input pins and transaction coverage; legacy chapters are
+not retroactively certified. Pending semantic repairs remain proposals. Never
+forge a human review, promote canon, bind a fictional portrayal by display name,
+or treat an outbox entry as delivered. Preserve active Writer browser drafts.

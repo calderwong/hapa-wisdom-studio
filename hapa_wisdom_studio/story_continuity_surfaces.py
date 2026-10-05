@@ -34,6 +34,13 @@ def get_continuity(db, project, tail, query):
         if not tail: return store.projection(project, **args)
         if tail[0] == "records": return store.detail(project, tail[1], **args)
         return store.export(project, format=opts.get("format", "json"), **args)
+    if tail == ["writing-packet"]:
+        from .story_writing import StoryWriting
+        opts = options(query, base | {"chapterId", "recordIds", "branchId"})
+        if not {"editionId", "chapterId"} <= set(opts): raise FoundryError("Writing packet needs editionId and chapterId")
+        return StoryWriting(db).packet(project, opts["editionId"], opts["chapterId"],
+            record_ids=opts.get("recordIds", "").split(",") if opts.get("recordIds") else [],
+            as_of=opts.get("asOfSequence"), cut=reader_cut(opts), branch_id=opts.get("branchId", "draft-main"))
     if tail == ["state"]:
         opts = options(query, base | {"characterId", "cut", "sequence"})
         if not {"editionId", "characterId"} <= set(opts): raise FoundryError("State needs editionId and characterId")

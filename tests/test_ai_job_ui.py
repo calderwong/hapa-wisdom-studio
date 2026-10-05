@@ -22,6 +22,8 @@ class DurableAIJobUITests(unittest.TestCase):
             self.html,
             re.compile(
                 r'<script src="/app\.js(?:\?[^"<>]+)?" defer></script>\s*'
+                # Foundry is an additive owner surface between app and jobs.
+                r'(?:<script src="/story-foundry\.js(?:\?[^"<>]+)?" defer></script>\s*)?'
                 r'<script src="/ai-jobs\.js" defer></script>'
             ),
         )

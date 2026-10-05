@@ -1,0 +1,715 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.write-time-knowledge.v1",
+  "title": "Write-time knowledge payload; used inside native plan record fields.writing",
+  "description": "Runtime additionally enforces owner scope, CAS, exact evidence, dependency freshness, atomic chapter/knowledge packages and authenticated human semantic disposition. No canon or accepted manuscript authority.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/policy"
+    },
+    {
+      "$ref": "#/$defs/proposal"
+    },
+    {
+      "$ref": "#/$defs/transaction"
+    }
+  ],
+  "$defs": {
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "hapa.write-time-knowledge.v1"
+        },
+        "editionId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+        },
+        "branchId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+        },
+        "mode": {
+          "const": "prospective-required"
+        },
+        "activationChapterDigests": {
+          "type": "object",
+          "maxProperties": 2000,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "editionId",
+        "branchId",
+        "mode",
+        "activationChapterDigests",
+        "reason"
+      ]
+    },
+    "proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "hapa.write-time-knowledge.v1"
+        },
+        "editionId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+        },
+        "branchId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+        },
+        "reviewStatus": {
+          "enum": [
+            "pending",
+            "accepted-draft",
+            "rejected"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "recordId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+              },
+              "expectedDigest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "proposedRecord": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "recordId",
+              "expectedDigest",
+              "proposedRecord"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 200
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "recordId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+              },
+              "contentDigest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "recordId",
+              "contentDigest",
+              "quote"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "sourcePins": {
+          "type": "object",
+          "maxProperties": 2000,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "requiredForContinuation": {
+          "type": "boolean"
+        },
+        "provenance": {
+          "type": "object",
+          "minProperties": 1
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "editionId",
+        "branchId",
+        "reviewStatus",
+        "reason",
+        "targets",
+        "evidence",
+        "sourcePins",
+        "requiredForContinuation",
+        "provenance"
+      ]
+    },
+    "transaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "hapa.write-time-knowledge.v1"
+        },
+        "editionId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+        },
+        "branchId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+        },
+        "chapterId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+        },
+        "chapterDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "checkpointIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+          },
+          "minItems": 1,
+          "maxItems": 2000
+        },
+        "inputPins": {
+          "type": "object",
+          "maxProperties": 2000,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "changes": {
+          "type": "object",
+          "maxProperties": 2000,
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "characters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "disposition": {
+                  "enum": [
+                    "unchanged",
+                    "recorded",
+                    "proposed",
+                    "unknown"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "recordIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+                  },
+                  "minItems": 0,
+                  "maxItems": 2000
+                }
+              },
+              "required": [
+                "disposition",
+                "reason",
+                "recordIds"
+              ]
+            },
+            "scenes": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "disposition": {
+                  "enum": [
+                    "unchanged",
+                    "recorded",
+                    "proposed",
+                    "unknown"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "recordIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+                  },
+                  "minItems": 0,
+                  "maxItems": 2000
+                }
+              },
+              "required": [
+                "disposition",
+                "reason",
+                "recordIds"
+              ]
+            },
+            "events": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "disposition": {
+                  "enum": [
+                    "unchanged",
+                    "recorded",
+                    "proposed",
+                    "unknown"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "recordIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+                  },
+                  "minItems": 0,
+                  "maxItems": 2000
+                }
+              },
+              "required": [
+                "disposition",
+                "reason",
+                "recordIds"
+              ]
+            },
+            "plots": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "disposition": {
+                  "enum": [
+                    "unchanged",
+                    "recorded",
+                    "proposed",
+                    "unknown"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "recordIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+                  },
+                  "minItems": 0,
+                  "maxItems": 2000
+                }
+              },
+              "required": [
+                "disposition",
+                "reason",
+                "recordIds"
+              ]
+            },
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "disposition": {
+                  "enum": [
+                    "unchanged",
+                    "recorded",
+                    "proposed",
+                    "unknown"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "recordIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+                  },
+                  "minItems": 0,
+                  "maxItems": 2000
+                }
+              },
+              "required": [
+                "disposition",
+                "reason",
+                "recordIds"
+              ]
+            },
+            "locations": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "disposition": {
+                  "enum": [
+                    "unchanged",
+                    "recorded",
+                    "proposed",
+                    "unknown"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "recordIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+                  },
+                  "minItems": 0,
+                  "maxItems": 2000
+                }
+              },
+              "required": [
+                "disposition",
+                "reason",
+                "recordIds"
+              ]
+            },
+            "relationships": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "disposition": {
+                  "enum": [
+                    "unchanged",
+                    "recorded",
+                    "proposed",
+                    "unknown"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "recordIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+                  },
+                  "minItems": 0,
+                  "maxItems": 2000
+                }
+              },
+              "required": [
+                "disposition",
+                "reason",
+                "recordIds"
+              ]
+            },
+            "knowledge": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "disposition": {
+                  "enum": [
+                    "unchanged",
+                    "recorded",
+                    "proposed",
+                    "unknown"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "recordIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+                  },
+                  "minItems": 0,
+                  "maxItems": 2000
+                }
+              },
+              "required": [
+                "disposition",
+                "reason",
+                "recordIds"
+              ]
+            },
+            "mechanics": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "disposition": {
+                  "enum": [
+                    "unchanged",
+                    "recorded",
+                    "proposed",
+                    "unknown"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "recordIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+                  },
+                  "minItems": 0,
+                  "maxItems": 2000
+                }
+              },
+              "required": [
+                "disposition",
+                "reason",
+                "recordIds"
+              ]
+            },
+            "chronology": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "disposition": {
+                  "enum": [
+                    "unchanged",
+                    "recorded",
+                    "proposed",
+                    "unknown"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "recordIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+                  },
+                  "minItems": 0,
+                  "maxItems": 2000
+                }
+              },
+              "required": [
+                "disposition",
+                "reason",
+                "recordIds"
+              ]
+            },
+            "sources": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "disposition": {
+                  "enum": [
+                    "unchanged",
+                    "recorded",
+                    "proposed",
+                    "unknown"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "recordIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+                  },
+                  "minItems": 0,
+                  "maxItems": 2000
+                }
+              },
+              "required": [
+                "disposition",
+                "reason",
+                "recordIds"
+              ]
+            },
+            "memory": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "disposition": {
+                  "enum": [
+                    "unchanged",
+                    "recorded",
+                    "proposed",
+                    "unknown"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "recordIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+                  },
+                  "minItems": 0,
+                  "maxItems": 2000
+                }
+              },
+              "required": [
+                "disposition",
+                "reason",
+                "recordIds"
+              ]
+            }
+          },
+          "required": [
+            "characters",
+            "scenes",
+            "events",
+            "plots",
+            "items",
+            "locations",
+            "relationships",
+            "knowledge",
+            "mechanics",
+            "chronology",
+            "sources",
+            "memory"
+          ]
+        },
+        "proposalIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+          },
+          "minItems": 0,
+          "maxItems": 2000
+        },
+        "status": {
+          "enum": [
+            "ready",
+            "blocked"
+          ]
+        },
+        "review": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "actorLabel": {
+              "type": "string",
+              "minLength": 1
+            },
+            "disposition": {
+              "enum": [
+                "draft-checked",
+                "needs-review"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "actorLabel",
+            "disposition",
+            "reason"
+          ]
+        },
+        "outbox": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "owner": {
+                "type": "string",
+                "minLength": 1
+              },
+              "recordIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+                },
+                "minItems": 0,
+                "maxItems": 2000
+              },
+              "status": {
+                "const": "pending"
+              },
+              "idempotencyKey": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+              }
+            },
+            "required": [
+              "owner",
+              "recordIds",
+              "status",
+              "idempotencyKey"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "editionId",
+        "branchId",
+        "chapterId",
+        "chapterDigest",
+        "checkpointIds",
+        "inputPins",
+        "changes",
+        "coverage",
+        "proposalIds",
+        "status",
+        "review",
+        "outbox"
+      ]
+    }
+  }
+}

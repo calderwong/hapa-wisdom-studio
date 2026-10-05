@@ -1449,3 +1449,11 @@ references. Reader cuts and saved editorial history are distinct. New tracked
 editions can opt into scene/review completion gates; rehearsal examples and
 legacy drafts remain separate. See [the contract, limitations and writer
 workflow](docs/STORY_CONTINUITY.md).
+
+
+### Write-time knowledge
+
+[Write-time knowledge](docs/WRITE_TIME_KNOWLEDGE.md) adds explicit prospective
+chapter/knowledge transactions and proposal-aware author context retrieval to
+Story Foundry. It preserves earlier drafts and human/canon boundaries; the owner
+protocol lists implemented validation, API/CLI/UI routes and pending automation.

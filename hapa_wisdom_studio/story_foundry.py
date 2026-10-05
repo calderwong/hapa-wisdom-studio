@@ -328,6 +328,10 @@ class StoryFoundry:
         validate_updates(self.db, current, merged, updates,
                          data["package"].get("expectedRecordDigests", {}) if kind == "package-imported"
                          else {data["record"]["id"]: data["expectedRecordDigest"]})
+        from .story_writing import validate_updates as validate_writing_updates
+        validate_writing_updates(current, merged, updates,
+                                 data["package"].get("expectedRecordDigests", {}) if kind == "package-imported"
+                                 else {data["record"]["id"]: data["expectedRecordDigest"]}, actor)
         chapters = [r for r in merged.values() if r["type"] == "chapter"]
         if len({c["order"] for c in chapters}) != len(chapters):
             raise FoundryError("Chapter order must be unique")

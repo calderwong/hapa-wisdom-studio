@@ -80,8 +80,8 @@ class WebAccessibilityTests(unittest.TestCase):
     def test_views_and_navigation_publish_their_relationship_and_hidden_state(self) -> None:
         nav_buttons = [attrs for tag, attrs, _ in self.parser.elements if tag == "button" and "nav-item" in str(attrs.get("class", "")).split()]
         views = [(attrs.get("id"), attrs) for tag, attrs, _ in self.parser.elements if tag == "section" and "view" in str(attrs.get("class", "")).split()]
-        self.assertEqual(12, len(nav_buttons))
-        self.assertEqual(12, len(views))
+        self.assertEqual(13, len(nav_buttons))
+        self.assertEqual(13, len(views))
         controlled = {attrs.get("aria-controls") for attrs in nav_buttons}
         self.assertEqual({identifier for identifier, _ in views}, controlled)
         for attrs in nav_buttons:

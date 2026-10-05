@@ -19,7 +19,7 @@ def main(argv=None):
     parser.add_argument("--db", default=str(default_db_path()))
     parser.add_argument("--dry-run", action="store_true")
     subs = parser.add_subparsers(dest="operation", required=True)
-    for name in ["import", "append", "list", "show", "replay", "export", "epub", "resume", "completion-template", "complete", "continuity", "continuity-show", "continuity-state", "continuity-export", "continuity-review-template", "continuity-validate"]:
+    for name in ["import", "append", "list", "show", "replay", "export", "epub", "resume", "completion-template", "complete", "continuity", "continuity-show", "continuity-state", "continuity-export", "continuity-review-template", "continuity-validate", "continuity-writing-packet"]:
         op = subs.add_parser(name)
         op.add_argument("--project", required=True)
         if name in {"import", "append", "complete", "continuity-validate"}:
@@ -29,7 +29,7 @@ def main(argv=None):
         if name in {"show", "continuity-show"}:
             op.add_argument("--record", required=True)
         if name.startswith("continuity"):
-            for flag in ("edition", "as-of-sequence", "book", "chapter", "scene", "character", "cut", "sequence", "format"):
+            for flag in ("edition", "as-of-sequence", "book", "chapter", "scene", "character", "cut", "sequence", "format", "chapter-id", "record-ids", "branch-id"):
                 op.add_argument("--" + flag)
         if name == "epub":
             op.add_argument("--output", required=True, help="New EPUB path; existing files are never overwritten")
@@ -51,7 +51,7 @@ def main(argv=None):
                         packet = json.loads(Path(args.file).read_text())
                         result = StoryContinuity(db).validate(args.project, packet if isinstance(packet, list) else packet["records"])
                     else:
-                        query = {target: [getattr(args, source)] for source, target in [("edition", "editionId"), ("as_of_sequence", "asOfSequence"), ("book", "book"), ("chapter", "chapter"), ("scene", "scene"), ("character", "characterId"), ("cut", "cut"), ("sequence", "sequence"), ("format", "format")] if getattr(args, source) is not None}
+                        query = {target: [getattr(args, source)] for source, target in [("edition", "editionId"), ("as_of_sequence", "asOfSequence"), ("book", "book"), ("chapter", "chapter"), ("scene", "scene"), ("character", "characterId"), ("cut", "cut"), ("sequence", "sequence"), ("format", "format"), ("chapter_id", "chapterId"), ("record_ids", "recordIds"), ("branch_id", "branchId")] if getattr(args, source) is not None}
                         route = [] if args.operation == "continuity" else ["records", args.record] if args.operation == "continuity-show" else [args.operation.removeprefix("continuity-")]
                         result = get_continuity(db, args.project, route, query)
                         if isinstance(result, JsonlExport):

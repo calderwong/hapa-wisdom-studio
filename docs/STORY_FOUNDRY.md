@@ -420,3 +420,13 @@ can require current scene checkpoints and book reviews before completion;
 rehearsal and legacy work are not silently opted in. See
 [Story continuity](STORY_CONTINUITY.md) for schemas, UI/API/CLI queries,
 disclosure boundaries, process limits and writer duties.
+
+
+## Knowledge kept current during writing
+
+Use [Write-time knowledge](WRITE_TIME_KNOWLEDGE.md) at meaningful scene/chapter
+boundaries. Explicit prospective policies require changed prose and its knowledge
+transaction in one package; blocked saves remain recoverable and cannot claim
+readiness. Exact retries deduplicate; pending semantic proposals remain distinct
+from applied state, shared review and canon. Author packets surface source drift
+and pending reliance before the next writing step.

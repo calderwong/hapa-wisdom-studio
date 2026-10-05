@@ -181,3 +181,14 @@ transport participates. Core replay creates no child processes. HTTP fixtures
 bound and clean up their loopback serving threads. Native-seed checks use a
 consistent private database copy before live owner import. Contract validity
 and local verification do not establish Hapa-wide canon or publication.
+
+
+## Write-time knowledge gate
+
+[Write-time knowledge](WRITE_TIME_KNOWLEDGE.md) makes the existing stewardship
+loop prospective and executable. The same Foundry atomic package can bind prose,
+scene checkpoints, dependency/change digests, domain coverage and review status.
+Pending proposals do not alter state replay. The new authenticated author packet
+route is `GET /continuity/writing-packet`; the CLI is
+`continuity-writing-packet --edition EDITION --chapter-id CHAPTER --project PROJECT`.
+Full API parameters, claims and remaining work are in the owner protocol.

@@ -1482,7 +1482,20 @@
     "automaticExtraction": false,
     "generalClockConversion": false,
     "canonMutationAllowed": false,
-    "backgroundWorkerStarted": false
+    "backgroundWorkerStarted": false,
+    "writeTimeKnowledge": {
+      "schemaVersion": "hapa.write-time-knowledge.v1",
+      "stage": "local-prototype",
+      "owner": "hapa-wisdom-studio",
+      "documentation": "docs/WRITE_TIME_KNOWLEDGE.md",
+      "schema": "schemas/write-time-knowledge.schema.json",
+      "authorPacketRoute": "/v1/projects/{projectId}/story-foundry/continuity/writing-packet",
+      "cli": "continuity-writing-packet",
+      "activation": "explicit prospective edition policy",
+      "semanticRepair": "pending proposals; authenticated human review before target application",
+      "canonPromotion": false,
+      "crossOwnerDelivery": "pending outbox only; explicit owner operation required"
+    }
   },
   "coordination": {
     "kanbanProjectId": "hapa-app-hapa-wisdom-studio",
