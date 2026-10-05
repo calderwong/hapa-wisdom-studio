@@ -430,3 +430,10 @@ transaction in one package; blocked saves remain recoverable and cannot claim
 readiness. Exact retries deduplicate; pending semantic proposals remain distinct
 from applied state, shared review and canon. Author packets surface source drift
 and pending reliance before the next writing step.
+
+
+The explicit [writing discovery delivery](WRITING_DISCOVERY_DELIVERY.md) wrapper
+adds an exact consumed-packet/tail guard before the coherent source append, then
+attempts only named saved outboxes through the existing scoped owner catalog.
+Source commit and destination acknowledgement have separate receipts. It adds
+no background generator, daemon, canon promotion or credential bridge.

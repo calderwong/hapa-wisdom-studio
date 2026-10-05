@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hapa.writing-discovery-delivery.v1",
+  "title": "Explicit writing commit or exact saved-outbox delivery request",
+  "description": "Owner runtime additionally validates exact packet, transaction, source pins, group approval and combined 32-record budget. No browser-selected filesystem or executable fields.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "commitId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+        },
+        "basis": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "editionId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+            },
+            "chapterId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+            },
+            "branchId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+            },
+            "asOfSequence": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "packetDigest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "recordIds": {
+              "type": "array",
+              "maxItems": 2000,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+              }
+            },
+            "readerCut": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "editionId",
+            "chapterId",
+            "branchId",
+            "asOfSequence",
+            "packetDigest",
+            "recordIds",
+            "readerCut"
+          ]
+        },
+        "commands": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "package-imported"
+              }
+            },
+            "required": [
+              "kind",
+              "schemaVersion",
+              "idempotencyKey",
+              "data"
+            ]
+          }
+        },
+        "deliveries": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "transactionId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+              },
+              "outboxId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+              },
+              "transactionDigest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "requestId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+              }
+            },
+            "required": [
+              "transactionId",
+              "outboxId",
+              "transactionDigest",
+              "requestId"
+            ]
+          }
+        }
+      },
+      "required": [
+        "commitId",
+        "basis",
+        "commands",
+        "deliveries"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "transactionId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+        },
+        "outboxId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+        },
+        "transactionDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+        }
+      },
+      "required": [
+        "transactionId",
+        "outboxId",
+        "transactionDigest",
+        "requestId"
+      ]
+    }
+  ]
+}

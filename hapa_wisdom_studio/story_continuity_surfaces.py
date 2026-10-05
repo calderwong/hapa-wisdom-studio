@@ -28,6 +28,12 @@ def reader_cut(opts):
 def get_continuity(db, project, tail, query):
     store = StoryContinuity(db)
     base = {"editionId", "asOfSequence", "book", "chapter", "scene"}
+    if tail == ["writing-delivery"]:
+        from .story_writing_delivery import WritingDelivery
+        opts = options(query, {"transactionId", "outboxId", "verifyDestination"})
+        if not {"transactionId", "outboxId"} <= set(opts) or opts.get("verifyDestination", "false") not in {"true", "false"}:
+            raise FoundryError("Delivery status needs transactionId, outboxId and an optional true/false verification flag")
+        return WritingDelivery(db).status(project, opts["transactionId"], opts["outboxId"], opts.get("verifyDestination") == "true")
     if not tail or tail == ["export"] or len(tail) == 2 and tail[0] == "records":
         opts = options(query, base | ({"format"} if tail == ["export"] else set()))
         args = dict(edition_id=opts.get("editionId"), as_of=opts.get("asOfSequence"), cut=reader_cut(opts))
@@ -59,6 +65,10 @@ def get_continuity(db, project, tail, query):
 
 def post_continuity(db, project, tail, query, body, browser_session=False):
     if query: raise FoundryError("Continuity mutations accept no query fields")
+    if tail in (["writing-commit"], ["writing-delivery"]):
+        from .story_writing_delivery import WritingDelivery
+        delivery = WritingDelivery(db)
+        return delivery.commit(project, body) if tail == ["writing-commit"] else delivery.deliver(project, body)
     if tail == ["validate"]:
         fields(body, {"records"})
         return StoryContinuity(db).validate(project, body["records"])

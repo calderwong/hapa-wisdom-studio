@@ -47,7 +47,7 @@ The minimum per-scene record therefore binds: a unique transaction identity; pro
 | Relationship, promise or allegiance | Directed participants, prior/new status, scope and evidence; mutuality must be demonstrated or explicitly proposed. |
 | Item/resource | Stable item identity, holder/custodian, physical location, quantity, state/condition and transfer event. Record removal from the old holder and addition to the new holder coherently. Unknown location is not possession. Copies require explicit separate identity/lineage. |
 | Place, mechanic, skill, faction or consequential name | Versioned definition, limits/costs, current local state and relevant demonstrations. Do not infer XP, level, healing or replenishment from silence. |
-| Condition or temporary constraint | Entry evidence and exit/superseding event. Expire obsolete restrictions explicitly; new positive state does not automatically erase an old condition. |
+| Condition or temporary constraint | Entry evidence and exit/superseding event. Close each restriction’s applicability at its evidenced transition; preserve its earlier truth. A new positive state does not automatically close another condition. |
 | Source, song or reference | Source owner, exact ID/revision/digest and inspected passage. Echo inspiration or pinned lyrics do not automatically become fictional character knowledge. |
 
 Current character-state replay is not a general item/place state engine. Until typed non-character state is implemented, record item/place changes as source-linked typed Wiki/event proposals and flag them in the packet as declared, not mechanically replayed. Do not pretend an item is a character to pass a validator.
@@ -105,8 +105,8 @@ it inside the existing append transaction; no second ledger is introduced.
 | Author retrieval | `GET /v1/projects/PROJECT/story-foundry/continuity/writing-packet?editionId=EDITION&chapterId=CHAPTER` or `continuity-writing-packet --project PROJECT --edition EDITION --chapter-id CHAPTER`. Optional `recordIds`/`--record-ids` is a comma-separated explicit list; `branchId`/`--branch-id` defaults to `draft-main`. Existing as-of and reader coordinates are supported. |
 | Human retrieval | A chapter's **Prepare writing context** button downloads the same source-linked author packet and displays pending/stale blockers. It preserves unsaved forms. This is author material; reader coordinates constrain state only, not the full author reference records. |
 | Search | Continuity Wiki filtering includes full disclosure-safe page bodies as well as title/summary/type. Selected records and unsaved forms remain in place. |
-| Cross-owner delivery | An optional transaction outbox records explicit pending owner/record IDs/idempotency keys. Version 1 does not send or acknowledge delivery. Existing scoped owner index CLI remains a separate explicit step. |
-| Remaining work | Rich semantic decision UI, partial/provisional proposal acceptance, automatic outbox draining/acknowledgements, typed item/place replay, integrated Writer packet consumption and verified read receipts remain pending. |
+| Cross-owner delivery | An optional transaction outbox records explicit pending owner/record IDs/idempotency keys. The explicit writing-commit route performs bounded post-commit delivery through the existing scoped owner catalog, preserving durable acknowledgements/failures and source freshness; see [delivery contract](WRITING_DISCOVERY_DELIVERY.md). Generic imports can leave an outbox pending; no daemon drains it. |
+| Remaining work | Rich semantic decision UI, partial/provisional proposal acceptance, typed item/place replay and general local-clock querying remain pending. Writer desktop consumption is a separately verified client integration. There is no background outbox drainer. |
 
 Packet output includes owner tail, record pins, packet digest, exact chapter and
 linked records, state, relevant discussion, proposals, blockers, full included/
@@ -120,3 +120,14 @@ Safe migration: append policies and source-linked repair proposals, preserve the
 old snapshot and current prose, review the semantic proposals, then begin the
 next writing pass. Do not backdate or manufacture compliance receipts for the
 first drafts. A pending same-self baseline is deliberately not `forkOf`.
+
+
+## Temporal validity, not one timeless final state
+
+An endpoint projection is only the state at that cut. Captivity, uncertainty, reunion and later knowledge can all be correct at different story times. A remove/set delta closes or changes applicability from its supported event onward; historical events and earlier-cut retrieval remain intact. Contradictions mean incompatible assertions that apply to the same entity, story interval, edition/branch and perspective. Mere chronological difference is not a contradiction. Narrator knowledge never automatically updates every participant.
+
+Keep four selectors distinct: edition/editorial branch, saved editorial `asOfSequence`, reader book/chapter/scene, and a character’s subjective experience sequence. The current state endpoint supports the two latter cuts separately. Event coordinates retain local clock/frame labels and uncertainty, but arbitrary local-clock/world-time queries are not implemented. Do not turn chapter order into a universal clock or claim the branchId author-packet filter creates a separate state universe; state branches require their own edition/portrayal/event identity.
+
+A transition known only between two scenes records the interval and unknown precise instant. “First verified at chapter 31” is not “certainly happened exactly at the chapter boundary.” A historical sent message is not a present physical resource; preserve the act and its source time without asserting current possession/access. A former unknown can remain a historical experience while later source-linked learning changes the current claim.
+
+Interdependent pending proposals may declare `provenance.reviewGroupIds`. Human acceptance must append every exact proposal in that group and its combined target revisions atomically. Individual approval that would leave an unclosed interval or incompatible shared event target is rejected. Pending proposals never alter reader or subjective replay.

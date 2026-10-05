@@ -165,3 +165,13 @@ policies enforce exact input pins and transaction coverage; legacy chapters are
 not retroactively certified. Pending semantic repairs remain proposals. Never
 forge a human review, promote canon, bind a fictional portrayal by display name,
 or treat an outbox entry as delivered. Preserve active Writer browser drafts.
+
+
+For explicit post-commit discovery delivery, read
+`docs/WRITING_DISCOVERY_DELIVERY.md`. Preserve exact consumed-packet and source
+revision bindings, distinguish source commit from destination acknowledgement,
+and inspect pending/failed/stale receipts before dependent continuation. Never
+accept temporal repair proposals separately when they declare a review group.
+Earlier states remain true at their supported story times; ending an interval
+does not delete history. Do not claim general local-clock queries or native
+Avatar bindings from this route.

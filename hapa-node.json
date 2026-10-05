@@ -1494,7 +1494,12 @@
       "activation": "explicit prospective edition policy",
       "semanticRepair": "pending proposals; authenticated human review before target application",
       "canonPromotion": false,
-      "crossOwnerDelivery": "pending outbox only; explicit owner operation required"
+      "crossOwnerDelivery": "Explicit bounded post-commit owner catalog delivery; durable attempt receipts; no background drainer",
+      "deliveryDocumentation": "docs/WRITING_DISCOVERY_DELIVERY.md",
+      "deliverySchema": "schemas/writing-discovery-delivery.schema.json",
+      "writingCommitRoute": "/v1/projects/{projectId}/story-foundry/continuity/writing-commit",
+      "deliveryRoute": "/v1/projects/{projectId}/story-foundry/continuity/writing-delivery",
+      "temporalBoundary": "Story-time applicability, reader order and editorial revision remain distinct; general local-clock queries are not implemented"
     }
   },
   "coordination": {

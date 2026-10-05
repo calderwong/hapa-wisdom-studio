@@ -11,7 +11,7 @@ from .db import Database, default_db_path
 from .story_foundry import StoryFoundry, FoundryError, command, text_digest
 from .story_foundry_epub import export_epub
 from .story_continuity import StoryContinuity, JsonlExport
-from .story_continuity_surfaces import get_continuity
+from .story_continuity_surfaces import get_continuity, post_continuity
 
 
 def main(argv=None):
@@ -19,17 +19,17 @@ def main(argv=None):
     parser.add_argument("--db", default=str(default_db_path()))
     parser.add_argument("--dry-run", action="store_true")
     subs = parser.add_subparsers(dest="operation", required=True)
-    for name in ["import", "append", "list", "show", "replay", "export", "epub", "resume", "completion-template", "complete", "continuity", "continuity-show", "continuity-state", "continuity-export", "continuity-review-template", "continuity-validate", "continuity-writing-packet"]:
+    for name in ["import", "append", "list", "show", "replay", "export", "epub", "resume", "completion-template", "complete", "continuity", "continuity-show", "continuity-state", "continuity-export", "continuity-review-template", "continuity-validate", "continuity-writing-packet", "continuity-writing-commit", "continuity-writing-delivery", "continuity-delivery-status"]:
         op = subs.add_parser(name)
         op.add_argument("--project", required=True)
-        if name in {"import", "append", "complete", "continuity-validate"}:
+        if name in {"import", "append", "complete", "continuity-validate", "continuity-writing-commit", "continuity-writing-delivery"}:
             op.add_argument("--file", required=True)
         if name == "import":
             op.add_argument("--actor-label", required=True)
         if name in {"show", "continuity-show"}:
             op.add_argument("--record", required=True)
         if name.startswith("continuity"):
-            for flag in ("edition", "as-of-sequence", "book", "chapter", "scene", "character", "cut", "sequence", "format", "chapter-id", "record-ids", "branch-id"):
+            for flag in ("edition", "as-of-sequence", "book", "chapter", "scene", "character", "cut", "sequence", "format", "chapter-id", "record-ids", "branch-id", "transaction-id", "outbox-id", "verify-destination"):
                 op.add_argument("--" + flag)
         if name == "epub":
             op.add_argument("--output", required=True, help="New EPUB path; existing files are never overwritten")
@@ -47,12 +47,16 @@ def main(argv=None):
             with Database(db_path) as db:
                 store = StoryFoundry(db)
                 if args.operation.startswith("continuity"):
-                    if args.operation == "continuity-validate":
+                    if args.operation in {"continuity-writing-commit", "continuity-writing-delivery"}:
+                        if args.dry_run:
+                            raise FoundryError("Dry-run delivery is refused: use an isolated configured test fixture; no destination writes were attempted")
+                        result = post_continuity(db, args.project, [args.operation.removeprefix("continuity-")], {}, json.loads(Path(args.file).read_text()))
+                    elif args.operation == "continuity-validate":
                         packet = json.loads(Path(args.file).read_text())
                         result = StoryContinuity(db).validate(args.project, packet if isinstance(packet, list) else packet["records"])
                     else:
-                        query = {target: [getattr(args, source)] for source, target in [("edition", "editionId"), ("as_of_sequence", "asOfSequence"), ("book", "book"), ("chapter", "chapter"), ("scene", "scene"), ("character", "characterId"), ("cut", "cut"), ("sequence", "sequence"), ("format", "format"), ("chapter_id", "chapterId"), ("record_ids", "recordIds"), ("branch_id", "branchId")] if getattr(args, source) is not None}
-                        route = [] if args.operation == "continuity" else ["records", args.record] if args.operation == "continuity-show" else [args.operation.removeprefix("continuity-")]
+                        query = {target: [getattr(args, source)] for source, target in [("edition", "editionId"), ("as_of_sequence", "asOfSequence"), ("book", "book"), ("chapter", "chapter"), ("scene", "scene"), ("character", "characterId"), ("cut", "cut"), ("sequence", "sequence"), ("format", "format"), ("chapter_id", "chapterId"), ("record_ids", "recordIds"), ("branch_id", "branchId"), ("transaction_id", "transactionId"), ("outbox_id", "outboxId"), ("verify_destination", "verifyDestination")] if getattr(args, source) is not None}
+                        route = [] if args.operation == "continuity" else ["records", args.record] if args.operation == "continuity-show" else ["writing-delivery"] if args.operation == "continuity-delivery-status" else [args.operation.removeprefix("continuity-")]
                         result = get_continuity(db, args.project, route, query)
                         if isinstance(result, JsonlExport):
                             print(result.content.decode("utf-8"), end="")

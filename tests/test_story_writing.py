@@ -111,5 +111,33 @@ class WritingTests(unittest.TestCase):
         self.assertEqual('Future secret phrase.',self.c.projection(self.project)['wiki'][0]['searchText'])
         self.assertNotIn('Future secret',self.c.projection(self.project,cut=(1,1,1))['wiki'][0]['searchText'])
 
+    def test_temporal_transition_preserves_before_at_after_and_editorial_revision(self):
+        from test_story_continuity import event
+        from hapa_wisdom_studio.story_continuity import replay_state
+        start=event('entry',10,1);data(start)['reader']['scene']=2
+        end=event('exit',20,1,causes=['entry']);data(end)['reader']['scene']=3
+        data(start)['deltas']=[{'characterId':'traveler','field':'conditions','op':'set','key':'captivity','expected':None,'value':'Captive at this local story interval.','reason':'Synthetic evidenced entry.','evidence':[]}]
+        data(end)['deltas']=[{'characterId':'traveler','field':'conditions','op':'remove','key':'captivity','expected':'Captive at this local story interval.','value':None,'reason':'Synthetic endpoint closes applicability, never erases earlier truth.','evidence':[]}]
+        self.store.append(self.project,[package('interval',[start,end])])
+        for cut,wanted in [((1,1,1),False),((1,1,2),True),((1,1,3),False),((1,2,1),False)]:
+            state=self.c.state(self.project,'edition','traveler',cut=cut)
+            self.assertEqual(wanted,'captivity' in state['state']['conditions']);self.assertEqual([],state['conflicts'])
+        for seq,wanted in [(9,False),(10,True),(19,True),(20,False),(21,False)]:
+            self.assertEqual(wanted,'captivity' in self.c.state(self.project,'edition','traveler',sequence=seq)['state']['conditions'])
+        old=self.current('exit');new=record({k:old[k] for k in ('id','type','title','content','status','order','fields','links')});new['content']='Later editorial annotation; same story transition.'
+        self.store.append(self.project,[command('record-revised','editorial',{'record':new,'expectedRecordDigest':record_digest(old),'reason':'Attribution correction only'})])
+        self.assertEqual(old['content'],self.c.detail(self.project,'exit',as_of=2)['record']['content'])
+        self.assertIn('captivity',self.c.state(self.project,'edition','traveler',as_of=2,cut=(1,1,2))['state']['conditions'])
+
+    def test_interdependent_proposals_require_atomic_review_group(self):
+        first=self.proposal();second=copy.deepcopy(first);second['id']='proposal-2';second['title']='Second aspect of the same temporal bundle'
+        for p in (first,second):p['fields']['writing']['provenance']['reviewGroupIds']=['proposal','proposal-2']
+        self.store.append(self.project,[package('group',[first,second])])
+        accepted=copy.deepcopy(first);accepted['fields']['writing']['reviewStatus']='accepted-draft';target=accepted['fields']['writing']['targets'][0]
+        req=package('group-one',[target['proposedRecord'],accepted]);req['data']['package']['expectedRecordDigests']={'traveler':target['expectedDigest'],'proposal':record_digest(self.current('proposal'))}
+        with self.assertRaisesRegex(FoundryError,'atomically'):self.store.append(self.project,[req],actor=HUMAN)
+        second['fields']['writing']['reviewStatus']='accepted-draft';req['data']['package']['records'].append(second);req['data']['package']['expectedRecordDigests']['proposal-2']=record_digest(self.current('proposal-2'))
+        self.store.append(self.project,[req],actor=HUMAN);self.assertEqual('A remembered blue door.',self.c.state(self.project,'edition','traveler')['state']['knowledge']['blue-door'])
+
 
 if __name__=='__main__':unittest.main()

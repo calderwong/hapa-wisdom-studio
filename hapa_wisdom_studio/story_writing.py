@@ -41,6 +41,8 @@ def validate_updates(current, merged, updates, expected, actor):
     A blocked checkpoint may save incomplete work, but may not claim readiness.
     """
     by_id = {r["id"]: r for r in updates}
+    from .story_writing_delivery import validate_receipts
+    validate_receipts(current, updates, actor)
     for r in updates:
         k = kind(r)
         if kind(current.get(r["id"], {})) in KINDS and k != kind(current[r["id"]]):
@@ -80,6 +82,11 @@ def validate_updates(current, merged, updates, expected, actor):
             if d["reviewStatus"] not in {"pending", "accepted-draft", "rejected"}: fail("Unknown proposal review status")
             if type(d["requiredForContinuation"]) is not bool: fail("Continuation requirement must be explicit")
             text(d["reason"], "proposal reason"); evidence(d["evidence"])
+            if not isinstance(d["provenance"], dict): fail("Proposal provenance must be an attributed object")
+            group = d["provenance"].get("reviewGroupIds", [])
+            if not isinstance(group, list) or len(group) > 100 or len(group) != len(set(group)): fail("Proposal review group must be a bounded unique ID list")
+            for pid in group: identifier(pid, "review group proposal")
+            if group and r["id"] not in group: fail("A review group includes the proposal itself")
             if not d["evidence"] or _evidence_issues(d["evidence"], merged, r["id"]): fail("Proposal needs exact current source evidence", "writing_evidence_stale")
             pins(d["sourcePins"], merged, "sourcePins")
             if not isinstance(d["provenance"], dict) or not d["provenance"]: fail("Proposal needs source-cut provenance")
@@ -104,6 +111,13 @@ def validate_updates(current, merged, updates, expected, actor):
                 if not old or payload(old)["reviewStatus"] != "pending": fail("Disposition must review a saved pending proposal")
                 previous = copy.deepcopy(payload(old)); previous["reviewStatus"] = d["reviewStatus"]
                 if previous != d: fail("Review the exact saved proposal; revisions require a new pending proposal first")
+                group = d["provenance"].get("reviewGroupIds", [])
+                if d["reviewStatus"] == "accepted-draft" and group:
+                    if not isinstance(group, list) or r["id"] not in group or len(group) != len(set(group)): fail("Review group must enumerate unique saved proposal IDs including itself")
+                    for pid in group:
+                        peer = by_id.get(pid)
+                        if not peer or kind(peer) != "writing-knowledge-proposal" or payload(peer)["reviewStatus"] != "accepted-draft" or payload(peer)["provenance"].get("reviewGroupIds") != group:
+                            fail("Review this interdependent temporal proposal group atomically", "writing_review_group_required")
             elif old and payload(old)["reviewStatus"] != "pending": fail("Resolved proposals cannot silently reopen")
         else:
             identifier(d["chapterId"], "chapterId")
@@ -143,6 +157,12 @@ def validate_updates(current, merged, updates, expected, actor):
                         if relevant and payload(live)["reviewStatus"] == "pending": fail("Resolve relied-on pending knowledge before dependent continuation", "writing_pending_dependency")
                     if kind(dependency) == "writing-transaction" and payload(dependency)["editionId"] == d["editionId"] and payload(dependency)["branchId"] == d["branchId"] and payload(dependency)["chapterId"] in d["inputPins"] and payload(dependency)["status"] == "blocked":
                         if payload(dependency)["chapterDigest"] == record_digest(current[payload(dependency)["chapterId"]]): fail("A relied-on chapter has an incomplete writing transaction", "writing_pending_dependency")
+                    if kind(dependency) == "writing-transaction" and dependency["id"] != r["id"] and payload(dependency)["editionId"] == d["editionId"] and payload(dependency)["branchId"] == d["branchId"] and payload(dependency)["chapterId"] in d["inputPins"]:
+                        if payload(dependency)["chapterDigest"] == record_digest(current[payload(dependency)["chapterId"]]):
+                            from .story_writing_delivery import status_from_records
+                            for box in payload(dependency)["outbox"]:
+                                delivery = status_from_records("validation", merged, dependency["id"], box["idempotencyKey"])
+                                if delivery["status"] != "delivered" or not delivery["sourceFresh"]: fail("A relied-on writing delivery is incomplete or stale", "writing_pending_dependency")
             for pid in d["proposalIds"]:
                 proposal = merged.get(pid)
                 if not proposal or kind(proposal) != "writing-knowledge-proposal" or payload(proposal)["editionId"] != d["editionId"] or payload(proposal)["branchId"] != d["branchId"]: fail("Proposal belongs to a different edition/branch")
@@ -152,11 +172,17 @@ def validate_updates(current, merged, updates, expected, actor):
             if d["review"]["disposition"] not in {"draft-checked", "needs-review"}: fail("Review cannot claim shared or canon acceptance")
             if d["status"] == "ready" and d["review"]["disposition"] != "draft-checked": fail("Ready transaction requires an attributed draft check")
             if not isinstance(d["outbox"], list) or len(d["outbox"]) > 100: fail("Outbox must be a finite explicit list")
+            outbox_ids = set()
             for item in d["outbox"]:
                 fields(item, {"owner", "recordIds", "status", "idempotencyKey"})
                 text(item["owner"], "delivery owner"); identifier(item["idempotencyKey"], "outbox id")
                 if item["status"] != "pending": fail("This local checkpoint queues delivery; it cannot assert external acknowledgement")
                 if not isinstance(item["recordIds"], list) or any(i not in merged for i in item["recordIds"]): fail("Outbox target is absent")
+                if item["idempotencyKey"] in outbox_ids: fail("Outbox IDs must be unique within a transaction")
+                outbox_ids.add(item["idempotencyKey"])
+                if item["owner"] == "hapa-second-brain":
+                    if not 1 <= len(item["recordIds"]) <= 32 or len(item["recordIds"]) != len(set(item["recordIds"])): fail("Private discovery requires 1..32 unique records")
+                    if any(i not in d["changes"] or merged[i]["type"] == "chapter" for i in item["recordIds"]): fail("Private discovery contains only declared non-chapter changes")
     policies = [r for r in current.values() if kind(r) == "writing-policy"]
     for policy in policies:
         d = payload(policy); edition = merged[d["editionId"]]
@@ -213,7 +239,7 @@ class StoryWriting:
             for rid, pin in d["sourcePins"].items():
                 if rid not in records or record_digest(records[rid]) != pin: blockers.append({"code":"stale-proposal-source", "recordId":proposal["id"]})
         for state in states: blockers.extend(state["conflicts"])
-        transactions = [r for r in records.values() if kind(r) == "writing-transaction" and payload(r)["editionId"] == edition_id and payload(r)["branchId"] == branch_id and payload(r)["chapterId"] == chapter_id and payload(r)["chapterDigest"] == record_digest(chapter)]
+        transactions = [r for r in records.values() if kind(r) == "writing-transaction" and payload(r)["editionId"] == edition_id and payload(r)["branchId"] == branch_id and payload(r)["chapterId"] in chosen and payload(r)["chapterDigest"] == record_digest(records[payload(r)["chapterId"]])]
         for transaction in transactions:
             if payload(transaction)["status"] != "ready": blockers.append({"code":"incomplete-writing-transaction", "recordId":transaction["id"]})
         for transaction in transactions:
@@ -221,6 +247,15 @@ class StoryWriting:
             for rid, pin in {**d["inputPins"], **d["changes"]}.items():
                 if rid not in records or record_digest(records[rid]) != pin: blockers.append({"code":"stale-writing-basis", "recordId":transaction["id"], "dependencyId":rid})
         chosen.update(r["id"] for r in transactions)
+        from .story_writing_delivery import status_from_records
+        deliveries = []
+        for tx in transactions:
+            for outbox in payload(tx)["outbox"]:
+                delivery = status_from_records(project, records, tx["id"], outbox["idempotencyKey"])
+                deliveries.append(delivery)
+                if delivery["receipt"]: chosen.add(delivery["receipt"]["id"])
+                if delivery["status"] != "delivered" or not delivery["sourceFresh"]:
+                    blockers.append({"code":"writing-delivery-incomplete", "recordId":tx["id"], "outboxId":outbox["idempotencyKey"], "status":delivery["status"], "sourceFresh":delivery["sourceFresh"]})
         for cp in scene_rows: blockers.extend(scene_issues(cp, records))
         result = {"schemaVersion":SCHEMA, "projectId":project, "editionId":edition_id, "branchId":branch_id, "chapterId":chapter_id,
                   "perspective":"author-only-not-a-character-packet", "asOfSequence":seq,
@@ -230,6 +265,7 @@ class StoryWriting:
                   "recordPins":{rid:record_digest(records[rid]) for rid in sorted(chosen)},
                   "notes":[n for n in model["notes"] if n["recordId"] in chosen or n["recordId"] is None],
                   "answers":{rid:answers for rid,answers in model["answers"].items() if rid in chosen},
+                  "deliveries":deliveries,
                   "continuation":{"allowed":not blockers,"blockers":blockers,"coverage":"declared dependency closure; no automatic semantic completeness claim", "legacyUnattested":not bool(transactions)},
                   "coverage":{"includedRecords":len(chosen),"projectRecords":len(records),"omittedRecordIds":sorted(set(records)-chosen),"truncated":False},
                   "authority":AUTHORITY, "receipt":"prepared-not-delivered-or-read"}

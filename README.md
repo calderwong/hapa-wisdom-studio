@@ -1457,3 +1457,10 @@ workflow](docs/STORY_CONTINUITY.md).
 chapter/knowledge transactions and proposal-aware author context retrieval to
 Story Foundry. It preserves earlier drafts and human/canon boundaries; the owner
 protocol lists implemented validation, API/CLI/UI routes and pending automation.
+
+
+The [bounded discovery delivery contract](docs/WRITING_DISCOVERY_DELIVERY.md) adds
+explicit packet-bound writing commits, scoped post-commit Second Brain delivery,
+append-only attempt receipts and source/index freshness checks. It runs only on
+an explicit request; no daemon or canon promotion is implied. Historical story
+states remain valid at their own cuts; endpoint state does not replace them.

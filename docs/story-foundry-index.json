@@ -16,6 +16,11 @@
       "slug": "hapa-wisdom-studio-write-time-knowledge-v1",
       "title": "Writing with current story knowledge: source-linked transactions and review boundaries",
       "path": "docs/WRITE_TIME_KNOWLEDGE.md"
+    },
+    {
+      "slug": "hapa-wisdom-studio-writing-discovery-v1",
+      "title": "Bounded writing discovery delivery and exact packet custody",
+      "path": "docs/WRITING_DISCOVERY_DELIVERY.md"
     }
   ]
 }

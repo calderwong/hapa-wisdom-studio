@@ -97,7 +97,7 @@ def changes(package,web):
     reader=(web/'story-review.js').read_text()
     result[web/'story-review.js']=reader.replace('.nav-item:not([data-view="read-review"])\'', '.nav-item:not([data-view="read-review"]):not([data-view="story-foundry"])\'').encode()
     for name in ['story_foundry.py','story_foundry_cli.py','story_foundry_surfaces.py','story_foundry_epub.py',
-                 'story_continuity.py','story_continuity_surfaces.py','story_writing.py',
+                 'story_continuity.py','story_continuity_surfaces.py','story_writing.py','story_writing_delivery.py',
                  'kindle_delivery.py','kindle_delivery_cli.py']:
         result[package/name]=(ROOT/'hapa_wisdom_studio'/name).read_bytes()
     for name in ['story-foundry.js','story-foundry.css','story-foundry-panel.html']:
