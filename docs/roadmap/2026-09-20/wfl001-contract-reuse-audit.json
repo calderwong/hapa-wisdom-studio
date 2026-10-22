@@ -1,0 +1,632 @@
+{
+  "schemaVersion": "hapa.wisdom-flywheel.contract-reuse-audit.v1",
+  "cardId": "WFL-001",
+  "generatedAt": "2026-09-21T06:53:25Z",
+  "result": "audit-complete-live-readiness-degraded",
+  "source": {
+    "auditCheckout": ".",
+    "branch": "codex/memory-wisdom-v2-20260919",
+    "observedHead": "be1a7acea7f916d483099465467efdef2d4c00aa",
+    "desktopCheckout": "$HAPA_DESKTOP_ROOT/hapa-wisdom-studio",
+    "desktopHead": "d95c4e7bc9cbc82caec074fc85e4b67610dd4d85",
+    "packageVersion": "0.1.0",
+    "runtimeCommitExposed": false,
+    "runtimeCommitCaveat": "The live health contract exposes package version but not a build commit. A long-running process whose source worktree advanced cannot be proven byte-identical to current HEAD."
+  },
+  "liveRuntime": {
+    "studio": {
+      "endpoint": "http://127.0.0.1:8812",
+      "processStart": "2026-09-20T15:59:51-07:00",
+      "workingDirectoryMatchesAuditCheckout": true,
+      "version": "0.1.0",
+      "cards": 160,
+      "projects": 1,
+      "readiness": "degraded",
+      "providerId": "omlx-local",
+      "adapterId": "omlx-openai-compatible",
+      "modelId": "qwen38-flash-next",
+      "providerReachable": true,
+      "providerCompatible": true,
+      "providerVerified": false,
+      "reasonCode": "provider_verification_expired",
+      "avatarBindingCount": 0,
+      "blindEvaluationSessionCount": 0
+    },
+    "disposableEvaluationStudio": {
+      "endpoint": "http://127.0.0.1:8831",
+      "database": "ephemeral-evaluation-database-not-retained",
+      "authoritativeInstalledRelease": false,
+      "defaultProviderId": "ollama-local",
+      "defaultModelId": "qwen3.5:27b",
+      "reachable": false,
+      "finding": "This fixture was launched without the explicit oMLX provider configuration. It proves the legacy default remains a configuration trap, not that Ollama/Qwen 3.5 is the selected flywheel target."
+    },
+    "omlxPrimary": {
+      "endpoint": "http://127.0.0.1:8000/v1",
+      "health": "healthy",
+      "providerVersion": "0.7.0.dev2",
+      "sourceRevision": "b390b31e0c6831225fed0f24d278eb1db7fcb68b",
+      "defaultArtifact": "Jundot/Qwen3.8-Flash-Next-oQ4e-mtp",
+      "defaultModelId": "qwen38-flash-next",
+      "configuredArtifactRevision": "revision:2615fc0e976e65c2f3b55daca3a948f1cdc5b9f8",
+      "loadedModelCount": 1,
+      "advertisedQualifiedAliases": [
+        "qwen38-flash-next",
+        "qwen38-flash-next:interactive",
+        "qwen38-flash-next:coding",
+        "qwen38-flash-next:quality",
+        "qwen38-flash-next:long-context"
+      ],
+      "artifactRevisionExposedByLiveEndpoint": false
+    },
+    "plannedIsolatedOmlx": {
+      "endpoint": "http://127.0.0.1:8001/v1",
+      "reachable": false,
+      "plannedModelAlias": "qwen38-flash-next:fast",
+      "aliasAdvertisedByPrimary": false,
+      "finding": "WFL-002 must select or create a concrete isolated alias from current evidence; the old 8001/:fast assumption is not live truth."
+    },
+    "hermes": {
+      "version": "0.21.0",
+      "releaseDate": "2026.8.31",
+      "upstreamRevision": "afc3b7c6",
+      "interactiveProfile": "conviction",
+      "interactiveProfileState": "stopped",
+      "interactiveModel": "qwen38-flash-next:coding",
+      "interactiveEndpoint": "http://127.0.0.1:8000/v1",
+      "interactiveProfileDigest": "7cc930cb768eba28ba537c390b5c46885145cf13c68e45c5555dcd30f9b31389",
+      "dedicatedExperimentProfileExists": false,
+      "studioBindingExists": false
+    },
+    "otherLocalProviders": {
+      "ollama": {
+        "version": "0.34.2",
+        "installedModels": [
+          "hf.co/mradermacher/G4-MeroMero-26B-A4B-it-uncensored-heretic-i1-GGUF:Q4_K_M"
+        ],
+        "qwen35Present": false,
+        "targetForFlywheel": false
+      },
+      "lmStudio": {
+        "reachable": true,
+        "modelsObserved": [
+          "qwen/qwen3.8-27b",
+          "google/gemma-4-e4b",
+          "qwen3.8-flash-next-abliterated-mlx",
+          "qwen3.8-flash-next-mlx-oq4-mtp"
+        ],
+        "qualificationTransitive": false
+      }
+    }
+  },
+  "contractInventory": [
+    {
+      "id": "provider-runtime-and-qualification",
+      "status": "implemented-historical-live-current-readiness-degraded",
+      "source": [
+        "hapa_wisdom_studio/providers.py",
+        "hapa_wisdom_studio/provider_contract.py",
+        "hapa_wisdom_studio/provider_qualification.py"
+      ],
+      "schemas": [
+        "schemas/local-provider-capability-qualification.schema.json"
+      ],
+      "reuse": "Keep capability-specific canaries, exact provider/adapter/model versions, closed responses, expiry, and fail-closed drift checks.",
+      "gap": "Refresh live canaries and expose exact build/artifact identity; no historical receipt is current readiness."
+    },
+    {
+      "id": "hermes-avatar-executor",
+      "status": "implemented-fixture-tested-not-live-bound",
+      "source": [
+        "hapa_wisdom_studio/avatar_executor.py",
+        "hapa_wisdom_studio/avatar_council_recovery.py"
+      ],
+      "schemas": [
+        "schemas/avatar-executor-binding.schema.json",
+        "schemas/avatar-executor-job.schema.json",
+        "schemas/avatar-provider-request.schema.json",
+        "schemas/avatar-provider-response.schema.json"
+      ],
+      "reuse": "Keep explicit identity/role/profile binding, lifecycle probe, SSE/cancel events, sealed output, no fallback, and append-only recovery.",
+      "gap": "Create and attest a dedicated experiment profile; zero live Studio bindings currently exist."
+    },
+    {
+      "id": "legacy-three-seat-council",
+      "status": "implemented-tested",
+      "source": [
+        "hapa_wisdom_studio/avatar_councils.py",
+        "hapa_wisdom_studio/parallel_advocates.py"
+      ],
+      "schemas": [
+        "schemas/avatar-council.schema.json",
+        "schemas/parallel-card-advocate-council.schema.json"
+      ],
+      "reuse": "Preserve the ordered one-to-three independent-seat Council and its distinct Card/actor/profile gates.",
+      "gap": "Do not expand this schema for arbitrary-N experiment treatments; WFL-005 needs a separate versioned context-hand extension while retaining Council compatibility."
+    },
+    {
+      "id": "context-mode-and-card-protocol",
+      "status": "implemented-tested",
+      "source": [
+        "hapa_wisdom_studio/mode_orchestrator.py",
+        "hapa_wisdom_studio/card_protocol.py",
+        "hapa_wisdom_studio/card_output_contracts.py"
+      ],
+      "schemas": [
+        "schemas/context-packet.schema.json",
+        "schemas/context-packet-manifest.schema.json",
+        "schemas/mode-orchestration-run.schema.json",
+        "schemas/card-protocol-run.schema.json"
+      ],
+      "reuse": "Keep exact source/Card revisions, bounded context, output contracts, truth boundaries, and no silent apply.",
+      "gap": "Add treatment ordering, arbitrary configured N within budget, effective-prompt receipt, and explicit zero-card control without weakening existing caps."
+    },
+    {
+      "id": "durable-ai-jobs",
+      "status": "implemented-tested",
+      "source": [
+        "hapa_wisdom_studio/ai_jobs.py",
+        "hapa_wisdom_studio/ai_job_runtime.py",
+        "hapa_wisdom_studio/ai_job_handlers.py"
+      ],
+      "schemas": [
+        "schemas/ai-job.schema.json",
+        "schemas/ai-job-recovery.schema.json",
+        "schemas/ai-job-replay.schema.json"
+      ],
+      "reuse": "Reuse attempts, events, checkpoints, leases, heartbeats, cancellation requests, restart recovery, and idempotency.",
+      "gap": "Add experiment/campaign budget and selection-policy extensions, shared inference lock, and confirmed-remote-stop semantics."
+    },
+    {
+      "id": "variant-and-revision-lineage",
+      "status": "implemented-tested",
+      "source": [
+        "hapa_wisdom_studio/branch_diff.py",
+        "hapa_wisdom_studio/writer_generation.py",
+        "hapa_wisdom_studio/rewrite_variant_store.py",
+        "hapa_wisdom_studio/patch_preview.py"
+      ],
+      "schemas": [
+        "schemas/revision-branch.schema.json",
+        "schemas/revision-branch-diff.schema.json",
+        "schemas/writer-generation-variant.schema.json",
+        "schemas/rewrite-variant.schema.json"
+      ],
+      "reuse": "Reuse inert candidates, immutable roots/parents, exact changed spans, stale-head rejection, proposal edits, and compensating rollback.",
+      "gap": "Add experiment arm/replicate/treatment lineage and sibling-versus-sequential comparison semantics."
+    },
+    {
+      "id": "blind-evaluation",
+      "status": "implemented-tested-no-live-sessions",
+      "source": [
+        "hapa_wisdom_studio/blind_evaluation.py",
+        "hapa_wisdom_studio/blind_evaluation_surfaces.py"
+      ],
+      "schemas": [
+        "schemas/blind-evaluation-session.schema.json",
+        "schemas/blind-evaluation-result.schema.json",
+        "schemas/blind-evaluation-seal.schema.json"
+      ],
+      "reuse": "Reuse anonymous A/B mapping, four roles, tie/abstain, exact evidence, attributed immutable ballots, delayed reveal, and separate acceptance authority.",
+      "gap": "The shipped UI/API/CLI is human-only; add experiment-general ballots, protected-style annotations, separate model ballots, and attributable adjudication without rewriting dissent."
+    },
+    {
+      "id": "paired-card-measurement",
+      "status": "implemented-tested-no-current-live-run",
+      "source": [
+        "hapa_wisdom_studio/paired_card_measurement.py",
+        "hapa_wisdom_studio/revision_acceptance_gate.py"
+      ],
+      "schemas": [
+        "schemas/paired-card-measurement.schema.json",
+        "schemas/net-revision-value-evaluation.schema.json"
+      ],
+      "reuse": "Reuse four independent provider calls: Primary baseline/candidate plus Sentinel baseline/candidate, exact Card revisions, current canary checks, and human decision separation.",
+      "gap": "General flywheel arms/repeats and human experiment judgment are broader than this acceptance-specific four-call measurement."
+    },
+    {
+      "id": "experience-and-policy-candidates",
+      "status": "implemented-tested",
+      "source": [
+        "hapa_wisdom_studio/experience_store.py",
+        "hapa_wisdom_studio/card_governance.py",
+        "hapa_wisdom_studio/revision_acceptance_gate.py"
+      ],
+      "schemas": [
+        "schemas/card-experience-event.schema.json",
+        "schemas/card-governance-case.schema.json",
+        "schemas/net-revision-value-policy-memory-candidate.schema.json"
+      ],
+      "reuse": "Reuse append-only cases, corrections, counterevidence, replay, and human promotion boundaries.",
+      "gap": "Add eligibility links from sealed experiment/rating projections; never rewrite source Card claims or auto-promote policy."
+    },
+    {
+      "id": "quality-and-creative-research",
+      "status": "implemented-proxy-and-bounded-reports-no-general-rating",
+      "source": [
+        "hapa_wisdom_studio/card_quality.py",
+        "hapa_wisdom_studio/quality_scale_report.py",
+        "hapa_wisdom_studio/creative_ablation.py",
+        "hapa_wisdom_studio/creative_admission.py",
+        "hapa_wisdom_studio/simulated_literary_proxy.py"
+      ],
+      "schemas": [
+        "schemas/card-reasoning-quality-report.schema.json",
+        "schemas/real-novel-card-pilot-report.schema.json"
+      ],
+      "reuse": "Reuse protected gates, ablation receipts, model/style cohort identities, explicit proxy labels, and insufficient-evidence outcomes.",
+      "gap": "No calibrated human panel, conditional Elo model, contribution estimator, replayable rating projection, or statistically certified held-out flywheel exists."
+    },
+    {
+      "id": "backup-replay-and-release",
+      "status": "implemented-tested-in-scoped-domains",
+      "source": [
+        "hapa_wisdom_studio/workspace_backup.py",
+        "hapa_wisdom_studio/project_bundle.py",
+        "hapa_wisdom_studio/desktop_lifecycle.py"
+      ],
+      "schemas": [],
+      "reuse": "Reuse snapshot digests, append-only recovery, health-gated launch, project export, and compensating rollback.",
+      "gap": "Every new flywheel table/projection must enter complete-project backup, restore, corruption, cleanup, and parity drills before WFL-025."
+    }
+  ],
+  "wflMappings": [
+    {
+      "cardId": "WFL-000",
+      "acceptanceCount": 4,
+      "reuse": [
+        "quality-and-creative-research"
+      ],
+      "gap": "Planning decision is recorded; it grants no unattended execution."
+    },
+    {
+      "cardId": "WFL-001",
+      "acceptanceCount": 5,
+      "reuse": [
+        "all-inventory"
+      ],
+      "gap": "This audit closes mapping, not later implementation or live readiness."
+    },
+    {
+      "cardId": "WFL-002",
+      "acceptanceCount": 5,
+      "reuse": [
+        "provider-runtime-and-qualification",
+        "hermes-avatar-executor"
+      ],
+      "gap": "8001/:fast is absent; create/pin a dedicated isolated profile and live Studio binding without altering conviction."
+    },
+    {
+      "cardId": "WFL-003",
+      "acceptanceCount": 5,
+      "reuse": [
+        "provider-runtime-and-qualification",
+        "hermes-avatar-executor",
+        "context-mode-and-card-protocol",
+        "variant-and-revision-lineage"
+      ],
+      "gap": "Run independent current Hermes evaluation/enhancement canaries and failure paths."
+    },
+    {
+      "cardId": "WFL-004",
+      "acceptanceCount": 5,
+      "reuse": [
+        "durable-ai-jobs",
+        "variant-and-revision-lineage",
+        "backup-replay-and-release"
+      ],
+      "gap": "Add one versioned experiment/treatment/run lineage envelope and private artifact policy."
+    },
+    {
+      "cardId": "WFL-005",
+      "acceptanceCount": 5,
+      "reuse": [
+        "context-mode-and-card-protocol",
+        "legacy-three-seat-council"
+      ],
+      "gap": "Add arbitrary-N budgeted hands beside, not inside, the legacy three-seat Council."
+    },
+    {
+      "cardId": "WFL-006",
+      "acceptanceCount": 5,
+      "reuse": [
+        "variant-and-revision-lineage",
+        "durable-ai-jobs"
+      ],
+      "gap": "Add matched arm/replicate/session-contamination records and order randomization."
+    },
+    {
+      "cardId": "WFL-007",
+      "acceptanceCount": 5,
+      "reuse": [
+        "context-mode-and-card-protocol",
+        "variant-and-revision-lineage",
+        "paired-card-measurement"
+      ],
+      "gap": "Add experiment critique/preservation envelope and broader control-arm validation."
+    },
+    {
+      "cardId": "WFL-008",
+      "acceptanceCount": 5,
+      "reuse": [
+        "hermes-avatar-executor",
+        "context-mode-and-card-protocol",
+        "blind-evaluation",
+        "variant-and-revision-lineage"
+      ],
+      "gap": "Requires a real bounded Hermes run and genuine human comparison; quality may remain no-effect or negative."
+    },
+    {
+      "cardId": "WFL-009",
+      "acceptanceCount": 5,
+      "reuse": [
+        "quality-and-creative-research",
+        "backup-replay-and-release"
+      ],
+      "gap": "Create consent/rights manifests, split registry, duplicate detection, and negative controls."
+    },
+    {
+      "cardId": "WFL-010",
+      "acceptanceCount": 6,
+      "reuse": [
+        "quality-and-creative-research",
+        "blind-evaluation"
+      ],
+      "gap": "Version anchored rubrics, applicability, protected floors, gain thresholds, and proxy-versus-human approval."
+    },
+    {
+      "cardId": "WFL-011",
+      "acceptanceCount": 5,
+      "reuse": [
+        "blind-evaluation",
+        "hermes-avatar-executor"
+      ],
+      "gap": "Add isolated reviewer-agent packets, sealed first-round model ballots, and correlation labels."
+    },
+    {
+      "cardId": "WFL-012",
+      "acceptanceCount": 5,
+      "reuse": [
+        "blind-evaluation"
+      ],
+      "gap": "Generalize human experiment ballots and adjudication while preserving the existing delayed-unblind human authority boundary."
+    },
+    {
+      "cardId": "WFL-013",
+      "acceptanceCount": 5,
+      "reuse": [
+        "blind-evaluation",
+        "quality-and-creative-research"
+      ],
+      "gap": "Add calibration epochs, agreement/bias tests, exclusions, and drift status."
+    },
+    {
+      "cardId": "WFL-014",
+      "acceptanceCount": 5,
+      "reuse": [
+        "quality-and-creative-research",
+        "variant-and-revision-lineage"
+      ],
+      "gap": "Add matched contribution/interaction estimator with uncertainty and confounders."
+    },
+    {
+      "cardId": "WFL-015",
+      "acceptanceCount": 5,
+      "reuse": [
+        "quality-and-creative-research",
+        "blind-evaluation"
+      ],
+      "gap": "No conditional tie-aware rating model or eligible-cohort projection exists."
+    },
+    {
+      "cardId": "WFL-016",
+      "acceptanceCount": 5,
+      "reuse": [
+        "experience-and-policy-candidates",
+        "backup-replay-and-release"
+      ],
+      "gap": "Add deterministic rating projection replay, supersession, and property tests."
+    },
+    {
+      "cardId": "WFL-017",
+      "acceptanceCount": 5,
+      "reuse": [
+        "durable-ai-jobs",
+        "provider-runtime-and-qualification"
+      ],
+      "gap": "Add finite campaign policy, shared inference lock, interactive priority, bounded retry, and operator authorization."
+    },
+    {
+      "cardId": "WFL-018",
+      "acceptanceCount": 5,
+      "reuse": [
+        "blind-evaluation",
+        "experience-and-policy-candidates",
+        "quality-and-creative-research"
+      ],
+      "gap": "Build one shared accessible Experiment Lab over exact lineage and provisional utility."
+    },
+    {
+      "cardId": "WFL-019",
+      "acceptanceCount": 5,
+      "reuse": [
+        "experience-and-policy-candidates"
+      ],
+      "gap": "Link only eligible sealed evidence into candidate Card/policy changes with held-out human promotion."
+    },
+    {
+      "cardId": "WFL-020",
+      "acceptanceCount": 5,
+      "reuse": [
+        "quality-and-creative-research",
+        "durable-ai-jobs",
+        "backup-replay-and-release"
+      ],
+      "gap": "Run a predeclared held-out pilot; current reports are engineering/proxy evidence, not certification."
+    },
+    {
+      "cardId": "WFL-021",
+      "acceptanceCount": 5,
+      "reuse": [
+        "context-mode-and-card-protocol",
+        "variant-and-revision-lineage",
+        "quality-and-creative-research"
+      ],
+      "gap": "Add uncertainty-aware utility selection and ad-hoc latency budgets after validation."
+    },
+    {
+      "cardId": "WFL-022",
+      "acceptanceCount": 5,
+      "reuse": [
+        "hermes-avatar-executor",
+        "context-mode-and-card-protocol",
+        "quality-and-creative-research"
+      ],
+      "gap": "Define portable writing configuration separate from identity, secrets, tools, biography, and memory."
+    },
+    {
+      "cardId": "WFL-023",
+      "acceptanceCount": 5,
+      "reuse": [
+        "quality-and-creative-research",
+        "blind-evaluation"
+      ],
+      "gap": "Requires three deliberately distinct profiles and genuine held-out recognizability/quality evidence."
+    },
+    {
+      "cardId": "WFL-024",
+      "acceptanceCount": 6,
+      "reuse": [
+        "hermes-avatar-executor",
+        "backup-replay-and-release"
+      ],
+      "gap": "Add reviewed export mapping, effective-config proof, scoped backup, rollback, and drift revalidation."
+    },
+    {
+      "cardId": "WFL-025",
+      "acceptanceCount": 5,
+      "reuse": [
+        "durable-ai-jobs",
+        "backup-replay-and-release",
+        "experience-and-policy-candidates"
+      ],
+      "gap": "Integrated UI/API/CLI/privacy/accessibility/recovery release proof remains downstream."
+    }
+  ],
+  "migrationDesign": {
+    "strategy": "additive-versioned-adapters",
+    "rules": [
+      "Do not rewrite or widen legacy Council, blind-review, Card protocol, variant, job, or Experience records.",
+      "Add closed versioned experiment extensions that reference existing immutable IDs and digests.",
+      "Dual-read legacy and new versions; write the new version only behind explicit bounded-run entry points.",
+      "Backfill only derived indexes or projections; source events and ballots remain immutable.",
+      "Register every schema/table/capability and include it in backup, replay, corruption, privacy, and parity tests."
+    ],
+    "plannedExtensions": [
+      "experiment-treatment-run-lineage",
+      "ordered-card-context-hand-and-budget",
+      "experiment-arm-and-replicate",
+      "human-and-model-judgment-event",
+      "rating-projection-and-supersession",
+      "finite-campaign-policy-and-budget"
+    ]
+  },
+  "rollbackDesign": {
+    "rules": [
+      "Stop new flywheel writers; never delete completed attempts, ballots, variants, ratings, or Experience.",
+      "Keep old Council, blind-review, mode, and manual writing paths readable and independently usable.",
+      "Disable new entry points by capability/readiness flag while replay and export remain available.",
+      "Restore provider/profile configuration from scoped backups and verify effective config before declaring rollback complete.",
+      "Use compensating/superseding records for derived projections; never reverse append-only history."
+    ],
+    "wfl001MutationPerformed": false
+  },
+  "currentGates": [
+    {
+      "id": "runtime-build-revision-not-exposed",
+      "state": "open",
+      "ownerCard": "WFL-002"
+    },
+    {
+      "id": "studio-provider-verification-expired",
+      "state": "open",
+      "ownerCard": "WFL-003"
+    },
+    {
+      "id": "planned-8001-fast-runtime-absent",
+      "state": "open",
+      "ownerCard": "WFL-002"
+    },
+    {
+      "id": "no-dedicated-hermes-experiment-profile",
+      "state": "open",
+      "ownerCard": "WFL-002"
+    },
+    {
+      "id": "no-live-hermes-studio-binding",
+      "state": "open",
+      "ownerCard": "WFL-002"
+    },
+    {
+      "id": "no-live-blind-session-or-human-literary-judgment",
+      "state": "open",
+      "ownerCard": "WFL-008"
+    },
+    {
+      "id": "no-arbitrary-n-context-hand",
+      "state": "open",
+      "ownerCard": "WFL-005"
+    },
+    {
+      "id": "no-unified-experiment-lineage",
+      "state": "open",
+      "ownerCard": "WFL-004"
+    },
+    {
+      "id": "no-calibrated-rating-flywheel",
+      "state": "open",
+      "ownerCard": "WFL-015"
+    },
+    {
+      "id": "no-held-out-statistical-certification",
+      "state": "open",
+      "ownerCard": "WFL-020"
+    }
+  ],
+  "uiSpec": {
+    "surface": "versioned markdown plus machine-readable audit",
+    "states": [
+      "observed-live",
+      "implemented-tested",
+      "historical-live",
+      "degraded",
+      "not-live-bound",
+      "not-implemented",
+      "not-measured"
+    ],
+    "provenancePerFinding": true,
+    "recoveryPlanIncluded": true,
+    "productionUiChanged": false,
+    "reason": "This card is a read-only architecture/runtime review; later Experiment Lab cards own an interactive production surface."
+  },
+  "authority": {
+    "runningServiceChanged": false,
+    "providerConfigurationChanged": false,
+    "hermesProfileChanged": false,
+    "modelDownloaded": false,
+    "experimentExecuted": false,
+    "humanLiteraryEvidenceClaimed": false,
+    "historicalDoneTreatedAsLiveReadiness": false
+  },
+  "reviewScope": {
+    "reviewedAt": "2026-10-22",
+    "classification": "historical-architecture-and-runtime-report",
+    "runtimeObservedAt": "2026-09-21T06:53:25Z",
+    "runtimeRequeried": false,
+    "runtimeOrModelWorkPerformed": false,
+    "sourceHeadAtReview": "be1a7acea7f916d483099465467efdef2d4c00aa",
+    "sourceReferenceCount": 59,
+    "sourceReferencesUnchangedFromReportedHead": true,
+    "scope": "Current checks cover portable documentation, mapping structure and referenced source/schema presence and byte bindings only. Historical service, model, profile, canary and readiness observations are not current-state evidence. No WFL product card is closed by this Git review."
+  }
+}
