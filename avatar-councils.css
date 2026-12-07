@@ -1,0 +1,38 @@
+.avatar-council-panel { display:grid;gap:12px;margin:0 0 14px;padding:14px; }
+.avatar-council-heading { display:flex;align-items:center;justify-content:space-between;gap:12px; }
+.avatar-council-heading h3 { margin:3px 0 0;font-size:15px; }
+.avatar-council-boundary { margin:0;padding:10px;border:1px solid rgba(255,188,105,.3);border-radius:7px;color:#d8c4a7;background:rgba(255,188,105,.055);font-size:9px;line-height:1.55; }
+.avatar-council-roster { display:grid;gap:10px; }
+.avatar-council-card { border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.018);overflow:hidden; }
+.avatar-council-card.is-completed { border-color:rgba(103,230,173,.35); }
+.avatar-council-card.is-failed { border-color:rgba(255,107,124,.38); }
+.avatar-council-card>summary { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;cursor:pointer;list-style:none; }
+.avatar-council-card>summary::-webkit-details-marker { display:none; }
+.avatar-council-card>summary b,.avatar-council-card>summary small { display:block; }
+.avatar-council-card>summary b { font-size:10px; }
+.avatar-council-card>summary small { margin-top:3px;color:var(--muted);font-size:8px; }
+.avatar-council-card>summary em { color:var(--amber);font:normal 8px ui-monospace,monospace;text-transform:uppercase; }
+.avatar-council-card.is-completed>summary em { color:var(--green); }
+.avatar-council-card.is-failed>summary em { color:#ff9bab; }
+.avatar-council-seats { display:grid;gap:7px;padding:0 12px 12px; }
+.avatar-council-seat { padding:10px;border:1px solid var(--line);border-left:3px solid #687086;border-radius:7px;background:rgba(8,11,19,.58); }
+.avatar-council-seat.is-verified { border-left-color:var(--green); }
+.avatar-council-seat.is-failed { border-left-color:#ff6b7c; }
+.avatar-council-seat header { display:flex;align-items:start;justify-content:space-between;gap:10px; }
+.avatar-council-seat b,.avatar-council-seat small,.avatar-council-seat span,.avatar-council-seat em { display:block;overflow-wrap:anywhere; }
+.avatar-council-seat b { font-size:10px; }
+.avatar-council-seat small,.avatar-council-seat span { margin-top:3px;color:var(--muted);font-size:8px;line-height:1.45; }
+.avatar-council-seat em { color:var(--amber);font:normal 8px ui-monospace,monospace;text-transform:uppercase; }
+.avatar-council-seat.is-verified em { color:var(--green); }
+.avatar-council-seat.is-failed em { color:#ff9bab; }
+.avatar-council-result { margin:8px 0 0;padding:8px;border:1px solid rgba(105,229,255,.2);border-radius:6px;color:#cbd4e3;font-size:9px;line-height:1.5; }
+.avatar-council-failure { color:#ffd1d7;border-color:rgba(255,107,124,.3);background:rgba(255,107,124,.05); }
+.avatar-council-dissent { margin:0 12px 12px;padding:10px;border:1px solid rgba(168,121,255,.3);border-radius:7px;background:rgba(168,121,255,.045); }
+.avatar-council-dissent b,.avatar-council-dissent span { display:block; }
+.avatar-council-dissent b { font-size:9px; }
+.avatar-council-dissent span { margin-top:5px;color:#c8b7e7;font-size:8px;line-height:1.5; }
+.avatar-council-difference { display:grid;gap:3px;margin-top:8px;padding-top:7px;border-top:1px solid rgba(168,121,255,.18); }
+.avatar-council-difference strong { color:#e6dafa;font-size:8px;text-transform:uppercase;letter-spacing:.04em; }
+.avatar-council-difference span { margin:0;color:#c8b7e7;overflow-wrap:anywhere; }
+.avatar-council-authority { margin:0 12px 12px;color:#d8c4a7;font-size:8px;line-height:1.5; }
+@media (max-width:720px) { .avatar-council-heading { align-items:flex-start;flex-direction:column; }.avatar-council-heading button { width:100%; }.avatar-council-card>summary,.avatar-council-seat header { align-items:flex-start;flex-direction:column; } }

@@ -1,0 +1,111 @@
+.semantic-migration-panel {
+  --migration-legacy: #d6a956;
+  --migration-provider: #74cab1;
+  display: grid;
+  gap: 1rem;
+  border-color: color-mix(in srgb, var(--migration-provider) 40%, var(--border));
+}
+
+.semantic-migration-heading,
+.semantic-migration-actions,
+.semantic-migration-draft article,
+.semantic-migration-history article,
+.semantic-migration-preference {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+.semantic-migration-actions { flex-wrap: wrap; justify-content: flex-end; }
+.semantic-migration-boundary { margin: 0; padding: .9rem 1rem; border-left: .24rem solid var(--migration-legacy); background: color-mix(in srgb, var(--migration-legacy) 9%, transparent); }
+
+.semantic-migration-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .7rem;
+}
+
+.semantic-migration-metrics > div {
+  display: grid;
+  gap: .15rem;
+  padding: .8rem;
+  border: 1px solid var(--border);
+  border-radius: .8rem;
+  background: var(--surface-raised, rgba(255,255,255,.025));
+}
+
+.semantic-migration-metrics b { font-size: 1.35rem; }
+.semantic-migration-metrics span { font-size: .76rem; color: var(--muted); }
+
+.semantic-migration-workspace {
+  display: grid;
+  grid-template-columns: minmax(18rem, .9fr) minmax(20rem, 1.1fr);
+  gap: 1rem;
+}
+
+.semantic-migration-composer,
+.semantic-migration-projection {
+  display: grid;
+  align-content: start;
+  gap: .8rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: .9rem;
+  background: color-mix(in srgb, var(--panel, #111) 88%, transparent);
+}
+
+.semantic-migration-composer label { display: grid; gap: .35rem; }
+.semantic-migration-draft,
+.semantic-migration-projection-list,
+.semantic-migration-history > div { display: grid; gap: .55rem; }
+
+.semantic-migration-draft article,
+.semantic-migration-history article,
+.semantic-migration-projection-list article {
+  padding: .75rem;
+  border: 1px solid var(--border);
+  border-radius: .7rem;
+  background: var(--surface-raised, rgba(255,255,255,.025));
+}
+
+.semantic-migration-draft article > div,
+.semantic-migration-history article > div,
+.semantic-migration-projection-list article > div:first-child { display: grid; gap: .22rem; }
+.semantic-migration-draft article span { color: var(--migration-provider); font-size: 1.1rem; }
+.semantic-migration-draft strong { color: var(--migration-provider); }
+
+.semantic-migration-projection-list { max-height: 38rem; overflow: auto; }
+.semantic-migration-projection-list article { display: grid; gap: .45rem; }
+.semantic-migration-projection-list article > div:first-child { grid-template-columns: auto 1fr; align-items: center; }
+.semantic-migration-projection-list article > div:first-child span { padding: .18rem .4rem; border-radius: 99rem; background: color-mix(in srgb, var(--migration-legacy) 18%, transparent); color: var(--migration-legacy); font-size: .7rem; text-transform: uppercase; }
+.semantic-migration-projection-list p,
+.semantic-migration-projection-list small { margin: 0; color: var(--muted); }
+.semantic-migration-preference { justify-content: flex-start; flex-wrap: wrap; }
+.semantic-migration-preference strong { color: var(--migration-provider); font-size: .8rem; text-transform: capitalize; }
+.projection-stale-active-mapping-fail-closed { border-color: var(--migration-legacy) !important; }
+.projection-stale-active-mapping-fail-closed .semantic-migration-preference strong { color: var(--migration-legacy); }
+
+.semantic-migration-history { display: grid; gap: .65rem; }
+.semantic-migration-history article small { color: var(--muted); }
+.semantic-migration-retained { color: var(--migration-provider); font-size: .8rem; }
+
+@media (max-width: 900px) {
+  .semantic-migration-workspace { grid-template-columns: 1fr; }
+  .semantic-migration-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .semantic-migration-heading,
+  .semantic-migration-history article,
+  .semantic-migration-draft article { align-items: stretch; flex-direction: column; }
+  .semantic-migration-actions { justify-content: stretch; }
+  .semantic-migration-actions > * { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .semantic-migration-panel *, .semantic-migration-panel *::before, .semantic-migration-panel *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}

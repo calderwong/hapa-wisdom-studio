@@ -1,0 +1,27 @@
+      <section class="view story-foundry" id="view-story-foundry" aria-labelledby="view-story-foundry-title" hidden>
+        <div class="section-header"><div><p class="eyebrow">A SHARED WRITING ROOM</p><h2 id="view-story-foundry-title" tabindex="-1">Story Foundry</h2></div><div class="foundry-top-actions"><label class="visually-hidden" for="foundry-project">Writing project</label><select id="foundry-project"><option value="">Loading projects…</option></select><button id="foundry-download-epub" class="primary compact" type="button" aria-describedby="foundry-epub-status" title="Download the latest saved chapters, without notes or planning records. Read on Kindle using Send to Kindle." disabled>Download EPUB</button><button id="foundry-complete-draft" class="primary compact" type="button" aria-describedby="foundry-completion-status" disabled>Mark draft complete</button><button id="foundry-send-kindle" class="primary compact" type="button" aria-describedby="foundry-kindle-status" disabled>Send to Kindle</button><button id="foundry-refresh" class="ghost compact" type="button">Refresh</button></div></div>
+        <div class="foundry-completion-line"><p id="foundry-completion-status" class="foundry-status" role="status" aria-live="polite">Loading draft completion status…</p><button id="foundry-completion-refresh" class="ghost compact" type="button" disabled>Refresh completion status</button></div>
+        <p id="foundry-epub-status" class="foundry-status" role="status" aria-live="polite">EPUB includes the latest saved chapters, without notes. Read on Kindle using Send to Kindle.</p>
+        <p id="foundry-kindle-status" class="foundry-status" role="status" aria-live="polite">Loading Kindle delivery…</p>
+        <details class="foundry-kindle-settings" id="foundry-kindle-settings">
+          <summary>Kindle delivery settings &amp; status</summary>
+          <p>Send the latest saved EPUB, without notes or planning records. The active writing workflow sends queued EPUBs through its email connection in a one-time handoff. “Sent by Gmail” confirms mail submission, not arrival on your Kindle.</p>
+          <form id="foundry-kindle-form" class="foundry-form">
+            <label for="foundry-kindle-recipients">Kindle recipients<textarea id="foundry-kindle-recipients" rows="2" placeholder="One Kindle email address per line" aria-describedby="foundry-kindle-address-help" disabled></textarea></label>
+            <small id="foundry-kindle-address-help">Separate addresses with commas or new lines. Add the sender below to your Amazon approved personal document email list.</small>
+            <label for="foundry-kindle-sender">Gmail sender<input id="foundry-kindle-sender" type="email" autocomplete="email" required disabled></label>
+            <label class="foundry-kindle-toggle" for="foundry-kindle-auto"><input id="foundry-kindle-auto" type="checkbox" disabled>Automatically queue completed drafts</label>
+            <small>Marking a draft complete queues its saved EPUB for these recipients. The active writing workflow must then send it through its email connection.</small>
+            <button id="foundry-kindle-save" class="primary compact" type="submit" disabled>Save delivery settings</button>
+            <span id="foundry-kindle-saved" class="foundry-form-status">No delivery settings loaded.</span>
+          </form>
+          <div class="foundry-kindle-history-heading"><h3>Latest deliveries</h3><button id="foundry-kindle-refresh" class="ghost compact" type="button">Refresh delivery status</button></div>
+          <p id="foundry-kindle-empty">No deliveries recorded for this project.</p>
+          <ol id="foundry-kindle-deliveries" class="foundry-kindle-deliveries" aria-label="Latest Kindle deliveries"></ol>
+        </details>
+        <p id="foundry-status" class="foundry-status" role="status" aria-live="polite">Loading the writing room…</p>
+        <nav id="foundry-tabs" class="foundry-tabs" aria-label="Story Foundry sections">
+          <button type="button" data-foundry-tab="overview">Overview</button><button type="button" data-foundry-tab="plot">Plot</button><button type="button" data-foundry-tab="continuity">Continuity &amp; Wiki</button><button type="button" data-foundry-tab="system">System &amp; progression</button><button type="button" data-foundry-tab="map">Concept map</button><button type="button" data-foundry-tab="chapters">Chapters</button><button type="button" data-foundry-tab="characters">Characters</button><button type="button" data-foundry-tab="world">Songs &amp; Lore</button><button type="button" data-foundry-tab="questions">Questions</button><button type="button" data-foundry-tab="discussion">Discussion</button><button type="button" data-foundry-tab="progress">Progress</button>
+        </nav>
+        <div id="foundry-body" aria-busy="false"></div>
+      </section>

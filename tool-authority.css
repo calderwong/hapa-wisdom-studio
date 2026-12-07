@@ -1,0 +1,78 @@
+.tool-authority-panel { margin-top: 20px; }
+.tool-authority-heading { align-items: flex-start; gap: 16px; }
+.tool-authority-heading-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; align-items: center; }
+.tool-authority-boundary {
+  margin: 8px 0 16px;
+  padding: 12px 14px;
+  border: 1px solid rgba(105, 229, 255, .2);
+  border-left: 3px solid var(--cyan);
+  border-radius: 8px;
+  background: rgba(105, 229, 255, .04);
+  color: var(--muted);
+  line-height: 1.55;
+}
+.tool-authority-policy-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(140px, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.tool-authority-policy-summary > div {
+  min-height: 72px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .018);
+}
+.tool-authority-policy-summary span,
+.tool-authority-policy-summary strong { display: block; }
+.tool-authority-policy-summary span { margin-bottom: 8px; color: var(--muted); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+.tool-authority-policy-summary strong { color: var(--text); font-size: 12px; line-height: 1.4; }
+.tool-authority-policy-summary > p { grid-column: 1 / -1; margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.tool-authority-controls { display: grid; grid-template-columns: repeat(3, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+.tool-authority-layout { display: grid; grid-template-columns: minmax(300px, .82fr) minmax(390px, 1.18fr); gap: 14px; align-items: start; }
+.tool-authority-record-list { display: grid; gap: 7px; max-height: 540px; overflow: auto; padding-right: 4px; }
+.tool-authority-row {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  gap: 7px 10px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255,255,255,.018);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+.tool-authority-row:hover,
+.tool-authority-row.is-selected { border-color: rgba(105,229,255,.48); background: rgba(105,229,255,.055); }
+.tool-authority-row strong { align-self: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.tool-authority-row small { grid-column: 2; color: var(--muted); line-height: 1.45; }
+.tool-authority-decision { display: inline-flex; justify-content: center; align-items: center; width: max-content; min-width: 48px; padding: 4px 7px; border-radius: 99px; font: 750 9px ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.tool-authority-decision.is-allow { border: 1px solid rgba(94, 240, 181, .42); color: #7ff6c3; background: rgba(94, 240, 181, .08); }
+.tool-authority-decision.is-deny { border: 1px solid rgba(255, 154, 107, .48); color: #ffb28f; background: rgba(255, 154, 107, .08); }
+.tool-authority-detail { min-height: 350px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: rgba(0,0,0,.12); }
+.tool-authority-detail-heading { display: flex; align-items: flex-start; gap: 12px; }
+.tool-authority-detail-heading h4 { margin: 4px 0 0; overflow-wrap: anywhere; }
+.tool-authority-detail dl { margin: 16px 0; }
+.tool-authority-detail dl > div { display: grid; grid-template-columns: 130px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid rgba(255,255,255,.05); }
+.tool-authority-detail dt { color: var(--muted); font-size: 10px; letter-spacing: .07em; text-transform: uppercase; }
+.tool-authority-detail dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.tool-authority-detail code { overflow-wrap: anywhere; }
+.tool-authority-integrity { padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; color: var(--muted); }
+.tool-authority-integrity.is-valid { border-color: rgba(94,240,181,.35); color: #7ff6c3; }
+.tool-authority-integrity.is-invalid { border-color: rgba(255,154,107,.45); color: #ffb28f; }
+
+@media (max-width: 900px) {
+  .tool-authority-policy-summary { grid-template-columns: repeat(2, 1fr); }
+  .tool-authority-layout { grid-template-columns: 1fr; }
+  .tool-authority-record-list { max-height: 330px; }
+}
+
+@media (max-width: 640px) {
+  .tool-authority-heading-actions { justify-content: flex-start; }
+  .tool-authority-policy-summary,
+  .tool-authority-controls { grid-template-columns: 1fr; }
+  .tool-authority-detail dl > div { grid-template-columns: 1fr; gap: 4px; }
+}
