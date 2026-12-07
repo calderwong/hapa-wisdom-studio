@@ -1,5 +1,7 @@
 # Hapa Wisdom Studio
 
+[Public demo](https://calderwong.github.io/hapa-prototype-demos/wisdom/) · Interactive prototype walkthrough with fictional data.
+
 <!-- HAPA_ECOSYSTEM_CONTEXT_START -->
 ## Hapa ecosystem context
 
